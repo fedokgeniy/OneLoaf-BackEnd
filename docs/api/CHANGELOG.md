@@ -21,6 +21,9 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
   `waterIngredientId` (default: the usual ones of the starter) and takes them from the stock. **The price of a starter
   is what it was fed**: after every feeding the cost of the fed starter (flour and water at their prices of that day,
   the kept starter at its previous price) becomes the price of its ingredient, so recipes with a starter have a cost.
+- **Assistant**: a fourteenth tool, `find_ingredients`, resolves an ingredient name to its id, price and stock; tool
+  results reach the model in the baker's time zone; the first answer of a conversation always says that an AI is
+  answering; requests outside baking and the workspace are declined.
 - **Photos in the library and the history**: `GET /library/{id}/photo` (anonymous) returns the photo of the recipe a
   publication was made from, `hasPhoto` marks such publications; a bake record in the list names its first crumb photo
   (`coverPhotoId`).
@@ -46,7 +49,8 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
 - The starter reminder of a batch item is a reminder to **feed** the starter: the request takes `remindToFeedStarter`
   instead of `starterReminderMinutes`, and the reminder is due the time to peak of the starter before kneading (the
   response still reports that lead as `starterReminderMinutes`).
-- The assistant uses `claude-haiku-5-5` by default (`Anthropic__Model`), with thinking switched off.
+- The assistant uses `claude-haiku-5-5` by default (`Anthropic__Model`), with thinking switched off; the default token
+  prices of the cost accounting follow that model (`Assistant__Pricing__*`).
 
 ### Fixed
 

@@ -2,71 +2,71 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/conversations/85bd4bc6-cea7-4a44-b609-b2de57cf13e5/messages",
+    "path": "/api/v1/conversations/fdeff689-d047-4f46-a904-bbed0f3ef0c8/messages",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "8383ad62-6794-4f53-bbfe-6168ff38e232",
+        "id": "e7d5e712-ffa2-4a4a-bb76-65c7b6641c67",
         "role": "user",
         "content": "Plan 2 loaves of my Country sourdough for next Saturday morning.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.417784+00:00"
+        "createdAt": "2026-12-03T21:42:28.160404+00:00"
       },
       {
-        "id": "98a2830f-c99d-43fe-9bd6-866223582d36",
+        "id": "08b0dc73-8aea-4aa9-83f5-678bf5b39e43",
         "role": "assistant",
         "content": "I am an AI assistant. I prepared the Saturday bake of Country sourdough; it costs 7.98 EUR. Please confirm it.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.551469+00:00"
+        "createdAt": "2026-12-03T21:42:28.547375+00:00"
       },
       {
-        "id": "215acba9-13de-46c6-b4cc-e260b0814d94",
+        "id": "72ffaf3f-68c5-4f58-b5a8-75c70be29100",
         "role": "assistant",
         "content": "The batch is saved. You can follow it in the production calendar.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.625551+00:00"
+        "createdAt": "2026-12-03T21:42:28.611091+00:00"
       },
       {
-        "id": "7c73b8be-b439-4c88-8383-69f215d976d0",
+        "id": "300e2e6f-15e2-48f3-8ea8-dc1dc8e312f0",
         "role": "user",
         "content": "And one loaf on Sunday.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.637862+00:00"
+        "createdAt": "2026-12-03T21:42:28.622859+00:00"
       },
       {
-        "id": "46c40cda-50e5-4c44-94f3-276e6ace9465",
+        "id": "f068eb0f-e6d4-4495-b1f4-ed8e91294ea7",
         "role": "assistant",
         "content": "I prepared the Sunday bake as well. Confirm or decline it.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.665675+00:00"
+        "createdAt": "2026-12-03T21:42:28.648869+00:00"
       }
     ]
   },
   {
     "case": "audit with tool calls",
     "method": "GET",
-    "path": "/api/v1/conversations/85bd4bc6-cea7-4a44-b609-b2de57cf13e5/messages?includeTools=true",
+    "path": "/api/v1/conversations/fdeff689-d047-4f46-a904-bbed0f3ef0c8/messages?includeTools=true",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "8383ad62-6794-4f53-bbfe-6168ff38e232",
+        "id": "e7d5e712-ffa2-4a4a-bb76-65c7b6641c67",
         "role": "user",
         "content": "Plan 2 loaves of my Country sourdough for next Saturday morning.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.417784+00:00"
+        "createdAt": "2026-12-03T21:42:28.160404+00:00"
       },
       {
-        "id": "e7980b3a-43ee-421c-9fbb-142458449a98",
+        "id": "321b933c-53e0-4668-bfd6-671697765ecc",
         "role": "tool",
         "content": "ok",
         "toolName": "find_recipes",
@@ -78,41 +78,41 @@
             "page": 1,
             "items": [
               {
-                "id": "e6e62d43-bafb-462e-8b2d-88853bb427c2",
+                "id": "30057adb-cf90-4519-a50b-83a9591d4f72",
                 "title": "Country sourdough",
                 "hasPhoto": false,
-                "updatedAt": "2026-11-24T23:58:06.702813+00:00",
+                "updatedAt": "2026-12-03T21:42:27.272927+00:00",
                 "isArchived": false,
                 "yieldLoaves": 1,
                 "parentRecipeId": null
               },
               {
-                "id": "fed62b47-3e21-479b-be23-d3cf3403cdec",
+                "id": "9aa64fb0-69ee-4974-bbeb-2d505d868577",
                 "title": "Country sourdough, as baked",
                 "hasPhoto": false,
-                "updatedAt": "2026-11-24T23:58:05.706349+00:00",
+                "updatedAt": "2026-12-03T21:42:26.39507+00:00",
                 "isArchived": false,
                 "yieldLoaves": 1,
-                "parentRecipeId": "e6e62d43-bafb-462e-8b2d-88853bb427c2"
+                "parentRecipeId": "30057adb-cf90-4519-a50b-83a9591d4f72"
               },
               {
-                "id": "6bc19792-0788-44ae-a566-fd54b16ceb23",
+                "id": "c0861749-9df7-4188-a7d9-94d4515ceb42",
                 "title": "Country sourdough, longer bulk",
                 "hasPhoto": false,
-                "updatedAt": "2026-11-24T23:58:04.673756+00:00",
+                "updatedAt": "2026-12-03T21:42:25.473001+00:00",
                 "isArchived": false,
                 "yieldLoaves": 1,
-                "parentRecipeId": "e6e62d43-bafb-462e-8b2d-88853bb427c2"
+                "parentRecipeId": "30057adb-cf90-4519-a50b-83a9591d4f72"
               }
             ],
             "pageSize": 10,
             "totalCount": 3
           }
         },
-        "createdAt": "2026-11-24T23:58:07.503056+00:00"
+        "createdAt": "2026-12-03T21:42:28.503355+00:00"
       },
       {
-        "id": "f353fcb0-9aba-463e-95a4-75587dd01878",
+        "id": "560f5a5d-fa80-4bcf-8fee-9e64ccf37d89",
         "role": "tool",
         "content": "ok",
         "toolName": "propose_batch",
@@ -122,10 +122,10 @@
             "items": [
               {
                 "loaves": 2,
-                "recipeId": "e6e62d43-bafb-462e-8b2d-88853bb427c2"
+                "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72"
               }
             ],
-            "plannedStartAt": "2026-12-03T08:00:00.0000000+02:00"
+            "plannedStartAt": "2026-12-12T08:00:00.0000000+02:00"
           },
           "output": {
             "plan": {
@@ -146,10 +146,10 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "mix",
-                      "plannedStartAt": "2026-12-03T06:00:00+00:00",
+                      "plannedStartAt": "2026-12-12T06:00:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-03T06:20:00+00:00",
-                      "plannedEndMinAt": "2026-12-03T06:15:00+00:00",
+                      "plannedEndMaxAt": "2026-12-12T06:20:00+00:00",
+                      "plannedEndMinAt": "2026-12-12T06:15:00+00:00",
                       "plannedMaxMinutes": 20,
                       "plannedMinMinutes": 15,
                       "actualTemperatureC": null
@@ -164,10 +164,10 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "bulk_fermentation",
-                      "plannedStartAt": "2026-12-03T06:15:00+00:00",
+                      "plannedStartAt": "2026-12-12T06:15:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-03T11:20:00+00:00",
-                      "plannedEndMinAt": "2026-12-03T10:15:00+00:00",
+                      "plannedEndMaxAt": "2026-12-12T11:20:00+00:00",
+                      "plannedEndMinAt": "2026-12-12T10:15:00+00:00",
                       "plannedMaxMinutes": 300,
                       "plannedMinMinutes": 240,
                       "actualTemperatureC": null
@@ -182,10 +182,10 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "shape",
-                      "plannedStartAt": "2026-12-03T10:15:00+00:00",
+                      "plannedStartAt": "2026-12-12T10:15:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-03T11:35:00+00:00",
-                      "plannedEndMinAt": "2026-12-03T10:25:00+00:00",
+                      "plannedEndMaxAt": "2026-12-12T11:35:00+00:00",
+                      "plannedEndMinAt": "2026-12-12T10:25:00+00:00",
                       "plannedMaxMinutes": 15,
                       "plannedMinMinutes": 10,
                       "actualTemperatureC": null
@@ -200,10 +200,10 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "proof",
-                      "plannedStartAt": "2026-12-03T10:25:00+00:00",
+                      "plannedStartAt": "2026-12-12T10:25:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-03T23:35:00+00:00",
-                      "plannedEndMinAt": "2026-12-03T20:25:00+00:00",
+                      "plannedEndMaxAt": "2026-12-12T23:35:00+00:00",
+                      "plannedEndMinAt": "2026-12-12T20:25:00+00:00",
                       "plannedMaxMinutes": 720,
                       "plannedMinMinutes": 600,
                       "actualTemperatureC": null
@@ -218,16 +218,16 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "bake",
-                      "plannedStartAt": "2026-12-03T20:25:00+00:00",
+                      "plannedStartAt": "2026-12-12T20:25:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-04T00:20:00+00:00",
-                      "plannedEndMinAt": "2026-12-03T21:05:00+00:00",
+                      "plannedEndMaxAt": "2026-12-13T00:20:00+00:00",
+                      "plannedEndMinAt": "2026-12-12T21:05:00+00:00",
                       "plannedMaxMinutes": 45,
                       "plannedMinMinutes": 40,
                       "actualTemperatureC": null
                     }
                   ],
-                  "recipeId": "e6e62d43-bafb-462e-8b2d-88853bb427c2",
+                  "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
                   "sortOrder": 1,
                   "starterId": null,
                   "recipeTitle": "Country sourdough",
@@ -241,47 +241,47 @@
               "source": "manual",
               "status": "planned",
               "currency": "EUR",
-              "priceDate": "2026-11-25",
+              "priceDate": "2026-12-03",
               "totalCost": 7.98,
               "completedAt": null,
               "bakeRecordId": null,
               "actualStartAt": null,
-              "plannedReadyTo": "2026-12-04T00:20:00+00:00",
-              "plannedStartAt": "2026-12-03T06:00:00+00:00",
+              "plannedReadyTo": "2026-12-13T00:20:00+00:00",
+              "plannedStartAt": "2026-12-12T06:00:00+00:00",
               "ingredientScale": 1.0000,
-              "plannedReadyFrom": "2026-12-03T21:05:00+00:00"
+              "plannedReadyFrom": "2026-12-12T21:05:00+00:00"
             },
-            "actionId": "e7e0f86f-a053-4b30-b894-11074d4696b0"
+            "actionId": "d410f4af-2110-48e6-806e-45bf7906de44"
           }
         },
-        "createdAt": "2026-11-24T23:58:07.542466+00:00"
+        "createdAt": "2026-12-03T21:42:28.538243+00:00"
       },
       {
-        "id": "98a2830f-c99d-43fe-9bd6-866223582d36",
+        "id": "08b0dc73-8aea-4aa9-83f5-678bf5b39e43",
         "role": "assistant",
         "content": "I am an AI assistant. I prepared the Saturday bake of Country sourdough; it costs 7.98 EUR. Please confirm it.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.551469+00:00"
+        "createdAt": "2026-12-03T21:42:28.547375+00:00"
       },
       {
-        "id": "215acba9-13de-46c6-b4cc-e260b0814d94",
+        "id": "72ffaf3f-68c5-4f58-b5a8-75c70be29100",
         "role": "assistant",
         "content": "The batch is saved. You can follow it in the production calendar.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.625551+00:00"
+        "createdAt": "2026-12-03T21:42:28.611091+00:00"
       },
       {
-        "id": "7c73b8be-b439-4c88-8383-69f215d976d0",
+        "id": "300e2e6f-15e2-48f3-8ea8-dc1dc8e312f0",
         "role": "user",
         "content": "And one loaf on Sunday.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.637862+00:00"
+        "createdAt": "2026-12-03T21:42:28.622859+00:00"
       },
       {
-        "id": "eec65b3b-a6d6-4118-ad26-703fed01bacb",
+        "id": "64091462-12ca-4c8e-9db0-94275090e309",
         "role": "tool",
         "content": "ok",
         "toolName": "propose_batch",
@@ -291,10 +291,10 @@
             "items": [
               {
                 "loaves": 1,
-                "recipeId": "e6e62d43-bafb-462e-8b2d-88853bb427c2"
+                "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72"
               }
             ],
-            "plannedStartAt": "2026-12-04T08:00:00.0000000+02:00"
+            "plannedStartAt": "2026-12-13T08:00:00.0000000+02:00"
           },
           "output": {
             "plan": {
@@ -315,10 +315,10 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "mix",
-                      "plannedStartAt": "2026-12-04T06:00:00+00:00",
+                      "plannedStartAt": "2026-12-13T06:00:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-04T06:20:00+00:00",
-                      "plannedEndMinAt": "2026-12-04T06:15:00+00:00",
+                      "plannedEndMaxAt": "2026-12-13T06:20:00+00:00",
+                      "plannedEndMinAt": "2026-12-13T06:15:00+00:00",
                       "plannedMaxMinutes": 20,
                       "plannedMinMinutes": 15,
                       "actualTemperatureC": null
@@ -333,10 +333,10 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "bulk_fermentation",
-                      "plannedStartAt": "2026-12-04T06:15:00+00:00",
+                      "plannedStartAt": "2026-12-13T06:15:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-04T11:20:00+00:00",
-                      "plannedEndMinAt": "2026-12-04T10:15:00+00:00",
+                      "plannedEndMaxAt": "2026-12-13T11:20:00+00:00",
+                      "plannedEndMinAt": "2026-12-13T10:15:00+00:00",
                       "plannedMaxMinutes": 300,
                       "plannedMinMinutes": 240,
                       "actualTemperatureC": null
@@ -351,10 +351,10 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "shape",
-                      "plannedStartAt": "2026-12-04T10:15:00+00:00",
+                      "plannedStartAt": "2026-12-13T10:15:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-04T11:35:00+00:00",
-                      "plannedEndMinAt": "2026-12-04T10:25:00+00:00",
+                      "plannedEndMaxAt": "2026-12-13T11:35:00+00:00",
+                      "plannedEndMinAt": "2026-12-13T10:25:00+00:00",
                       "plannedMaxMinutes": 15,
                       "plannedMinMinutes": 10,
                       "actualTemperatureC": null
@@ -369,10 +369,10 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "proof",
-                      "plannedStartAt": "2026-12-04T10:25:00+00:00",
+                      "plannedStartAt": "2026-12-13T10:25:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-04T23:35:00+00:00",
-                      "plannedEndMinAt": "2026-12-04T20:25:00+00:00",
+                      "plannedEndMaxAt": "2026-12-13T23:35:00+00:00",
+                      "plannedEndMinAt": "2026-12-13T20:25:00+00:00",
                       "plannedMaxMinutes": 720,
                       "plannedMinMinutes": 600,
                       "actualTemperatureC": null
@@ -387,16 +387,16 @@
                       "isOverridden": false,
                       "actualStartAt": null,
                       "stageTypeCode": "bake",
-                      "plannedStartAt": "2026-12-04T20:25:00+00:00",
+                      "plannedStartAt": "2026-12-13T20:25:00+00:00",
                       "extendedMinutes": 0,
-                      "plannedEndMaxAt": "2026-12-05T00:20:00+00:00",
-                      "plannedEndMinAt": "2026-12-04T21:05:00+00:00",
+                      "plannedEndMaxAt": "2026-12-14T00:20:00+00:00",
+                      "plannedEndMinAt": "2026-12-13T21:05:00+00:00",
                       "plannedMaxMinutes": 45,
                       "plannedMinMinutes": 40,
                       "actualTemperatureC": null
                     }
                   ],
-                  "recipeId": "e6e62d43-bafb-462e-8b2d-88853bb427c2",
+                  "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
                   "sortOrder": 1,
                   "starterId": null,
                   "recipeTitle": "Country sourdough",
@@ -410,35 +410,35 @@
               "source": "manual",
               "status": "planned",
               "currency": "EUR",
-              "priceDate": "2026-11-25",
+              "priceDate": "2026-12-03",
               "totalCost": 7.00,
               "completedAt": null,
               "bakeRecordId": null,
               "actualStartAt": null,
-              "plannedReadyTo": "2026-12-05T00:20:00+00:00",
-              "plannedStartAt": "2026-12-04T06:00:00+00:00",
+              "plannedReadyTo": "2026-12-14T00:20:00+00:00",
+              "plannedStartAt": "2026-12-13T06:00:00+00:00",
               "ingredientScale": 1.0000,
-              "plannedReadyFrom": "2026-12-04T21:05:00+00:00"
+              "plannedReadyFrom": "2026-12-13T21:05:00+00:00"
             },
-            "actionId": "4216299e-bc0e-4156-9d43-e85eb2105aae"
+            "actionId": "bff2cc0c-5fc4-4662-b838-19f1361f9309"
           }
         },
-        "createdAt": "2026-11-24T23:58:07.662395+00:00"
+        "createdAt": "2026-12-03T21:42:28.645708+00:00"
       },
       {
-        "id": "46c40cda-50e5-4c44-94f3-276e6ace9465",
+        "id": "f068eb0f-e6d4-4495-b1f4-ed8e91294ea7",
         "role": "assistant",
         "content": "I prepared the Sunday bake as well. Confirm or decline it.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-11-24T23:58:07.665675+00:00"
+        "createdAt": "2026-12-03T21:42:28.648869+00:00"
       }
     ]
   },
   {
     "case": "deleted conversation",
     "method": "GET",
-    "path": "/api/v1/conversations/332a882e-dff3-45dc-bf74-75091dc3c59e/messages",
+    "path": "/api/v1/conversations/3611ce99-0e97-44fb-84fd-5c7ba93e66bb/messages",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -447,9 +447,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The conversation was not found.",
-      "instance": "/api/v1/conversations/332a882e-dff3-45dc-bf74-75091dc3c59e/messages",
-      "traceId": "00-c5df6d7ebdb59d635b1baeb7fd19f27d-2a9df2261bf3f692-02",
-      "correlationId": "6359defd41a74433bffe8442d78bd1fe"
+      "instance": "/api/v1/conversations/3611ce99-0e97-44fb-84fd-5c7ba93e66bb/messages",
+      "traceId": "00-3d3d42bc6b9f18240619a2bd200fd550-d37e8bdc45441cb0-02",
+      "correlationId": "7419ae3344854b808fbab8b28b0bcdf2"
     }
   }
 ]

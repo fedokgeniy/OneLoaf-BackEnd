@@ -1,0 +1,142 @@
+# Evidence
+
+What shows that the assistant uses tools, is monitored and is tested. Everything here can be repeated on a local stack
+(`docker compose up -d --build`) or seen in the deployed application.
+
+## Tool use
+
+The model has 14 tools (list in [architecture.md](architecture.md#tools)); each is a class in
+`src/Services/Assistant/OneLoaf.Assistant.Application/Tools`, registered in `DependencyInjection.cs`.
+
+### In the recorded dialogs
+
+Nine different tools were called in the 17 dialogs of [dialogs.md](dialogs.md), up to four in one answer:
+
+| Tool | Dialogs |
+|---|---|
+| `find_recipes` | 1–6, 9 |
+| `propose_batch` | 1, 4 |
+| `calculate_cost` | 2, 6, 9 |
+| `calculate_start_window` | 3 |
+| `propose_recipe` | 7 |
+| `list_starters` | 8 |
+| `find_ingredients`, `get_ingredient_prices` | 10 |
+| `get_bake_analysis_data` | 17 |
+
+The response of every message lists the calls of that turn:
+
+```json
+"toolCalls": [ { "name": "find_recipes", "succeeded": true }, { "name": "propose_batch", "succeeded": true } ]
+```
+
+### In the stored conversation
+
+Every tool call is stored with its input and output and can be read back
+(`GET /api/v1/conversations/{id}/messages?includeTools=true`). Dialog 10, as stored (outputs shortened):
+
+```text
+user      | How did the price of my bread flour change?
+tool      | find_ingredients       | {"input": {"query": "bread flour"},
+                                      "output": {"items": [{"id": "6e5da3e5-…", "name": "Bread flour", "stock": 3000.0, "unitCode": "g", …}]}}
+tool      | get_ingredient_prices  | {"input": {"ingredientId": "6e5da3e5-…"},
+                                      "output": [{"price": 9.0, "currency": "EUR", "unitPrice": 0.0018, "perQuantity": 5000.0,
+                                                  "changePercent": null, "effectiveFrom": "2026-11-20"}]}
+assistant | I'm an AI assistant, and here is what the workspace shows for your bread flour …
+```
+
+The numbers of the answer (9.0000 EUR per 5000 g, 0.0018 EUR per g, 2026-11-20) are the numbers of the tool output.
+
+### In the logs
+
+The service writes one structured line per answer and one per confirmed proposal (no message text, only ids and counts):
+
+```text
+2026-12-03T21:34:01.341Z  Conversation d883b7c5-…: 2 tool calls, 2404 in / 513 out            CorrelationId=c1567120…
+2026-12-03T21:34:01.397Z  Proposal "create_batch" saved from the assistant as d5989e72-… for 19e6660e-…
+2026-12-03T21:33:29.040Z  Conversation 57870013-…: 7 tool calls, 17199 in / 1947 out          CorrelationId=5b432446…
+2026-12-03T21:23:39.337Z  Conversation 1ebf96fb-…: 1 unverified numbers removed                (warning)
+```
+
+The third line is the run with a correction round described in [dialogs.md](dialogs.md#protective-behaviour-seen-in-other-runs);
+the fourth is the number check removing a figure the model could not source.
+
+### In the interface
+
+A proposal made with `propose_batch` is shown as a card; the batch is created by **Confirm plan**, not by the model.
+
+![Plan card with Confirm and Decline](img/chat-plan-card.jpg)
+
+A request outside the scope is declined without any tool call and carries the fixed disclaimer.
+
+![Refusal of an off-topic request and of a false "saved"](img/chat-refusal.jpg)
+
+## Monitoring
+
+### Metrics
+
+The service exports three counters of its own on `/metrics` (OpenTelemetry, Prometheus format) next to the standard
+HTTP and runtime metrics:
+
+```text
+# HELP oneloaf_ai_requests_total Assistant turns sent to Claude.
+oneloaf_ai_requests_total{otel_scope_name="OneLoaf"} 5
+# HELP oneloaf_ai_tokens_total Tokens billed by Claude.
+oneloaf_ai_tokens_total{otel_scope_name="OneLoaf"} 28406
+# HELP oneloaf_ai_cost_usd_total Cost of the assistant by the configured prices.
+oneloaf_ai_cost_usd_total{otel_scope_name="OneLoaf"} 0.005138
+```
+
+(Read from the local service after five answers; the counters start at zero when the service starts.)
+
+| What | Where |
+|---|---|
+| counters | `src/Services/Assistant/OneLoaf.Assistant.Infrastructure/AssistantMetrics.cs` |
+| scraping | `deploy/prometheus/prometheus.yml`, job `assistant` |
+| dashboard | `deploy/grafana/dashboards/oneloaf-overview.json`: panels *AI cost (24 h)* and *Assistant tokens and requests*, with latency and error panels per service |
+| alert | `deploy/prometheus/alerts.yml`: `AiDailyCostHigh` when the cost of 24 hours exceeds 0.50 USD; `ServiceDown`, `HighErrorRate`, `HighLatency` cover the service itself |
+| logs | structured JSON to Loki (`deploy/loki/loki.yml`), searchable by `CorrelationId`, which every error response also carries |
+
+### Usage and budget
+
+The same token counts feed the limits, kept in Redis: per baker per day and for the whole service per month.
+
+```http
+GET /api/v1/usage/me
+```
+
+```json
+{ "day": "2026-12-03", "requests": 17, "requestLimit": 50, "tokens": 29912, "tokenLimit": 200000, "costUsd": 0.007057 }
+```
+
+(After the 17 recorded dialogs.) The chat shows the first two figures under the message field.
+
+## Tests
+
+| Suite | What it proves | Run |
+|---|---|---|
+| `tests/OneLoaf.Assistant.UnitTests` (12 tests) | the tool loop with a scripted model: recipe found, batch proposed, pending action returned; an invented number gets one correction and is then redacted; refusal, round limit and unknown tool; confirm saves through the Core API, decline and an expired proposal fail; a proposed recipe marks new ingredients and is saved only on confirm; the number verifier; daily limit and monthly budget; tool input validation and error mapping; tool times shown in the baker's zone | `dotnet test tests/OneLoaf.Assistant.UnitTests` |
+| `tests/OneLoaf.IntegrationTests/Assistant` (3 tests) | the real services with PostgreSQL, Redis and RabbitMQ in containers and a scripted model: a plan made with tools and confirmed becomes a batch with source `assistant`; Claude unavailable gives `503`; another user's conversation gives `404` | `dotnet test tests/OneLoaf.IntegrationTests` |
+| contract check | the OpenAPI document of the service equals the committed one; every operation has a recorded example | same run |
+| CI | build, unit and integration tests and a coverage gate on every push (workflow `assistant`); images and dependencies are scanned by the workflow `security` | GitHub Actions |
+
+The tests use a scripted model on purpose: they are deterministic and cost nothing. The behaviour of the real model is
+shown by the recorded dialogs.
+
+## Reproduce a dialog
+
+```bash
+# sign in
+TOKEN=$(curl -s https://1loaf.duckdns.org/core/api/v1/auth/login \
+  -H 'Content-Type: application/json' -d '{"email":"<you>","password":"<password>"}' | jq -r .accessToken)
+
+# start a conversation and send a message
+CONV=$(curl -s -X POST https://1loaf.duckdns.org/assistant/api/v1/conversations \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}' | jq -r .id)
+curl -s -X POST https://1loaf.duckdns.org/assistant/api/v1/conversations/$CONV/messages \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"content":"How much does one loaf of Country sourdough cost?"}' | jq '{text: .message.content, toolCalls, usage}'
+
+# see the tool calls with their inputs and outputs
+curl -s "https://1loaf.duckdns.org/assistant/api/v1/conversations/$CONV/messages?includeTools=true" \
+  -H "Authorization: Bearer $TOKEN" | jq '.[] | {role, toolName}'
+```

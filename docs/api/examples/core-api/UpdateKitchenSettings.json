@@ -27,7 +27,7 @@
       "laborRatePerHour": 12.00,
       "currency": "EUR",
       "timeZone": "Europe/Vilnius",
-      "updatedAt": "2026-11-24T23:58:03.048943+00:00"
+      "updatedAt": "2026-12-03T21:42:24.010416+00:00"
     }
   },
   {
@@ -58,8 +58,8 @@
           "'Time Zone' must be an IANA time zone, for example Europe/Vilnius."
         ]
       },
-      "traceId": "00-1b83ae72708c7309c2fd2eaa4634dcd5-671e9f797283d3da-02",
-      "correlationId": "4846a7bb945c47fe9543afab5d8df833"
+      "traceId": "00-46a1213bc4b43f8642002d21671f2b95-4f68bd262dd11f44-02",
+      "correlationId": "8161bdf0c83e47dab1c5bf0ec7697a7b"
     }
   }
 ]
