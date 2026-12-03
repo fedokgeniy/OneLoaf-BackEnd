@@ -7,12 +7,12 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "day": "2026-11-24",
+      "day": "2026-12-03",
       "requests": 3,
       "requestLimit": 50,
       "tokens": 10488,
       "tokenLimit": 200000,
-      "costUsd": 0.01308
+      "costUsd": 0.001308
     }
   }
 ]

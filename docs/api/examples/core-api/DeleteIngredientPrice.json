@@ -2,14 +2,14 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/ingredients/44e5222a-743e-47d6-bcb1-b263d78ed2b3/prices/7b907278-4871-436b-bd20-3df9736a6785",
+    "path": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/prices/034f2616-e9ad-45ca-9243-d43294963492",
     "authenticated": true,
     "status": 204
   },
   {
     "case": "already deleted",
     "method": "DELETE",
-    "path": "/api/v1/ingredients/44e5222a-743e-47d6-bcb1-b263d78ed2b3/prices/7b907278-4871-436b-bd20-3df9736a6785",
+    "path": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/prices/034f2616-e9ad-45ca-9243-d43294963492",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -18,9 +18,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The price was not found.",
-      "instance": "/api/v1/ingredients/44e5222a-743e-47d6-bcb1-b263d78ed2b3/prices/7b907278-4871-436b-bd20-3df9736a6785",
-      "traceId": "00-36888afb88680c6e2ebaa4b45e810c5c-1d4ab726f902a8b9-02",
-      "correlationId": "bd0ab03256184978b27466a1888c1cbf"
+      "instance": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/prices/034f2616-e9ad-45ca-9243-d43294963492",
+      "traceId": "00-ba8b4910a44011c011b9c6f7d960208b-7b915bc4464c34f8-02",
+      "correlationId": "0c1ef969efbe45cfbbef9b7e8cb4b491"
     }
   }
 ]

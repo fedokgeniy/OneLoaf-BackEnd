@@ -2,36 +2,36 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/ingredients/44e5222a-743e-47d6-bcb1-b263d78ed2b3/prices/7b907278-4871-436b-bd20-3df9736a6785",
+    "path": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/prices/034f2616-e9ad-45ca-9243-d43294963492",
     "authenticated": true,
     "requestBody": {
       "price": 4.5,
       "perQuantity": 1000,
       "currency": "EUR",
-      "effectiveFrom": "2026-10-25"
+      "effectiveFrom": "2026-11-03"
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "7b907278-4871-436b-bd20-3df9736a6785",
+      "id": "034f2616-e9ad-45ca-9243-d43294963492",
       "price": 4.5000,
       "perQuantity": 1000.000,
       "unitPrice": 0.0045,
       "currency": "EUR",
-      "effectiveFrom": "2026-10-25",
+      "effectiveFrom": "2026-11-03",
       "changePercent": null
     }
   },
   {
     "case": "price not found",
     "method": "PUT",
-    "path": "/api/v1/ingredients/44e5222a-743e-47d6-bcb1-b263d78ed2b3/prices/00000000-0000-4000-9999-000000000000",
+    "path": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/prices/00000000-0000-4000-9999-000000000000",
     "authenticated": true,
     "requestBody": {
       "price": 4.5,
       "perQuantity": 1000,
       "currency": "EUR",
-      "effectiveFrom": "2026-10-25"
+      "effectiveFrom": "2026-11-03"
     },
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -40,9 +40,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The price was not found.",
-      "instance": "/api/v1/ingredients/44e5222a-743e-47d6-bcb1-b263d78ed2b3/prices/00000000-0000-4000-9999-000000000000",
-      "traceId": "00-391c230498dceb8594406957940aba78-a0c42baeb587e033-02",
-      "correlationId": "b84a3c57f84240c28ec277409a72d087"
+      "instance": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/prices/00000000-0000-4000-9999-000000000000",
+      "traceId": "00-b2f814edf3c828befeaf7b5c2de8fe28-72533eef4901c794-02",
+      "correlationId": "28d4f7763f294d99b2dd84375040c37b"
     }
   }
 ]

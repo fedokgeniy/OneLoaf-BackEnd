@@ -24,6 +24,8 @@ GitHub Container Registry, Anthropic Claude API.
 - [API documentation](docs/api/README.md) - getting started, integration tutorial, reference of all endpoints with
   examples, authentication, errors, architecture and cross-service contracts
 - [Database documentation](docs/db/README.md) - schema, migrations, tests, how to change the schema
+- [AI assistant](docs/assistant/README.md) - what it does, architecture and the choice of the model, prompts, recorded
+  dialogs, limitations, user guide, and the table of criteria with where each is implemented and how to check it
 - [Frontend documentation](docs/frontend/README.md) - architecture, routes and stories, API client, design system,
   decisions, testing
 

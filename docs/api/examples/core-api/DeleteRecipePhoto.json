@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/recipes/e6e62d43-bafb-462e-8b2d-88853bb427c2/photo",
+    "path": "/api/v1/recipes/30057adb-cf90-4519-a50b-83a9591d4f72/photo",
     "authenticated": true,
     "status": 204
   }

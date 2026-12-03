@@ -39,6 +39,9 @@ public static class ToolNames
     /// <summary>Price history of an ingredient.</summary>
     public const string GetIngredientPrices = "get_ingredient_prices";
 
+    /// <summary>Find ingredients by name.</summary>
+    public const string FindIngredients = "find_ingredients";
+
     /// <summary>Missing data warnings.</summary>
     public const string GetMissingData = "get_missing_data";
 }

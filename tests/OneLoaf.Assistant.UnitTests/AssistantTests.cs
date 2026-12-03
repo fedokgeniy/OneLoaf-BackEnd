@@ -44,6 +44,25 @@ public sealed class AssistantTests
     }
 
     [Fact]
+    public void ToolTimes_ToLocal_ShowsTimestampsInTheBakersZoneAndLeavesDates()
+    {
+        var vilnius = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius");
+
+        var local = ToolTimes.ToLocal("""{"plannedStartAt":"2026-12-04T06:00:00+00:00","readyTo":"2026-12-04T13:40:00Z","priceDate":"2026-12-03"}""", vilnius);
+
+        Assert.Equal("""{"plannedStartAt":"2026-12-04T08:00:00+02:00","readyTo":"2026-12-04T15:40:00+02:00","priceDate":"2026-12-03"}""", local);
+
+        // A plan carried as a JSON string inside the result has escaped quotes.
+        Assert.Equal("""{"plan":"{\"start\":\"2026-12-04T08:00:00+02:00\"}"}""",
+            ToolTimes.ToLocal("""{"plan":"{\"start\":\"2026-12-04T06:00:00+00:00\"}"}""", vilnius));
+
+        // A plan the tool serialized again, exactly as propose_batch does it.
+        using var plan = System.Text.Json.JsonDocument.Parse("""{"plannedStartAt":"2026-12-04T06:00:00+00:00"}""");
+        var serialized = System.Text.Json.JsonSerializer.Serialize(new { actionId = 1, plan = plan.RootElement });
+        Assert.Equal("""{"actionId":1,"plan":{"plannedStartAt":"2026-12-04T08:00:00+02:00"}}""", ToolTimes.ToLocal(serialized, vilnius));
+    }
+
+    [Fact]
     public void Verifier_RoundsAndCommaDecimals()
     {
         var result = NumberProvenanceVerifier.Verify("Rounded 1,8 and 2 steps.", ["""{"amount":1.8004}"""], [], TimeZoneInfo.Utc);
@@ -66,8 +85,8 @@ public sealed class AssistantTests
         var budget = await Assert.ThrowsAsync<TooManyRequestsException>(() => guard.EnsureAllowedAsync(Ct));
         Assert.Equal(UsageGuard.BudgetMessage, budget.Message);
 
-        Assert.Equal(0.0016m, guard.Cost(1000, 100, 1000));
-        await guard.RecordAsync(1000, 100, 0.0016m, Ct);
+        Assert.Equal(0.00016m, guard.Cost(1000, 100, 1000));
+        await guard.RecordAsync(1000, 100, 0.00016m, Ct);
         Assert.Equal(1100, _usage.AddedTokens);
         Assert.Equal(_options.DailyTokenLimit, (await guard.GetTodayAsync(Ct)).TokenLimit);
     }
@@ -83,11 +102,12 @@ public sealed class AssistantTests
         var claude = new ScriptedClaude(
             ToolUse(ToolNames.FindRecipes, new { query = "white" }),
             ToolUse(ToolNames.ProposeBatch, new { plannedStartAt = "2026-11-21T12:00:00+00:00", items = new[] { new { recipeId = RecipeId, loaves = 3 } } }),
-            Text("Plan: 3 loaves, cost 11.22. Please confirm."));
+            Text("I am an AI. Plan: 3 loaves, cost 11.22. Please confirm."));
 
         var reply = await Chat(claude).SendAsync(conversation.Id, new SendMessageRequest("3 white loaves tomorrow at 12"), Ct);
 
-        Assert.Equal("Plan: 3 loaves, cost 11.22. Please confirm.", reply.Message.Content);
+        // The model said itself that it is an AI, so the notice is not added a second time.
+        Assert.Equal("I am an AI. Plan: 3 loaves, cost 11.22. Please confirm.", reply.Message.Content);
         Assert.NotNull(reply.PendingAction);
         Assert.Equal([ToolNames.FindRecipes, ToolNames.ProposeBatch], reply.ToolCalls.Select(t => t.Name));
         Assert.Null(reply.Disclaimer);
@@ -106,7 +126,8 @@ public sealed class AssistantTests
 
         var reply = await Chat(claude).SendAsync(conversation.Id, new SendMessageRequest("How much flour?"), Ct);
 
-        Assert.Equal("Still [?] g.", reply.Message.Content);
+        // The first answer of a conversation also says that an AI is answering.
+        Assert.Equal($"{Prompts.AiNotice} Still [?] g.", reply.Message.Content);
         Assert.Equal(["450"], reply.UnverifiedNumbers);
         Assert.Equal(Prompts.AdviceDisclaimer, reply.Disclaimer);
         Assert.Equal(2, claude.Requests.Count);
@@ -123,7 +144,7 @@ public sealed class AssistantTests
         var limited = await Chat(new ScriptedClaude(ToolUse("no_such_tool", new { }), ToolUse(ToolNames.GetMissingData, new { })))
             .SendAsync(conversation.Id, new SendMessageRequest("y"), Ct);
 
-        Assert.Equal(Prompts.RefusalAnswer, refusal.Message.Content);
+        Assert.Equal($"{Prompts.AiNotice} {Prompts.RefusalAnswer}", refusal.Message.Content);
         Assert.Equal(Prompts.RoundLimitAnswer, limited.Message.Content);
         Assert.False(limited.ToolCalls[0].Succeeded);
     }

@@ -11,6 +11,12 @@ public static class Prompts
     /// <summary>System prompt of the bake analysis.</summary>
     public static string Analysis { get; } = Read("Prompts.analysis.md");
 
+    /// <summary>
+    /// Said at the start of a conversation when the model did not say it itself: the baker must know that the answers
+    /// come from an AI.
+    /// </summary>
+    public const string AiNotice = "I am the OneLoaf AI assistant.";
+
     /// <summary>Disclaimer for general advice (no tool was used).</summary>
     public const string AdviceDisclaimer =
         "General information, not based on your data. No guarantee of food safety or allergen content.";

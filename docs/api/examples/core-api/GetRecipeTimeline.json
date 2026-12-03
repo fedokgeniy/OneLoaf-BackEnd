@@ -2,72 +2,72 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipes/e6e62d43-bafb-462e-8b2d-88853bb427c2/timeline?start=2026-11-26T08%3A00%3A00%2B02%3A00",
+    "path": "/api/v1/recipes/30057adb-cf90-4519-a50b-83a9591d4f72/timeline?start=2026-12-05T08%3A00%3A00%2B02%3A00",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "recipeId": "e6e62d43-bafb-462e-8b2d-88853bb427c2",
-      "start": "2026-11-26T08:00:00+02:00",
+      "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
+      "start": "2026-12-05T08:00:00+02:00",
       "stages": [
         {
-          "lineId": "dfee39eb-4044-4e7e-95d2-cc86f461f3c9",
+          "lineId": "eef378b0-cac8-4119-aa47-2677881b5e11",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "minMinutes": 15,
           "maxMinutes": 20,
-          "plannedStartAt": "2026-11-26T08:00:00+02:00",
-          "plannedEndMinAt": "2026-11-26T08:15:00+02:00",
-          "plannedEndMaxAt": "2026-11-26T08:20:00+02:00"
+          "plannedStartAt": "2026-12-05T08:00:00+02:00",
+          "plannedEndMinAt": "2026-12-05T08:15:00+02:00",
+          "plannedEndMaxAt": "2026-12-05T08:20:00+02:00"
         },
         {
-          "lineId": "88c96b52-2ca9-4f17-8d02-1b28964dcda3",
+          "lineId": "1239ea29-b462-49fc-8aa7-dda7f7f3de0f",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "minMinutes": 240,
           "maxMinutes": 300,
-          "plannedStartAt": "2026-11-26T08:15:00+02:00",
-          "plannedEndMinAt": "2026-11-26T12:15:00+02:00",
-          "plannedEndMaxAt": "2026-11-26T13:20:00+02:00"
+          "plannedStartAt": "2026-12-05T08:15:00+02:00",
+          "plannedEndMinAt": "2026-12-05T12:15:00+02:00",
+          "plannedEndMaxAt": "2026-12-05T13:20:00+02:00"
         },
         {
-          "lineId": "a7cec245-384c-4000-a4a1-f7ef660c867f",
+          "lineId": "6df19545-b1ed-4a4a-b486-12623a8abd0f",
           "sortOrder": 3,
           "name": "Shape",
           "stageTypeCode": "shape",
           "minMinutes": 10,
           "maxMinutes": 15,
-          "plannedStartAt": "2026-11-26T12:15:00+02:00",
-          "plannedEndMinAt": "2026-11-26T12:25:00+02:00",
-          "plannedEndMaxAt": "2026-11-26T13:35:00+02:00"
+          "plannedStartAt": "2026-12-05T12:15:00+02:00",
+          "plannedEndMinAt": "2026-12-05T12:25:00+02:00",
+          "plannedEndMaxAt": "2026-12-05T13:35:00+02:00"
         },
         {
-          "lineId": "62d3796f-711e-4e09-8701-6d72961943ea",
+          "lineId": "088ab85b-512f-442a-859b-00b61b359352",
           "sortOrder": 4,
           "name": "Cold proof",
           "stageTypeCode": "proof",
           "minMinutes": 600,
           "maxMinutes": 720,
-          "plannedStartAt": "2026-11-26T12:25:00+02:00",
-          "plannedEndMinAt": "2026-11-26T22:25:00+02:00",
-          "plannedEndMaxAt": "2026-11-27T01:35:00+02:00"
+          "plannedStartAt": "2026-12-05T12:25:00+02:00",
+          "plannedEndMinAt": "2026-12-05T22:25:00+02:00",
+          "plannedEndMaxAt": "2026-12-06T01:35:00+02:00"
         },
         {
-          "lineId": "3ad9786d-b45a-4f44-87ca-b0724101cd08",
+          "lineId": "bb53fc9a-e759-488a-b813-fc61cecc02ef",
           "sortOrder": 5,
           "name": "Bake",
           "stageTypeCode": "bake",
           "minMinutes": 40,
           "maxMinutes": 45,
-          "plannedStartAt": "2026-11-26T22:25:00+02:00",
-          "plannedEndMinAt": "2026-11-26T23:05:00+02:00",
-          "plannedEndMaxAt": "2026-11-27T02:20:00+02:00"
+          "plannedStartAt": "2026-12-05T22:25:00+02:00",
+          "plannedEndMinAt": "2026-12-05T23:05:00+02:00",
+          "plannedEndMaxAt": "2026-12-06T02:20:00+02:00"
         }
       ],
-      "readyFrom": "2026-11-26T23:05:00+02:00",
-      "readyTo": "2026-11-27T02:20:00+02:00"
+      "readyFrom": "2026-12-05T23:05:00+02:00",
+      "readyTo": "2026-12-06T02:20:00+02:00"
     }
   }
 ]

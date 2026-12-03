@@ -1,7 +1,9 @@
 # AI Assistant
 
 The assistant is a chat with Anthropic Claude (model from configuration, default `claude-haiku-5-5`) that answers
-baking questions with the baker's own data and can prepare batches.
+baking questions with the baker's own data and can prepare batches. The description for readers who are not
+integrating with the API (purpose, prompts, recorded dialogs, limitations, user guide) is in
+[docs/assistant](../../assistant/README.md).
 
 ## Conversation flow (UC-01)
 
@@ -39,7 +41,8 @@ At most 6 tool rounds per message. The tools are read-only except `propose_batch
 |---|---|
 | `find_recipes`, `get_recipe` | recipe list / effective recipe |
 | `calculate_cost`, `calculate_timeline`, `calculate_start_window`, `calculate_production_figures` | calculator endpoints |
-| `list_starters`, `get_ingredient_prices`, `get_missing_data` | starters, price history, warnings |
+| `find_ingredients`, `get_ingredient_prices` | ingredients by name with price and stock, price history |
+| `list_starters`, `get_missing_data` | starters, warnings |
 | `preview_batch_plan`, `propose_batch` | batch preview (+ pending action) |
 | `propose_recipe` | ingredient list, to mark the ingredients the baker does not have yet (+ pending action) |
 | `get_bake_analysis_data` | bake record and stage log |
@@ -49,7 +52,9 @@ At most 6 tool rounds per message. The tools are read-only except `propose_batch
 Every number in the final answer must appear in a tool result of the same turn (or in the user's message). If the model
 writes a number that no tool produced, the assistant asks it once to correct the answer; if it still does, the number
 is removed and listed in `unverifiedNumbers` (normally empty). General advice that is not based on the baker's data
-comes with a `disclaimer`. The first answer of a conversation says that it is an AI.
+comes with a `disclaimer`. The first answer of a conversation says that it is an AI: when the model does not write it,
+the service puts "I am the OneLoaf AI assistant." before the answer. Times in tool results are shown to the model in
+the baker's time zone, so answers carry local clock times.
 
 ## Pending actions
 
