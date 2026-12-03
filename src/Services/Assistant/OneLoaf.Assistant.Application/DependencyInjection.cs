@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<IAssistantTool, ProposeBatchTool>();
         services.AddScoped<IAssistantTool, ProposeRecipeTool>();
         services.AddScoped<IAssistantTool, GetBakeAnalysisDataTool>();
+        services.AddScoped<IAssistantTool, FindIngredientsTool>();
         services.AddScoped<IAssistantTool, GetIngredientPricesTool>();
         services.AddScoped<IAssistantTool, GetMissingDataTool>();
         services.AddValidatorsFromAssemblyContaining<SendMessageRequestValidator>(ServiceLifetime.Singleton);

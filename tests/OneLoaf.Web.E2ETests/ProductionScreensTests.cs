@@ -56,7 +56,11 @@ public sealed class ProductionScreensTests(WebAppFixture app) : IClassFixture<We
         await Shot(page, "batch", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "batch");
 
-        await page.GotoAsync("/batches?week=2026-W48");
+        // The week of the recorded batch, so the test does not depend on when the examples were recorded.
+        var plannedStart = DateTimeOffset.Parse((string)batch["plannedStartAt"]!, System.Globalization.CultureInfo.InvariantCulture);
+        var week = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"{System.Globalization.ISOWeek.GetYear(plannedStart.UtcDateTime)}-W{System.Globalization.ISOWeek.GetWeekOfYear(plannedStart.UtcDateTime):00}");
+        await page.GotoAsync($"/batches?week={week}");
         await Assertions.Expect(page.Locator(".calendar__batch").First).ToBeVisibleAsync();
         await Shot(page, "calendar", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "calendar");

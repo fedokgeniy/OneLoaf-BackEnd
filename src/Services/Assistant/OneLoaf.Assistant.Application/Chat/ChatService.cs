@@ -82,11 +82,13 @@ public sealed partial class ChatService(
             .Append(ClaudeMessage.Text(ClaudeRole.User, content))
             .ToList();
 
-        var turn = new Turn(new ToolContext(currentUser.Id, id));
-        var claudeRequest = new ClaudeRequest(Prompts.System, Prompts.Context(timeProvider.GetUtcNow(), zone), tools.Definitions, messages);
+        var turn = new Turn(new ToolContext(currentUser.Id, id)) { TimeZone = zone };
+        var context = Prompts.Context(timeProvider.GetUtcNow(), zone);
+        var claudeRequest = new ClaudeRequest(Prompts.System, context, tools.Definitions, messages);
         var answer = await RunLoopAsync(claudeRequest, turn, cancellationToken);
 
-        var userTexts = history.Where(m => m.Role == ChatRole.User).Select(m => m.Content).Append(content).ToList();
+        // Numbers the model was given: the baker's messages and the context (today's date, the time, the UTC offset).
+        var userTexts = history.Where(m => m.Role == ChatRole.User).Select(m => m.Content).Append(content).Append(context).ToList();
         var check = NumberProvenanceVerifier.Verify(answer, turn.ToolOutputs, userTexts, zone);
         if (!check.IsValid)
         {
@@ -100,6 +102,12 @@ public sealed partial class ChatService(
                 LogUnverified(logger, id, check.Unverified.Count);
                 answer = NumberProvenanceVerifier.Redact(answer, check.Unverified);
             }
+        }
+
+        // The first answer of a conversation says that an AI is answering, whether or not the model remembered to.
+        if (!history.Any(m => m.Role == ChatRole.Assistant) && !AiMentionRegex().IsMatch(answer))
+        {
+            answer = $"{Prompts.AiNotice} {answer}";
         }
 
         var cost = usageGuard.Cost(turn.InputTokens, turn.OutputTokens, turn.CacheReadTokens);
@@ -178,7 +186,8 @@ public sealed partial class ChatService(
             {
                 var result = await tools.ExecuteAsync(use.Name, use.Input, turn.Context, cancellationToken);
                 turn.Record(use.Name, result);
-                results.Add(new ClaudeToolResultBlock(use.Id, result.Content, result.IsError));
+                results.Add(new ClaudeToolResultBlock(use.Id,
+                    turn.TimeZone is { } zone ? ToolTimes.ToLocal(result.Content, zone) : result.Content, result.IsError));
                 await conversations.AddMessageAsync(turn.Context.ConversationId, new NewMessage(ChatRole.Tool,
                     result.IsError ? "error" : "ok", use.Name,
                     JsonSerializer.Serialize(new { input = use.Input, output = Parse(result.Content) })), cancellationToken);
@@ -240,6 +249,10 @@ public sealed partial class ChatService(
         return action;
     }
 
+    /// <summary>The answer already says that an AI is speaking (English or Russian).</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bAI\b|\bИИ\b|искусственн", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex AiMentionRegex();
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Conversation {ConversationId}: {ToolCalls} tool calls, {InputTokens} in / {OutputTokens} out")]
     private static partial void LogTurn(ILogger logger, Guid conversationId, int toolCalls, int inputTokens, int outputTokens);
 
@@ -254,6 +267,9 @@ public sealed partial class ChatService(
 internal sealed class Turn(ToolContext context)
 {
     public ToolContext Context { get; } = context;
+
+    /// <summary>The baker's time zone: tool results are shown to the model in it.</summary>
+    public TimeZoneInfo? TimeZone { get; init; }
 
     public int InputTokens { get; private set; }
 

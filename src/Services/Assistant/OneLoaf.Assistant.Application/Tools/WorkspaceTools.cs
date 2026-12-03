@@ -19,6 +19,25 @@ public sealed class ListStartersTool(ICoreApiClient coreApi) : CoreApiTool(coreA
     }
 }
 
+/// <summary><c>find_ingredients</c>.</summary>
+public sealed class FindIngredientsTool(ICoreApiClient coreApi) : CoreApiTool(coreApi)
+{
+    private const int MaxResults = 10;
+
+    /// <inheritdoc />
+    public override ClaudeToolDefinition Definition { get; } = new(ToolNames.FindIngredients,
+        "Finds the baker's ingredients by words of the name: id, unit, today's price and the stock. Use it to resolve an ingredient name to its id.",
+        Schema(new { query = new { type = "string", description = "Words of the ingredient name." } }));
+
+    /// <inheritdoc />
+    protected override string? BuildPath(JsonElement input, out string? problem)
+    {
+        problem = null;
+        var path = $"{CoreApiRoutes.Ingredients}?pageSize={MaxResults}";
+        return GetString(input, "query") is { Length: > 0 } search ? $"{path}&search={Query(search)}" : path;
+    }
+}
+
 /// <summary><c>get_ingredient_prices</c>.</summary>
 public sealed class GetIngredientPricesTool(ICoreApiClient coreApi) : CoreApiTool(coreApi)
 {

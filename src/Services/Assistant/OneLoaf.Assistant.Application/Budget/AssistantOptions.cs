@@ -7,15 +7,15 @@ public sealed class PricingOptions
 {
     /// <summary>Input tokens.</summary>
     [Range(0, 1000)]
-    public decimal InputPerMTok { get; set; } = 1.00m;
+    public decimal InputPerMTok { get; set; } = 0.10m;
 
     /// <summary>Output tokens.</summary>
     [Range(0, 1000)]
-    public decimal OutputPerMTok { get; set; } = 5.00m;
+    public decimal OutputPerMTok { get; set; } = 0.50m;
 
     /// <summary>Input tokens read from the cache.</summary>
     [Range(0, 1000)]
-    public decimal CacheReadPerMTok { get; set; } = 0.10m;
+    public decimal CacheReadPerMTok { get; set; } = 0.01m;
 }
 
 /// <summary>Limits and loop settings of the assistant (<c>Assistant__*</c>).</summary>
