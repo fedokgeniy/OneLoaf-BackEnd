@@ -172,13 +172,21 @@ done
 ssh -i Bread.pem ubuntu@1loaf.duckdns.org 'docker ps --format "{{.Names}}\t{{.Status}}"'   # 15 containers, services healthy
 ```
 
-The managed storage: register in the application, add a photo to an ingredient, then
+The managed storage: register in the application, add a photo to an ingredient, then list the bucket with the
+credentials of the account owner (the role of the instance may read, write and delete objects but not list them), or
+open *S3 → oneloaf-photos-prod → photos/* in the console:
 
 ```bash
 aws s3 ls s3://oneloaf-photos-prod/photos/ --recursive       # the uploaded file is listed
 ```
 
-Removing the photo in the application removes the object.
+Removing the photo in the application removes the object. On the server, the Core API shows which storage it uses and
+that it reaches the role:
+
+```bash
+docker exec oneloaf-core-api-1 printenv Storage__Provider                                   # s3
+docker run --rm --network oneloaf_backend amazon/aws-cli sts get-caller-identity --query Arn # …assumed-role/oneloaf-ec2/…
+```
 
 ## Moving existing photos to S3
 
@@ -186,12 +194,12 @@ When the stack ran with `Storage__Provider=local` before, copy the files once. O
 the database needs no change.
 
 ```bash
-docker run --rm --network host -v oneloaf_photos:/photos:ro amazon/aws-cli \
-  s3 sync /photos s3://oneloaf-photos-prod/photos/
+docker run --rm --network host -v oneloaf_photos:/photos:ro amazon/aws-cli --region us-east-1 \
+  s3 cp /photos s3://oneloaf-photos-prod/photos/ --recursive
 ```
 
-(`--network host` lets the container use the role of the instance.) Then set the four `Storage__` values of step 7 in
-the secret and deploy.
+The command runs on the server and uses the role of the instance. It is `cp` and not `sync` because the role may not
+list the bucket, which `sync` needs. Then set the four `Storage__` values of step 7 in the secret and deploy.
 
 ## Remove everything
 
