@@ -4,15 +4,54 @@ using OneLoaf.CoreApi.Application.History;
 
 namespace OneLoaf.CoreApi.Infrastructure.Persistence;
 
-/// <summary>Photo storage settings (<c>Storage__PhotosPath</c>).</summary>
-public sealed class PhotoStorageOptions
+/// <summary>Photo storage settings (<c>Storage__Provider</c>, <c>Storage__PhotosPath</c>, <c>Storage__S3Bucket</c>, ...).</summary>
+public sealed class PhotoStorageOptions : IValidatableObject
 {
     /// <summary>Configuration section name.</summary>
     public const string SectionName = "Storage";
 
-    /// <summary>Directory of the photo files (a Docker volume in production).</summary>
+    /// <summary>Provider value: files in a directory (a Docker volume).</summary>
+    public const string Local = "local";
+
+    /// <summary>Provider value: objects in an Amazon S3 bucket.</summary>
+    public const string S3 = "s3";
+
+    /// <summary>Where the photos live: <c>local</c> (default) or <c>s3</c>.</summary>
+    [Required]
+    public string Provider { get; set; } = Local;
+
+    /// <summary>Directory of the photo files for the local provider.</summary>
     [Required]
     public string PhotosPath { get; set; } = "/data/photos";
+
+    /// <summary>Bucket for the S3 provider.</summary>
+    public string? S3Bucket { get; set; }
+
+    /// <summary>Region of the bucket, for example <c>us-east-1</c>; empty takes it from the environment of the service.</summary>
+    public string? S3Region { get; set; }
+
+    /// <summary>Optional key prefix inside the bucket, for example <c>photos/</c>.</summary>
+    public string? S3Prefix { get; set; }
+
+    /// <summary>
+    /// Endpoint of an S3-compatible store (MinIO in development); empty for Amazon S3. No credentials are configured
+    /// here: the SDK takes them from its default chain, in production the IAM role of the instance.
+    /// </summary>
+    public string? S3ServiceUrl { get; set; }
+
+    /// <inheritdoc />
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (!string.Equals(Provider, Local, StringComparison.OrdinalIgnoreCase) && !string.Equals(Provider, S3, StringComparison.OrdinalIgnoreCase))
+        {
+            yield return new ValidationResult($"Storage provider must be '{Local}' or '{S3}'.", [nameof(Provider)]);
+        }
+
+        if (string.Equals(Provider, S3, StringComparison.OrdinalIgnoreCase) && string.IsNullOrWhiteSpace(S3Bucket))
+        {
+            yield return new ValidationResult("Storage__S3Bucket is required for the s3 provider.", [nameof(S3Bucket)]);
+        }
+    }
 }
 
 /// <summary>Photo files on the local file system (mounted volume). Keys are relative paths built by the service.</summary>
