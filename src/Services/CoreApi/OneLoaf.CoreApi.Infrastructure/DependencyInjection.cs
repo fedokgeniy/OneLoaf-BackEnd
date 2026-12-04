@@ -62,7 +62,7 @@ public static class DependencyInjection
         services.AddScoped<IBakeRecordPhotoRepository, BakeRecordPhotoRepository>();
         services.AddScoped<IPhotoSlotRepository, PhotoSlotRepository>();
         services.AddValidatedOptions<PhotoStorageOptions>(PhotoStorageOptions.SectionName);
-        services.AddSingleton<IPhotoStorage, LocalPhotoStorage>();
+        AddPhotoStorage(services, configuration);
         services.AddScoped<Application.Export.IExportReader, ExportReader>();
         services.AddRabbitMqPublisher();
         services.AddSingleton<IPasswordHasher, PasswordHasherAdapter>();
@@ -75,5 +75,39 @@ public static class DependencyInjection
         });
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         return services;
+    }
+
+    /// <summary>
+    /// Photos on a mounted volume (default) or in an Amazon S3 bucket (<c>Storage__Provider=s3</c>). The S3 client takes
+    /// its credentials from the default chain of the SDK: on the server the IAM role of the instance, so no key is stored.
+    /// </summary>
+    private static void AddPhotoStorage(IServiceCollection services, IConfiguration configuration)
+    {
+        var section = configuration.GetSection(PhotoStorageOptions.SectionName);
+        if (!string.Equals(section[nameof(PhotoStorageOptions.Provider)], PhotoStorageOptions.S3, StringComparison.OrdinalIgnoreCase))
+        {
+            services.AddSingleton<IPhotoStorage, LocalPhotoStorage>();
+            return;
+        }
+
+        services.AddSingleton<Amazon.S3.IAmazonS3>(provider =>
+        {
+            var options = provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<PhotoStorageOptions>>().Value;
+            var config = new Amazon.S3.AmazonS3Config();
+            if (!string.IsNullOrWhiteSpace(options.S3ServiceUrl))
+            {
+                // An S3-compatible store addresses buckets by path, not by host name.
+                config.ServiceURL = options.S3ServiceUrl;
+                config.ForcePathStyle = true;
+                config.AuthenticationRegion = options.S3Region;
+            }
+            else if (!string.IsNullOrWhiteSpace(options.S3Region))
+            {
+                config.RegionEndpoint = Amazon.RegionEndpoint.GetBySystemName(options.S3Region);
+            }
+
+            return new Amazon.S3.AmazonS3Client(config);
+        });
+        services.AddSingleton<IPhotoStorage, S3PhotoStorage>();
     }
 }

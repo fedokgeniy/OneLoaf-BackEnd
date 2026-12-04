@@ -94,6 +94,15 @@ services:
       RabbitMq__UserName: ${RABBITMQ_DEFAULT_USER:-oneloaf}
       RabbitMq__Password: ${RABBITMQ_DEFAULT_PASS}
       Redis__ConnectionString: "redis:6379,password=${REDIS_PASSWORD}"
+      # "s3" with Storage__S3ServiceUrl uses an S3-compatible store (MinIO) in development; its keys come from the
+      # standard AWS variables. Production uses the IAM role of the instance instead (deploy/docker-compose.prod.yml).
+      Storage__Provider: ${Storage__Provider:-local}
+      Storage__S3Bucket: ${Storage__S3Bucket:-}
+      Storage__S3Region: ${Storage__S3Region:-}
+      Storage__S3Prefix: ${Storage__S3Prefix:-}
+      Storage__S3ServiceUrl: ${Storage__S3ServiceUrl:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       Storage__PhotosPath: /data/photos
     volumes:
       - photos:/data/photos
@@ -131,6 +140,9 @@ services:
       Assistant__DailyRequestLimit: ${Assistant__DailyRequestLimit:-50}
       Assistant__DailyTokenLimit: ${Assistant__DailyTokenLimit:-200000}
       Assistant__MonthlyBudgetUsd: ${Assistant__MonthlyBudgetUsd:-4.5}
+      Assistant__Pricing__InputPerMTok: ${Assistant__Pricing__InputPerMTok:-0.10}
+      Assistant__Pricing__OutputPerMTok: ${Assistant__Pricing__OutputPerMTok:-0.50}
+      Assistant__Pricing__CacheReadPerMTok: ${Assistant__Pricing__CacheReadPerMTok:-0.01}
     ports:
       - "${ASSISTANT_PORT:-5081}:8080"
     depends_on:

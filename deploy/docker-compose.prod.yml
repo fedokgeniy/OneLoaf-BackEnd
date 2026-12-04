@@ -117,6 +117,12 @@ services:
       Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-30}
       # The browser reaches the Core API under /core (Caddy), so the refresh cookie is limited to its auth endpoints.
       Jwt__RefreshCookiePath: /core/api/v1/auth
+      # Photos: "s3" keeps them in an Amazon S3 bucket (credentials from the IAM role of the instance, no key here);
+      # "local" keeps them on the volume below.
+      Storage__Provider: ${Storage__Provider:-local}
+      Storage__S3Bucket: ${Storage__S3Bucket:-}
+      Storage__S3Region: ${Storage__S3Region:-}
+      Storage__S3Prefix: ${Storage__S3Prefix:-}
       Storage__PhotosPath: /data/photos
     volumes:
       - photos:/data/photos
@@ -136,6 +142,9 @@ services:
       Assistant__DailyRequestLimit: ${Assistant__DailyRequestLimit:-50}
       Assistant__DailyTokenLimit: ${Assistant__DailyTokenLimit:-200000}
       Assistant__MonthlyBudgetUsd: ${Assistant__MonthlyBudgetUsd:-4.5}
+      Assistant__Pricing__InputPerMTok: ${Assistant__Pricing__InputPerMTok:-0.10}
+      Assistant__Pricing__OutputPerMTok: ${Assistant__Pricing__OutputPerMTok:-0.50}
+      Assistant__Pricing__CacheReadPerMTok: ${Assistant__Pricing__CacheReadPerMTok:-0.01}
     depends_on:
       redis: { condition: service_healthy }
       core-api: { condition: service_started }
