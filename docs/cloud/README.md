@@ -4,7 +4,6 @@ OneLoaf runs on Amazon Web Services: one virtual machine with the whole stack in
 photos, and a pipeline in GitHub Actions that builds, tests and deploys every change of `master`.
 
 - Application: <https://1loaf.duckdns.org> (public IPv4 `54.147.208.238`)
-- Repository: <https://github.com/fedokgeniy/OneLoaf-BackEnd> (public, full commit history)
 
 ## Documents
 
