@@ -150,7 +150,7 @@ public sealed partial class RecipeDetailPage
 
     private void OnStartChanged(ChangeEventArgs e)
     {
-        if (DateTime.TryParseExact(e.Value as string, "yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
+        if (BrowserInput.TryParseLocalDateTime(e.Value as string, out var local))
         {
             Dispatcher.Dispatch(new ChangeTimelineStart(new DateTimeOffset(local, TimeZoneInfo.Local.GetUtcOffset(local))));
         }

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
 
 namespace OneLoaf.Web.Features.Production.Models;
 
@@ -49,8 +50,7 @@ public sealed class BatchForm
     /// <summary>The chosen moment in the browser's time zone, or null while the fields are incomplete.</summary>
     public DateTimeOffset? Moment()
     {
-        var time = Time is { Length: > 5 } ? Time[..5] : Time;
-        if (!DateTime.TryParseExact($"{Date} {time}", "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
+        if (!BrowserInput.TryParseLocalDateTime(Date, Time, out var local))
         {
             return null;
         }

@@ -4,6 +4,7 @@ using OneLoaf.Web.Features.Production.Pages;
 using OneLoaf.Web.Features.Production.State;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
 
 namespace OneLoaf.Web.UnitTests.Production;
 
@@ -41,6 +42,10 @@ public sealed class NewBatchFormTests : BunitContext
 
         Assert.DoesNotContain(errors, e => e.MemberNames.Contains(nameof(BatchForm.Time)));
         Assert.Equal(new TimeSpan(11, 22, 0), form.Moment()!.Value.TimeOfDay);
+
+        // The combined date-and-time fields (feeding time, start of the recipe timeline) behave the same way.
+        Assert.True(BrowserInput.TryParseLocalDateTime($"2026-12-09T{time}", out var local));
+        Assert.Equal(new DateTime(2026, 12, 9, 11, 22, 0), local);
     }
 
     [Fact]

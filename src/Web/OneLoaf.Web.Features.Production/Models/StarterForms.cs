@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
 
 namespace OneLoaf.Web.Features.Production.Models;
 
@@ -116,7 +117,7 @@ public sealed class FeedingForm
     /// <summary>The request; null while the date is invalid.</summary>
     public FeedingRequest? ToRequest()
     {
-        if (!DateTime.TryParseExact(FedAt, "yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
+        if (!BrowserInput.TryParseLocalDateTime(FedAt, out var local))
         {
             return null;
         }
