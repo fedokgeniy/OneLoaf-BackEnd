@@ -139,6 +139,12 @@ internal sealed class FakeBatchRepository : IBatchRepository
 
     public Task CompleteStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken) => Record("complete");
 
+    /// <summary>What the clock tick completes.</summary>
+    public List<CompletedBatch> Due { get; } = [];
+
+    public Task<IReadOnlyList<CompletedBatch>> AdvanceAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CompletedBatch>>(Due);
+
     public Task SkipStageAsync(Guid stageId, StageActionRequest action, CancellationToken cancellationToken) => Record("skip");
 
     public Task ExtendStageAsync(Guid stageId, int minutes, CancellationToken cancellationToken) => Record($"extend:{minutes}");

@@ -914,6 +914,7 @@ Other sections: [reference values](#reference-values), [views](#views), [functio
 | Index | Columns | Unique | Condition |
 |---|---|---|---|
 | `ix_batch_stages_batch_item_id_sort_order` | `batch_item_id, sort_order` | no |  |
+| `ix_batch_stages_planned_end_max_at` | `planned_end_max_at` | no | `((status)::text = 'running'::text)` |
 | `ix_batch_stages_recipe_stage_id` | `recipe_stage_id` | no |  |
 | `ix_batch_stages_stage_type_code` | `stage_type_code` | no |  |
 
@@ -1745,6 +1746,7 @@ Trigger functions are listed above in the sections of their tables.
 
 | Name | Kind | Arguments | Result | Description |
 |---|---|---|---|---|
+| `fn_advance_batches` | function | `p_now timestamp with time zone` | `TABLE(batch_id uuid, owner_id uuid, bake_record_id uuid)` | Clock tick: ends the running stages whose latest planned end has passed, starts the following ones and completes finished batches; returns the completed batches (US-23). |
 | `fn_assert_same_owner` | function | `p_expected uuid, p_actual uuid, p_what text` | `void` | Raises 23000 if a linked row belongs to another workspace (US-03). |
 | `fn_batch_ingredient_needs` | function | `p_batch_id uuid` | `TABLE(ingredient_id uuid, quantity numeric)` | Ingredient quantities of a batch for the full recipe, summed over its items. |
 | `fn_batch_stock_check` | function | `p_batch_id uuid` | `TABLE(...)` | Needed (full and scaled) quantity and the stock at the planned start of every ingredient of a batch whose stock is kept. |
@@ -1773,6 +1775,9 @@ Trigger functions are listed above in the sections of their tables.
 | `sp_anonymize_user` | procedure | `IN p_user_id uuid` | - | Removes personal data and the workspace of a user; public contributions stay as "Anonymous baker" (GDPR). |
 | `sp_apply_batch_stock` | procedure | `IN p_batch_id uuid` | - | Replaces the stock consumption of a batch with the consumption of its current plan. |
 | `sp_build_batch_plan` | procedure | `IN p_batch_id uuid` | - | Builds the plan of a planned batch: stages, kneading cycles, starter, reminders, ready window, cost; scaled by ingredient_scale (US-16 - US-18, US-20, US-29). |
+| `sp_complete_batch_stage` | procedure | `IN p_stage_id uuid, IN p_at timestamp with time zone, IN p_notify boolean` | - | Ends a running stage, starts the next stage of the item at the same moment and completes the batch after its last stage (US-23, US-31). |
 | `sp_extend_batch_stage` | procedure | `IN p_stage_id uuid, IN p_minutes integer` | - | Extends a stage by N minutes and shifts the following stages, reminders and the ready window (US-24). |
 | `sp_publish_recipe` | procedure | `IN p_recipe_id uuid, INOUT p_published_recipe_id uuid` | - | Publishes an immutable JSON snapshot of the recipe to the shared library and returns its id (US-39). |
 | `sp_return_batch_stock` | procedure | `IN p_batch_id uuid` | - | Returns to the stock what a batch took and has not returned yet. |
+| `sp_start_batch` | procedure | `IN p_batch_id uuid, IN p_at timestamp with time zone` | - | Starts the first pending stage of every item of a batch that has no running stage (US-23). |
+| `sp_start_batch_stage` | procedure | `IN p_stage_id uuid, IN p_at timestamp with time zone, IN p_notify boolean` | - | Starts a pending stage at a moment and plans it and the following stages from that moment; the first start moves the batch there; optionally leaves a push notification (US-23). |

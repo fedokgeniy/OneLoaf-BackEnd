@@ -3,6 +3,7 @@ using OneLoaf.CoreApi.Endpoints;
 using OneLoaf.CoreApi.Infrastructure;
 using OneLoaf.CoreApi.Infrastructure.Caching;
 using OneLoaf.CoreApi.RateLimiting;
+using OneLoaf.CoreApi.Workers;
 using OneLoaf.ServiceDefaults;
 using OneLoaf.ServiceDefaults.Constants;
 using OneLoaf.ServiceDefaults.Health;
@@ -19,6 +20,7 @@ builder.AddServiceDefaults(ServiceNames.CoreApi);
 builder.Services.AddCoreApiApplication();
 builder.Services.AddCoreApiInfrastructure(builder.Configuration);
 builder.Services.AddAuthRateLimiting();
+builder.Services.AddHostedService<BatchClockWorker>();
 
 var app = builder.Build();
 

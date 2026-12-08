@@ -26,7 +26,15 @@ public static class Seed
     /// <summary>Anna's ingredient "Bread flour" (used in R1, prices changed on 1 October).</summary>
     public static readonly Guid AnnaBreadFlourIngredient = new("00000000-0000-4000-1001-000000000001");
 
-    /// <summary>Reads JSON with the API's serializer settings.</summary>
-    public static async Task<T> ReadAsync<T>(this HttpResponseMessage response) =>
-        (await response.Content.ReadFromJsonAsync<T>(CoreApiFactory.Json, TestContext.Current.CancellationToken))!;
+    /// <summary>Reads JSON with the API's serializer settings; a failed request fails the test with its problem details.</summary>
+    public static async Task<T> ReadAsync<T>(this HttpResponseMessage response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        if (!response.IsSuccessStatusCode)
+        {
+            Assert.Fail($"{(int)response.StatusCode}: {await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken)}");
+        }
+
+        return (await response.Content.ReadFromJsonAsync<T>(CoreApiFactory.Json, TestContext.Current.CancellationToken))!;
+    }
 }

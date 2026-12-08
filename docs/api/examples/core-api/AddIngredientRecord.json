@@ -2,21 +2,21 @@
   {
     "case": "two packs of 250 g",
     "method": "POST",
-    "path": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/records",
+    "path": "/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/records",
     "authenticated": true,
     "requestBody": {
       "packCount": 2,
       "packSize": 250,
       "totalCost": 3.20,
       "currency": "EUR",
-      "date": "2026-12-01",
+      "date": "2026-12-06",
       "note": "Market",
       "priceOnly": false
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "2c2e9934-94de-4bf9-bca5-f2de9927dbbc",
+      "id": "258f8dbe-9029-4b4e-b144-3d5b82979bcb",
       "name": "Sunflower seeds",
       "categoryCode": "add_in",
       "unitCode": "g",
@@ -28,10 +28,10 @@
         "perQuantity": 500.000,
         "unitPrice": 0.006400,
         "currency": "EUR",
-        "effectiveFrom": "2026-12-01"
+        "effectiveFrom": "2026-12-06"
       },
-      "createdAt": "2026-12-03T21:42:24.482439+00:00",
-      "updatedAt": "2026-12-03T21:42:24.5458+00:00",
+      "createdAt": "2026-12-08T23:10:57.883924+00:00",
+      "updatedAt": "2026-12-08T23:10:57.948704+00:00",
       "trackStock": true,
       "stock": 500.000,
       "reorderLevel": null,
@@ -43,21 +43,21 @@
   {
     "case": "price only",
     "method": "POST",
-    "path": "/api/v1/ingredients/ce6e7f35-61f2-4a66-b731-a91f1607b0f9/records",
+    "path": "/api/v1/ingredients/132dc955-3bab-4561-84b4-8615f73515ac/records",
     "authenticated": true,
     "requestBody": {
       "packCount": 1,
       "packSize": 1000,
       "totalCost": 0.85,
       "currency": "EUR",
-      "date": "2026-11-30",
+      "date": "2026-12-05",
       "note": null,
       "priceOnly": true
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "ce6e7f35-61f2-4a66-b731-a91f1607b0f9",
+      "id": "132dc955-3bab-4561-84b4-8615f73515ac",
       "name": "Sea salt",
       "categoryCode": "salt",
       "unitCode": "g",
@@ -69,10 +69,10 @@
         "perQuantity": 1000.000,
         "unitPrice": 0.000850,
         "currency": "EUR",
-        "effectiveFrom": "2026-11-30"
+        "effectiveFrom": "2026-12-05"
       },
-      "createdAt": "2026-12-03T21:42:24.339206+00:00",
-      "updatedAt": "2026-12-03T21:42:24.393615+00:00",
+      "createdAt": "2026-12-08T23:10:57.738994+00:00",
+      "updatedAt": "2026-12-08T23:10:57.79138+00:00",
       "trackStock": false,
       "stock": null,
       "reorderLevel": null,
@@ -84,14 +84,14 @@
   {
     "case": "no packs",
     "method": "POST",
-    "path": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/records",
+    "path": "/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/records",
     "authenticated": true,
     "requestBody": {
       "packCount": 0,
       "packSize": 250,
       "totalCost": 3.20,
       "currency": "EUR",
-      "date": "2026-11-03",
+      "date": "2026-11-08",
       "note": null,
       "priceOnly": false
     },
@@ -101,14 +101,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/records",
+      "instance": "/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/records",
       "errors": {
         "packCount": [
           "'Pack Count' должно быть в диапазоне от 1 до 10000. Введенное значение: 0."
         ]
       },
-      "traceId": "00-63dd8c8b6cdb01cb28bf8ea75dd3a1be-5d8be48ee2e090b6-02",
-      "correlationId": "9a106d0d056b41c59b8b64fa511231d9"
+      "traceId": "00-5e5a93a665cf3ce61dd9d3cbdea83dad-e9f6203ca48b1de3-02",
+      "correlationId": "ad092e366e5f412290d97d7f8602b9e6"
     }
   }
 ]

@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/library/134ec3b8-2a48-4bcc-9dd9-b4c926d73367/reactions/me",
+    "path": "/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/reactions/me",
     "authenticated": true,
     "requestBody": {
       "reaction": "want_to_bake"

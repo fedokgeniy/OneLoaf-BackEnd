@@ -148,11 +148,13 @@ POST /api/v1/batches/preview
 reminders (with `remindToFeedStarter`: feed the starter its time to peak before kneading, so it is ripe in time); they appear in `GET /api/v1/reminders` of the
 Notification service.
 
-While baking, drive the stages: `POST /batches/{id}/stages/{stageId}/start`, `/complete` (with the measured
-temperature and a note), `/extend` (`{ "minutes": 30 }` when the dough needs more time), `/skip` for a pending stage,
-or `PATCH` the planned durations of a pending stage. An action that does not fit the stage's state is `409`.
-Finally `POST /batches/{id}/complete` returns `{ "bakeRecordId": "…" }` — the history record with planned vs actual
-times. Rate it with `PATCH /bake-records/{id}` (`{ "rating": 4, "comment": "…" }`), attach crumb photos with
+Start the batch with `POST /batches/{id}/stages/{stageId}/start` on its first stage. From then on the stages follow the
+clock: each one ends at its `plannedEndMaxAt` and the next starts by itself, so a client only shows the time left and
+reads the batch again when a stage should have ended. Step in with `/complete` to end a running stage earlier (with the
+measured temperature and a note), `/extend` (`{ "minutes": 30 }` when the dough needs more time), `/skip` for a pending
+stage, or `PATCH` the planned durations of a pending stage. An action that does not fit the stage's state is `409`.
+When the last stage ends the batch is `done` and its `bakeRecordId` points to the history record with planned vs actual
+times; `POST /batches/{id}/complete` ends a batch early and returns the same `{ "bakeRecordId": "…" }`. Rate it with `PATCH /bake-records/{id}` (`{ "rating": 4, "comment": "…" }`), attach crumb photos with
 `POST /bake-records/{id}/photos` (multipart field `file`), and if the bake went better than the recipe, keep it:
 `POST /batches/{id}/save-as-variant` creates a variant with the durations you really used.
 

@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/flours/6dbf8f62-0483-469d-814e-9437ff458365",
+    "path": "/api/v1/flours/20b91c51-e6d1-400e-a1d5-7a7d25e086c0",
     "authenticated": true,
     "status": 204
   }

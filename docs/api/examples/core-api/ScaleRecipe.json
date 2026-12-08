@@ -2,42 +2,42 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipes/30057adb-cf90-4519-a50b-83a9591d4f72/scaled?loaves=3",
+    "path": "/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/scaled?loaves=3",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
+      "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
       "yieldLoaves": 1,
       "loaves": 3,
       "ingredients": [
         {
-          "lineId": "3159f841-32a6-4137-b8fb-65419cbd2007",
-          "ingredientId": "f60f7494-51e4-450b-a975-12e5f75be85b",
+          "lineId": "c7895ff1-28bc-44b9-945f-cddd2478d2a8",
+          "ingredientId": "95c44456-453a-4a92-9719-6e041ba69958",
           "ingredientName": "Bread flour",
           "unitCode": "g",
           "quantity": 1500.000,
           "isOptional": false
         },
         {
-          "lineId": "5fa4a4ee-aaad-47d6-a2a1-5ef9bcdaca65",
-          "ingredientId": "870162d9-fcee-4432-aa10-ec70489fe4da",
+          "lineId": "8ecdd77d-846d-489e-8549-f2d1074ef7c4",
+          "ingredientId": "0c817421-4c2a-413c-b643-c7df9b116fed",
           "ingredientName": "Water",
           "unitCode": "g",
           "quantity": 1050.000,
           "isOptional": false
         },
         {
-          "lineId": "7c75143d-c82b-4088-824c-2faf35e89c2b",
-          "ingredientId": "ce6e7f35-61f2-4a66-b731-a91f1607b0f9",
+          "lineId": "8f907855-4f5b-4db3-8bf8-39a97059e619",
+          "ingredientId": "132dc955-3bab-4561-84b4-8615f73515ac",
           "ingredientName": "Sea salt",
           "unitCode": "g",
           "quantity": 30.000,
           "isOptional": false
         },
         {
-          "lineId": "915d3160-2895-4a36-a72a-75b235484b67",
-          "ingredientId": "5cca0ba7-6875-4253-92f6-032127fc1bed",
+          "lineId": "77d397b7-86cf-40a6-93cb-54d10e8c0907",
+          "ingredientId": "c37e771d-d608-48cb-aa17-2dc69a2f07a0",
           "ingredientName": "Rye starter",
           "unitCode": "g",
           "quantity": 300.000,

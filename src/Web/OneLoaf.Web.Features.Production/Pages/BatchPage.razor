@@ -28,8 +28,9 @@
         break;
     case { Value: { } batch }:
         var stages = AllStages(batch);
-        var current = CurrentStage(stages);
         var open = batch.Status is BatchStatuses.Planned or BatchStatuses.InProgress;
+        var currentStages = open ? CurrentStages(stages) : [];
+        var current = currentStages.FirstOrDefault();
         <ShellTitle Text="@($"{batch.Name} · {DisplayFormat.Loaves(batch.Items.Sum(i => i.Loaves))}")" BackHref="batches" BackLabel="Back to the calendar">
             <Actions>
                 @* Next to the profile button, so it is in the same place at every stage of the batch. *@
@@ -60,13 +61,22 @@
 
             <div class="batch__layout">
                 <section class="batch__current" aria-labelledby="batch-current">
-                    <h2 class="h3 batch__heading" id="batch-current">@(current is null ? "Stages" : "Current stage")</h2>
+                    <h2 class="h3 batch__heading" id="batch-current">@(currentStages.Count switch { 0 => "Stages", 1 => "Current stage", _ => "Current stages" })</h2>
                     @if (current is not null)
                     {
-                        <OlStageItem Stage="current" Number="stages.IndexOf(current) + 1" Busy="State.Value.BusyStageId == current.Id" Actionable="open"
-                                     OnStart="s => Run(batch, s, StageCommandKind.Start)" OnComplete="s => Run(batch, s, StageCommandKind.Complete)"
-                                     OnSkip="s => Run(batch, s, StageCommandKind.Skip)" OnAdjust="a => Adjust(batch, a)"
-                                     OnReset="s => Run(batch, s, StageCommandKind.Reset)" />
+                        @* One stage runs per recipe of the batch; a batch that has not started shows its first stage. *@
+                        @foreach (var stage in currentStages)
+                        {
+                            <OlStageItem @key="stage.Id" Stage="stage" Number="stages.IndexOf(stage) + 1" Busy="State.Value.BusyStageId == stage.Id"
+                                         Actionable="true" Now="_now"
+                                         OnStart="s => Run(batch, s, StageCommandKind.Start)" OnComplete="s => Run(batch, s, StageCommandKind.Complete)"
+                                         OnSkip="s => Run(batch, s, StageCommandKind.Skip)" OnAdjust="a => Adjust(batch, a)"
+                                         OnReset="s => Run(batch, s, StageCommandKind.Reset)" />
+                        }
+                        @if (batch.Status == BatchStatuses.Planned)
+                        {
+                            <p class="batch__hint">Start begins the batch. After that every stage counts down and the next one starts by itself; you only step in to finish a stage early or to give it more time.</p>
+                        }
                     }
                     else if (batch.Status == BatchStatuses.Done)
                     {

@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/conversations/3611ce99-0e97-44fb-84fd-5c7ba93e66bb",
+    "path": "/api/v1/conversations/55d3000d-2f19-44df-84c6-804e24a45e37",
     "authenticated": true,
     "status": 204
   }

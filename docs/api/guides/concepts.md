@@ -66,6 +66,7 @@ All numbers come from PostgreSQL functions called by the Core API — never from
 | `fn_recipe_start_window` | `GET /recipes/{id}/start-window` |
 | `fn_dough_weight_g`, `fn_kneading_cycles`, `fn_starter_amount_g` | `GET /recipes/{id}/production-figures` |
 | `sp_build_batch_plan`, `sp_extend_batch_stage` | batch create / preview / extend |
+| `sp_start_batch_stage`, `sp_complete_batch_stage`, `fn_advance_batches` | stage start / complete and the clock that moves a started batch on |
 | `sp_publish_recipe` | `POST /recipes/{id}/publish` |
 
 A result is **incomplete** when an input is missing (a price, the oven power); the response says which instead of
@@ -86,7 +87,7 @@ cost is frozen at the price date, and **reminders** are scheduled.
 stateDiagram-v2
     [*] --> planned
     planned --> in_progress: first stage started
-    in_progress --> done: complete (creates a bake record)
+    in_progress --> done: last stage ended (creates a bake record)
     planned --> cancelled
     in_progress --> cancelled
 ```
@@ -94,9 +95,17 @@ stateDiagram-v2
 Stage states: `pending → running → done`, or `pending → skipped`. A pending stage can get new durations
 (`PATCH`) or have them reset to the recipe's; pending and running stages can be extended. Later stages move with them.
 
+**A started batch follows the clock.** The baker starts it once (`start` on its first stage); the plan is then counted
+from that moment, and the first stage of every recipe in the batch runs. A running stage ends by itself at its
+`plannedEndMaxAt` — the longest duration of the stage, which already covers everything the recipe asks for in it — and
+the next stage starts at the same moment. The Core API checks this every 20 seconds for all users, also when nobody
+has the application open, and leaves a `stage_start` reminder for every stage it started. The baker steps in only to
+end a stage before its time is over (`complete`) or to give it more time (`extend`). When the last stage ends, the
+batch becomes `done` and gets its bake record; `POST /batches/{id}/complete` remains for ending a batch early.
+
 ## History
 
-Completing a batch creates a **bake record**: loaves, cost, and the **stage log** with planned vs actual times and
+A completed batch gets a **bake record**: loaves, cost, and the **stage log** with planned vs actual times and
 deviations. The baker rates it (1–5), comments and attaches crumb photos (US-51); the assistant can analyse it (US-36).
 A batch that went differently from the recipe can be saved as a new **variant** with the real durations (US-25). Statistics aggregate ratings
 and deviations per recipe. Everything exports to CSV.

@@ -55,8 +55,8 @@ Response `401` `application/problem+json`:
   "title": "A valid bearer token is required.",
   "status": 401,
   "instance": "/api/v1/reminders",
-  "traceId": "00-8795a8ba9aeab6d2e0b9cc143603ea21-de29edfb597ef617-02",
-  "correlationId": "4d611605ad054a4eb246a72f0632b410"
+  "traceId": "00-79a18155647956f59e25075163ceabde-e61aea0fea12a099-02",
+  "correlationId": "6d103e7e316242b2b64dfad8bd985e4a"
 }
 ```
 
@@ -74,16 +74,16 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "id": "e79fbfec-35f7-4ab0-b731-f389e1baedd0",
+    "id": "893c5b70-6fad-438b-8aa5-2d76deeef0e9",
     "kind": "starter_feeding",
     "channel": "push",
     "status": "scheduled",
     "message": "Time to feed starter \"Rye mother\"",
-    "dueAt": "2026-12-04T08:42:25.636774+00:00",
+    "dueAt": "2026-12-09T10:10:59.041447+00:00",
     "sentAt": null,
     "attempts": 0,
     "batchId": null,
-    "starterId": "1d4604cc-5697-40e7-8acf-0675a8d9b8fc"
+    "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138"
   }
 ]
 ```
@@ -114,7 +114,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "publicKey": "BKRR_cPc2zpvQCLJTQ1ZSZVVarcAbVKJTwmIP1Q26nXJobLXPnYe3LQIoPDmm_iLIjMI52-5ut8KMFrpv8Vwyrc"
+  "publicKey": "BN5SntSEWI7Nc35UxmvJ1IxvbN9bcb4hJ4EFm6mDP1kZCY1gSps2CTli2Ytxh3QgKNpyTpXgjYK47eesW_p_2xo"
 }
 ```
 
@@ -144,7 +144,7 @@ Authorization: Bearer <access token>
 Content-Type: application/json
 
 {
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-cb649bbbe05b4900a8e034552e459490",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-34c3914d1735415bb1d8b937d824ef46",
   "keys": {
     "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
     "auth": "tBHItJI5svbpez7KI4CCXg"
@@ -156,9 +156,9 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "d90fe363-e0b4-4429-a460-5f0e875b8985",
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-cb649bbbe05b4900a8e034552e459490",
-  "createdAt": "2026-12-03T21:42:29.049623+00:00"
+  "id": "c2626665-8abd-452b-831f-37e10db34afb",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-34c3914d1735415bb1d8b937d824ef46",
+  "createdAt": "2026-12-08T23:11:01.923232+00:00"
 }
 ```
 
@@ -172,7 +172,7 @@ Authorization: Bearer <access token>
 Content-Type: application/json
 
 {
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-cb649bbbe05b4900a8e034552e459490",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-34c3914d1735415bb1d8b937d824ef46",
   "keys": {
     "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
     "auth": "tBHItJI5svbpez7KI4CCXg"
@@ -184,9 +184,9 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "d90fe363-e0b4-4429-a460-5f0e875b8985",
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-cb649bbbe05b4900a8e034552e459490",
-  "createdAt": "2026-12-03T21:42:29.049623+00:00"
+  "id": "c2626665-8abd-452b-831f-37e10db34afb",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-34c3914d1735415bb1d8b937d824ef46",
+  "createdAt": "2026-12-08T23:11:01.923232+00:00"
 }
 ```
 
@@ -221,8 +221,8 @@ Response `400` `application/problem+json`:
       "endpoint must be an absolute https URL."
     ]
   },
-  "traceId": "00-7851f82e4a1852d11b8994f782ee52db-04324e9ade076046-02",
-  "correlationId": "3f5198a7d5194253a1169f80cbc00b94"
+  "traceId": "00-d052aa4073447c73e2275d0bb2509ab4-bb3d9cf9bd971350-02",
+  "correlationId": "fac825b2bd144c5bb02577b58ab584bc"
 }
 ```
 
@@ -248,7 +248,7 @@ Only own devices; another user's id gives 404.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/push/subscriptions/d90fe363-e0b4-4429-a460-5f0e875b8985
+DELETE /api/v1/push/subscriptions/c2626665-8abd-452b-831f-37e10db34afb
 Authorization: Bearer <access token>
 ```
 
@@ -261,7 +261,7 @@ _(no body)_
 <details><summary>Example — not found or another user's (404)</summary>
 
 ```http
-DELETE /api/v1/push/subscriptions/d90fe363-e0b4-4429-a460-5f0e875b8985
+DELETE /api/v1/push/subscriptions/c2626665-8abd-452b-831f-37e10db34afb
 Authorization: Bearer <access token>
 ```
 
@@ -273,9 +273,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "Push subscription not found.",
-  "instance": "/api/v1/push/subscriptions/d90fe363-e0b4-4429-a460-5f0e875b8985",
-  "traceId": "00-111d6fb7dfb1e90b37d844f37ed257cb-1ca0e575725f97b5-02",
-  "correlationId": "7ac8666c373240b58860120857182e96"
+  "instance": "/api/v1/push/subscriptions/c2626665-8abd-452b-831f-37e10db34afb",
+  "traceId": "00-40c273df20a53a390d8e025bb98f17ad-3de4c18659344bb8-02",
+  "correlationId": "e085d33ddf104b9dba79437bec851728"
 }
 ```
 

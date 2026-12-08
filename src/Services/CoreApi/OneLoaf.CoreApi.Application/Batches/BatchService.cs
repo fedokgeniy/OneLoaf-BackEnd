@@ -217,14 +217,13 @@ public sealed partial class BatchService(
         }
 
         await batches.SetStatusAsync(currentUser.Id, id, BatchStatus.Done, cancellationToken);
-        var bakeRecordId = await batches.GetBakeRecordIdAsync(id, cancellationToken);
-        await batches.RefreshStatisticsAsync(cancellationToken);
-        LogCompleted(logger, id, currentUser.Id);
-        await events.PublishAsync(new BatchCompleted(id, currentUser.Id, bakeRecordId, timeProvider.GetUtcNow()), cancellationToken);
-        return new CompleteBatchResponse(bakeRecordId);
+        return new CompleteBatchResponse(await AnnounceCompletedAsync(id, cancellationToken));
     }
 
-    /// <summary>Starts a pending stage now (US-23).</summary>
+    /// <summary>
+    /// Starts a pending stage now (US-23). This is how the baker starts the batch: the first stage of every recipe
+    /// in it begins, and from here the stages follow the clock.
+    /// </summary>
     public async Task<BatchDto> StartStageAsync(Guid batchId, Guid stageId, StageActionRequest action, CancellationToken cancellationToken)
     {
         var stage = await GetActiveStageAsync(batchId, stageId, cancellationToken);
@@ -233,13 +232,22 @@ public sealed partial class BatchService(
         return await GetAsync(batchId, cancellationToken);
     }
 
-    /// <summary>Completes a running stage now (US-23).</summary>
+    /// <summary>
+    /// Ends a running stage now, before its time is over (US-23): the next stage starts at once, and the batch is
+    /// completed with its history record when that was the last stage (US-31).
+    /// </summary>
     public async Task<BatchDto> CompleteStageAsync(Guid batchId, Guid stageId, StageActionRequest action, CancellationToken cancellationToken)
     {
         var stage = await GetActiveStageAsync(batchId, stageId, cancellationToken);
         EnsureStage(stage.Status == StageStatus.Running);
         await batches.CompleteStageAsync(stageId, timeProvider.GetUtcNow(), action, cancellationToken);
-        return await GetAsync(batchId, cancellationToken);
+        var batch = await GetAsync(batchId, cancellationToken);
+        if (batch.Status == BatchStatus.Done)
+        {
+            await AnnounceCompletedAsync(batchId, cancellationToken);
+        }
+
+        return batch;
     }
 
     /// <summary>Skips a pending stage (optional stages, US-09).</summary>
@@ -362,6 +370,15 @@ public sealed partial class BatchService(
         {
             throw new ConflictException(StageStateMessage);
         }
+    }
+
+    private async Task<Guid?> AnnounceCompletedAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var bakeRecordId = await batches.GetBakeRecordIdAsync(id, cancellationToken);
+        await batches.RefreshStatisticsAsync(cancellationToken);
+        LogCompleted(logger, id, currentUser.Id);
+        await events.PublishAsync(new BatchCompleted(id, currentUser.Id, bakeRecordId, timeProvider.GetUtcNow()), cancellationToken);
+        return bakeRecordId;
     }
 
     private static DateTimeOffset? FirstStageStart(BatchDto batch) =>

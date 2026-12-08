@@ -2,14 +2,14 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/bake-records/353b54f5-bd0e-4867-9f45-cb7519470596/photos/15169ae4-5782-46d9-b68f-d01fa66d402e",
+    "path": "/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/photos/2e3ebad2-4a0b-4807-9a19-1a73b4eb4405",
     "authenticated": true,
     "status": 204
   },
   {
     "case": "not found or another user's",
     "method": "DELETE",
-    "path": "/api/v1/bake-records/353b54f5-bd0e-4867-9f45-cb7519470596/photos/15169ae4-5782-46d9-b68f-d01fa66d402e",
+    "path": "/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/photos/2e3ebad2-4a0b-4807-9a19-1a73b4eb4405",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -18,9 +18,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The photo was not found.",
-      "instance": "/api/v1/bake-records/353b54f5-bd0e-4867-9f45-cb7519470596/photos/15169ae4-5782-46d9-b68f-d01fa66d402e",
-      "traceId": "00-352612dd67b849ff8bc4e6baa79b593b-ca8c860ae9723930-02",
-      "correlationId": "8934349a7bf54baaa1f79114992e6288"
+      "instance": "/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/photos/2e3ebad2-4a0b-4807-9a19-1a73b4eb4405",
+      "traceId": "00-f791b0ba66948fb055454d8b8da96fd3-c5879e3080e94449-02",
+      "correlationId": "b081e62db4aa45e0a435950c04404668"
     }
   }
 ]

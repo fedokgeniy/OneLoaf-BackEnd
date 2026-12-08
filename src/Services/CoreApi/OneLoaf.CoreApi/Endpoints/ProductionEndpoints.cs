@@ -93,11 +93,13 @@ public static class ProductionEndpoints
                 TypedResults.Ok(await s.StartStageAsync(id, stageId, request, ct)))
             .WithValidation<StageActionRequest>()
             .WithName("StartStage").WithSummary("Start a stage now")
-            .WithDescription("US-23. Stores the actual start; the first started stage moves the batch to in_progress.");
+            .WithDescription("US-23. Starts the batch: the first stage of every recipe in it begins and the batch moves to in_progress. " +
+                "From here the stages follow the clock: a running stage ends at its plannedEndMaxAt and the next one starts by itself.");
         stages.MapPost("/complete", async (Guid id, Guid stageId, StageActionRequest request, BatchService s, CancellationToken ct) =>
                 TypedResults.Ok(await s.CompleteStageAsync(id, stageId, request, ct)))
             .WithValidation<StageActionRequest>()
-            .WithName("CompleteStage").WithSummary("Complete a running stage now").WithDescription("US-23.");
+            .WithName("CompleteStage").WithSummary("End a running stage before its time is over")
+            .WithDescription("US-23. The next stage starts at once; after the last stage the batch is completed and gets its history record.");
         stages.MapPost("/skip", async (Guid id, Guid stageId, StageActionRequest request, BatchService s, CancellationToken ct) =>
                 TypedResults.Ok(await s.SkipStageAsync(id, stageId, request, ct)))
             .WithValidation<StageActionRequest>()

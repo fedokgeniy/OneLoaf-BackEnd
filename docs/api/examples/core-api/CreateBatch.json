@@ -6,184 +6,13 @@
     "authenticated": true,
     "requestBody": {
       "name": "Weekend bake",
-      "plannedStartAt": "2026-12-05T08:00:00+02:00",
-      "source": "manual",
-      "items": [
-        {
-          "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
-          "loaves": 3,
-          "starterId": "1d4604cc-5697-40e7-8acf-0675a8d9b8fc",
-          "remindToFeedStarter": true
-        }
-      ]
-    },
-    "status": 201,
-    "responseContentType": "application/json",
-    "responseBody": {
-      "id": "437d84a6-3628-4bc2-8041-39ad10fbe9a5",
-      "name": "Weekend bake",
-      "status": "planned",
-      "source": "manual",
-      "plannedStartAt": "2026-12-05T06:00:00+00:00",
-      "plannedReadyFrom": "2026-12-05T21:05:00+00:00",
-      "plannedReadyTo": "2026-12-06T00:20:00+00:00",
-      "actualStartAt": null,
-      "completedAt": null,
-      "priceDate": "2026-12-03",
-      "totalCost": 8.95,
-      "currency": "EUR",
-      "notes": null,
-      "items": [
-        {
-          "id": "da105c9b-56ae-43f0-8116-5543d9a4f097",
-          "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
-          "recipeTitle": "Country sourdough",
-          "loaves": 3,
-          "starterId": "1d4604cc-5697-40e7-8acf-0675a8d9b8fc",
-          "starterAmountG": 300.0,
-          "kneadingCycles": 1,
-          "starterReminderMinutes": 480,
-          "sortOrder": 1,
-          "stages": [
-            {
-              "id": "c0fe8e24-8d67-4fb7-80c1-199e0279cb33",
-              "sortOrder": 1,
-              "name": "Mix",
-              "stageTypeCode": "mix",
-              "plannedMinMinutes": 15,
-              "plannedMaxMinutes": 20,
-              "plannedStartAt": "2026-12-05T06:00:00+00:00",
-              "plannedEndMinAt": "2026-12-05T06:15:00+00:00",
-              "plannedEndMaxAt": "2026-12-05T06:20:00+00:00",
-              "actualStartAt": null,
-              "actualEndAt": null,
-              "status": "pending",
-              "extendedMinutes": 0,
-              "isOverridden": false,
-              "actualTemperatureC": null,
-              "note": null
-            },
-            {
-              "id": "436ca27e-2c07-4fd0-882c-84154737fa46",
-              "sortOrder": 2,
-              "name": "Bulk fermentation",
-              "stageTypeCode": "bulk_fermentation",
-              "plannedMinMinutes": 240,
-              "plannedMaxMinutes": 300,
-              "plannedStartAt": "2026-12-05T06:15:00+00:00",
-              "plannedEndMinAt": "2026-12-05T10:15:00+00:00",
-              "plannedEndMaxAt": "2026-12-05T11:20:00+00:00",
-              "actualStartAt": null,
-              "actualEndAt": null,
-              "status": "pending",
-              "extendedMinutes": 0,
-              "isOverridden": false,
-              "actualTemperatureC": null,
-              "note": null
-            },
-            {
-              "id": "d955969f-4826-4c21-8ffd-7d775d0548d2",
-              "sortOrder": 3,
-              "name": "Shape",
-              "stageTypeCode": "shape",
-              "plannedMinMinutes": 10,
-              "plannedMaxMinutes": 15,
-              "plannedStartAt": "2026-12-05T10:15:00+00:00",
-              "plannedEndMinAt": "2026-12-05T10:25:00+00:00",
-              "plannedEndMaxAt": "2026-12-05T11:35:00+00:00",
-              "actualStartAt": null,
-              "actualEndAt": null,
-              "status": "pending",
-              "extendedMinutes": 0,
-              "isOverridden": false,
-              "actualTemperatureC": null,
-              "note": null
-            },
-            {
-              "id": "6af8f7bf-fe5c-4842-9ca0-ebe558df7044",
-              "sortOrder": 4,
-              "name": "Cold proof",
-              "stageTypeCode": "proof",
-              "plannedMinMinutes": 600,
-              "plannedMaxMinutes": 720,
-              "plannedStartAt": "2026-12-05T10:25:00+00:00",
-              "plannedEndMinAt": "2026-12-05T20:25:00+00:00",
-              "plannedEndMaxAt": "2026-12-05T23:35:00+00:00",
-              "actualStartAt": null,
-              "actualEndAt": null,
-              "status": "pending",
-              "extendedMinutes": 0,
-              "isOverridden": false,
-              "actualTemperatureC": null,
-              "note": null
-            },
-            {
-              "id": "15495e28-273b-4ad9-815f-1e8d78ca830e",
-              "sortOrder": 5,
-              "name": "Bake",
-              "stageTypeCode": "bake",
-              "plannedMinMinutes": 40,
-              "plannedMaxMinutes": 45,
-              "plannedStartAt": "2026-12-05T20:25:00+00:00",
-              "plannedEndMinAt": "2026-12-05T21:05:00+00:00",
-              "plannedEndMaxAt": "2026-12-06T00:20:00+00:00",
-              "actualStartAt": null,
-              "actualEndAt": null,
-              "status": "pending",
-              "extendedMinutes": 0,
-              "isOverridden": false,
-              "actualTemperatureC": null,
-              "note": null
-            }
-          ]
-        }
-      ],
-      "bakeRecordId": null,
-      "ingredientScale": 1.0000,
-      "stock": null
-    }
-  },
-  {
-    "case": "no items",
-    "method": "POST",
-    "path": "/api/v1/batches",
-    "authenticated": true,
-    "requestBody": {
-      "name": "Weekend bake",
-      "plannedStartAt": "2026-12-05T08:00:00+02:00",
-      "source": "manual",
-      "items": []
-    },
-    "status": 400,
-    "responseContentType": "application/problem+json",
-    "responseBody": {
-      "type": "https://oneloaf.app/problems/validation",
-      "title": "One or more validation errors occurred.",
-      "status": 400,
-      "instance": "/api/v1/batches",
-      "errors": {
-        "items": [
-          "'Items' должно быть заполнено."
-        ]
-      },
-      "traceId": "00-21398da56fe29a40f163acb39ed1ddd9-ee563731a31bd9c6-02",
-      "correlationId": "8ece6d28079c414db41e5fc7e33cd985"
-    }
-  },
-  {
-    "case": "batch that follows the recipe",
-    "method": "POST",
-    "path": "/api/v1/batches",
-    "authenticated": true,
-    "requestBody": {
-      "name": "Untouched bake",
       "plannedStartAt": "2026-12-10T08:00:00+02:00",
       "source": "manual",
       "items": [
         {
-          "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
+          "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
           "loaves": 3,
-          "starterId": "1d4604cc-5697-40e7-8acf-0675a8d9b8fc",
+          "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
           "remindToFeedStarter": true
         }
       ]
@@ -191,8 +20,8 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "3130279e-8325-4303-9814-7c947a447b71",
-      "name": "Untouched bake",
+      "id": "3beaa4b2-9c18-4a75-98f0-5f275cf4b617",
+      "name": "Weekend bake",
       "status": "planned",
       "source": "manual",
       "plannedStartAt": "2026-12-10T06:00:00+00:00",
@@ -200,24 +29,24 @@
       "plannedReadyTo": "2026-12-11T00:20:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
-      "priceDate": "2026-12-03",
+      "priceDate": "2026-12-09",
       "totalCost": 8.95,
       "currency": "EUR",
       "notes": null,
       "items": [
         {
-          "id": "d49a2d51-b255-4ad9-abe5-82dae6608f1f",
-          "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
+          "id": "90063eaf-7c9f-48ed-bc5e-5e2738060b15",
+          "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "1d4604cc-5697-40e7-8acf-0675a8d9b8fc",
+          "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "9fcdb5d5-2c91-4b51-881e-188aae6a26c6",
+              "id": "50037fc6-c907-45fe-b1bf-34a8ad1b9f66",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
@@ -235,7 +64,7 @@
               "note": null
             },
             {
-              "id": "d69b34da-326e-446a-a222-c52381a36075",
+              "id": "a664235d-cbd0-4fc0-a1da-f6e53eb370f0",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
@@ -253,7 +82,7 @@
               "note": null
             },
             {
-              "id": "db343114-edf2-43c4-99c0-5938cb97de3e",
+              "id": "a49f061b-26f7-4e50-9b79-71edb1953f5a",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
@@ -271,7 +100,7 @@
               "note": null
             },
             {
-              "id": "36c7e80d-1252-4251-95d1-e8f7ea67c83c",
+              "id": "9af3b1b3-0b36-49ec-a590-b55c4a2e1720",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
@@ -289,7 +118,7 @@
               "note": null
             },
             {
-              "id": "f71d9bd4-5804-4f13-829f-4093acc1ae83",
+              "id": "bc96a159-e733-44e0-a559-8ae437cb3c47",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
@@ -315,19 +144,46 @@
     }
   },
   {
-    "case": "second batch",
+    "case": "no items",
     "method": "POST",
     "path": "/api/v1/batches",
     "authenticated": true,
     "requestBody": {
-      "name": "Weekday bake",
-      "plannedStartAt": "2026-12-08T08:00:00+02:00",
+      "name": "Weekend bake",
+      "plannedStartAt": "2026-12-10T08:00:00+02:00",
+      "source": "manual",
+      "items": []
+    },
+    "status": 400,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/validation",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "instance": "/api/v1/batches",
+      "errors": {
+        "items": [
+          "'Items' должно быть заполнено."
+        ]
+      },
+      "traceId": "00-b3b0002c3eb0c68912a34f8049ab6056-70e5b48a61853a9a-02",
+      "correlationId": "e6b9cf36c2f44e498a23e6b93fdb6699"
+    }
+  },
+  {
+    "case": "batch that follows the recipe",
+    "method": "POST",
+    "path": "/api/v1/batches",
+    "authenticated": true,
+    "requestBody": {
+      "name": "Untouched bake",
+      "plannedStartAt": "2026-12-15T08:00:00+02:00",
       "source": "manual",
       "items": [
         {
-          "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
+          "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
           "loaves": 3,
-          "starterId": "1d4604cc-5697-40e7-8acf-0675a8d9b8fc",
+          "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
           "remindToFeedStarter": true
         }
       ]
@@ -335,41 +191,41 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "b9f0db24-8a51-462a-aea9-ce34d67b2dcd",
-      "name": "Weekday bake",
+      "id": "c08a8458-420e-45f0-8969-d085ae5a5d98",
+      "name": "Untouched bake",
       "status": "planned",
       "source": "manual",
-      "plannedStartAt": "2026-12-08T06:00:00+00:00",
-      "plannedReadyFrom": "2026-12-08T21:05:00+00:00",
-      "plannedReadyTo": "2026-12-09T00:20:00+00:00",
+      "plannedStartAt": "2026-12-15T06:00:00+00:00",
+      "plannedReadyFrom": "2026-12-15T21:05:00+00:00",
+      "plannedReadyTo": "2026-12-16T00:20:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
-      "priceDate": "2026-12-03",
+      "priceDate": "2026-12-09",
       "totalCost": 8.95,
       "currency": "EUR",
       "notes": null,
       "items": [
         {
-          "id": "b562e040-bfff-4942-902f-bf992eb8a2db",
-          "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
+          "id": "0cceb612-be1c-4f0c-9326-fdc1b78b16b3",
+          "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "1d4604cc-5697-40e7-8acf-0675a8d9b8fc",
+          "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "0fb5ccdc-3764-4b78-bff0-639e0e562454",
+              "id": "02571cde-fb0b-4bd4-b983-7b2ce44d2562",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
               "plannedMinMinutes": 15,
               "plannedMaxMinutes": 20,
-              "plannedStartAt": "2026-12-08T06:00:00+00:00",
-              "plannedEndMinAt": "2026-12-08T06:15:00+00:00",
-              "plannedEndMaxAt": "2026-12-08T06:20:00+00:00",
+              "plannedStartAt": "2026-12-15T06:00:00+00:00",
+              "plannedEndMinAt": "2026-12-15T06:15:00+00:00",
+              "plannedEndMaxAt": "2026-12-15T06:20:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -379,15 +235,15 @@
               "note": null
             },
             {
-              "id": "a6093d1f-b811-4d07-88a3-46970315a7d7",
+              "id": "0f5a9f24-a958-476c-b5f9-b2d5619244c1",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
               "plannedMinMinutes": 240,
               "plannedMaxMinutes": 300,
-              "plannedStartAt": "2026-12-08T06:15:00+00:00",
-              "plannedEndMinAt": "2026-12-08T10:15:00+00:00",
-              "plannedEndMaxAt": "2026-12-08T11:20:00+00:00",
+              "plannedStartAt": "2026-12-15T06:15:00+00:00",
+              "plannedEndMinAt": "2026-12-15T10:15:00+00:00",
+              "plannedEndMaxAt": "2026-12-15T11:20:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -397,15 +253,15 @@
               "note": null
             },
             {
-              "id": "9b833994-052c-452c-81fa-6781d98488c4",
+              "id": "d220c8b5-a337-4a2c-afb1-7871e5b470a3",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
               "plannedMinMinutes": 10,
               "plannedMaxMinutes": 15,
-              "plannedStartAt": "2026-12-08T10:15:00+00:00",
-              "plannedEndMinAt": "2026-12-08T10:25:00+00:00",
-              "plannedEndMaxAt": "2026-12-08T11:35:00+00:00",
+              "plannedStartAt": "2026-12-15T10:15:00+00:00",
+              "plannedEndMinAt": "2026-12-15T10:25:00+00:00",
+              "plannedEndMaxAt": "2026-12-15T11:35:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -415,15 +271,15 @@
               "note": null
             },
             {
-              "id": "9d4f0d8a-61dd-4187-bc53-6ce97b49f482",
+              "id": "aafa2222-cf58-4283-8814-4604b6cdd682",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
               "plannedMinMinutes": 600,
               "plannedMaxMinutes": 720,
-              "plannedStartAt": "2026-12-08T10:25:00+00:00",
-              "plannedEndMinAt": "2026-12-08T20:25:00+00:00",
-              "plannedEndMaxAt": "2026-12-08T23:35:00+00:00",
+              "plannedStartAt": "2026-12-15T10:25:00+00:00",
+              "plannedEndMinAt": "2026-12-15T20:25:00+00:00",
+              "plannedEndMaxAt": "2026-12-15T23:35:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -433,15 +289,159 @@
               "note": null
             },
             {
-              "id": "19fed99a-a2dd-4d17-9c8d-2e46cc8634d4",
+              "id": "fdfcd96b-2137-44d7-bd76-85ed0e9e2af3",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
               "plannedMinMinutes": 40,
               "plannedMaxMinutes": 45,
-              "plannedStartAt": "2026-12-08T20:25:00+00:00",
-              "plannedEndMinAt": "2026-12-08T21:05:00+00:00",
-              "plannedEndMaxAt": "2026-12-09T00:20:00+00:00",
+              "plannedStartAt": "2026-12-15T20:25:00+00:00",
+              "plannedEndMinAt": "2026-12-15T21:05:00+00:00",
+              "plannedEndMaxAt": "2026-12-16T00:20:00+00:00",
+              "actualStartAt": null,
+              "actualEndAt": null,
+              "status": "pending",
+              "extendedMinutes": 0,
+              "isOverridden": false,
+              "actualTemperatureC": null,
+              "note": null
+            }
+          ]
+        }
+      ],
+      "bakeRecordId": null,
+      "ingredientScale": 1.0000,
+      "stock": null
+    }
+  },
+  {
+    "case": "second batch",
+    "method": "POST",
+    "path": "/api/v1/batches",
+    "authenticated": true,
+    "requestBody": {
+      "name": "Weekday bake",
+      "plannedStartAt": "2026-12-13T08:00:00+02:00",
+      "source": "manual",
+      "items": [
+        {
+          "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
+          "loaves": 3,
+          "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
+          "remindToFeedStarter": true
+        }
+      ]
+    },
+    "status": 201,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "id": "05404994-54b6-47ee-9640-f05c6b535124",
+      "name": "Weekday bake",
+      "status": "planned",
+      "source": "manual",
+      "plannedStartAt": "2026-12-13T06:00:00+00:00",
+      "plannedReadyFrom": "2026-12-13T21:05:00+00:00",
+      "plannedReadyTo": "2026-12-14T00:20:00+00:00",
+      "actualStartAt": null,
+      "completedAt": null,
+      "priceDate": "2026-12-09",
+      "totalCost": 8.95,
+      "currency": "EUR",
+      "notes": null,
+      "items": [
+        {
+          "id": "bced260b-14af-4b56-a66e-78c72b7294af",
+          "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
+          "recipeTitle": "Country sourdough",
+          "loaves": 3,
+          "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
+          "starterAmountG": 300.0,
+          "kneadingCycles": 1,
+          "starterReminderMinutes": 480,
+          "sortOrder": 1,
+          "stages": [
+            {
+              "id": "f21b445f-fa02-4e26-8e78-5c201533f487",
+              "sortOrder": 1,
+              "name": "Mix",
+              "stageTypeCode": "mix",
+              "plannedMinMinutes": 15,
+              "plannedMaxMinutes": 20,
+              "plannedStartAt": "2026-12-13T06:00:00+00:00",
+              "plannedEndMinAt": "2026-12-13T06:15:00+00:00",
+              "plannedEndMaxAt": "2026-12-13T06:20:00+00:00",
+              "actualStartAt": null,
+              "actualEndAt": null,
+              "status": "pending",
+              "extendedMinutes": 0,
+              "isOverridden": false,
+              "actualTemperatureC": null,
+              "note": null
+            },
+            {
+              "id": "451ddff5-2db2-4d54-911f-af450ac02d9c",
+              "sortOrder": 2,
+              "name": "Bulk fermentation",
+              "stageTypeCode": "bulk_fermentation",
+              "plannedMinMinutes": 240,
+              "plannedMaxMinutes": 300,
+              "plannedStartAt": "2026-12-13T06:15:00+00:00",
+              "plannedEndMinAt": "2026-12-13T10:15:00+00:00",
+              "plannedEndMaxAt": "2026-12-13T11:20:00+00:00",
+              "actualStartAt": null,
+              "actualEndAt": null,
+              "status": "pending",
+              "extendedMinutes": 0,
+              "isOverridden": false,
+              "actualTemperatureC": null,
+              "note": null
+            },
+            {
+              "id": "85f5c0d9-0764-4fdc-afd6-9389922a6b10",
+              "sortOrder": 3,
+              "name": "Shape",
+              "stageTypeCode": "shape",
+              "plannedMinMinutes": 10,
+              "plannedMaxMinutes": 15,
+              "plannedStartAt": "2026-12-13T10:15:00+00:00",
+              "plannedEndMinAt": "2026-12-13T10:25:00+00:00",
+              "plannedEndMaxAt": "2026-12-13T11:35:00+00:00",
+              "actualStartAt": null,
+              "actualEndAt": null,
+              "status": "pending",
+              "extendedMinutes": 0,
+              "isOverridden": false,
+              "actualTemperatureC": null,
+              "note": null
+            },
+            {
+              "id": "8012995f-2dd7-4851-bdc8-5452e6f578df",
+              "sortOrder": 4,
+              "name": "Cold proof",
+              "stageTypeCode": "proof",
+              "plannedMinMinutes": 600,
+              "plannedMaxMinutes": 720,
+              "plannedStartAt": "2026-12-13T10:25:00+00:00",
+              "plannedEndMinAt": "2026-12-13T20:25:00+00:00",
+              "plannedEndMaxAt": "2026-12-13T23:35:00+00:00",
+              "actualStartAt": null,
+              "actualEndAt": null,
+              "status": "pending",
+              "extendedMinutes": 0,
+              "isOverridden": false,
+              "actualTemperatureC": null,
+              "note": null
+            },
+            {
+              "id": "17d4a128-1759-4515-866d-a545fdefabb4",
+              "sortOrder": 5,
+              "name": "Bake",
+              "stageTypeCode": "bake",
+              "plannedMinMinutes": 40,
+              "plannedMaxMinutes": 45,
+              "plannedStartAt": "2026-12-13T20:25:00+00:00",
+              "plannedEndMinAt": "2026-12-13T21:05:00+00:00",
+              "plannedEndMaxAt": "2026-12-14T00:20:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",

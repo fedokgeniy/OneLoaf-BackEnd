@@ -145,6 +145,22 @@ public sealed class ProductionServiceTests
     }
 
     [Fact]
+    public async Task US23_ClockTick_PublishesEveryCompletedBatchAndRefreshesOnce()
+    {
+        var clock = new BatchClock(_batches, _events, new FixedTimeProvider(Now), NullLogger<BatchClock>.Instance);
+
+        Assert.Equal(0, await clock.RunOnceAsync(Ct));
+        Assert.Empty(_batches.Calls);
+
+        _batches.Due.Add(new CompletedBatch(Guid.NewGuid(), Me, Guid.NewGuid()));
+        _batches.Due.Add(new CompletedBatch(Guid.NewGuid(), Other, null));
+
+        Assert.Equal(2, await clock.RunOnceAsync(Ct));
+        Assert.Equal(["refresh"], _batches.Calls);
+        Assert.Equal([Me, Other], _events.Published.Cast<BatchCompleted>().Select(e => e.OwnerId));
+    }
+
+    [Fact]
     public async Task Complete_PlannedOrFinished_ThrowsConflictWithReason()
     {
         var planned = _batches.Add(Me, BatchStatus.Planned);

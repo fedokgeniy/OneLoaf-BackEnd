@@ -58,6 +58,16 @@ public static class DisplayFormat
         _ => Money(price) + " /" + unit,
     };
 
+    /// <summary>Time left on a countdown: "1:24:05", "24:05", "0:07"; never negative.</summary>
+    public static string Countdown(TimeSpan left)
+    {
+        var seconds = Math.Max(0L, (long)Math.Ceiling(left.TotalSeconds));
+        var (hours, minutes, rest) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
+        return hours > 0
+            ? string.Create(CultureInfo.InvariantCulture, $"{hours}:{minutes:00}:{rest:00}")
+            : string.Create(CultureInfo.InvariantCulture, $"{minutes}:{rest:00}");
+    }
+
     /// <summary>Duration in minutes: "45 min", "1 h 30 min", "4 h".</summary>
     public static string Duration(int minutes)
     {

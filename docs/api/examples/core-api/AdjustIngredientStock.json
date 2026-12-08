@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/stock-adjustments",
+    "path": "/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -11,10 +11,10 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "063b2852-9fac-4781-ad6d-35684619056c",
+      "id": "313520c1-42b4-4334-ba91-a9a816db92eb",
       "type": "adjustment",
       "quantity": -70.000,
-      "occurredOn": "2026-12-03",
+      "occurredOn": "2026-12-08",
       "batchId": null,
       "batchName": null,
       "packCount": null,
@@ -22,13 +22,13 @@
       "totalCost": null,
       "currency": null,
       "note": "Counted the shelf",
-      "createdAt": "2026-12-03T21:42:24.675393+00:00"
+      "createdAt": "2026-12-08T23:10:58.07999+00:00"
     }
   },
   {
     "case": "stock already equals the quantity",
     "method": "POST",
-    "path": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/stock-adjustments",
+    "path": "/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -40,14 +40,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/ingredients/2c2e9934-94de-4bf9-bca5-f2de9927dbbc/stock-adjustments",
+      "instance": "/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/stock-adjustments",
       "errors": {
         "actualQuantity": [
           "The stock already equals this quantity."
         ]
       },
-      "traceId": "00-d7c26ccda78355fcee7b3701ee7d5ba5-a2a94f2c926187cd-02",
-      "correlationId": "19d7948b9e7f455fbdfb232244f34c41"
+      "traceId": "00-8f831d05ff28a7d13f509ccdc7aee3f5-c53d8b139fd70968-02",
+      "correlationId": "a801b34e31474e1ebb1bb506ab38fb4d"
     }
   }
 ]

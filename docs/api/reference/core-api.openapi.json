@@ -4150,7 +4150,7 @@
           "Production"
         ],
         "summary": "Start a stage now",
-        "description": "US-23. Stores the actual start; the first started stage moves the batch to in_progress.",
+        "description": "US-23. Starts the batch: the first stage of every recipe in it begins and the batch moves to in_progress. From here the stages follow the clock: a running stage ends at its plannedEndMaxAt and the next one starts by itself.",
         "operationId": "StartStage",
         "parameters": [
           {
@@ -4248,8 +4248,8 @@
         "tags": [
           "Production"
         ],
-        "summary": "Complete a running stage now",
-        "description": "US-23.",
+        "summary": "End a running stage before its time is over",
+        "description": "US-23. The next stage starts at once; after the last stage the batch is completed and gets its history record.",
         "operationId": "CompleteStage",
         "parameters": [
           {

@@ -2,27 +2,27 @@
   {
     "case": "history with change percent",
     "method": "GET",
-    "path": "/api/v1/ingredients/f60f7494-51e4-450b-a975-12e5f75be85b/prices",
+    "path": "/api/v1/ingredients/95c44456-453a-4a92-9719-6e041ba69958/prices",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "bc24d3e1-5a5e-487e-9fe0-cdebfd00f67b",
+        "id": "f4543b89-0c99-45b8-a575-d26d2ddcc127",
         "price": 1.3500,
         "perQuantity": 1000.000,
         "unitPrice": 0.00135,
         "currency": "EUR",
-        "effectiveFrom": "2026-12-02",
+        "effectiveFrom": "2026-12-07",
         "changePercent": 12.5
       },
       {
-        "id": "baff1673-30db-40ec-9120-614cb15e6d5c",
+        "id": "eba358b2-ab2f-45ed-9edf-54f0d0776e8d",
         "price": 1.2000,
         "perQuantity": 1000.000,
         "unitPrice": 0.0012,
         "currency": "EUR",
-        "effectiveFrom": "2026-11-03",
+        "effectiveFrom": "2026-11-08",
         "changePercent": null
       }
     ]

@@ -197,25 +197,47 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
             .SingleOrDefaultAsync(cancellationToken);
 
     /// <inheritdoc />
-    public Task StartStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken)
+    public async Task StartStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(action);
         var utc = at.UtcDateTime;
-        return db.BatchStages.Where(s => s.Id == stageId).ExecuteUpdateAsync(s => s
-            .SetProperty(x => x.ActualStartAt, utc)
-            .SetProperty(x => x.ActualTemperatureC, x => action.ActualTemperatureC ?? x.ActualTemperatureC)
-            .SetProperty(x => x.Note, x => action.Note ?? x.Note), cancellationToken);
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await SaveStageNotesAsync(stageId, action, cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_start_batch_stage({stageId}, {utc}, false)", cancellationToken);
+        var batchId = await db.BatchStages.Where(s => s.Id == stageId).Select(s => s.BatchItem.BatchId).SingleAsync(cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_start_batch({batchId}, {utc})", cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task CompleteStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken)
+    public async Task CompleteStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken)
+    {
+        var utc = at.UtcDateTime;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await SaveStageNotesAsync(stageId, action, cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_complete_batch_stage({stageId}, {utc}, false)", cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<CompletedBatch>> AdvanceAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var utc = now.UtcDateTime;
+        return await db.Database
+            .SqlQuery<CompletedBatch>($"""
+                SELECT batch_id AS "BatchId", owner_id AS "OwnerId", bake_record_id AS "BakeRecordId"
+                FROM fn_advance_batches({utc})
+                """)
+            .ToListAsync(cancellationToken);
+    }
+
+    private Task SaveStageNotesAsync(Guid stageId, StageActionRequest action, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(action);
-        var utc = at.UtcDateTime;
-        return db.BatchStages.Where(s => s.Id == stageId).ExecuteUpdateAsync(s => s
-            .SetProperty(x => x.ActualEndAt, utc)
-            .SetProperty(x => x.ActualTemperatureC, x => action.ActualTemperatureC ?? x.ActualTemperatureC)
-            .SetProperty(x => x.Note, x => action.Note ?? x.Note), cancellationToken);
+        return action.ActualTemperatureC is null && action.Note is null
+            ? Task.CompletedTask
+            : db.BatchStages.Where(s => s.Id == stageId).ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.ActualTemperatureC, x => action.ActualTemperatureC ?? x.ActualTemperatureC)
+                .SetProperty(x => x.Note, x => action.Note ?? x.Note), cancellationToken);
     }
 
     /// <inheritdoc />

@@ -351,10 +351,14 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
 
         var current = await api.CallAsync("GetBatch", "after replanning", HttpMethod.Get, $"/api/v1/batches/{batchId}");
         var stages = current!["items"]![0]!["stages"]!.AsArray().Select(s => Id(s)).ToList();
-        for (var i = 0; i < stages.Count; i++)
+        await api.CallAsync("StartStage", "typical", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[0]}/start",
+            new { actualTemperatureC = (decimal?)null, note = (string?)null });
+        await api.CallAsync("StartStage", "stage already running", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[0]}/start",
+            new { actualTemperatureC = (decimal?)null, note = (string?)null });
+
+        // The last stage is left running: completing the batch itself is shown next.
+        for (var i = 0; i < stages.Count - 1; i++)
         {
-            await api.CallAsync("StartStage", i == 0 ? "typical" : "next stage", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[i]}/start",
-                new { actualTemperatureC = (decimal?)null, note = (string?)null });
             await api.CallAsync("CompleteStage", i == 0 ? "typical" : "next stage", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[i]}/complete",
                 new { actualTemperatureC = (decimal?)24.5m, note = i == 1 ? "Doubled in size" : null });
         }
