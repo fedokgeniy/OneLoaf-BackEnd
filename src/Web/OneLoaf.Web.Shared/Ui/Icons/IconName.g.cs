@@ -30,6 +30,8 @@ public enum IconName
     Close,
     /// <summary>icons/edit.svg</summary>
     Edit,
+    /// <summary>icons/help.svg</summary>
+    Help,
     /// <summary>icons/history.svg</summary>
     History,
     /// <summary>icons/home.svg</summary>

@@ -57,6 +57,14 @@
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("service-worker.js", { updateViaCache: "none" });
         }
+        document.addEventListener("keydown", function (e) {
+            if (e.key !== "Enter" || e.shiftKey || e.isComposing || !e.target.matches("textarea[data-enter-submits]")
+                || matchMedia("(pointer: coarse)").matches) {
+                return;
+            }
+            e.preventDefault();
+            e.target.form.requestSubmit();
+        });
         window.oneloafClearUserData = function () {
             if (navigator.serviceWorker && navigator.serviceWorker.controller) {
                 navigator.serviceWorker.controller.postMessage("clear-user-data");

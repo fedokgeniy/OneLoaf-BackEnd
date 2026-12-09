@@ -20,6 +20,7 @@ internal static class IconPaths
         IconName.ChevronUp => """<path d="m6 15 6-6 6 6"/>""",
         IconName.Close => """<path d="M6 6l12 12M18 6 6 18"/>""",
         IconName.Edit => """<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>""",
+        IconName.Help => """<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8M12 17h.01"/>""",
         IconName.History => """<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>""",
         IconName.Home => """<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>""",
         IconName.Info => """<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>""",

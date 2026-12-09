@@ -114,14 +114,6 @@ public partial class AssistantPage : FluxorComponent
         Dispatcher.Dispatch(new SendChatMessage(content));
     }
 
-    private void OnKeyDown(KeyboardEventArgs e)
-    {
-        if (e.Key == "Enter" && (e.CtrlKey || e.MetaKey))
-        {
-            Send();
-        }
-    }
-
     private static string SendErrorTitle(ApiError error) => error.Kind switch
     {
         ApiErrorKind.Unavailable => "The assistant is unavailable",

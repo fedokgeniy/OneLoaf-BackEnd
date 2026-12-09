@@ -44,6 +44,7 @@
             <div class="stage-timer">
                 <span class="stage-timer__label">@(left > TimeSpan.Zero ? "Ends in" : "Time is over")</span>
                 <span class="stage-timer__value" role="timer" aria-label="Time left">@DisplayFormat.Countdown(left)</span>
+                <OlIconButton Icon="IconName.Help" Label="How the stage timer works" OnClick="() => _helpOpen = true" />
                 <span class="stage-timer__hint">@TimerHint(left)</span>
             </div>
         }
@@ -77,11 +78,10 @@
                 }
                 <span>0</span><span>+1 h</span><span>+2 h</span><span>+3 h</span>
             </div>
-            <p class="ol-field__help">
-                @(running
-                    ? "The stage ends by itself when the time is over and the next one starts. More time moves the following stages and the ready time."
-                    : "The following stages and the ready time move with it.")
-            </p>
+            @if (!running)
+            {
+                <p class="ol-field__help">The following stages and the ready time move with it.</p>
+            }
             <div class="stage-adjust__more">
                 @if (Stage.Status == StageStatuses.Pending)
                 {
@@ -96,7 +96,19 @@
     }
 </article>
 
+<OlDialog Open="_helpOpen" Title="Stage timer" OnClose="() => _helpOpen = false">
+    <ChildContent>
+        <p>The stage ends by itself when the time is over, and the next one starts.</p>
+        <p>Ready ends the stage now. Add time moves the following stages and the ready time.</p>
+    </ChildContent>
+    <Footer>
+        <OlButton OnClick="() => _helpOpen = false">Got it</OlButton>
+    </Footer>
+</OlDialog>
+
 @code {
+    private bool _helpOpen;
+
     /// <summary>The stage.</summary>
     [Parameter, EditorRequired] public BatchStageDto Stage { get; set; } = default!;
 

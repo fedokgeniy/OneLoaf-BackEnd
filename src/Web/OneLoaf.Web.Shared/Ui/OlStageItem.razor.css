@@ -1,8 +1,8 @@
 .stage-timer {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
     gap: 0 var(--space-3);
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-md);
@@ -10,7 +10,7 @@
 }
 
 .stage-timer__label {
-    font-size: 0.875rem;
+    font-size: 1rem;
     color: var(--ink-muted);
 }
 
@@ -22,7 +22,7 @@
 
 .stage-timer__hint {
     grid-column: 1 / -1;
-    font-size: 0.875rem;
+    font-size: 1rem;
     color: var(--ink-muted);
 }
 
