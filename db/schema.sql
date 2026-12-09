@@ -4442,16 +4442,6 @@ END $EF$;
 DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261208230112_StageCountdown') THEN
-    -- Stages of a started batch follow the clock (US-23): the baker starts the batch once, every stage then runs until
-    -- its latest planned end and the next one starts by itself. The baker may end a stage earlier ("Ready") or give it
-    -- more time (sp_extend_batch_stage). When the last stage ends the batch is completed and gets its history record.
-
-    ------------------------------------------------------------------------------------------------
-    -- Start a pending stage at a given moment and re-plan the stage and what follows from that moment.
-    -- The plan keeps the shape of fn_recipe_timeline: a stage starts when the previous one may end at the earliest,
-    -- its latest end adds up the longest durations. For the started stage planned_end_max_at is therefore the moment
-    -- the stage ends by itself.
-    ------------------------------------------------------------------------------------------------
     CREATE OR REPLACE PROCEDURE sp_start_batch_stage(p_stage_id uuid, p_at timestamptz, p_notify boolean DEFAULT false)
     LANGUAGE plpgsql
     AS $$
@@ -4501,7 +4491,6 @@ BEGIN
         FROM following f
         WHERE bs.id = f.id;
 
-        -- The first started stage is the start of the batch: the calendar shows the batch where it really happens.
         UPDATE batches
         SET planned_start_at   = CASE WHEN v_status = 'planned' THEN p_at ELSE planned_start_at END,
             planned_ready_from = s.ready_from,
@@ -4525,9 +4514,6 @@ BEGIN
     COMMENT ON PROCEDURE sp_start_batch_stage(uuid, timestamptz, boolean) IS
         'Starts a pending stage at the given moment and re-plans it and the following stages from that moment; optionally leaves a push notification (US-23).';
 
-    ------------------------------------------------------------------------------------------------
-    -- Start a batch: the first pending stage of every item that has no running stage.
-    ------------------------------------------------------------------------------------------------
     CREATE OR REPLACE PROCEDURE sp_start_batch(p_batch_id uuid, p_at timestamptz)
     LANGUAGE plpgsql
     AS $$
@@ -4553,10 +4539,6 @@ BEGIN
     COMMENT ON PROCEDURE sp_start_batch(uuid, timestamptz) IS
         'Starts the first pending stage of every item of a batch that has no running stage (US-23).';
 
-    ------------------------------------------------------------------------------------------------
-    -- End a running stage at a given moment: the next pending stage of the item starts at the same moment; when no
-    -- stage of the batch is left, the batch is completed (trg_batches_status_after creates the history record).
-    ------------------------------------------------------------------------------------------------
     CREATE OR REPLACE PROCEDURE sp_complete_batch_stage(p_stage_id uuid, p_at timestamptz, p_notify boolean DEFAULT false)
     LANGUAGE plpgsql
     AS $$
@@ -4588,7 +4570,6 @@ BEGIN
                           WHERE bi.batch_id = b.id AND bs.status IN ('pending', 'running')) THEN
             UPDATE batches SET status = 'done', completed_at = p_at WHERE id = b.id;
             IF p_notify THEN
-                -- after the status change: trg_batches_status_after cancels the reminders scheduled before it
                 INSERT INTO reminders (owner_id, kind, batch_stage_id, due_at, channel, status, message, attempts)
                 VALUES (b.owner_id, 'stage_start', p_stage_id, p_at, 'push', 'scheduled',
                         left(format('"%s" is ready: all stages are finished. Rate the bake in your history.', b.name), 500), 0);
@@ -4600,10 +4581,6 @@ BEGIN
     COMMENT ON PROCEDURE sp_complete_batch_stage(uuid, timestamptz, boolean) IS
         'Ends a running stage, starts the next stage of the item at the same moment and completes the batch after its last stage (US-23, US-31).';
 
-    ------------------------------------------------------------------------------------------------
-    -- Clock tick: end every running stage whose latest planned end has passed, at that end. A stage started by this
-    -- may be overdue too (the service was down): the loop goes on until nothing is due. Returns the batches it completed.
-    ------------------------------------------------------------------------------------------------
     CREATE OR REPLACE FUNCTION fn_advance_batches(p_now timestamptz)
     RETURNS TABLE (batch_id uuid, owner_id uuid, bake_record_id uuid)
     LANGUAGE plpgsql
@@ -4637,8 +4614,6 @@ BEGIN
     COMMENT ON FUNCTION fn_advance_batches(timestamptz) IS
         'Ends the running stages whose time is over, starts the following ones and completes finished batches; returns the completed batches (US-23).';
 
-    -- Batches started before this change: an item that waits for a manual start gets its next stage started now, so
-    -- that the clock carries it on.
     DO $$
     DECLARE
         v_batch uuid;
