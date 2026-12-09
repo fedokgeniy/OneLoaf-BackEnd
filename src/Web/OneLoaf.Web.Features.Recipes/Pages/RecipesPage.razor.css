@@ -23,7 +23,7 @@
     flex: 1 1 100%;
 }
 
-/* Tablet and desktop: the top bar shows the title; search on the left, New recipe on the right. */
+/* Tablet and desktop: the top bar shows the title; the search only. */
 @media (min-width: 37.5em) {
     .recipes__heading {
         position: absolute;
@@ -38,10 +38,6 @@
         order: 0;
         flex: 1 1 18rem;
         max-width: 32rem;
-    }
-
-    .recipes__new {
-        margin-left: auto;
     }
 }
 

@@ -12,7 +12,7 @@
 }
 
 .starters__cards {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    grid-template-columns: repeat(auto-fill, min(100%, 22rem));
 }
 
 .starters__times {
@@ -34,7 +34,12 @@
 .starters__actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
+}
+
+.starters__edit {
+    margin-left: auto;
 }
 
 .starters__log {
