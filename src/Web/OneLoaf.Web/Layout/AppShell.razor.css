@@ -36,9 +36,11 @@
         padding-inline: var(--space-5);
     }
 
-    /* Beside the rail or the sidebar a page starts at the same distance from the navigation as from the top bar
-       (the pages set padding-block: var(--space-5)), in line with the page title, instead of being centred. */
+    /* Beside the rail or the sidebar a page keeps the same distance from the navigation, from the top bar (the pages
+       set padding-block: var(--space-5)) and from the right edge, in line with the page title, instead of being a
+       centred column of a fixed width. */
     .app-shell__main ::deep .ol-container {
+        max-width: none;
         margin-inline: 0;
         padding-inline: var(--space-5);
     }
