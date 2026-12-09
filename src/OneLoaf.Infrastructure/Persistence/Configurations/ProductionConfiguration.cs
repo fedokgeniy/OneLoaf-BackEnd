@@ -79,7 +79,6 @@ public class BatchStageConfiguration : IEntityTypeConfiguration<BatchStage>
         b.HasIndex(x => new { x.BatchItemId, x.SortOrder });
         b.HasIndex(x => x.RecipeStageId);
         b.HasIndex(x => x.StageTypeCode);
-        // The clock tick (fn_advance_batches) looks for running stages whose time is over.
         b.HasIndex(x => x.PlannedEndMaxAt).HasFilter("status = 'running'");
         b.HasOne<StageType>().WithMany().HasForeignKey(x => x.StageTypeCode).OnDelete(DeleteBehavior.NoAction);
         b.HasOne(x => x.BatchItem).WithMany(x => x.Stages).HasForeignKey(x => x.BatchItemId).OnDelete(DeleteBehavior.Cascade);

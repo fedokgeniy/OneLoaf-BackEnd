@@ -98,7 +98,6 @@ public sealed class BakeRecordRepository(OneLoafDbContext db) : IBakeRecordRepos
         var photoKeys = await db.BakeRecordPhotos.AsNoTracking().Where(p => p.BakeRecordId == id && p.BakeRecord.OwnerId == ownerId)
             .Select(p => p.StorageKey).ToListAsync(cancellationToken);
 
-        // Items and photo rows go with the record (ON DELETE CASCADE).
         if (await db.BakeRecords.Where(r => r.OwnerId == ownerId && r.Id == id).ExecuteDeleteAsync(cancellationToken) == 0)
         {
             return null;

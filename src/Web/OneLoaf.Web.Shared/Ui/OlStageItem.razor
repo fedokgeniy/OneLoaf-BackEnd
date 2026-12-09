@@ -43,7 +43,6 @@
         {
             <div class="stage-timer">
                 <span class="stage-timer__label">@(left > TimeSpan.Zero ? "Ends in" : "Time is over")</span>
-                @* A timer is not announced on every change; a screen reader reads it on demand. *@
                 <span class="stage-timer__value" role="timer" aria-label="Time left">@DisplayFormat.Countdown(left)</span>
                 <span class="stage-timer__hint">@TimerHint(left)</span>
             </div>

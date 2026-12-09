@@ -356,7 +356,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("StartStage", "stage already running", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[0]}/start",
             new { actualTemperatureC = (decimal?)null, note = (string?)null });
 
-        // The last stage is left running: completing the batch itself is shown next.
         for (var i = 0; i < stages.Count - 1; i++)
         {
             await api.CallAsync("CompleteStage", i == 0 ? "typical" : "next stage", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[i]}/complete",
@@ -421,7 +420,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
             await api.CallAsync("DeleteBakePhoto", "not found or another user's", HttpMethod.Delete, $"/api/v1/bake-records/{bakeRecord}/photos/{spare}");
         }
 
-        // The record itself is kept for the assistant examples, so only the refusal is recorded.
         await api.CallAsync("DeleteBakeRecord", "not found or another user's", HttpMethod.Delete, "/api/v1/bake-records/00000000-0000-0000-0000-00000000dead");
         await api.CallAsync("GetBakeStatistics", "typical", HttpMethod.Get, "/api/v1/bake-records/statistics");
         await api.CallAsync("ExportRecipes", "typical", HttpMethod.Get, "/api/v1/export/recipes.csv");

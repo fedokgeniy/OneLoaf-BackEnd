@@ -64,7 +64,6 @@
                     <h2 class="h3 batch__heading" id="batch-current">@(currentStages.Count switch { 0 => "Stages", 1 => "Current stage", _ => "Current stages" })</h2>
                     @if (current is not null)
                     {
-                        @* One stage runs per recipe of the batch; a batch that has not started shows its first stage. *@
                         @foreach (var stage in currentStages)
                         {
                             <OlStageItem @key="stage.Id" Stage="stage" Number="stages.IndexOf(stage) + 1" Busy="State.Value.BusyStageId == stage.Id"

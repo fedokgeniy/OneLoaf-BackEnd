@@ -1,4 +1,3 @@
-/* Countdown of a running stage: the time is the largest thing on the card. */
 .stage-timer {
     grid-column: 1 / -1;
     display: grid;
@@ -27,7 +26,6 @@
     color: var(--ink-muted);
 }
 
-/* The main action on the left, the time action on the right, also in a narrow column. */
 .stage-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

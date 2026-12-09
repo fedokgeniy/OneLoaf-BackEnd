@@ -33,7 +33,6 @@ public sealed class NewBatchFormTests : BunitContext
     [InlineData("11:22:00")]
     public void Time_AsTheBrowserFieldSendsIt_IsValidAndGivesTheMoment(string time)
     {
-        // A time the baker changed arrives with seconds; the prefilled one has none.
         var form = new BatchForm { Name = "Loaf", Date = "2026-12-09", Time = time };
         var errors = new List<System.ComponentModel.DataAnnotations.ValidationResult>();
 
@@ -43,7 +42,6 @@ public sealed class NewBatchFormTests : BunitContext
         Assert.DoesNotContain(errors, e => e.MemberNames.Contains(nameof(BatchForm.Time)));
         Assert.Equal(new TimeSpan(11, 22, 0), form.Moment()!.Value.TimeOfDay);
 
-        // The combined date-and-time fields (feeding time, start of the recipe timeline) behave the same way.
         Assert.True(BrowserInput.TryParseLocalDateTime($"2026-12-09T{time}", out var local));
         Assert.Equal(new DateTime(2026, 12, 9, 11, 22, 0), local);
     }

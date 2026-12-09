@@ -358,7 +358,6 @@ public sealed class ProductionServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => service.SaveAnalysisAsync(theirs, new SaveAnalysisRequest("x"), Ct));
         await Assert.ThrowsAsync<NotFoundException>(() => service.GetStageLogAsync(theirs, Ct));
 
-        // Deleting removes the own record and the files of its photos, never another user's record.
         await service.DeleteAsync(id, Ct);
         await Assert.ThrowsAsync<NotFoundException>(() => service.GetAsync(id, Ct));
         await Assert.ThrowsAsync<NotFoundException>(() => service.DeleteAsync(theirs, Ct));

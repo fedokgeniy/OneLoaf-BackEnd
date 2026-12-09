@@ -80,7 +80,6 @@ public sealed class ProductionTests(ApiFixture fixture)
         Assert.False(reset.Items[0].Stages[1].IsOverridden);
         Assert.Equal(batch.PlannedReadyTo, reset.PlannedReadyTo);
 
-        // US-23: starting the first stage starts the batch; the plan is counted from that moment.
         var started = await (await anna.PostAsJsonAsync($"{Stage(0)}/start", new StageActionRequest(26m, null), CoreApiFactory.Json, Ct))
             .ReadAsync<BatchDto>();
         Assert.Equal(BatchStatus.InProgress, started.Status);
@@ -98,7 +97,6 @@ public sealed class ProductionTests(ApiFixture fixture)
         Assert.Equal(30, extended.Items[0].Stages[0].ExtendedMinutes);
         Assert.Equal(started.PlannedReadyTo!.Value.AddMinutes(30), extended.PlannedReadyTo);
 
-        // "Ready" before the time is over: the next stage starts at the same moment.
         var completedStage = await (await anna.PostAsJsonAsync($"{Stage(0)}/complete", new StageActionRequest(null, "ok"), CoreApiFactory.Json, Ct))
             .ReadAsync<BatchDto>();
         Assert.Equal(StageStatus.Done, completedStage.Items[0].Stages[0].Status);
@@ -108,7 +106,6 @@ public sealed class ProductionTests(ApiFixture fixture)
         using var replanStarted = await anna.PutAsJsonAsync($"{Batches}/{batch.Id}", AnnaBatch("Too late"), CoreApiFactory.Json, Ct);
         Assert.Equal(HttpStatusCode.Conflict, replanStarted.StatusCode);
 
-        // US-31: the end of the last stage completes the batch, creates the history record and publishes batch.completed.
         using var broker = await fixture.ConnectToBrokerAsync();
         await using var channel = await broker.CreateChannelAsync(cancellationToken: Ct);
         await channel.ExchangeDeclareAsync(Exchanges.Events, ExchangeType.Topic, durable: true, cancellationToken: Ct);
@@ -167,7 +164,6 @@ public sealed class ProductionTests(ApiFixture fixture)
         await using var scope = fixture.Api.Services.CreateAsyncScope();
         var repository = scope.ServiceProvider.GetRequiredService<IBatchRepository>();
 
-        // Nothing is due before the stage's latest end; one tick just after it moves the batch one stage on.
         Assert.DoesNotContain(await repository.AdvanceAsync(firstEnd.AddSeconds(-1), Ct), c => c.BatchId == batch.Id);
         Assert.DoesNotContain(await repository.AdvanceAsync(firstEnd, Ct), c => c.BatchId == batch.Id);
         var afterOne = await (await anna.GetAsync($"{Batches}/{batch.Id}", Ct)).ReadAsync<BatchDto>();
@@ -176,7 +172,6 @@ public sealed class ProductionTests(ApiFixture fixture)
         Assert.Equal(StageStatus.Running, afterOne.Items[0].Stages[1].Status);
         Assert.Equal(firstEnd, afterOne.Items[0].Stages[1].ActualStartAt);
 
-        // A tick long after the end of the plan catches up with every stage and completes the batch.
         var completed = await repository.AdvanceAsync(afterOne.PlannedReadyTo!.Value, Ct);
         var done = await (await anna.GetAsync($"{Batches}/{batch.Id}", Ct)).ReadAsync<BatchDto>();
         Assert.Equal(done.BakeRecordId, Assert.Single(completed, c => c.BatchId == batch.Id).BakeRecordId);
@@ -184,8 +179,6 @@ public sealed class ProductionTests(ApiFixture fixture)
         Assert.All(done.Items[0].Stages, s => Assert.Equal(StageStatus.Done, s.Status));
         Assert.NotNull(done.BakeRecordId);
 
-        // Every stage that started by itself left a notification; those not sent yet are dropped when the batch
-        // ends, and the one that says the bread is ready stays.
         await using var connection = await fixture.OpenAppConnectionAsync();
         await using var count = new NpgsqlCommand("""
             SELECT count(*), count(*) FILTER (WHERE r.status = 'scheduled' AND r.message LIKE '%is ready%')

@@ -99,7 +99,6 @@ public sealed partial class BatchPage
         }
         catch (OperationCanceledException)
         {
-            // The page was left.
         }
     }
 

@@ -26,7 +26,6 @@ public sealed class BatchPageTests : BunitContext
         Assert.Equal(("start", _api.Stages[0].Id), _api.LastAction);
         Assert.Equal("0", cut.Find("[role=progressbar]").GetAttribute("aria-valuenow"));
 
-        // The stage ends at minute 20; it is minute 5, then the clock moves on.
         Assert.Equal("15:00", cut.Find("[role=timer]").TextContent);
         _time.Advance(TimeSpan.FromSeconds(1));
         cut.WaitForAssertion(() => Assert.Equal("14:59", cut.Find("[role=timer]").TextContent));

@@ -205,7 +205,6 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
                 dispatcher.Dispatch(new ShowToast(done.BakeRecordId is { } record
                     ? Toast.Success("Batch completed — rate it in your history", "Rate the bake", $"history/{record}")
                     : Toast.Success("Batch completed")));
-                // Loaded here and not through OpenBatch, which would announce the completion a second time.
                 dispatcher.Dispatch(new BatchLoaded(action.Id, (await api.GetBatchAsync(action.Id)).ToLoadable(), state.Value.Plan));
                 break;
             case ApiResult<CompleteBatchResponse>.Failure { Error: var error }:

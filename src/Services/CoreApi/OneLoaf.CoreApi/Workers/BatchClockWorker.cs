@@ -30,7 +30,6 @@ public sealed partial class BatchClockWorker(
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
-            // Shutdown.
         }
     }
 
