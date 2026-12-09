@@ -99,7 +99,6 @@ public partial class BakeRecordPage : FluxorComponent
                 _focusComment = failed.Error.Kind == ApiErrorKind.BusinessRule;
                 break;
             case nameof(DeleteBakeRecord):
-                // Shown as a toast by the effect.
                 break;
             default:
                 _photoError = failed.Error;
