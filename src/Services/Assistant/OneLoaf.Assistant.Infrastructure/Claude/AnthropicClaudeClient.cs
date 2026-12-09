@@ -25,11 +25,11 @@ public sealed class AnthropicOptions
 
     /// <summary>Output token limit per request.</summary>
     [Range(256, 64_000)]
-    public int MaxTokens { get; set; } = 1024;
+    public int MaxTokens { get; set; } = 4096;
 
     /// <summary>HTTP timeout per request.</summary>
     [Range(1, 600)]
-    public int TimeoutSeconds { get; set; } = 30;
+    public int TimeoutSeconds { get; set; } = 60;
 
     /// <summary>Retries of 429/5xx/network errors by the SDK.</summary>
     [Range(0, 5)]

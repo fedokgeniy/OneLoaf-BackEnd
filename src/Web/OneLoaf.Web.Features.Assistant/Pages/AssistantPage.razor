@@ -109,10 +109,13 @@
                           Disabled="@(State.Value.Sending is not null || string.IsNullOrWhiteSpace(_draft))" />
         </form>
         <p class="assistant__help" id="composer-help">
-            @if (State.Value.Usage.Value is { } usage)
-            {
-                <span>Today: @usage.Requests of @usage.RequestLimit requests.</span>
-            }
+            <span>
+                @if (State.Value.Usage.Value is { } usage)
+                {
+                    @($"Today: {usage.Requests} of {usage.RequestLimit} requests.")
+                }
+            </span>
+            <span class="assistant__count ol-num">@(_draft?.Length ?? 0) / @MaxLength<span class="ol-visually-hidden"> characters</span></span>
         </p>
     </section>
 </div>

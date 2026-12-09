@@ -48,7 +48,7 @@ US-36. Probable causes from the planned vs actual stage log and the feedback; st
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/analysis
+POST /api/v1/bake-records/f84038dd-f438-4641-ad13-2b19c3e70430/analysis
 Authorization: Bearer <access token>
 ```
 
@@ -56,7 +56,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "bakeRecordId": "73b74ad7-b473-44f4-b051-0188906dc857",
+  "bakeRecordId": "f84038dd-f438-4641-ad13-2b19c3e70430",
   "analysis": "The rating is good. The tight crumb suggests the bulk fermentation was a little short for the room temperature; let the dough rise longer before shaping next time.",
   "unverifiedNumbers": []
 }
@@ -80,8 +80,8 @@ Response `404` `application/problem+json`:
   "status": 404,
   "detail": "The bake record was not found.",
   "instance": "/api/v1/bake-records/00000000-0000-4000-9999-000000000000/analysis",
-  "traceId": "00-3ad477e11e8e93723e3a29a440a0b3d6-dbe472a5c0e9ec61-02",
-  "correlationId": "43be72bc6ecb4353b48ca2f9521c3c43"
+  "traceId": "00-57405f31a2bdcf3b0d3e6355552c3d45-b39398f86c1e1430-02",
+  "correlationId": "5b57110b82de4e7e9f08c6657e6b97f7"
 }
 ```
 
@@ -149,8 +149,8 @@ Response `401` `application/problem+json`:
   "title": "A valid bearer token is required.",
   "status": 401,
   "instance": "/api/v1/conversations",
-  "traceId": "00-f13c072033a94119cb4a4b0892396ca8-07b53ac4c15026d1-02",
-  "correlationId": "5e7fccac333b454fbb0f3f606711cd52"
+  "traceId": "00-67efae662556d091cab1c2b1961c4878-8c8ee501c77b661d-02",
+  "correlationId": "6872ca23aab741e18868e21711aea136"
 }
 ```
 
@@ -168,10 +168,10 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "id": "68dcf387-2ad5-49a4-9c35-28149ec1a85a",
+    "id": "6a9bbb64-d56f-4106-80da-4d45f6676796",
     "title": "Plan 2 loaves of my Country sourdough for next Saturday morn",
-    "createdAt": "2026-12-09T12:07:48.886077+00:00",
-    "updatedAt": "2026-12-09T12:07:49.499407+00:00"
+    "createdAt": "2026-12-09T23:53:29.508236+00:00",
+    "updatedAt": "2026-12-09T23:53:29.799904+00:00"
   }
 ]
 ```
@@ -209,10 +209,10 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "68dcf387-2ad5-49a4-9c35-28149ec1a85a",
+  "id": "6a9bbb64-d56f-4106-80da-4d45f6676796",
   "title": null,
-  "createdAt": "2026-12-09T12:07:48.886077+00:00",
-  "updatedAt": "2026-12-09T12:07:48.886077+00:00"
+  "createdAt": "2026-12-09T23:53:29.508236+00:00",
+  "updatedAt": "2026-12-09T23:53:29.508236+00:00"
 }
 ```
 
@@ -234,10 +234,10 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "38ab8343-4841-49d1-a66c-d56fb5662cb3",
+  "id": "c28380a1-89cd-4f44-aa8d-9996c630ee30",
   "title": "Rye questions",
-  "createdAt": "2026-12-09T12:07:49.603862+00:00",
-  "updatedAt": "2026-12-09T12:07:49.603862+00:00"
+  "createdAt": "2026-12-09T23:53:29.857813+00:00",
+  "updatedAt": "2026-12-09T23:53:29.857813+00:00"
 }
 ```
 
@@ -259,10 +259,10 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "03defe7e-c628-4f0a-bc0a-7adc7ec5bdd1",
+  "id": "6162f518-b214-4031-9537-d7503c8c1034",
   "title": null,
-  "createdAt": "2026-12-09T12:07:49.791657+00:00",
-  "updatedAt": "2026-12-09T12:07:49.791657+00:00"
+  "createdAt": "2026-12-09T23:53:29.965222+00:00",
+  "updatedAt": "2026-12-09T23:53:29.965222+00:00"
 }
 ```
 
@@ -288,7 +288,7 @@ Erasure of chat data.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/conversations/38ab8343-4841-49d1-a66c-d56fb5662cb3
+DELETE /api/v1/conversations/c28380a1-89cd-4f44-aa8d-9996c630ee30
 Authorization: Bearer <access token>
 ```
 
@@ -319,7 +319,7 @@ User and assistant messages; includeTools=true adds tool calls with their input 
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages
+GET /api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/messages
 Authorization: Bearer <access token>
 ```
 
@@ -328,20 +328,20 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "id": "a03f642d-dd42-4bf4-8593-6fcf5997668e",
+    "id": "f5cc9271-d347-4302-a0e7-4d2b00dc3aaa",
     "role": "user",
     "content": "Plan 2 loaves of my Country sourdough for next Saturday morning.",
     "toolName": null,
     "toolPayload": null,
-    "createdAt": "2026-12-09T12:07:48.973206+00:00"
+    "createdAt": "2026-12-09T23:53:29.556144+00:00"
   },
   {
-    "id": "ad95f2b8-e572-4190-95c3-2d2b9e0ef5b1",
+    "id": "5f7a1d36-8e12-4d91-baf7-47492a5aa519",
     "role": "assistant",
     "content": "I am an AI assistant. I prepared the Saturday bake of Country sourdough; it costs 7.98 EUR. Please confirm it.",
     "toolName": null,
     "toolPayload": null,
-    "createdAt": "2026-12-09T12:07:49.235701+00:00"
+    "createdAt": "2026-12-09T23:53:29.687229+00:00"
   }
 ]
 ```
@@ -351,7 +351,7 @@ Response `200` `application/json`:
 <details><summary>Example — audit with tool calls (200)</summary>
 
 ```http
-GET /api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages?includeTools=true
+GET /api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/messages?includeTools=true
 Authorization: Bearer <access token>
 ```
 
@@ -360,15 +360,15 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "id": "a03f642d-dd42-4bf4-8593-6fcf5997668e",
+    "id": "f5cc9271-d347-4302-a0e7-4d2b00dc3aaa",
     "role": "user",
     "content": "Plan 2 loaves of my Country sourdough for next Saturday morning.",
     "toolName": null,
     "toolPayload": null,
-    "createdAt": "2026-12-09T12:07:48.973206+00:00"
+    "createdAt": "2026-12-09T23:53:29.556144+00:00"
   },
   {
-    "id": "d48bbb8d-ae26-40fc-9dca-ddafd43f31f0",
+    "id": "cf27db62-748a-46d7-8403-14e6d076ee92",
     "role": "tool",
     "content": "ok",
     "toolName": "find_recipes",
@@ -380,29 +380,29 @@ Response `200` `application/json`:
         "page": 1,
         "items": [
           {
-            "id": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
+            "id": "d1f5b912-17d6-4970-8e30-791337130203",
             "title": "Country sourdough",
             "hasPhoto": false,
-            "updatedAt": "2026-12-09T12:07:47.044577+00:00",
+            "updatedAt": "2026-12-09T23:53:28.897935+00:00",
             "isArchived": false,
             "yieldLoaves": 1,
             "parentRecipeId": null
           },
           {
-            "id": "04361cbc-0b01-4a04-8ea2-787a46f6c87c",
+            "id": "7700cf2e-8eb2-42ad-91a2-dc84d1437aae",
             "title": "Country sourdough, as baked",
             "hasPhoto": false,
-            "updatedAt": "2026-12-09T12:07:45.920893+00:00",
+            "updatedAt": "2026-12-09T23:53:28.432143+00:00",
             "isArchived": false,
             "yieldLoaves": 1,
-            "parentRecipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082"
+            "parentRecipeId": "d1f5b912-17d6-4970-8e30-791337130203"
           }
         ],
         "pageSize": 10,
         "totalCount": 3
       }
     },
-    "createdAt": "2026-12-09T12:07:49.136144+00:00"
+    "createdAt": "2026-12-09T23:53:29.638493+00:00"
   }
 ]
 ```
@@ -412,7 +412,7 @@ Response `200` `application/json`:
 <details><summary>Example — deleted conversation (404)</summary>
 
 ```http
-GET /api/v1/conversations/38ab8343-4841-49d1-a66c-d56fb5662cb3/messages
+GET /api/v1/conversations/c28380a1-89cd-4f44-aa8d-9996c630ee30/messages
 Authorization: Bearer <access token>
 ```
 
@@ -424,9 +424,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "The conversation was not found.",
-  "instance": "/api/v1/conversations/38ab8343-4841-49d1-a66c-d56fb5662cb3/messages",
-  "traceId": "00-4345959a10dae35c746d74d8e70ed923-45da76fd40262296-02",
-  "correlationId": "a93795762dd847e3b5e2f199af58a925"
+  "instance": "/api/v1/conversations/c28380a1-89cd-4f44-aa8d-9996c630ee30/messages",
+  "traceId": "00-963e41fdb0f8511e3477c5d6e68e7867-12710ea5d49270a2-02",
+  "correlationId": "d3fb44b4a5864e98a29f68e1edf277a0"
 }
 ```
 
@@ -457,7 +457,7 @@ US-34 - US-38. Tools call the Core API with your token; numbers come only from t
 <details><summary>Example — plans a batch with tools (proposal to confirm) (200)</summary>
 
 ```http
-POST /api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages
+POST /api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/messages
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -471,17 +471,17 @@ Response `200` `application/json`:
 ```json
 {
   "message": {
-    "id": "ad95f2b8-e572-4190-95c3-2d2b9e0ef5b1",
+    "id": "5f7a1d36-8e12-4d91-baf7-47492a5aa519",
     "role": "assistant",
     "content": "I am an AI assistant. I prepared the Saturday bake of Country sourdough; it costs 7.98 EUR. Please confirm it.",
     "toolName": null,
     "toolPayload": null,
-    "createdAt": "2026-12-09T12:07:49.2357013+00:00"
+    "createdAt": "2026-12-09T23:53:29.6872294+00:00"
   },
   "pendingAction": {
-    "actionId": "78979f85-a591-4a9c-87df-5667d7323224",
+    "actionId": "0261a2fb-b465-49d0-89bc-81de52f0379d",
     "kind": "create_batch",
-    "expiresAt": "2026-12-09T12:37:49.2012628+00:00",
+    "expiresAt": "2026-12-10T00:23:29.6675863+00:00",
     "plan": {
       "id": "00000000-0000-0000-0000-000000000000",
       "name": "Saturday bake",
@@ -492,14 +492,14 @@ Response `200` `application/json`:
       "plannedReadyTo": "2026-12-19T00:20:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
-      "priceDate": "2026-12-09",
+      "priceDate": "2026-12-10",
       "totalCost": 7.98,
       "currency": "EUR",
       "notes": null,
       "items": [
         {
           "id": "00000000-0000-0000-0000-000000000000",
-          "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
+          "recipeId": "d1f5b912-17d6-4970-8e30-791337130203",
           "recipeTitle": "Country sourdough",
           "loaves": 2,
           "starterId": null,
@@ -577,7 +577,7 @@ Response `200` `application/json`:
 <details><summary>Example — empty message (400)</summary>
 
 ```http
-POST /api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages
+POST /api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/messages
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -593,15 +593,15 @@ Response `400` `application/problem+json`:
   "type": "https://oneloaf.app/problems/validation",
   "title": "One or more validation errors occurred.",
   "status": 400,
-  "instance": "/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages",
+  "instance": "/api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/messages",
   "errors": {
     "content": [
       "'Content' должно быть заполнено.",
       "Не выполнено указанное условие для 'Content'."
     ]
   },
-  "traceId": "00-e921965466310b99b86335cd585a13be-6c6b2c6b96f845f2-02",
-  "correlationId": "71d4fc1413e84dd1b7dba47893ab9600"
+  "traceId": "00-020abf2338ea437fa454e845ab01c6e4-c6b3668e76142ac6-02",
+  "correlationId": "29a49b4f53144c99ad9428715c1006bc"
 }
 ```
 
@@ -610,7 +610,7 @@ Response `400` `application/problem+json`:
 <details><summary>Example — second proposal (200)</summary>
 
 ```http
-POST /api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages
+POST /api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/messages
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -624,17 +624,17 @@ Response `200` `application/json`:
 ```json
 {
   "message": {
-    "id": "008073df-7792-4578-94e5-8aef5cb9df50",
+    "id": "af802b72-4866-4c69-8171-8d3efb279114",
     "role": "assistant",
     "content": "I prepared the Sunday bake as well. Confirm or decline it.",
     "toolName": null,
     "toolPayload": null,
-    "createdAt": "2026-12-09T12:07:49.4962428+00:00"
+    "createdAt": "2026-12-09T23:53:29.7984997+00:00"
   },
   "pendingAction": {
-    "actionId": "007cee4b-988a-40e7-abcb-d7f31efc3846",
+    "actionId": "7768eb44-b238-4e87-8c9a-68283e548521",
     "kind": "create_batch",
-    "expiresAt": "2026-12-09T12:37:49.4871773+00:00",
+    "expiresAt": "2026-12-10T00:23:29.7945555+00:00",
     "plan": {
       "id": "00000000-0000-0000-0000-000000000000",
       "name": "Sunday bake",
@@ -645,14 +645,14 @@ Response `200` `application/json`:
       "plannedReadyTo": "2026-12-20T00:20:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
-      "priceDate": "2026-12-09",
+      "priceDate": "2026-12-10",
       "totalCost": 7.00,
       "currency": "EUR",
       "notes": null,
       "items": [
         {
           "id": "00000000-0000-0000-0000-000000000000",
-          "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
+          "recipeId": "d1f5b912-17d6-4970-8e30-791337130203",
           "recipeTitle": "Country sourdough",
           "loaves": 1,
           "starterId": null,
@@ -726,7 +726,7 @@ Response `200` `application/json`:
 <details><summary>Example — Claude unavailable (503)</summary>
 
 ```http
-POST /api/v1/conversations/03defe7e-c628-4f0a-bc0a-7adc7ec5bdd1/messages
+POST /api/v1/conversations/6162f518-b214-4031-9537-d7503c8c1034/messages
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -743,9 +743,9 @@ Response `503` `application/problem+json`:
   "title": "A required service is temporarily unavailable.",
   "status": 503,
   "detail": "The assistant is temporarily unavailable. Use the planning form or try again later.",
-  "instance": "/api/v1/conversations/03defe7e-c628-4f0a-bc0a-7adc7ec5bdd1/messages",
-  "traceId": "00-dfabe499c586541585c4cc8e35d8ab73-dfde2128b9d77c01-02",
-  "correlationId": "ae0c8b5e88924986a71291e5a0eaff96"
+  "instance": "/api/v1/conversations/6162f518-b214-4031-9537-d7503c8c1034/messages",
+  "traceId": "00-47618e5b36424c1f5d1d3f6a8b04a96d-c29d624ed3bbc0a6-02",
+  "correlationId": "aaf8ad80b17c4fe9954cde09e88f58c7"
 }
 ```
 
@@ -773,7 +773,7 @@ US-34. Saves the proposed batch in the Core API with source = assistant; 409 whe
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/actions/78979f85-a591-4a9c-87df-5667d7323224/confirm
+POST /api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/actions/0261a2fb-b465-49d0-89bc-81de52f0379d/confirm
 Authorization: Bearer <access token>
 ```
 
@@ -781,7 +781,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "batchId": "9a7bf48a-22ba-4774-81a5-ae40e8d55001",
+  "batchId": "1c0553ad-9d20-4ba6-a971-ba9dc667175e",
   "recipeId": null
 }
 ```
@@ -791,7 +791,7 @@ Response `200` `application/json`:
 <details><summary>Example — already used (409)</summary>
 
 ```http
-POST /api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/actions/78979f85-a591-4a9c-87df-5667d7323224/confirm
+POST /api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/actions/0261a2fb-b465-49d0-89bc-81de52f0379d/confirm
 Authorization: Bearer <access token>
 ```
 
@@ -803,9 +803,9 @@ Response `409` `application/problem+json`:
   "title": "The request conflicts with existing data.",
   "status": 409,
   "detail": "The proposal has expired or was already used.",
-  "instance": "/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/actions/78979f85-a591-4a9c-87df-5667d7323224/confirm",
-  "traceId": "00-e8fbd315f247892e62e73036ea5623c0-f0ca1321e66aa5fe-02",
-  "correlationId": "6e8eacc610db44c9a13b67919f8295fa"
+  "instance": "/api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/actions/0261a2fb-b465-49d0-89bc-81de52f0379d/confirm",
+  "traceId": "00-fc3076efb07c70fca0124deeaa05e8f3-6a82b778c8d5c3c6-02",
+  "correlationId": "f20ee30a0f5247199142730f9273fc7f"
 }
 ```
 
@@ -833,7 +833,7 @@ Nothing is saved.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-POST /api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/actions/007cee4b-988a-40e7-abcb-d7f31efc3846/decline
+POST /api/v1/conversations/6a9bbb64-d56f-4106-80da-4d45f6676796/actions/7768eb44-b238-4e87-8c9a-68283e548521/decline
 Authorization: Bearer <access token>
 ```
 
@@ -975,7 +975,7 @@ Body of POST /conversations/{id}/messages.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `content` | string | yes | The baker's message, up to 2000 characters. |
+| `content` | string | yes | The baker's message, up to 4000 characters. |
 
 <a id="model-toolcalldto"></a>
 ### ToolCallDto

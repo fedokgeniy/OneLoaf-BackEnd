@@ -55,8 +55,15 @@
     width: 100%;
     max-width: var(--reading-max);
     margin: 0 auto var(--space-4);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
     font-size: 0.8125rem;
     color: var(--ink-muted);
+}
+
+.assistant__count {
+    white-space: nowrap;
 }
 
 @media (min-width: 37.5em) {
