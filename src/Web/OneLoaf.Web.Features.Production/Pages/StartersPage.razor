@@ -33,7 +33,7 @@
             break;
         case { Value: { } starters }:
             <p class="starters__help">Active starters get a feeding reminder when push reminders are on in Settings.</p>
-            <div class="ol-cards">
+            <div class="ol-cards starters__cards">
                 @foreach (var starter in starters)
                 {
                     <article class="ol-card starters__card" @key="starter.Id" aria-labelledby="@($"starter-{starter.Id}")">
