@@ -2,138 +2,138 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/ingredients/95c44456-453a-4a92-9719-6e041ba69958/prices",
+    "path": "/api/v1/ingredients/a06f4835-ce0e-458a-a17b-764f8bafef7b/prices",
     "authenticated": true,
     "requestBody": {
       "price": 1.20,
       "perQuantity": 1000,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08"
+      "effectiveFrom": "2026-11-09"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "eba358b2-ab2f-45ed-9edf-54f0d0776e8d",
+      "id": "f09b9f51-c2df-4435-91fa-de8ccebed57f",
       "price": 1.2000,
       "perQuantity": 1000.000,
       "unitPrice": 0.0012,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08",
+      "effectiveFrom": "2026-11-09",
       "changePercent": null
     }
   },
   {
     "case": "price change",
     "method": "POST",
-    "path": "/api/v1/ingredients/95c44456-453a-4a92-9719-6e041ba69958/prices",
+    "path": "/api/v1/ingredients/a06f4835-ce0e-458a-a17b-764f8bafef7b/prices",
     "authenticated": true,
     "requestBody": {
       "price": 1.35,
       "perQuantity": 1000,
       "currency": "EUR",
-      "effectiveFrom": "2026-12-07"
+      "effectiveFrom": "2026-12-08"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "f4543b89-0c99-45b8-a575-d26d2ddcc127",
+      "id": "a7ccf475-a853-420f-9f5f-fb8c8148eefc",
       "price": 1.3500,
       "perQuantity": 1000.000,
       "unitPrice": 0.00135,
       "currency": "EUR",
-      "effectiveFrom": "2026-12-07",
+      "effectiveFrom": "2026-12-08",
       "changePercent": 12.5
     }
   },
   {
     "case": "other ingredient",
     "method": "POST",
-    "path": "/api/v1/ingredients/0c817421-4c2a-413c-b643-c7df9b116fed/prices",
+    "path": "/api/v1/ingredients/c91f4682-d767-403a-b17f-707d750e4a0a/prices",
     "authenticated": true,
     "requestBody": {
       "price": 0.01,
       "perQuantity": 1000,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08"
+      "effectiveFrom": "2026-11-09"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "baa071be-f98c-4128-8e9c-3d2b6553b5d8",
+      "id": "557aad95-5d9f-41d4-93f2-516321ec844f",
       "price": 0.0100,
       "perQuantity": 1000.000,
       "unitPrice": 0.00001,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08",
+      "effectiveFrom": "2026-11-09",
       "changePercent": null
     }
   },
   {
     "case": "other ingredient",
     "method": "POST",
-    "path": "/api/v1/ingredients/132dc955-3bab-4561-84b4-8615f73515ac/prices",
+    "path": "/api/v1/ingredients/3c9c1220-0c7e-46f9-a6a9-addd3530987f/prices",
     "authenticated": true,
     "requestBody": {
       "price": 0.80,
       "perQuantity": 1000,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08"
+      "effectiveFrom": "2026-11-09"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "d590e63f-5430-47ae-80f4-fad23906c34f",
+      "id": "6256847c-6d8c-4ebb-89e0-38e512e5d265",
       "price": 0.8000,
       "perQuantity": 1000.000,
       "unitPrice": 0.0008,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08",
+      "effectiveFrom": "2026-11-09",
       "changePercent": null
     }
   },
   {
     "case": "other ingredient",
     "method": "POST",
-    "path": "/api/v1/ingredients/c37e771d-d608-48cb-aa17-2dc69a2f07a0/prices",
+    "path": "/api/v1/ingredients/45248e5c-cafe-4d92-86d5-1fa2af192145/prices",
     "authenticated": true,
     "requestBody": {
       "price": 0.50,
       "perQuantity": 1000,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08"
+      "effectiveFrom": "2026-11-09"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "e689983f-1ea7-4d3e-b428-6d3fd905a6f5",
+      "id": "00dff21a-f2b8-4213-a6c5-a477de54065d",
       "price": 0.5000,
       "perQuantity": 1000.000,
       "unitPrice": 0.0005,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08",
+      "effectiveFrom": "2026-11-09",
       "changePercent": null
     }
   },
   {
     "case": "price entered by mistake",
     "method": "POST",
-    "path": "/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/prices",
+    "path": "/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/prices",
     "authenticated": true,
     "requestBody": {
       "price": 45,
       "perQuantity": 1000,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08"
+      "effectiveFrom": "2026-11-09"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "439a7d3b-0315-45e8-aa8a-4db62bd39c08",
+      "id": "13b62aac-ba80-4f1a-8999-3450a74866ad",
       "price": 45.0000,
       "perQuantity": 1000.000,
       "unitPrice": 0.045,
       "currency": "EUR",
-      "effectiveFrom": "2026-11-08",
+      "effectiveFrom": "2026-11-09",
       "changePercent": null
     }
   }

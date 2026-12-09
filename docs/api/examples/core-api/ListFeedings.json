@@ -2,21 +2,21 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/starters/c6cf22b0-41f2-4c86-98a3-178e6bc28138/feedings",
+    "path": "/api/v1/starters/809ca128-c655-42b8-8981-78b60a92206c/feedings",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "items": [
         {
-          "id": "7b667c0b-364e-473a-a686-6ed7d633a6af",
-          "fedAt": "2026-12-08T22:10:59.041447+00:00",
+          "id": "11e0bb39-cd10-4dba-ab64-fdfd3c1c164f",
+          "fedAt": "2026-12-09T11:07:45.280717+00:00",
           "flourG": 50.0,
           "waterG": 50.0,
           "starterKeptG": 20.0,
           "temperatureC": 24.0,
-          "nextFeedingAt": "2026-12-09T10:10:59.041447+00:00",
-          "expectedPeakAt": "2026-12-09T06:10:59.041447+00:00",
+          "nextFeedingAt": "2026-12-09T23:07:45.280717+00:00",
+          "expectedPeakAt": "2026-12-09T19:07:45.280717+00:00",
           "note": null,
           "flourIngredientId": null,
           "waterIngredientId": null

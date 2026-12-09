@@ -168,6 +168,14 @@ public static class ProductionEndpoints
                 TypedResults.Ok(await s.UpdateFeedbackAsync(id, request, ct)))
             .WithValidation<UpdateBakeRecordRequest>().ProducesProblem(StatusCodes.Status404NotFound)
             .WithName("RateBake").WithSummary("Set rating and comment").WithDescription("US-32.");
+        records.MapDelete("/{id:guid}", async Task<NoContent> (Guid id, BakeRecordService s, CancellationToken ct) =>
+            {
+                await s.DeleteAsync(id, ct);
+                return TypedResults.NoContent();
+            })
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .WithName("DeleteBakeRecord").WithSummary("Delete a history record")
+            .WithDescription("Removes the record with its rating, comment, analysis and crumb photos; the statistics no longer count the bake. The batch it came from stays.");
         records.MapGet("/{id:guid}/stage-log", async (Guid id, BakeRecordService s, CancellationToken ct) =>
                 TypedResults.Ok(await s.GetStageLogAsync(id, ct)))
             .ProducesProblem(StatusCodes.Status404NotFound)

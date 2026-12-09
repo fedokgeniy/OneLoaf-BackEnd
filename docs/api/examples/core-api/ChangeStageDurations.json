@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PATCH",
-    "path": "/api/v1/batches/05404994-54b6-47ee-9640-f05c6b535124/stages/451ddff5-2db2-4d54-911f-af450ac02d9c",
+    "path": "/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262/stages/93a31231-e397-409f-870b-b870f34c756b",
     "authenticated": true,
     "requestBody": {
       "plannedMinMinutes": 270,
@@ -11,13 +11,13 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "05404994-54b6-47ee-9640-f05c6b535124",
+      "id": "a29a684a-7e8f-455e-9fa9-0a7b8d13c262",
       "name": "Weekday bake",
       "status": "planned",
       "source": "manual",
-      "plannedStartAt": "2026-12-13T06:00:00+00:00",
-      "plannedReadyFrom": "2026-12-13T21:35:00+00:00",
-      "plannedReadyTo": "2026-12-14T00:50:00+00:00",
+      "plannedStartAt": "2026-12-14T06:00:00+00:00",
+      "plannedReadyFrom": "2026-12-14T21:35:00+00:00",
+      "plannedReadyTo": "2026-12-15T00:50:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
       "priceDate": "2026-12-09",
@@ -26,26 +26,26 @@
       "notes": null,
       "items": [
         {
-          "id": "bced260b-14af-4b56-a66e-78c72b7294af",
-          "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
+          "id": "d956db95-7a1c-4838-86b2-483b6d12889f",
+          "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
+          "starterId": "809ca128-c655-42b8-8981-78b60a92206c",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "f21b445f-fa02-4e26-8e78-5c201533f487",
+              "id": "2a4b7c69-37a6-4fb4-b856-e6b05a70bff1",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
               "plannedMinMinutes": 15,
               "plannedMaxMinutes": 20,
-              "plannedStartAt": "2026-12-13T06:00:00+00:00",
-              "plannedEndMinAt": "2026-12-13T06:15:00+00:00",
-              "plannedEndMaxAt": "2026-12-13T06:20:00+00:00",
+              "plannedStartAt": "2026-12-14T06:00:00+00:00",
+              "plannedEndMinAt": "2026-12-14T06:15:00+00:00",
+              "plannedEndMaxAt": "2026-12-14T06:20:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -55,15 +55,15 @@
               "note": null
             },
             {
-              "id": "451ddff5-2db2-4d54-911f-af450ac02d9c",
+              "id": "93a31231-e397-409f-870b-b870f34c756b",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
               "plannedMinMinutes": 270,
               "plannedMaxMinutes": 330,
-              "plannedStartAt": "2026-12-13T06:15:00+00:00",
-              "plannedEndMinAt": "2026-12-13T10:45:00+00:00",
-              "plannedEndMaxAt": "2026-12-13T11:50:00+00:00",
+              "plannedStartAt": "2026-12-14T06:15:00+00:00",
+              "plannedEndMinAt": "2026-12-14T10:45:00+00:00",
+              "plannedEndMaxAt": "2026-12-14T11:50:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -73,15 +73,15 @@
               "note": null
             },
             {
-              "id": "85f5c0d9-0764-4fdc-afd6-9389922a6b10",
+              "id": "bd3e432a-6432-4417-b07a-7a2b4fd3833c",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
               "plannedMinMinutes": 10,
               "plannedMaxMinutes": 15,
-              "plannedStartAt": "2026-12-13T10:45:00+00:00",
-              "plannedEndMinAt": "2026-12-13T10:55:00+00:00",
-              "plannedEndMaxAt": "2026-12-13T12:05:00+00:00",
+              "plannedStartAt": "2026-12-14T10:45:00+00:00",
+              "plannedEndMinAt": "2026-12-14T10:55:00+00:00",
+              "plannedEndMaxAt": "2026-12-14T12:05:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -91,15 +91,15 @@
               "note": null
             },
             {
-              "id": "8012995f-2dd7-4851-bdc8-5452e6f578df",
+              "id": "202db8d5-5f3c-49e2-8594-8a8e3c201e37",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
               "plannedMinMinutes": 600,
               "plannedMaxMinutes": 720,
-              "plannedStartAt": "2026-12-13T10:55:00+00:00",
-              "plannedEndMinAt": "2026-12-13T20:55:00+00:00",
-              "plannedEndMaxAt": "2026-12-14T00:05:00+00:00",
+              "plannedStartAt": "2026-12-14T10:55:00+00:00",
+              "plannedEndMinAt": "2026-12-14T20:55:00+00:00",
+              "plannedEndMaxAt": "2026-12-15T00:05:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -109,15 +109,15 @@
               "note": null
             },
             {
-              "id": "17d4a128-1759-4515-866d-a545fdefabb4",
+              "id": "5fb7803b-22b7-45ed-8edd-4ddf906795bd",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
               "plannedMinMinutes": 40,
               "plannedMaxMinutes": 45,
-              "plannedStartAt": "2026-12-13T20:55:00+00:00",
-              "plannedEndMinAt": "2026-12-13T21:35:00+00:00",
-              "plannedEndMaxAt": "2026-12-14T00:50:00+00:00",
+              "plannedStartAt": "2026-12-14T20:55:00+00:00",
+              "plannedEndMinAt": "2026-12-14T21:35:00+00:00",
+              "plannedEndMaxAt": "2026-12-15T00:50:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -137,7 +137,7 @@
   {
     "case": "minimum longer than maximum",
     "method": "PATCH",
-    "path": "/api/v1/batches/05404994-54b6-47ee-9640-f05c6b535124/stages/451ddff5-2db2-4d54-911f-af450ac02d9c",
+    "path": "/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262/stages/93a31231-e397-409f-870b-b870f34c756b",
     "authenticated": true,
     "requestBody": {
       "plannedMinMinutes": 400,
@@ -149,14 +149,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/batches/05404994-54b6-47ee-9640-f05c6b535124/stages/451ddff5-2db2-4d54-911f-af450ac02d9c",
+      "instance": "/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262/stages/93a31231-e397-409f-870b-b870f34c756b",
       "errors": {
         "plannedMaxMinutes": [
           "'Planned Max Minutes' должно быть больше или равно '400'."
         ]
       },
-      "traceId": "00-de6ba2f972a9a9f37149888dadbdff72-8a78c915fead383e-02",
-      "correlationId": "8734cb358bfa4635a714310b748bafc6"
+      "traceId": "00-b33b650a377a8eed778ac113d02ac2ab-11d4cc61418c9e4b-02",
+      "correlationId": "4ee801fe05e045a2b2232e58bf1e9ba0"
     }
   }
 ]

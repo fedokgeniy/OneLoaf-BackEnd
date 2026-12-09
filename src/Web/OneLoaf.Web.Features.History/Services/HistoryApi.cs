@@ -33,6 +33,9 @@ public interface IHistoryApi
     /// <summary><c>PATCH bake-records/{id}</c>: rating and comment (US-32).</summary>
     Task<ApiResult<BakeRecordDto>> RateAsync(Guid id, UpdateBakeRecordRequest request, CancellationToken ct = default);
 
+    /// <summary><c>DELETE bake-records/{id}</c>: the record with its feedback, analysis and photos.</summary>
+    Task<ApiResult> DeleteAsync(Guid id, CancellationToken ct = default);
+
     /// <summary><c>GET bake-records/{id}/stage-log</c>.</summary>
     Task<ApiResult<IReadOnlyList<StageLogEntryDto>>> GetStageLogAsync(Guid id, CancellationToken ct = default);
 
@@ -72,6 +75,10 @@ public sealed class HistoryApi(ApiClientFactory api) : IHistoryApi
     /// <inheritdoc />
     public Task<ApiResult<BakeRecordDto>> RateAsync(Guid id, UpdateBakeRecordRequest request, CancellationToken ct = default) =>
         api.Core.PatchAsync<UpdateBakeRecordRequest, BakeRecordDto>($"api/v1/bake-records/{id}", request, ct);
+
+    /// <inheritdoc />
+    public Task<ApiResult> DeleteAsync(Guid id, CancellationToken ct = default) =>
+        api.Core.DeleteAsync($"api/v1/bake-records/{id}", ct);
 
     /// <inheritdoc />
     public Task<ApiResult<IReadOnlyList<StageLogEntryDto>>> GetStageLogAsync(Guid id, CancellationToken ct = default) =>

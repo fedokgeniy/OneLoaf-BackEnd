@@ -5493,6 +5493,56 @@
             "Bearer": []
           }
         ]
+      },
+      "delete": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Delete a history record",
+        "description": "Removes the record with its rating, comment, analysis and crumb photos; the statistics no longer count the bake. The batch it came from stays.",
+        "operationId": "DeleteBakeRecord",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/v1/bake-records/{id}/stage-log": {

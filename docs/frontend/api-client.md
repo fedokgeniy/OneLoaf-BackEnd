@@ -148,7 +148,7 @@ public sealed class CalculatorApi(ApiClientFactory f)
 | `BatchesApi` (Production) | `batches` list/get/create/update/preview/cancel/complete/save-as-variant/kneading-plan, stage start/complete/skip/extend/patch/reset |
 | `StartersApi` (Production) | `starters` CRUD, `feedings` |
 | `RemindersApi` (Shared — used by Home and Calendar) | notification `reminders` |
-| `BakeRecordsApi` (History) | `bake-records` list/get/patch/statistics/stage-log/photos/analysis (PUT) |
+| `BakeRecordsApi` (History) | `bake-records` list/get/patch/delete/statistics/stage-log/photos/analysis (PUT) |
 | `InsightsApi` (History) | assistant `bake-records/{id}/analysis` (POST), `usage/me` |
 | `ConversationsApi` (Assistant) | `conversations` list/create/delete, `messages` get/post, `actions/{id}/confirm`, `decline` |
 | `LibraryApi` (Library) | `library` search/get/comments/reactions/copy/reports/unpublish, `recipes/{id}/publish` |

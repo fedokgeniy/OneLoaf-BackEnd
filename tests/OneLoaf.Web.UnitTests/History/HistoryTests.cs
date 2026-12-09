@@ -1,4 +1,5 @@
 using Fluxor;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using OneLoaf.Web.Features.History;
 using OneLoaf.Web.Features.History.Pages;
@@ -38,6 +39,20 @@ public sealed class HistoryTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Equal(4, _api.LastQuery?.MinRating));
         Assert.Contains("Clear filters", cut.Markup, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void DeleteBake_AfterConfirmation_DeletesTheRecordAndLeavesForTheHistory()
+    {
+        var cut = Render<BakeRecordPage>(p => p.Add(x => x.Id, RecordId));
+        cut.WaitForAssertion(() => cut.Find("textarea"));
+
+        cut.FindAll("button").Single(b => b.TextContent.Contains("Delete bake", StringComparison.Ordinal)).Click();
+        Assert.Null(_api.Deleted);
+        cut.FindAll("dialog button").Single(b => b.TextContent.Contains("Delete bake", StringComparison.Ordinal)).Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(RecordId, _api.Deleted));
+        cut.WaitForAssertion(() => Assert.EndsWith("/history", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -117,6 +132,14 @@ public sealed class HistoryTests : BunitContext
 
         public Task<ApiResult<BakeRecordPhotoDto>> UploadPhotoAsync(Guid id, Stream file, string fileName, string contentType, CancellationToken ct = default) =>
             throw new NotSupportedException();
+
+        public Guid? Deleted { get; private set; }
+
+        public Task<ApiResult> DeleteAsync(Guid id, CancellationToken ct = default)
+        {
+            Deleted = id;
+            return Task.FromResult(ApiResult.Ok);
+        }
 
         public Task<ApiResult> DeletePhotoAsync(Guid id, Guid photoId, CancellationToken ct = default) => Task.FromResult(ApiResult.Ok);
 

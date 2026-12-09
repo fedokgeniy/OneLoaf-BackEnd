@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/comments",
+    "path": "/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/comments",
     "authenticated": true,
     "requestBody": {
       "body": "Baked it on Sunday, lovely crumb!"
@@ -10,10 +10,10 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "153fdebe-d5bc-4c92-b71d-b3acff541042",
+      "id": "7cbcb217-8ca5-4568-a3e4-de40a434fc9a",
       "authorName": "Boris Novak",
       "body": "Baked it on Sunday, lovely crumb!",
-      "createdAt": "2026-12-08T23:11:00.412055+00:00",
+      "createdAt": "2026-12-09T12:07:46.694758+00:00",
       "editedAt": null,
       "isMine": true
     }
@@ -21,7 +21,7 @@
   {
     "case": "empty body",
     "method": "POST",
-    "path": "/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/comments",
+    "path": "/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/comments",
     "authenticated": true,
     "requestBody": {
       "body": " "
@@ -32,15 +32,15 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/comments",
+      "instance": "/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/comments",
       "errors": {
         "body": [
           "'Body' должно быть заполнено.",
           "Не выполнено указанное условие для 'Body'."
         ]
       },
-      "traceId": "00-f4b009dcb77bd3b117d0c475795ee0d1-b79e0ae8db92ccfe-02",
-      "correlationId": "cab156adb5b54fbe8e83ffa4911d7a62"
+      "traceId": "00-e2857d155069cbb51fce3677ba09fabd-1814f882ff63b6e6-02",
+      "correlationId": "928b74c1f6ea43a5ae66ea1541cf2dee"
     }
   }
 ]

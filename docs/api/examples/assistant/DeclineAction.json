@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/conversations/207cf185-c8be-40ee-a995-b9b9d70af919/actions/ee712ed7-ad42-4909-a8a2-bf098021d7b4/decline",
+    "path": "/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/actions/007cee4b-988a-40e7-abcb-d7f31efc3846/decline",
     "authenticated": true,
     "status": 204
   }

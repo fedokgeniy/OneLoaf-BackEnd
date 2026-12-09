@@ -2,7 +2,7 @@
   {
     "case": "has variants",
     "method": "DELETE",
-    "path": "/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac",
+    "path": "/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082",
     "authenticated": true,
     "status": 409,
     "responseContentType": "application/problem+json",
@@ -11,9 +11,9 @@
       "title": "The request conflicts with existing data.",
       "status": 409,
       "detail": "The recipe has variants or is used in batches; archive it instead.",
-      "instance": "/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac",
-      "traceId": "00-39d6d356917d19551fdfec7f8fc89744-972fc637e483f453-02",
-      "correlationId": "91a2a774a0e14b2ebcb25c5b8c38969a"
+      "instance": "/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082",
+      "traceId": "00-3d4398460e6b8daa42fe1eff51b798e1-7aeffc65ed88dfb1-02",
+      "correlationId": "0c9ad0176e1c4c90bdfcf651db433d8a"
     }
   }
 ]

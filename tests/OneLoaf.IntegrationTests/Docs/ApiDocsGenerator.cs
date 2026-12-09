@@ -421,6 +421,8 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
             await api.CallAsync("DeleteBakePhoto", "not found or another user's", HttpMethod.Delete, $"/api/v1/bake-records/{bakeRecord}/photos/{spare}");
         }
 
+        // The record itself is kept for the assistant examples, so only the refusal is recorded.
+        await api.CallAsync("DeleteBakeRecord", "not found or another user's", HttpMethod.Delete, "/api/v1/bake-records/00000000-0000-0000-0000-00000000dead");
         await api.CallAsync("GetBakeStatistics", "typical", HttpMethod.Get, "/api/v1/bake-records/statistics");
         await api.CallAsync("ExportRecipes", "typical", HttpMethod.Get, "/api/v1/export/recipes.csv");
         await api.CallAsync("ExportBakeRecords", "typical", HttpMethod.Get, "/api/v1/export/bake-records.csv");

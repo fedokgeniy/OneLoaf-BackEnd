@@ -9,7 +9,7 @@ GET {{baseUrl}}/api/v1/warnings
 Authorization: Bearer {{token}}
 
 ### Publish a recipe to the library
-POST {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/publish
+POST {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/publish
 Authorization: Bearer {{token}}
 
 ### Suggest oven rounds
@@ -20,11 +20,11 @@ Content-Type: application/json
 {
   "items": [
     {
-      "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
+      "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
       "loaves": 3
     },
     {
-      "recipeId": "14907052-b34d-4a9f-93d5-0bc8a9629472",
+      "recipeId": "2c86c631-a555-4339-a23f-c524f1fad12b",
       "loaves": 2
     }
   ]
@@ -35,7 +35,7 @@ POST {{baseUrl}}/api/v1/auth/register
 Content-Type: application/json
 
 {
-  "email": "docs.baker.983612a48@example.com",
+  "email": "docs.baker.f51440385@example.com",
   "password": "Rye-Bread-2026!",
   "displayName": "Docs Baker"
 }
@@ -45,7 +45,7 @@ POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {
-  "email": "docs.baker.983612a48@example.com",
+  "email": "docs.baker.f51440385@example.com",
   "password": "Rye-Bread-2026!"
 }
 
@@ -128,11 +128,11 @@ Content-Type: application/json
 }
 
 ### Get a flour
-GET {{baseUrl}}/api/v1/flours/5ea2d05c-c5d5-448c-8ba9-d4f6bd05e35d
+GET {{baseUrl}}/api/v1/flours/4571735e-8bca-4ec6-b059-4f23ae08b854
 Authorization: Bearer {{token}}
 
 ### Replace a flour
-PUT {{baseUrl}}/api/v1/flours/5ea2d05c-c5d5-448c-8ba9-d4f6bd05e35d
+PUT {{baseUrl}}/api/v1/flours/4571735e-8bca-4ec6-b059-4f23ae08b854
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -145,7 +145,7 @@ Content-Type: application/json
 }
 
 ### Delete a flour
-DELETE {{baseUrl}}/api/v1/flours/20b91c51-e6d1-400e-a1d5-7a7d25e086c0
+DELETE {{baseUrl}}/api/v1/flours/132917ad-5a61-449b-a939-01241eb5a629
 Authorization: Bearer {{token}}
 
 ### List ingredients with today's price
@@ -161,15 +161,15 @@ Content-Type: application/json
   "name": "Bread flour",
   "categoryCode": "flour",
   "unitCode": "g",
-  "flourId": "5ea2d05c-c5d5-448c-8ba9-d4f6bd05e35d"
+  "flourId": "4571735e-8bca-4ec6-b059-4f23ae08b854"
 }
 
 ### Get an ingredient
-GET {{baseUrl}}/api/v1/ingredients/132dc955-3bab-4561-84b4-8615f73515ac
+GET {{baseUrl}}/api/v1/ingredients/3c9c1220-0c7e-46f9-a6a9-addd3530987f
 Authorization: Bearer {{token}}
 
 ### Replace an ingredient
-PUT {{baseUrl}}/api/v1/ingredients/132dc955-3bab-4561-84b4-8615f73515ac
+PUT {{baseUrl}}/api/v1/ingredients/3c9c1220-0c7e-46f9-a6a9-addd3530987f
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -181,15 +181,15 @@ Content-Type: application/json
 }
 
 ### Delete an ingredient
-DELETE {{baseUrl}}/api/v1/ingredients/3e5d2fc5-686a-4653-80e0-7cc636ab4b14
+DELETE {{baseUrl}}/api/v1/ingredients/bf82876c-b9be-4c57-939e-59afe54faa13
 Authorization: Bearer {{token}}
 
 ### Price history
-GET {{baseUrl}}/api/v1/ingredients/95c44456-453a-4a92-9719-6e041ba69958/prices
+GET {{baseUrl}}/api/v1/ingredients/a06f4835-ce0e-458a-a17b-764f8bafef7b/prices
 Authorization: Bearer {{token}}
 
 ### Add a price with an effective date
-POST {{baseUrl}}/api/v1/ingredients/95c44456-453a-4a92-9719-6e041ba69958/prices
+POST {{baseUrl}}/api/v1/ingredients/a06f4835-ce0e-458a-a17b-764f8bafef7b/prices
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -197,11 +197,11 @@ Content-Type: application/json
   "price": 1.20,
   "perQuantity": 1000,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-08"
+  "effectiveFrom": "2026-11-09"
 }
 
 ### Replace a price
-PUT {{baseUrl}}/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/prices/439a7d3b-0315-45e8-aa8a-4db62bd39c08
+PUT {{baseUrl}}/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/prices/13b62aac-ba80-4f1a-8999-3450a74866ad
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -209,19 +209,19 @@ Content-Type: application/json
   "price": 4.5,
   "perQuantity": 1000,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-08"
+  "effectiveFrom": "2026-11-09"
 }
 
 ### Delete a price
-DELETE {{baseUrl}}/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/prices/439a7d3b-0315-45e8-aa8a-4db62bd39c08
+DELETE {{baseUrl}}/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/prices/13b62aac-ba80-4f1a-8999-3450a74866ad
 Authorization: Bearer {{token}}
 
 ### Stock ledger of an ingredient
-GET {{baseUrl}}/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/stock-movements?page=1&pageSize=20
+GET {{baseUrl}}/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/stock-movements?page=1&pageSize=20
 Authorization: Bearer {{token}}
 
 ### Record what was bought: price and quantity
-POST {{baseUrl}}/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/records
+POST {{baseUrl}}/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/records
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -230,13 +230,13 @@ Content-Type: application/json
   "packSize": 250,
   "totalCost": 3.20,
   "currency": "EUR",
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "note": "Market",
   "priceOnly": false
 }
 
 ### Upload the photo of an ingredient or its pack
-PUT {{baseUrl}}/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/photo
+PUT {{baseUrl}}/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/photo
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -247,15 +247,15 @@ Content-Type: application/json
 }
 
 ### The photo of an ingredient
-GET {{baseUrl}}/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/photo
+GET {{baseUrl}}/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/photo
 Authorization: Bearer {{token}}
 
 ### Remove the photo of an ingredient
-DELETE {{baseUrl}}/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/photo
+DELETE {{baseUrl}}/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/photo
 Authorization: Bearer {{token}}
 
 ### Correct the stock to the counted quantity
-POST {{baseUrl}}/api/v1/ingredients/258f8dbe-9029-4b4e-b144-3d5b82979bcb/stock-adjustments
+POST {{baseUrl}}/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/stock-adjustments
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -281,19 +281,19 @@ Content-Type: application/json
   "notes": null,
   "ingredients": [
     {
-      "ingredientId": "95c44456-453a-4a92-9719-6e041ba69958",
+      "ingredientId": "a06f4835-ce0e-458a-a17b-764f8bafef7b",
       "quantity": 500
     },
     {
-      "ingredientId": "0c817421-4c2a-413c-b643-c7df9b116fed",
+      "ingredientId": "c91f4682-d767-403a-b17f-707d750e4a0a",
       "quantity": 350
     },
     {
-      "ingredientId": "132dc955-3bab-4561-84b4-8615f73515ac",
+      "ingredientId": "3c9c1220-0c7e-46f9-a6a9-addd3530987f",
       "quantity": 10
     },
     {
-      "ingredientId": "c37e771d-d608-48cb-aa17-2dc69a2f07a0",
+      "ingredientId": "45248e5c-cafe-4d92-86d5-1fa2af192145",
       "quantity": 100
     }
   ],
@@ -383,11 +383,11 @@ Content-Type: application/json
 }
 
 ### Get the effective recipe
-GET {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac
+GET {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082
 Authorization: Bearer {{token}}
 
 ### Replace the content of a recipe
-PUT {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac
+PUT {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -399,19 +399,19 @@ Content-Type: application/json
   "notes": "Feed the starter the evening before.",
   "ingredients": [
     {
-      "ingredientId": "95c44456-453a-4a92-9719-6e041ba69958",
+      "ingredientId": "a06f4835-ce0e-458a-a17b-764f8bafef7b",
       "quantity": 500
     },
     {
-      "ingredientId": "0c817421-4c2a-413c-b643-c7df9b116fed",
+      "ingredientId": "c91f4682-d767-403a-b17f-707d750e4a0a",
       "quantity": 350
     },
     {
-      "ingredientId": "132dc955-3bab-4561-84b4-8615f73515ac",
+      "ingredientId": "3c9c1220-0c7e-46f9-a6a9-addd3530987f",
       "quantity": 10
     },
     {
-      "ingredientId": "c37e771d-d608-48cb-aa17-2dc69a2f07a0",
+      "ingredientId": "45248e5c-cafe-4d92-86d5-1fa2af192145",
       "quantity": 100
     }
   ],
@@ -456,11 +456,11 @@ Content-Type: application/json
 }
 
 ### Delete a recipe
-DELETE {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac
+DELETE {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082
 Authorization: Bearer {{token}}
 
 ### Upload the photo of a recipe
-PUT {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/photo
+PUT {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/photo
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -471,23 +471,23 @@ Content-Type: application/json
 }
 
 ### The photo of a recipe
-GET {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/photo
+GET {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/photo
 Authorization: Bearer {{token}}
 
 ### Remove the photo of a recipe
-DELETE {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/photo
+DELETE {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/photo
 Authorization: Bearer {{token}}
 
 ### Archive a recipe
-POST {{baseUrl}}/api/v1/recipes/14907052-b34d-4a9f-93d5-0bc8a9629472/archive
+POST {{baseUrl}}/api/v1/recipes/2c86c631-a555-4339-a23f-c524f1fad12b/archive
 Authorization: Bearer {{token}}
 
 ### Restore an archived recipe
-POST {{baseUrl}}/api/v1/recipes/14907052-b34d-4a9f-93d5-0bc8a9629472/unarchive
+POST {{baseUrl}}/api/v1/recipes/2c86c631-a555-4339-a23f-c524f1fad12b/unarchive
 Authorization: Bearer {{token}}
 
 ### Create a variant
-POST {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/variants
+POST {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/variants
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -496,27 +496,27 @@ Content-Type: application/json
 }
 
 ### Compare a variant with its parent
-GET {{baseUrl}}/api/v1/recipes/14907052-b34d-4a9f-93d5-0bc8a9629472/comparison
+GET {{baseUrl}}/api/v1/recipes/2c86c631-a555-4339-a23f-c524f1fad12b/comparison
 Authorization: Bearer {{token}}
 
 ### Scale to a number of loaves
-GET {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/scaled?loaves=3
+GET {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/scaled?loaves=3
 Authorization: Bearer {{token}}
 
 ### Cost of N loaves on a price date
-GET {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/cost?loaves=3
+GET {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/cost?loaves=3
 Authorization: Bearer {{token}}
 
 ### Stage timeline and ready window for a start time
-GET {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/timeline?start=2026-12-10T08%3A00%3A00%2B02%3A00
+GET {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/timeline?start=2026-12-11T08%3A00%3A00%2B02%3A00
 Authorization: Bearer {{token}}
 
 ### Start window for a desired ready time
-GET {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/start-window?readyAt=2026-12-11T08%3A00%3A00%2B02%3A00
+GET {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/start-window?readyAt=2026-12-12T08%3A00%3A00%2B02%3A00
 Authorization: Bearer {{token}}
 
 ### Dough weight, kneading cycles and starter amount
-GET {{baseUrl}}/api/v1/recipes/184b0598-08f2-4a80-94d4-7edfba6493ac/production-figures?loaves=3
+GET {{baseUrl}}/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/production-figures?loaves=3
 Authorization: Bearer {{token}}
 
 ### Production calendar
@@ -530,13 +530,13 @@ Content-Type: application/json
 
 {
   "name": "Weekend bake",
-  "plannedStartAt": "2026-12-10T08:00:00+02:00",
+  "plannedStartAt": "2026-12-11T08:00:00+02:00",
   "source": "manual",
   "items": [
     {
-      "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
+      "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
       "loaves": 3,
-      "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
+      "starterId": "809ca128-c655-42b8-8981-78b60a92206c",
       "remindToFeedStarter": true
     }
   ]
@@ -549,55 +549,55 @@ Content-Type: application/json
 
 {
   "name": "Weekend bake",
-  "plannedStartAt": "2026-12-10T08:00:00+02:00",
+  "plannedStartAt": "2026-12-11T08:00:00+02:00",
   "source": "manual",
   "items": [
     {
-      "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
+      "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
       "loaves": 3,
-      "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
+      "starterId": "809ca128-c655-42b8-8981-78b60a92206c",
       "remindToFeedStarter": true
     }
   ]
 }
 
 ### Get a batch with items and stages
-GET {{baseUrl}}/api/v1/batches/3beaa4b2-9c18-4a75-98f0-5f275cf4b617
+GET {{baseUrl}}/api/v1/batches/5b3844a2-687f-4604-9fd2-b7b13351349e
 Authorization: Bearer {{token}}
 
 ### Re-plan a planned batch
-PUT {{baseUrl}}/api/v1/batches/3beaa4b2-9c18-4a75-98f0-5f275cf4b617
+PUT {{baseUrl}}/api/v1/batches/5b3844a2-687f-4604-9fd2-b7b13351349e
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "name": "Weekend bake",
-  "plannedStartAt": "2026-12-10T09:00:00+02:00",
+  "plannedStartAt": "2026-12-11T09:00:00+02:00",
   "source": "manual",
   "items": [
     {
-      "recipeId": "184b0598-08f2-4a80-94d4-7edfba6493ac",
+      "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
       "loaves": 3,
-      "starterId": "c6cf22b0-41f2-4c86-98a3-178e6bc28138",
+      "starterId": "809ca128-c655-42b8-8981-78b60a92206c",
       "remindToFeedStarter": true
     }
   ]
 }
 
 ### Delete a batch
-DELETE {{baseUrl}}/api/v1/batches/c08a8458-420e-45f0-8969-d085ae5a5d98?ingredientsUsed=false
+DELETE {{baseUrl}}/api/v1/batches/d1a126c8-39c9-4d94-a47f-201bfbd09d3e?ingredientsUsed=false
 Authorization: Bearer {{token}}
 
 ### Cancel a batch
-POST {{baseUrl}}/api/v1/batches/c08a8458-420e-45f0-8969-d085ae5a5d98/cancel?ingredientsUsed=false
+POST {{baseUrl}}/api/v1/batches/d1a126c8-39c9-4d94-a47f-201bfbd09d3e/cancel?ingredientsUsed=false
 Authorization: Bearer {{token}}
 
 ### Complete a running batch
-POST {{baseUrl}}/api/v1/batches/3beaa4b2-9c18-4a75-98f0-5f275cf4b617/complete
+POST {{baseUrl}}/api/v1/batches/5b3844a2-687f-4604-9fd2-b7b13351349e/complete
 Authorization: Bearer {{token}}
 
 ### Save how the batch was baked as a recipe variant
-POST {{baseUrl}}/api/v1/batches/3beaa4b2-9c18-4a75-98f0-5f275cf4b617/save-as-variant
+POST {{baseUrl}}/api/v1/batches/5b3844a2-687f-4604-9fd2-b7b13351349e/save-as-variant
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -607,11 +607,11 @@ Content-Type: application/json
 }
 
 ### Merged kneads of the same dough
-GET {{baseUrl}}/api/v1/batches/3beaa4b2-9c18-4a75-98f0-5f275cf4b617/kneading-plan
+GET {{baseUrl}}/api/v1/batches/5b3844a2-687f-4604-9fd2-b7b13351349e/kneading-plan
 Authorization: Bearer {{token}}
 
 ### Start a stage now
-POST {{baseUrl}}/api/v1/batches/3beaa4b2-9c18-4a75-98f0-5f275cf4b617/stages/6b8d1247-678d-4cf9-b765-8ec1dd06d875/start
+POST {{baseUrl}}/api/v1/batches/5b3844a2-687f-4604-9fd2-b7b13351349e/stages/8cabe388-3d39-4305-835b-9662a8acb771/start
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -621,7 +621,7 @@ Content-Type: application/json
 }
 
 ### End a running stage before its time is over
-POST {{baseUrl}}/api/v1/batches/3beaa4b2-9c18-4a75-98f0-5f275cf4b617/stages/6b8d1247-678d-4cf9-b765-8ec1dd06d875/complete
+POST {{baseUrl}}/api/v1/batches/5b3844a2-687f-4604-9fd2-b7b13351349e/stages/8cabe388-3d39-4305-835b-9662a8acb771/complete
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -631,7 +631,7 @@ Content-Type: application/json
 }
 
 ### Skip a pending stage
-POST {{baseUrl}}/api/v1/batches/05404994-54b6-47ee-9640-f05c6b535124/stages/85f5c0d9-0764-4fdc-afd6-9389922a6b10/skip
+POST {{baseUrl}}/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262/stages/bd3e432a-6432-4417-b07a-7a2b4fd3833c/skip
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -641,7 +641,7 @@ Content-Type: application/json
 }
 
 ### Extend a stage by N minutes
-POST {{baseUrl}}/api/v1/batches/05404994-54b6-47ee-9640-f05c6b535124/stages/f21b445f-fa02-4e26-8e78-5c201533f487/extend
+POST {{baseUrl}}/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262/stages/2a4b7c69-37a6-4fb4-b856-e6b05a70bff1/extend
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -650,7 +650,7 @@ Content-Type: application/json
 }
 
 ### Change the planned durations for this batch only
-PATCH {{baseUrl}}/api/v1/batches/05404994-54b6-47ee-9640-f05c6b535124/stages/451ddff5-2db2-4d54-911f-af450ac02d9c
+PATCH {{baseUrl}}/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262/stages/93a31231-e397-409f-870b-b870f34c756b
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -660,7 +660,7 @@ Content-Type: application/json
 }
 
 ### Restore the durations of the recipe stage
-POST {{baseUrl}}/api/v1/batches/05404994-54b6-47ee-9640-f05c6b535124/stages/451ddff5-2db2-4d54-911f-af450ac02d9c/reset
+POST {{baseUrl}}/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262/stages/93a31231-e397-409f-870b-b870f34c756b/reset
 Authorization: Bearer {{token}}
 
 ### List starters with their schedule
@@ -677,16 +677,16 @@ Content-Type: application/json
   "hydrationPercent": 100,
   "feedingMode": "regular",
   "feedingIntervalHours": 24,
-  "flourId": "5ea2d05c-c5d5-448c-8ba9-d4f6bd05e35d",
+  "flourId": "4571735e-8bca-4ec6-b059-4f23ae08b854",
   "riseHours": 8
 }
 
 ### Get a starter
-GET {{baseUrl}}/api/v1/starters/c6cf22b0-41f2-4c86-98a3-178e6bc28138
+GET {{baseUrl}}/api/v1/starters/809ca128-c655-42b8-8981-78b60a92206c
 Authorization: Bearer {{token}}
 
 ### Replace a starter
-PUT {{baseUrl}}/api/v1/starters/c6cf22b0-41f2-4c86-98a3-178e6bc28138
+PUT {{baseUrl}}/api/v1/starters/809ca128-c655-42b8-8981-78b60a92206c
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -695,26 +695,26 @@ Content-Type: application/json
   "hydrationPercent": 100,
   "feedingMode": "regular",
   "feedingIntervalHours": 12,
-  "flourId": "5ea2d05c-c5d5-448c-8ba9-d4f6bd05e35d",
+  "flourId": "4571735e-8bca-4ec6-b059-4f23ae08b854",
   "riseHours": 8,
   "notes": "Kitchen counter"
 }
 
 ### Delete a starter
-DELETE {{baseUrl}}/api/v1/starters/1e792752-5866-4bec-bcf2-f7d577689249
+DELETE {{baseUrl}}/api/v1/starters/a3b43073-30d4-467b-898b-d92bdb52f3ad
 Authorization: Bearer {{token}}
 
 ### Feeding log, newest first
-GET {{baseUrl}}/api/v1/starters/c6cf22b0-41f2-4c86-98a3-178e6bc28138/feedings
+GET {{baseUrl}}/api/v1/starters/809ca128-c655-42b8-8981-78b60a92206c/feedings
 Authorization: Bearer {{token}}
 
 ### Record a feeding
-POST {{baseUrl}}/api/v1/starters/c6cf22b0-41f2-4c86-98a3-178e6bc28138/feedings
+POST {{baseUrl}}/api/v1/starters/809ca128-c655-42b8-8981-78b60a92206c/feedings
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "fedAt": "2026-12-08T22:10:59.0414477+00:00",
+  "fedAt": "2026-12-09T11:07:45.2807175+00:00",
   "flourG": 50,
   "waterG": 50,
   "starterKeptG": 20,
@@ -730,11 +730,11 @@ GET {{baseUrl}}/api/v1/bake-records/statistics
 Authorization: Bearer {{token}}
 
 ### Get a history record
-GET {{baseUrl}}/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba
+GET {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857
 Authorization: Bearer {{token}}
 
 ### Set rating and comment
-PATCH {{baseUrl}}/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba
+PATCH {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -743,12 +743,16 @@ Content-Type: application/json
   "comment": "Good oven spring, crumb a bit tight."
 }
 
+### Delete a history record
+DELETE {{baseUrl}}/api/v1/bake-records/00000000-0000-0000-0000-00000000dead
+Authorization: Bearer {{token}}
+
 ### Planned vs actual stage times
-GET {{baseUrl}}/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/stage-log
+GET {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/stage-log
 Authorization: Bearer {{token}}
 
 ### Upload a crumb photo
-POST {{baseUrl}}/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/photos
+POST {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/photos
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -759,19 +763,19 @@ Content-Type: application/json
 }
 
 ### Crumb photos of a bake record
-GET {{baseUrl}}/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/photos
+GET {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/photos
 Authorization: Bearer {{token}}
 
 ### The image of a crumb photo
-GET {{baseUrl}}/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/photos/80ee554e-5f70-4c30-8aff-aa3b4c3946a0
+GET {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/photos/e096d1bb-1539-4f1c-9294-1177fe04cb8a
 Authorization: Bearer {{token}}
 
 ### Delete a crumb photo
-DELETE {{baseUrl}}/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/photos/2e3ebad2-4a0b-4807-9a19-1a73b4eb4405
+DELETE {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/photos/73b81993-4a73-4d7c-8cc4-8e581aee0252
 Authorization: Bearer {{token}}
 
 ### Store the assistant's analysis
-PUT {{baseUrl}}/api/v1/bake-records/2193c79b-7a2d-4563-9970-6f6be4ed9bba/analysis
+PUT {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/analysis
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -783,17 +787,17 @@ Content-Type: application/json
 GET {{baseUrl}}/api/v1/library?search=sourdough&page=1&pageSize=20
 
 ### A published recipe
-GET {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87
+GET {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da
 
 ### The photo of a published recipe
-GET {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/photo
+GET {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/photo
 
 ### Comments of a published recipe
-GET {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/comments?page=1&pageSize=20
+GET {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/comments?page=1&pageSize=20
 Authorization: Bearer {{token}}
 
 ### Comment a published recipe
-POST {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/comments
+POST {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/comments
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -802,15 +806,15 @@ Content-Type: application/json
 }
 
 ### Withdraw an own publication
-POST {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/unpublish
+POST {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/unpublish
 Authorization: Bearer {{token}}
 
 ### Remove an own comment
-DELETE {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/comments/153fdebe-d5bc-4c92-b71d-b3acff541042
+DELETE {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/comments/7cbcb217-8ca5-4568-a3e4-de40a434fc9a
 Authorization: Bearer {{token}}
 
 ### Set the own reaction
-PUT {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/reactions/me
+PUT {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/reactions/me
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -819,11 +823,11 @@ Content-Type: application/json
 }
 
 ### Remove the own reaction
-DELETE {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/reactions/me
+DELETE {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/reactions/me
 Authorization: Bearer {{token}}
 
 ### Copy a published recipe into the own workspace
-POST {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/copy
+POST {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/copy
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -831,7 +835,7 @@ Content-Type: application/json
   "ingredients": [
     {
       "name": "Bread flour",
-      "useIngredientId": "b1ac86f3-5c1a-4915-b0b2-7f03f8307937",
+      "useIngredientId": "41fa72be-888b-4739-9810-332e524a30ec",
       "stockQuantity": null
     },
     {
@@ -843,13 +847,13 @@ Content-Type: application/json
 }
 
 ### Report a publication or a comment
-POST {{baseUrl}}/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/reports
+POST {{baseUrl}}/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/reports
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "reason": "Off-topic advertising link",
-  "commentId": "153fdebe-d5bc-4c92-b71d-b3acff541042"
+  "commentId": "7cbcb217-8ca5-4568-a3e4-de40a434fc9a"
 }
 
 ### Content reports
@@ -857,7 +861,7 @@ GET {{baseUrl}}/api/v1/admin/reports?status=open&page=1&pageSize=20
 Authorization: Bearer {{token}}
 
 ### Decide a report
-POST {{baseUrl}}/api/v1/admin/reports/8e60e28f-bf46-4e3a-bcb0-ed088e474097/resolve
+POST {{baseUrl}}/api/v1/admin/reports/e6544bf0-997b-40bc-ae14-ffa3696cad98/resolve
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -867,7 +871,7 @@ Content-Type: application/json
 }
 
 ### Remove a publication
-POST {{baseUrl}}/api/v1/admin/library/a51af410-99a8-4179-8e74-cc4241201b21/remove
+POST {{baseUrl}}/api/v1/admin/library/fdfe7f01-f35a-4931-9313-041a73ada0ea/remove
 Authorization: Bearer {{token}}
 Content-Type: application/json
 

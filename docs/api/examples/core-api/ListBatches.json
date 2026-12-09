@@ -9,12 +9,12 @@
     "responseBody": {
       "items": [
         {
-          "id": "3beaa4b2-9c18-4a75-98f0-5f275cf4b617",
+          "id": "5b3844a2-687f-4604-9fd2-b7b13351349e",
           "name": "Weekend bake",
           "status": "planned",
-          "plannedStartAt": "2026-12-10T06:00:00+00:00",
-          "plannedReadyFrom": "2026-12-10T21:05:00+00:00",
-          "plannedReadyTo": "2026-12-11T00:20:00+00:00",
+          "plannedStartAt": "2026-12-11T06:00:00+00:00",
+          "plannedReadyFrom": "2026-12-11T21:05:00+00:00",
+          "plannedReadyTo": "2026-12-12T00:20:00+00:00",
           "totalLoaves": 3
         }
       ],
@@ -40,26 +40,26 @@
           "status must be one of: planned, in_progress, done, cancelled."
         ]
       },
-      "traceId": "00-98543a1ab70aa5f902e02a0895e38ce3-d85a883b5fcef725-02",
-      "correlationId": "63562de619ca42cf9cef874548ee6c62"
+      "traceId": "00-67f0b5979459fb32262cd60eedef0d48-6f9c0758d30e1eb5-02",
+      "correlationId": "8cf6bb29323f48bc9ee52a09d3cd4bcb"
     }
   },
   {
     "case": "calendar range",
     "method": "GET",
-    "path": "/api/v1/batches?from=2026-12-09T08%3A00%3A00.0000000%2B02%3A00&page=1&pageSize=20",
+    "path": "/api/v1/batches?from=2026-12-10T08%3A00%3A00.0000000%2B02%3A00&page=1&pageSize=20",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "items": [
         {
-          "id": "3beaa4b2-9c18-4a75-98f0-5f275cf4b617",
+          "id": "5b3844a2-687f-4604-9fd2-b7b13351349e",
           "name": "Weekend bake",
           "status": "planned",
-          "plannedStartAt": "2026-12-10T06:00:00+00:00",
-          "plannedReadyFrom": "2026-12-10T21:05:00+00:00",
-          "plannedReadyTo": "2026-12-11T00:20:00+00:00",
+          "plannedStartAt": "2026-12-11T06:00:00+00:00",
+          "plannedReadyFrom": "2026-12-11T21:05:00+00:00",
+          "plannedReadyTo": "2026-12-12T00:20:00+00:00",
           "totalLoaves": 3
         }
       ],

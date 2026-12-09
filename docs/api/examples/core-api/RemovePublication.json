@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/admin/library/a51af410-99a8-4179-8e74-cc4241201b21/remove",
+    "path": "/api/v1/admin/library/fdfe7f01-f35a-4931-9313-041a73ada0ea/remove",
     "authenticated": true,
     "requestBody": {
       "reason": "Duplicate of an earlier publication."

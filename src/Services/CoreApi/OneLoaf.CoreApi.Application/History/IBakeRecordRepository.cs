@@ -17,6 +17,12 @@ public interface IBakeRecordRepository
     /// <summary>Stores the assistant's analysis; false when not found.</summary>
     Task<bool> SaveAnalysisAsync(Guid ownerId, Guid id, string analysis, DateTimeOffset at, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Deletes the record with its items and photo rows and refreshes the statistics; returns the storage keys of the
+    /// deleted photos, or null when the record is not found.
+    /// </summary>
+    Task<IReadOnlyList<string>?> DeleteAsync(Guid ownerId, Guid id, CancellationToken cancellationToken);
+
     /// <summary>Stage log of the record's batch; null when the record is not found.</summary>
     Task<IReadOnlyList<StageLogEntryDto>?> GetStageLogAsync(Guid ownerId, Guid id, CancellationToken cancellationToken);
 

@@ -25,6 +25,7 @@ public partial class BakeRecordPage : FluxorComponent
     private ApiError? _analysisError;
     private ApiError? _photoError;
     private bool _focusComment;
+    private bool _confirmDelete;
 
     /// <summary>Bake record id.</summary>
     [Parameter] public Guid Id { get; set; }
@@ -32,6 +33,8 @@ public partial class BakeRecordPage : FluxorComponent
     [Inject] private IState<BakeRecordState> State { get; set; } = default!;
 
     [Inject] private IDispatcher Dispatcher { get; set; } = default!;
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -46,6 +49,13 @@ public partial class BakeRecordPage : FluxorComponent
         });
         SubscribeToAction<BakeRated>(a => _form = FeedbackForm.From(a.Record));
         SubscribeToAction<BakeRecordCommandFailed>(OnFailed);
+        SubscribeToAction<BakeRecordDeleted>(deleted =>
+        {
+            if (deleted.Id == Id)
+            {
+                Navigation.NavigateTo("history");
+            }
+        });
     }
 
     /// <inheritdoc />
@@ -88,6 +98,9 @@ public partial class BakeRecordPage : FluxorComponent
                 _analysisError = failed.Error;
                 _focusComment = failed.Error.Kind == ApiErrorKind.BusinessRule;
                 break;
+            case nameof(DeleteBakeRecord):
+                // Shown as a toast by the effect.
+                break;
             default:
                 _photoError = failed.Error;
                 break;
@@ -103,6 +116,15 @@ public partial class BakeRecordPage : FluxorComponent
 
         _feedbackError = null;
         Dispatcher.Dispatch(new RateBake(Id, _form.ToRequest()));
+    }
+
+    private void Delete()
+    {
+        _confirmDelete = false;
+        if (!State.Value.Deleting)
+        {
+            Dispatcher.Dispatch(new DeleteBakeRecord(Id));
+        }
     }
 
     private void Analyse()

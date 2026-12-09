@@ -156,7 +156,8 @@ stage, or `PATCH` the planned durations of a pending stage. An action that does 
 When the last stage ends the batch is `done` and its `bakeRecordId` points to the history record with planned vs actual
 times; `POST /batches/{id}/complete` ends a batch early and returns the same `{ "bakeRecordId": "…" }`. Rate it with `PATCH /bake-records/{id}` (`{ "rating": 4, "comment": "…" }`), attach crumb photos with
 `POST /bake-records/{id}/photos` (multipart field `file`), and if the bake went better than the recipe, keep it:
-`POST /batches/{id}/save-as-variant` creates a variant with the durations you really used.
+`POST /batches/{id}/save-as-variant` creates a variant with the durations you really used. A record that should not
+stay in the history is removed with `DELETE /bake-records/{id}` (its photos go with it, the batch stays).
 
 ## Step 7 — Let the assistant plan the next bake
 

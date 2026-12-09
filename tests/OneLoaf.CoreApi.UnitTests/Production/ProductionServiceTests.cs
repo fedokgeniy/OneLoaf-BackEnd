@@ -337,7 +337,8 @@ public sealed class ProductionServiceTests
         var records = new FakeBakeRecordRepository();
         var id = records.Add(Me);
         var theirs = records.Add(Other);
-        var service = new BakeRecordService(records, new FixedTimeProvider(Now), new FakeCurrentUser(Me));
+        var storage = new FakePhotoStorage();
+        var service = new BakeRecordService(records, storage, new FixedTimeProvider(Now), new FakeCurrentUser(Me));
 
         var rated = await service.UpdateFeedbackAsync(id, new UpdateBakeRecordRequest(4, "  Good crumb "), Ct);
         var analysed = await service.SaveAnalysisAsync(id, new SaveAnalysisRequest(" Bulk was 40 min longer. "), Ct);
@@ -356,6 +357,13 @@ public sealed class ProductionServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateFeedbackAsync(theirs, new UpdateBakeRecordRequest(5, null), Ct));
         await Assert.ThrowsAsync<NotFoundException>(() => service.SaveAnalysisAsync(theirs, new SaveAnalysisRequest("x"), Ct));
         await Assert.ThrowsAsync<NotFoundException>(() => service.GetStageLogAsync(theirs, Ct));
+
+        // Deleting removes the own record and the files of its photos, never another user's record.
+        await service.DeleteAsync(id, Ct);
+        await Assert.ThrowsAsync<NotFoundException>(() => service.GetAsync(id, Ct));
+        await Assert.ThrowsAsync<NotFoundException>(() => service.DeleteAsync(theirs, Ct));
+        Assert.Single(storage.Deleted);
+        Assert.Contains(theirs, records.Records.Keys);
     }
 
     // ---- Validators ----

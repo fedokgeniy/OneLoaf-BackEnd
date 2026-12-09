@@ -2,7 +2,7 @@
   {
     "case": "recipe without a photo",
     "method": "GET",
-    "path": "/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/photo",
+    "path": "/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/photo",
     "authenticated": false,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -11,9 +11,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The photo was not found.",
-      "instance": "/api/v1/library/d0bd61e4-c0f9-46ce-a933-ffd1ec537f87/photo",
-      "traceId": "00-2e50164b60a664abfe14aee676392cba-bdb3cd17850f2770-02",
-      "correlationId": "7484854ba19447a88f3d960d5a65fc1b"
+      "instance": "/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/photo",
+      "traceId": "00-a8ed85d94d0ee0f7ed01d084b4c99580-9a6060a43eeb3fdf-02",
+      "correlationId": "b6797b7c55c04b84a5cb166eec74ee2d"
     }
   }
 ]
