@@ -18,6 +18,7 @@ public sealed class DisplayFormatTests
         Assert.Equal("1 500 g", DisplayFormat.Quantity(1500.0m, "g"));
         Assert.Equal("1.875 kWh", DisplayFormat.Quantity(1.875m, "kWh"));
         Assert.Equal("1.35 /kg", DisplayFormat.UnitPrice(0.00135m, "g"));
+        Assert.Equal("1.35 EUR/kg", DisplayFormat.UnitPrice(0.00135m, "g", "EUR"));
         Assert.Equal("6.05 EUR", DisplayFormat.Money(6.05m, "EUR"));
         Assert.Equal("2 880 g", DisplayFormat.Grams(2880.0m));
     }

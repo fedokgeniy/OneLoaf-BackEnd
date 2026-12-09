@@ -68,7 +68,7 @@
                                             <span class="ingredients__name">@item.Name</span>
                                             @if (item.CurrentPrice is { } price)
                                             {
-                                                <span class="ol-num ingredients__price">@DisplayFormat.UnitPrice(price.UnitPrice, item.UnitCode)</span>
+                                                <span class="ol-num ingredients__price">@DisplayFormat.UnitPrice(price.UnitPrice, item.UnitCode, price.Currency)</span>
                                             }
                                             else
                                             {
