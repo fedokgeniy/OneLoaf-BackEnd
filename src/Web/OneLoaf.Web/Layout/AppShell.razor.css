@@ -33,7 +33,14 @@
 @media (min-width: 37.5em) {
     ::deep .app-shell__topbar {
         min-height: 4rem;
-        padding-inline: var(--space-6) var(--space-5);
+        padding-inline: var(--space-5);
+    }
+
+    /* Beside the rail or the sidebar a page starts at the same distance from the navigation as from the top bar
+       (the pages set padding-block: var(--space-5)), in line with the page title, instead of being centred. */
+    .app-shell__main ::deep .ol-container {
+        margin-inline: 0;
+        padding-inline: var(--space-5);
     }
 
     ::deep .app-shell__title {
