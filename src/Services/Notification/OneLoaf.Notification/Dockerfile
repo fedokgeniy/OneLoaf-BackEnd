@@ -2,7 +2,7 @@
 #   docker build -f src/Services/Notification/OneLoaf.Notification/Dockerfile -t oneloaf-notification .
 # Configuration comes only from environment variables (see .env.example); the image contains no secrets.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
 WORKDIR /src
 
 # Restore first, from project files and lock files only, so the layer is cached while the code changes.

@@ -1,7 +1,7 @@
 # Migrator image: applies the EF Core migrations as app_admin and exits. Build from the repository root:
 #   docker build -f src/OneLoaf.DbMigrator/Dockerfile -t oneloaf-migrator .
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
 WORKDIR /src
 
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
