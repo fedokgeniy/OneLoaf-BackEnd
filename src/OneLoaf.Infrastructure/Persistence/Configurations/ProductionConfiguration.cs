@@ -79,6 +79,7 @@ public class BatchStageConfiguration : IEntityTypeConfiguration<BatchStage>
         b.HasIndex(x => new { x.BatchItemId, x.SortOrder });
         b.HasIndex(x => x.RecipeStageId);
         b.HasIndex(x => x.StageTypeCode);
+        b.HasIndex(x => x.PlannedEndMaxAt).HasFilter("status = 'running'");
         b.HasOne<StageType>().WithMany().HasForeignKey(x => x.StageTypeCode).OnDelete(DeleteBehavior.NoAction);
         b.HasOne(x => x.BatchItem).WithMany(x => x.Stages).HasForeignKey(x => x.BatchItemId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.RecipeStage).WithMany().HasForeignKey(x => x.RecipeStageId).OnDelete(DeleteBehavior.SetNull);

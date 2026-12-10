@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
 
 namespace OneLoaf.Web.Features.Production.Models;
 
@@ -31,9 +32,12 @@ public sealed class BatchForm
     [RegularExpression(@"^\d{4}-\d{2}-\d{2}$", ErrorMessage = "Enter a date.")]
     public string? Date { get; set; }
 
-    /// <summary>Time (HH:mm).</summary>
+    /// <summary>
+    /// Time (HH:mm). A time the baker changed arrives from the browser field with seconds (HH:mm:ss), which are
+    /// accepted and ignored.
+    /// </summary>
     [Required(ErrorMessage = "Enter the time.")]
-    [RegularExpression(@"^\d{2}:\d{2}$", ErrorMessage = "Enter a time.")]
+    [RegularExpression(@"^\d{2}:\d{2}(:\d{2}(\.\d+)?)?$", ErrorMessage = "Enter a time.")]
     public string? Time { get; set; }
 
     /// <summary>Notes.</summary>
@@ -46,7 +50,7 @@ public sealed class BatchForm
     /// <summary>The chosen moment in the browser's time zone, or null while the fields are incomplete.</summary>
     public DateTimeOffset? Moment()
     {
-        if (!DateTime.TryParseExact($"{Date} {Time}", "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
+        if (!BrowserInput.TryParseLocalDateTime(Date, Time, out var local))
         {
             return null;
         }

@@ -2,17 +2,17 @@
   {
     "case": "anonymous",
     "method": "GET",
-    "path": "/api/v1/library/134ec3b8-2a48-4bcc-9dd9-b4c926d73367",
+    "path": "/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da",
     "authenticated": false,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "134ec3b8-2a48-4bcc-9dd9-b4c926d73367",
+      "id": "a87af847-08ae-47fb-83fe-921a078976da",
       "title": "Country sourdough",
       "description": "Open crumb, crisp crust.",
       "authorName": "Docs Baker",
       "status": "published",
-      "publishedAt": "2026-12-03T21:42:26.869462+00:00",
+      "publishedAt": "2026-12-09T12:07:46.654848+00:00",
       "snapshot": {
         "stages": [
           {
@@ -115,8 +115,8 @@
       "status": 404,
       "detail": "Publication not found.",
       "instance": "/api/v1/library/00000000-0000-4000-9999-000000000000",
-      "traceId": "00-32a72fe96b085a94d6b5eea3757ba972-2ce2b48c5be15809-02",
-      "correlationId": "afc717f132d846bdbafc52a41d79ad78"
+      "traceId": "00-bd25f69a67375460dd65d0abc89572ae-b92f37aa37bd1b11-02",
+      "correlationId": "1b8de8bffb6846b993ccd7a1ae32a5a3"
     }
   }
 ]

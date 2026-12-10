@@ -33,7 +33,13 @@
 @media (min-width: 37.5em) {
     ::deep .app-shell__topbar {
         min-height: 4rem;
-        padding-inline: var(--space-6) var(--space-5);
+        padding-inline: var(--space-5);
+    }
+
+    .app-shell__main ::deep .ol-container {
+        max-width: none;
+        margin-inline: 0;
+        padding-inline: var(--space-5);
     }
 
     ::deep .app-shell__title {

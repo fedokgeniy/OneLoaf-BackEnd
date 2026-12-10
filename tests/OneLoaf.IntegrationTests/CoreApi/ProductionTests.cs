@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using OneLoaf.CoreApi.Application.Batches;
 using OneLoaf.CoreApi.Application.Common;
 using OneLoaf.CoreApi.Application.History;
@@ -78,11 +80,13 @@ public sealed class ProductionTests(ApiFixture fixture)
         Assert.False(reset.Items[0].Stages[1].IsOverridden);
         Assert.Equal(batch.PlannedReadyTo, reset.PlannedReadyTo);
 
-        // US-23: starting the first stage moves the batch to in_progress.
         var started = await (await anna.PostAsJsonAsync($"{Stage(0)}/start", new StageActionRequest(26m, null), CoreApiFactory.Json, Ct))
             .ReadAsync<BatchDto>();
         Assert.Equal(BatchStatus.InProgress, started.Status);
-        Assert.Equal(StageStatus.Running, started.Items[0].Stages[0].Status);
+        var running = started.Items[0].Stages[0];
+        Assert.Equal(StageStatus.Running, running.Status);
+        Assert.Equal(running.ActualStartAt!.Value.AddMinutes(running.PlannedMaxMinutes), running.PlannedEndMaxAt);
+        Assert.Equal(running.PlannedEndMinAt, started.Items[0].Stages[1].PlannedStartAt);
 
         using var startAgain = await anna.PostAsJsonAsync($"{Stage(0)}/start", new StageActionRequest(), CoreApiFactory.Json, Ct);
         Assert.Equal(HttpStatusCode.Conflict, startAgain.StatusCode);
@@ -91,23 +95,32 @@ public sealed class ProductionTests(ApiFixture fixture)
         var extended = await (await anna.PostAsJsonAsync($"{Stage(0)}/extend", new ExtendStageRequest(30), CoreApiFactory.Json, Ct))
             .ReadAsync<BatchDto>();
         Assert.Equal(30, extended.Items[0].Stages[0].ExtendedMinutes);
-        Assert.Equal(batch.PlannedReadyTo!.Value.AddMinutes(30), extended.PlannedReadyTo);
+        Assert.Equal(started.PlannedReadyTo!.Value.AddMinutes(30), extended.PlannedReadyTo);
 
         var completedStage = await (await anna.PostAsJsonAsync($"{Stage(0)}/complete", new StageActionRequest(null, "ok"), CoreApiFactory.Json, Ct))
             .ReadAsync<BatchDto>();
         Assert.Equal(StageStatus.Done, completedStage.Items[0].Stages[0].Status);
+        Assert.Equal(StageStatus.Running, completedStage.Items[0].Stages[1].Status);
+        Assert.Equal(completedStage.Items[0].Stages[0].ActualEndAt, completedStage.Items[0].Stages[1].ActualStartAt);
 
         using var replanStarted = await anna.PutAsJsonAsync($"{Batches}/{batch.Id}", AnnaBatch("Too late"), CoreApiFactory.Json, Ct);
         Assert.Equal(HttpStatusCode.Conflict, replanStarted.StatusCode);
 
-        // US-31: completing creates the history record; batch.completed is published.
         using var broker = await fixture.ConnectToBrokerAsync();
         await using var channel = await broker.CreateChannelAsync(cancellationToken: Ct);
         await channel.ExchangeDeclareAsync(Exchanges.Events, ExchangeType.Topic, durable: true, cancellationToken: Ct);
         var queue = (await channel.QueueDeclareAsync(cancellationToken: Ct)).QueueName;
         await channel.QueueBindAsync(queue, Exchanges.Events, RoutingKeys.BatchCompleted, cancellationToken: Ct);
 
-        var completion = await (await anna.PostAsync($"{Batches}/{batch.Id}/complete", null, Ct)).ReadAsync<CompleteBatchResponse>();
+        var finished = completedStage;
+        for (var i = 1; i < stages.Count; i++)
+        {
+            finished = await (await anna.PostAsJsonAsync($"{Stage(i)}/complete", new StageActionRequest(), CoreApiFactory.Json, Ct))
+                .ReadAsync<BatchDto>();
+        }
+
+        Assert.Equal(BatchStatus.Done, finished.Status);
+        var completion = new CompleteBatchResponse(finished.BakeRecordId);
         Assert.NotNull(completion.BakeRecordId);
 
         var message = await WaitForMessageAsync(channel, queue);
@@ -136,6 +149,48 @@ public sealed class ProductionTests(ApiFixture fixture)
         var history = await (await anna.GetAsync($"/api/v1/bake-records?recipeId={Seed.R1}&minRating=4", Ct))
             .ReadAsync<PagedResult<BakeRecordSummaryDto>>();
         Assert.Contains(history.Items, r => r.Id == completion.BakeRecordId);
+    }
+
+    [Fact]
+    public async Task US23_ClockTick_EndsOverdueStagesStartsTheNextAndCompletesTheBatch()
+    {
+        using var anna = fixture.CreateClientAs(Seed.Anna);
+        var batch = await (await anna.PostAsJsonAsync(Batches, AnnaBatch("By the clock", 1), CoreApiFactory.Json, Ct)).ReadAsync<BatchDto>();
+        var first = batch.Items[0].Stages[0];
+        var started = await (await anna.PostAsJsonAsync($"{Batches}/{batch.Id}/stages/{first.Id}/start", new StageActionRequest(), CoreApiFactory.Json, Ct))
+            .ReadAsync<BatchDto>();
+        var firstEnd = started.Items[0].Stages[0].PlannedEndMaxAt;
+
+        await using var scope = fixture.Api.Services.CreateAsyncScope();
+        var repository = scope.ServiceProvider.GetRequiredService<IBatchRepository>();
+
+        Assert.DoesNotContain(await repository.AdvanceAsync(firstEnd.AddSeconds(-1), Ct), c => c.BatchId == batch.Id);
+        Assert.DoesNotContain(await repository.AdvanceAsync(firstEnd, Ct), c => c.BatchId == batch.Id);
+        var afterOne = await (await anna.GetAsync($"{Batches}/{batch.Id}", Ct)).ReadAsync<BatchDto>();
+        Assert.Equal(StageStatus.Done, afterOne.Items[0].Stages[0].Status);
+        Assert.Equal(firstEnd, afterOne.Items[0].Stages[0].ActualEndAt);
+        Assert.Equal(StageStatus.Running, afterOne.Items[0].Stages[1].Status);
+        Assert.Equal(firstEnd, afterOne.Items[0].Stages[1].ActualStartAt);
+
+        var completed = await repository.AdvanceAsync(afterOne.PlannedReadyTo!.Value, Ct);
+        var done = await (await anna.GetAsync($"{Batches}/{batch.Id}", Ct)).ReadAsync<BatchDto>();
+        Assert.Equal(done.BakeRecordId, Assert.Single(completed, c => c.BatchId == batch.Id).BakeRecordId);
+        Assert.Equal(BatchStatus.Done, done.Status);
+        Assert.All(done.Items[0].Stages, s => Assert.Equal(StageStatus.Done, s.Status));
+        Assert.NotNull(done.BakeRecordId);
+
+        await using var connection = await fixture.OpenAppConnectionAsync();
+        await using var count = new NpgsqlCommand("""
+            SELECT count(*), count(*) FILTER (WHERE r.status = 'scheduled' AND r.message LIKE '%is ready%')
+            FROM reminders r JOIN batch_stages bs ON bs.id = r.batch_stage_id
+            JOIN batch_items bi ON bi.id = bs.batch_item_id
+            WHERE bi.batch_id = @batch AND r.kind = 'stage_start'
+            """, connection);
+        count.Parameters.AddWithValue("batch", batch.Id);
+        await using var reader = await count.ExecuteReaderAsync(Ct);
+        Assert.True(await reader.ReadAsync(Ct));
+        Assert.Equal(done.Items[0].Stages.Count, reader.GetInt64(0));
+        Assert.Equal(1, reader.GetInt64(1));
     }
 
     [Fact]

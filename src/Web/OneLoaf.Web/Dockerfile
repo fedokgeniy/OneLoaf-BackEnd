@@ -3,7 +3,7 @@
 # The image holds only static files: no secrets, no server-side code. API base URLs are relative (/core/, /assistant/,
 # /notify/) and resolved against the origin, so the same image works behind any domain.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
 WORKDIR /src
 
 # Restore first, from project files and lock files only, so the layer is cached while the code changes.

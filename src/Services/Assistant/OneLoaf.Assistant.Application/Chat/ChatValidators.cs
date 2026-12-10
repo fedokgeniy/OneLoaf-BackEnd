@@ -6,7 +6,7 @@ namespace OneLoaf.Assistant.Application.Chat;
 public static class ChatLimits
 {
     /// <summary>Longest message of the baker.</summary>
-    public const int MaxMessageLength = 2000;
+    public const int MaxMessageLength = 4000;
 
     /// <summary>Longest conversation title.</summary>
     public const int MaxTitleLength = 200;

@@ -11,8 +11,8 @@
       "title": "You are not allowed to perform this action.",
       "status": 403,
       "instance": "/api/v1/admin/reports",
-      "traceId": "00-12914700a71282908793159b4f4fef9d-b9585770979f0638-02",
-      "correlationId": "c0255dd0bdfa4cf38d375171d60d029c"
+      "traceId": "00-264a2ec3fa5fb0d32fb99ac832408a95-d02a2be780882793-02",
+      "correlationId": "42c90e7fa9b049f18bb787692d0d13f9"
     }
   },
   {
@@ -25,25 +25,25 @@
     "responseBody": {
       "items": [
         {
-          "id": "fc075d35-f1d0-457f-b6df-906a172162f8",
-          "publishedRecipeId": "df6c1677-9ea3-4ea0-98b1-b1e43ecb1430",
+          "id": "601e326c-fdc4-4c52-b1bb-ce4cc0501d5a",
+          "publishedRecipeId": "ac188bb4-a848-4030-aaa0-bf95788f78c4",
           "publicationTitle": "White loaf with rye",
           "commentId": null,
           "commentBody": null,
           "reason": "Quantities look wrong",
           "status": "open",
-          "createdAt": "2026-12-03T21:42:18.617832+00:00",
+          "createdAt": "2026-12-09T12:07:32.065288+00:00",
           "resolvedAt": null
         },
         {
-          "id": "8bbabcb2-66cb-4e27-bfd4-e9907076c221",
-          "publishedRecipeId": "134ec3b8-2a48-4bcc-9dd9-b4c926d73367",
+          "id": "e6544bf0-997b-40bc-ae14-ffa3696cad98",
+          "publishedRecipeId": "a87af847-08ae-47fb-83fe-921a078976da",
           "publicationTitle": "Country sourdough",
-          "commentId": "b2fc1136-77f6-4a50-8696-15e6e8f81435",
+          "commentId": "7cbcb217-8ca5-4568-a3e4-de40a434fc9a",
           "commentBody": "Baked it on Sunday, lovely crumb!",
           "reason": "Off-topic advertising link",
           "status": "open",
-          "createdAt": "2026-12-03T21:42:27.124999+00:00",
+          "createdAt": "2026-12-09T12:07:46.85016+00:00",
           "resolvedAt": null
         }
       ],

@@ -48,15 +48,29 @@ public static class DisplayFormat
 
     /// <summary>
     /// Unit price as the API sends it per base unit; grams and millilitres are shown per kilogram / litre, which is a
-    /// change of display unit only ("0.00135 /g" → "1.35 /kg").
+    /// change of display unit only ("0.00135 /g" → "1.35 /kg", or "1.35 EUR/kg" with a currency).
     /// </summary>
-    public static string UnitPrice(decimal price, string? unit) => unit switch
+    public static string UnitPrice(decimal price, string? unit, string? currency = null)
     {
-        "g" => Money(price * 1000m) + " /kg",
-        "ml" => Money(price * 1000m) + " /l",
-        null or "" => Number(price, 4),
-        _ => Money(price) + " /" + unit,
-    };
+        var per = string.IsNullOrEmpty(currency) ? " /" : " " + currency + "/";
+        return unit switch
+        {
+            "g" => Money(price * 1000m) + per + "kg",
+            "ml" => Money(price * 1000m) + per + "l",
+            null or "" => Number(price, 4),
+            _ => Money(price) + per + unit,
+        };
+    }
+
+    /// <summary>Time left on a countdown: "1:24:05", "24:05", "0:07"; never negative.</summary>
+    public static string Countdown(TimeSpan left)
+    {
+        var seconds = Math.Max(0L, (long)Math.Ceiling(left.TotalSeconds));
+        var (hours, minutes, rest) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
+        return hours > 0
+            ? string.Create(CultureInfo.InvariantCulture, $"{hours}:{minutes:00}:{rest:00}")
+            : string.Create(CultureInfo.InvariantCulture, $"{minutes}:{rest:00}");
+    }
 
     /// <summary>Duration in minutes: "45 min", "1 h 30 min", "4 h".</summary>
     public static string Duration(int minutes)

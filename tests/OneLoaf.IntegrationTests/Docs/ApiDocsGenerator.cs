@@ -351,10 +351,13 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
 
         var current = await api.CallAsync("GetBatch", "after replanning", HttpMethod.Get, $"/api/v1/batches/{batchId}");
         var stages = current!["items"]![0]!["stages"]!.AsArray().Select(s => Id(s)).ToList();
-        for (var i = 0; i < stages.Count; i++)
+        await api.CallAsync("StartStage", "typical", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[0]}/start",
+            new { actualTemperatureC = (decimal?)null, note = (string?)null });
+        await api.CallAsync("StartStage", "stage already running", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[0]}/start",
+            new { actualTemperatureC = (decimal?)null, note = (string?)null });
+
+        for (var i = 0; i < stages.Count - 1; i++)
         {
-            await api.CallAsync("StartStage", i == 0 ? "typical" : "next stage", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[i]}/start",
-                new { actualTemperatureC = (decimal?)null, note = (string?)null });
             await api.CallAsync("CompleteStage", i == 0 ? "typical" : "next stage", HttpMethod.Post, $"/api/v1/batches/{batchId}/stages/{stages[i]}/complete",
                 new { actualTemperatureC = (decimal?)24.5m, note = i == 1 ? "Doubled in size" : null });
         }
@@ -417,6 +420,7 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
             await api.CallAsync("DeleteBakePhoto", "not found or another user's", HttpMethod.Delete, $"/api/v1/bake-records/{bakeRecord}/photos/{spare}");
         }
 
+        await api.CallAsync("DeleteBakeRecord", "not found or another user's", HttpMethod.Delete, "/api/v1/bake-records/00000000-0000-0000-0000-00000000dead");
         await api.CallAsync("GetBakeStatistics", "typical", HttpMethod.Get, "/api/v1/bake-records/statistics");
         await api.CallAsync("ExportRecipes", "typical", HttpMethod.Get, "/api/v1/export/recipes.csv");
         await api.CallAsync("ExportBakeRecords", "typical", HttpMethod.Get, "/api/v1/export/bake-records.csv");

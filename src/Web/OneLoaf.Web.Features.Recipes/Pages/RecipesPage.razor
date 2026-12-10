@@ -7,7 +7,11 @@
 @using OneLoaf.Web.Shared.State.Photos
 @inject IState<OneLoaf.Web.Shared.State.Photos.PhotosState> Photos
 
-<ShellTitle Text="Recipes" />
+<ShellTitle Text="Recipes">
+    <Actions>
+        <OlButton Variant="ButtonVariant.Secondary" Href="recipes/new" Icon="IconName.Plus" class="app-hide-compact">New recipe</OlButton>
+    </Actions>
+</ShellTitle>
 
 <div class="ol-container recipes">
     <div class="recipes__toolbar">
@@ -20,7 +24,7 @@
                        autocomplete="off" value="@_search" @oninput="OnSearchInput" />
             </div>
         </div>
-        <div class="recipes__new">
+        <div class="recipes__new app-show-compact">
             <OlButton Href="recipes/new" Icon="IconName.Plus">New recipe</OlButton>
         </div>
     </div>

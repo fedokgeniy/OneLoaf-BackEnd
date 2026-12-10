@@ -204,6 +204,12 @@ public sealed record NewBatch(
 public sealed record StageState(
     Guid StageId, StageStatus Status, BatchStatus BatchStatus, Guid? RecipeStageId, int PlannedMinMinutes, int PlannedMaxMinutes);
 
+/// <summary>A batch completed by the clock tick.</summary>
+/// <param name="BatchId">Batch.</param>
+/// <param name="OwnerId">Owner.</param>
+/// <param name="BakeRecordId">History record created by the database.</param>
+public sealed record CompletedBatch(Guid BatchId, Guid OwnerId, Guid? BakeRecordId);
+
 /// <summary>Item data used by the kneading planner.</summary>
 /// <param name="ItemId">Item.</param>
 /// <param name="RecipeId">Recipe.</param>
@@ -255,11 +261,25 @@ public interface IBatchRepository
     /// <summary>The stage of an owned batch, or null.</summary>
     Task<StageState?> GetStageAsync(Guid ownerId, Guid batchId, Guid stageId, CancellationToken cancellationToken);
 
-    /// <summary>Stores the actual start (the database sets the status and moves the batch to in_progress).</summary>
+    /// <summary>
+    /// Starts the stage at <paramref name="at"/> and, in every other item of the batch that has no running stage, its
+    /// first pending stage (<c>sp_start_batch_stage</c>, <c>sp_start_batch</c>): the plan is counted from that moment
+    /// and the batch moves to in_progress.
+    /// </summary>
     Task StartStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken);
 
-    /// <summary>Stores the actual end (the database sets the status to done).</summary>
+    /// <summary>
+    /// Ends the running stage at <paramref name="at"/> (<c>sp_complete_batch_stage</c>): the next stage of the item
+    /// starts at the same moment, and the batch is completed when that was its last stage.
+    /// </summary>
     Task CompleteStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// The clock tick (<c>fn_advance_batches</c>): ends every running stage whose latest planned end is not after
+    /// <paramref name="now"/>, starts the following stages and completes finished batches of all users. Returns the
+    /// batches it completed.
+    /// </summary>
+    Task<IReadOnlyList<CompletedBatch>> AdvanceAsync(DateTimeOffset now, CancellationToken cancellationToken);
 
     /// <summary>Marks the stage as skipped.</summary>
     Task SkipStageAsync(Guid stageId, StageActionRequest action, CancellationToken cancellationToken);

@@ -139,6 +139,12 @@ internal sealed class FakeBatchRepository : IBatchRepository
 
     public Task CompleteStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken) => Record("complete");
 
+    /// <summary>What the clock tick completes.</summary>
+    public List<CompletedBatch> Due { get; } = [];
+
+    public Task<IReadOnlyList<CompletedBatch>> AdvanceAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CompletedBatch>>(Due);
+
     public Task SkipStageAsync(Guid stageId, StageActionRequest action, CancellationToken cancellationToken) => Record("skip");
 
     public Task ExtendStageAsync(Guid stageId, int minutes, CancellationToken cancellationToken) => Record($"extend:{minutes}");
@@ -230,6 +236,21 @@ internal sealed class FakeStarterRepository : IStarterRepository
         null, null, null, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch);
 }
 
+internal sealed class FakePhotoStorage : IPhotoStorage
+{
+    public List<string> Deleted { get; } = [];
+
+    public Task SaveAsync(string key, Stream content, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task<Stream?> OpenReadAsync(string key, CancellationToken cancellationToken) => Task.FromResult<Stream?>(null);
+
+    public Task DeleteAsync(string key, CancellationToken cancellationToken)
+    {
+        Deleted.Add(key);
+        return Task.CompletedTask;
+    }
+}
+
 internal sealed class FakeBakeRecordRepository : IBakeRecordRepository
 {
     public Dictionary<Guid, (Guid Owner, BakeRecordDto Record)> Records { get; } = [];
@@ -274,6 +295,10 @@ internal sealed class FakeBakeRecordRepository : IBakeRecordRepository
         Records[id] = (ownerId, r.Record with { AssistantAnalysis = analysis, AnalysisAt = at });
         return Task.FromResult(true);
     }
+
+    public Task<IReadOnlyList<string>?> DeleteAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<string>?>(
+            Records.TryGetValue(id, out var r) && r.Owner == ownerId && Records.Remove(id) ? [$"bakes/{id}/crumb.png"] : null);
 
     public Task<IReadOnlyList<StageLogEntryDto>?> GetStageLogAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<StageLogEntryDto>?>(Records.TryGetValue(id, out var r) && r.Owner == ownerId ? [] : null);

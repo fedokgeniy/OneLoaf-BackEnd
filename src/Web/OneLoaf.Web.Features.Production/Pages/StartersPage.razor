@@ -10,10 +10,11 @@
 @inject IState<StartersState> State
 @inject IDispatcher Dispatcher
 @inject TimeProvider Time
+@inject NavigationManager Navigation
 
 <ShellTitle Text="Starters">
     <Actions>
-        <OlButton Href="starters/new" Icon="IconName.Plus" class="app-hide-compact">New starter</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" Href="starters/new" Icon="IconName.Plus" class="app-hide-compact">New starter</OlButton>
     </Actions>
 </ShellTitle>
 
@@ -33,12 +34,29 @@
             break;
         case { Value: { } starters }:
             <p class="starters__help">Active starters get a feeding reminder when push reminders are on in Settings.</p>
-            <div class="ol-cards">
+            <div class="ol-cards starters__cards">
                 @foreach (var starter in starters)
                 {
                     <article class="ol-card starters__card" @key="starter.Id" aria-labelledby="@($"starter-{starter.Id}")">
                         <div class="ol-card__body">
-                            <span class="ol-card__overline">@DisplayFormat.Number(starter.HydrationPercent, 0) % hydration · @ModeText(starter)</span>
+                            <div class="starters__head">
+                                <span class="ol-card__overline">@DisplayFormat.Number(starter.HydrationPercent, 0) % hydration · @ModeText(starter)</span>
+                                @if (starter.IsActive)
+                                {
+                                    @if (starter.NextFeedingAt is { } due && due < Time.GetUtcNow())
+                                    {
+                                        <span class="ol-badge ol-badge--overdue">Due</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ol-badge ol-badge--done">Active</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="ol-badge ol-badge--neutral">Resting</span>
+                                }
+                            </div>
                             <h2 class="ol-card__title" id="@($"starter-{starter.Id}")">@starter.Name</h2>
                             <dl class="starters__times">
                                 <dt>Next feeding</dt>
@@ -55,30 +73,16 @@
                                     <dd class="ol-num">@ReadyText(starter)</dd>
                                 }
                             </dl>
-                            <div class="ol-card__foot">
-                                @if (starter.IsActive)
-                                {
-                                    @if (starter.NextFeedingAt is { } due && due < Time.GetUtcNow())
-                                    {
-                                        <span class="ol-badge ol-badge--overdue">Feeding due</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="ol-badge ol-badge--done">Active</span>
-                                    }
-                                }
-                                else
-                                {
-                                    <span class="ol-badge ol-badge--neutral">Resting</span>
-                                }
-                                <a class="ol-link" href="@($"starters/{starter.Id}/edit")">Edit</a>
-                            </div>
                             <div class="starters__actions">
-                                <OlButton Icon="IconName.Plus" OnClick="() => OpenFeeding(starter)">Log feeding</OlButton>
+                                <OlButton Icon="IconName.Plus" aria-label="Log feeding" OnClick="() => OpenFeeding(starter)">Log</OlButton>
                                 <OlButton Variant="ButtonVariant.Ghost" aria-expanded="@(State.Value.SelectedId == starter.Id ? "true" : "false")"
                                           OnClick="() => Dispatcher.Dispatch(new SelectStarter(State.Value.SelectedId == starter.Id ? null : starter.Id))">
-                                    @(State.Value.SelectedId == starter.Id ? "Hide feedings" : "Feedings")
+                                    Feedings
                                 </OlButton>
+                                <span class="starters__edit">
+                                    <OlIconButton Icon="IconName.Edit" Label="@($"Edit {starter.Name}")"
+                                                  OnClick="@(() => Navigation.NavigateTo($"starters/{starter.Id}/edit"))" />
+                                </span>
                             </div>
                             @if (State.Value.SelectedId == starter.Id)
                             {

@@ -11,8 +11,8 @@
       "title": "A valid bearer token is required.",
       "status": 401,
       "instance": "/api/v1/conversations",
-      "traceId": "00-30d46c72be47ab78c0204a5f4b5ad27a-e5e7fc687c86b4e3-02",
-      "correlationId": "bec78cbdaeec4141afdb775247da7d40"
+      "traceId": "00-f13c072033a94119cb4a4b0892396ca8-07b53ac4c15026d1-02",
+      "correlationId": "5e7fccac333b454fbb0f3f606711cd52"
     }
   },
   {
@@ -24,10 +24,10 @@
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "fdeff689-d047-4f46-a904-bbed0f3ef0c8",
+        "id": "68dcf387-2ad5-49a4-9c35-28149ec1a85a",
         "title": "Plan 2 loaves of my Country sourdough for next Saturday morn",
-        "createdAt": "2026-12-03T21:42:28.119381+00:00",
-        "updatedAt": "2026-12-03T21:42:28.650236+00:00"
+        "createdAt": "2026-12-09T12:07:48.886077+00:00",
+        "updatedAt": "2026-12-09T12:07:49.499407+00:00"
       }
     ]
   }

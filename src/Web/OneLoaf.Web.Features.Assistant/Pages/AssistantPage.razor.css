@@ -16,7 +16,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    min-height: calc(100dvh - 12rem);
+    min-height: calc(100dvh - var(--topbar-height) - var(--space-4) - var(--bottom-nav-height) - env(safe-area-inset-bottom) - var(--space-4));
 }
 
 .assistant__main .ol-chat {
@@ -55,8 +55,21 @@
     width: 100%;
     max-width: var(--reading-max);
     margin: 0 auto var(--space-4);
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
     font-size: 0.8125rem;
     color: var(--ink-muted);
+}
+
+.assistant__count {
+    white-space: nowrap;
+}
+
+@media (min-width: 37.5em) {
+    .assistant__main {
+        min-height: calc(100dvh - 4rem - var(--space-4) - var(--space-6));
+    }
 }
 
 @media (min-width: 64em) {

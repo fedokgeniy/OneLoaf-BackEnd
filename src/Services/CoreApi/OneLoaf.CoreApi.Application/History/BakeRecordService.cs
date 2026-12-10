@@ -5,7 +5,8 @@ using OneLoaf.SharedKernel.Security;
 namespace OneLoaf.CoreApi.Application.History;
 
 /// <summary>Baking history of the current user (US-31 - US-33, US-36).</summary>
-public sealed class BakeRecordService(IBakeRecordRepository records, TimeProvider timeProvider, ICurrentUser currentUser)
+public sealed class BakeRecordService(
+    IBakeRecordRepository records, IPhotoStorage storage, TimeProvider timeProvider, ICurrentUser currentUser)
 {
     /// <summary>Message for a missing record.</summary>
     public const string NotFoundMessage = "The bake record was not found.";
@@ -41,6 +42,19 @@ public sealed class BakeRecordService(IBakeRecordRepository records, TimeProvide
         }
 
         return await GetAsync(id, cancellationToken);
+    }
+
+    /// <summary>
+    /// Deletes an own record with its feedback, analysis and crumb photos; the batch it came from stays. The statistics
+    /// no longer count the bake.
+    /// </summary>
+    public async Task DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var photoKeys = await records.DeleteAsync(currentUser.Id, id, cancellationToken) ?? throw new NotFoundException(NotFoundMessage);
+        foreach (var key in photoKeys)
+        {
+            await storage.DeleteAsync(key, cancellationToken);
+        }
     }
 
     /// <summary>Planned vs actual stage times of the record's batch (US-36).</summary>

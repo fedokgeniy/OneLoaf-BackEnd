@@ -2,7 +2,7 @@
 #   docker build -f src/Services/Assistant/OneLoaf.Assistant/Dockerfile -t oneloaf-assistant .
 # Configuration comes only from environment variables (see .env.example); the image contains no secrets.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
 WORKDIR /src
 
 # Restore first, from project files and lock files only, so the layer is cached while the code changes.
@@ -21,6 +21,7 @@ RUN dotnet publish src/Services/Assistant/OneLoaf.Assistant/OneLoaf.Assistant.cs
     --configuration Release --no-restore --output /app /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app ./
 

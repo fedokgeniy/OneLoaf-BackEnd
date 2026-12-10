@@ -19,7 +19,8 @@ public sealed record BakeRecordState(
     bool Saving,
     bool Analysing,
     bool Uploading,
-    IReadOnlyList<string> UnverifiedNumbers)
+    IReadOnlyList<string> UnverifiedNumbers,
+    bool Deleting = false)
 {
     private BakeRecordState()
         : this(null, Loadable<BakeRecordDto>.Idle, Loadable<IReadOnlyList<StageLogEntryDto>>.Idle, ImmutableDictionary<Guid, string>.Empty,
@@ -54,6 +55,12 @@ public sealed record UploadPhoto(Guid Id, byte[] Content, string FileName, strin
 
 /// <summary>Intent: delete a photo.</summary>
 public sealed record DeletePhoto(Guid Id, Guid PhotoId);
+
+/// <summary>Intent: delete the bake record with its feedback, analysis and photos.</summary>
+public sealed record DeleteBakeRecord(Guid Id);
+
+/// <summary>Result: deleted; the page leaves for the history.</summary>
+public sealed record BakeRecordDeleted(Guid Id);
 
 /// <summary>Result: a record command failed; <paramref name="Command"/> tells the page where to show it.</summary>
 public sealed record BakeRecordCommandFailed(string Command, ApiError Error);
@@ -108,9 +115,27 @@ public static class BakeRecordReducers
     [ReducerMethod(typeof(UploadPhoto))]
     public static BakeRecordState OnUpload(BakeRecordState state) => state with { Uploading = true };
 
+    /// <summary>Deleting.</summary>
+    [ReducerMethod(typeof(DeleteBakeRecord))]
+    public static BakeRecordState OnDelete(BakeRecordState state) => state with { Deleting = true };
+
+    /// <summary>Deleted: nothing of the record is kept.</summary>
+    [ReducerMethod]
+    public static BakeRecordState OnDeleted(BakeRecordState state, BakeRecordDeleted action) =>
+        action.Id == state.RecordId
+            ? new BakeRecordState(null, Loadable<BakeRecordDto>.Idle, Loadable<IReadOnlyList<StageLogEntryDto>>.Idle,
+                ImmutableDictionary<Guid, string>.Empty, false, false, false, [])
+            : state with { Deleting = false };
+
     /// <summary>A command failed.</summary>
     [ReducerMethod(typeof(BakeRecordCommandFailed))]
-    public static BakeRecordState OnFailed(BakeRecordState state) => state with { Saving = false, Analysing = false, Uploading = false };
+    public static BakeRecordState OnFailed(BakeRecordState state) =>
+        state with { Saving = false, Analysing = false, Uploading = false, Deleting = false };
+
+    /// <summary>The list and the statistics reload without the deleted bake.</summary>
+    [ReducerMethod(typeof(BakeRecordDeleted))]
+    public static HistoryState ListAfterDeletion(HistoryState state) =>
+        state with { List = Loadable<HistoryList>.Idle, Statistics = Loadable<IReadOnlyList<BakeStatisticsDto>>.Idle };
 
     /// <summary>The list shows the new rating after a reload.</summary>
     [ReducerMethod(typeof(BakeRated))]
@@ -168,6 +193,25 @@ public sealed class BakeRecordEffects(IHistoryApi api)
                 break;
             case ApiResult<AnalysisDto>.Failure { Error: var error }:
                 dispatcher.Dispatch(new BakeRecordCommandFailed(nameof(AnalyseBake), error));
+                break;
+        }
+    }
+
+    /// <summary>Deletes the record.</summary>
+    [EffectMethod]
+    public async Task HandleDelete(DeleteBakeRecord action, IDispatcher dispatcher)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        switch (await api.DeleteAsync(action.Id))
+        {
+            case ApiResult.Failure { Error: var error }:
+                dispatcher.Dispatch(new BakeRecordCommandFailed(nameof(DeleteBakeRecord), error));
+                dispatcher.Dispatch(new ShowToast(Toast.Error(error)));
+                break;
+            default:
+                dispatcher.Dispatch(new BakeRecordDeleted(action.Id));
+                dispatcher.Dispatch(new ShowToast(Toast.Info("Bake deleted from your history")));
                 break;
         }
     }

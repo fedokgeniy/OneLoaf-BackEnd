@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipes/30057adb-cf90-4519-a50b-83a9591d4f72/photo",
+    "path": "/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/photo",
     "authenticated": true,
     "status": 200,
     "responseContentType": "image/png",
@@ -11,7 +11,7 @@
   {
     "case": "no photo",
     "method": "GET",
-    "path": "/api/v1/recipes/30057adb-cf90-4519-a50b-83a9591d4f72/photo",
+    "path": "/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/photo",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -20,9 +20,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The photo was not found.",
-      "instance": "/api/v1/recipes/30057adb-cf90-4519-a50b-83a9591d4f72/photo",
-      "traceId": "00-bcf08023a50c51ce1df86d852072168f-85d2242e77a2a228-02",
-      "correlationId": "457e4802a2db45c3b5315e1731d8e9dd"
+      "instance": "/api/v1/recipes/4e263e04-c1be-4abb-80e9-dab10c6ca082/photo",
+      "traceId": "00-504023670d1e3e444f5a1509ff899ab3-3583036eba49da56-02",
+      "correlationId": "f318a88f31184698a20d61da7171307e"
     }
   }
 ]

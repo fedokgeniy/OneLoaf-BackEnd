@@ -68,7 +68,7 @@
                                             <span class="ingredients__name">@item.Name</span>
                                             @if (item.CurrentPrice is { } price)
                                             {
-                                                <span class="ol-num ingredients__price">@DisplayFormat.UnitPrice(price.UnitPrice, item.UnitCode)</span>
+                                                <span class="ol-num ingredients__price">@DisplayFormat.UnitPrice(price.UnitPrice, item.UnitCode, price.Currency)</span>
                                             }
                                             else
                                             {
@@ -137,7 +137,7 @@
 <FlourFormDialog Open="_flourOpen" Flour="_editingFlour" FlourTypes="FlourTypeOptions" Busy="State.Value.Busy" Error="_flourError"
                  OnSave="SaveFlour" OnClose="CloseFlourForm" />
 
-<IngredientRecordDialog Ingredient="_recordFor" Form="_recordForm" Currencies="CurrencyOptions" Busy="State.Value.Busy" Error="_recordError"
+<IngredientRecordDialog Name="@_recordFor?.Name" UnitCode="@_recordFor?.UnitCode" Form="_recordForm" Currencies="CurrencyOptions" Busy="State.Value.Busy" Error="_recordError"
                         OnSubmit="SaveRecord" OnClose="() => _recordFor = null" />
 
 <StockAdjustDialog Ingredient="_adjustFor" Form="_adjustForm" Busy="State.Value.Busy" Error="_adjustError"

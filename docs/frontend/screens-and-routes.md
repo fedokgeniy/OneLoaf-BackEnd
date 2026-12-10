@@ -28,7 +28,7 @@ Auth: **A** = signed-in baker, **P** = public (anonymous allowed), **Adm** = adm
 | `/starters` | `StartersPage` (Production) — cards + feeding log | A | `Starters-*` | US-27, US-28, US-30 | `GET /starters`, `GET/POST /starters/{id}/feedings` |
 | `/starters/new`, `/starters/{id}/edit` | `StarterEditorPage` (Production) | A | `NewStarter-*` | US-27, US-29, ST-06, ST-08 | `POST/PUT /starters`, `GET /ingredients` |
 | `/history` | `HistoryPage` (History, lazy) — list with the first crumb photo of each bake + filters + stats | A | `History-*` | US-31, US-33 | `GET /bake-records?recipeId=&from=&to=&minRating=`, `GET /bake-records/statistics`, `GET /bake-records/{id}/photos/{photoId}` for the cards |
-| `/history/{id}` | `BakeRecordPage` (History) — rating, comment, stage log, photos, analysis | A | `History-Desktop` (detail pane) | US-32, US-36, US-51 | `GET/PATCH /bake-records/{id}`, `GET /bake-records/{id}/stage-log`, photos, `POST /assistant/api/v1/bake-records/{id}/analysis` |
+| `/history/{id}` | `BakeRecordPage` (History) — rating, comment, stage log, photos, analysis, *Delete bake* with a confirmation | A | `History-Desktop` (detail pane) | US-32, US-36, US-51 | `GET/PATCH/DELETE /bake-records/{id}`, `GET /bake-records/{id}/stage-log`, photos, `POST /assistant/api/v1/bake-records/{id}/analysis` |
 | `/assistant`, `/assistant/{conversationId}` | `AssistantPage` (Assistant, lazy) | A | `Assistant-*`, `Assistant-Phone-keyboard` | US-34, US-35, US-37, US-38, AS-01, AS-02, LR-10, LR-12 | `GET/POST /conversations`, `GET/POST /conversations/{id}/messages`, `POST …/actions/{actionId}/confirm\|decline`, `GET /usage/me` |
 | `/library` | `LibraryPage` (Library, lazy) — cards with the photo of the loaf | P | `Library-*` | US-40 | `GET /library?search=&page=`, `GET /library/{id}/photo` for the cards |
 | `/library/{id}` | `LibraryDetailPage` (Library) | P (actions A) | `LibraryDetail-*` | US-40, US-41, US-42, LR-11 | `GET /library/{id}`, `GET/POST /library/{id}/comments`, `PUT/DELETE /library/{id}/reactions/me`, `POST /library/{id}/copy`, `POST /library/{id}/reports`, `POST /library/{id}/unpublish` (owner) |
@@ -76,10 +76,10 @@ Components and states: `Components-States` board = the component library with al
 | US-52 Plan backwards | S | new batch "Plan by: Start time / Ready by" | `POST /batches/preview` has no `readyAt`: in *Ready by* mode call `GET /recipes/{id}/start-window?readyAt=` for each recipe, show the start window, use the latest common start as `plannedStartAt` (user may pick earlier inside the window), then preview |
 | US-19 Oven loading | C | batch figures "(2 oven loads)" | `POST /calculations/oven-loading` |
 | US-20 Create batch | M | `/batches/new` | preview on every change (debounce 400 ms) |
-| US-23 Start / complete stage | M | `/batches/{id}` | optimistic disable, then reload batch |
+| US-23 Start the batch, stages by the clock | M | `/batches/{id}` | *Start* on the first stage starts the batch. A running stage shows the time left until its `plannedEndMaxAt` (a countdown, the largest thing on the card); the API ends it there and starts the next one, and the page asks for the batch again when the time is over. *Ready* ends the stage earlier. A batch of several recipes shows one running stage per recipe |
 | US-21 Adjust / reset stage | S | stage item overflow menu → dialog | `OlDialog` with min/max fields + "Reset to recipe" |
 | US-22 Merge kneads | S | batch figures + `kneading-plan` | show "2 cycles · merged: …" explanation from the API |
-| US-24 Extend a stage | S | stage item | *Complete* on the left, *Adjust* on the right and a slider under them that chooses the minutes: more time for a running stage (half an hour by default), shorter or longer for a stage that has not started |
+| US-24 Extend a stage | S | stage item | *Ready* on the left, *Add time* on the right and a slider under them that chooses the minutes (half an hour by default); the countdown and the following stages move with it. A stage that has not started has *Start* and *Adjust* instead: shorter or longer |
 | US-26 Calendar | S | `/batches` | week navigation, today, status legend |
 | US-25 Save as variant | C | batch overflow menu | |
 | US-27 Create starter | M | `/starters/new` | |

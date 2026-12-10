@@ -38,6 +38,7 @@
   .editor__general { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .editor__general .editor__wide { grid-column: 1 / -1; }
   .editor__foot { bottom: 0; }
+  .editor__foot.app-show-compact { display: none; }
 }
 
 /* Form layouts used inside EditForm (whose <form> element CSS isolation of a page cannot reach). */

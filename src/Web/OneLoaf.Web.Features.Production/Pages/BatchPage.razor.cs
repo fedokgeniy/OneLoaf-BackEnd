@@ -8,12 +8,20 @@ using OneLoaf.Web.Shared.Ui;
 namespace OneLoaf.Web.Features.Production.Pages;
 
 /// <summary>
-/// <c>/batches/{id}</c> (US-21–25, US-31): progress, the current stage with its actions, figures per recipe, the kneading
-/// plan explanation, all stages, and the batch actions (complete, cancel, delete, save as variant). Cancel and
-/// delete ask whether the ingredients were used, so the stock is right afterwards.
+/// <c>/batches/{id}</c> (US-21–25, US-31): progress, the current stage with its countdown and actions, figures per
+/// recipe, the kneading plan explanation, all stages, and the batch actions (cancel, delete, save as variant). A
+/// started batch follows the clock: the API ends a stage when its time is over and starts the next one, so the page
+/// shows the time left and asks the API again when a stage should have ended. Cancel and delete ask whether the
+/// ingredients were used, so the stock is right afterwards.
 /// </summary>
 public sealed partial class BatchPage
 {
+    /// <summary>How often the page asks the API again while it waits for a stage that should have ended.</summary>
+    private static readonly TimeSpan RefreshEvery = TimeSpan.FromSeconds(5);
+
+    private readonly CancellationTokenSource _leaving = new();
+    private DateTimeOffset _now;
+    private DateTimeOffset _refreshedAt;
     private bool _confirmCancel;
     private bool _confirmDelete;
     private bool _ingredientsUsed;
@@ -28,6 +36,9 @@ public sealed partial class BatchPage
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
 
+    [Inject]
+    private TimeProvider Time { get; set; } = default!;
+
     /// <summary>Batch id.</summary>
     [Parameter]
     public Guid Id { get; set; }
@@ -36,6 +47,7 @@ public sealed partial class BatchPage
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        _now = Time.GetUtcNow();
         SubscribeToAction<BatchDeleted>(deleted =>
         {
             if (deleted.Id == Id)
@@ -43,6 +55,51 @@ public sealed partial class BatchPage
                 Navigation.NavigateTo("batches");
             }
         });
+        _ = TickAsync(_leaving.Token);
+    }
+
+    /// <inheritdoc />
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing)
+        {
+            await _leaving.CancelAsync();
+            _leaving.Dispose();
+        }
+
+        await base.DisposeAsyncCore(disposing);
+    }
+
+    /// <summary>
+    /// Every second while a stage runs: the countdown moves on, and when a stage should have ended the batch is asked
+    /// for again until the API has moved it on.
+    /// </summary>
+    private async Task TickAsync(CancellationToken leaving)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Time);
+            while (await timer.WaitForNextTickAsync(leaving))
+            {
+                if (State.Value.Batch.Value is not { Status: BatchStatuses.InProgress } batch || batch.Id != Id)
+                {
+                    continue;
+                }
+
+                _now = Time.GetUtcNow();
+                var overdue = AllStages(batch).Any(s => s.Status == StageStatuses.Running && s.PlannedEndMaxAt <= _now);
+                if (overdue && State.Value.BusyStageId is null && _now - _refreshedAt >= RefreshEvery)
+                {
+                    _refreshedAt = _now;
+                    Dispatcher.Dispatch(new OpenBatch(Id));
+                }
+
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     /// <inheritdoc />
@@ -58,9 +115,12 @@ public sealed partial class BatchPage
     private static List<BatchStageDto> AllStages(BatchDto batch) =>
         [.. batch.Items.OrderBy(i => i.SortOrder).SelectMany(i => i.Stages.OrderBy(s => s.SortOrder))];
 
-    /// <summary>The running stage, else the first pending one, else none.</summary>
-    private static BatchStageDto? CurrentStage(List<BatchStageDto> stages) =>
-        stages.FirstOrDefault(s => s.Status == StageStatuses.Running) ?? stages.FirstOrDefault(s => s.Status == StageStatuses.Pending);
+    /// <summary>The running stages (one per recipe of the batch), else the first pending one, else none.</summary>
+    private static List<BatchStageDto> CurrentStages(List<BatchStageDto> stages)
+    {
+        var running = stages.Where(s => s.Status == StageStatuses.Running).ToList();
+        return running.Count > 0 ? running : [.. stages.Where(s => s.Status == StageStatuses.Pending).Take(1)];
+    }
 
     private static int Finished(List<BatchStageDto> stages) =>
         stages.Count(s => s.Status is StageStatuses.Done or StageStatuses.Skipped);
@@ -93,8 +153,8 @@ public sealed partial class BatchPage
     }
 
     /// <summary>
-    /// More time for a running stage is an extension (US-24): the API moves what follows. A stage that has not started
-    /// gets new planned durations for this batch (US-21), both moved by the chosen minutes.
+    /// More time for a running stage is an extension (US-24): the API moves its end and what follows. A stage that has
+    /// not started gets new planned durations for this batch (US-21), both moved by the chosen minutes.
     /// </summary>
     private void Adjust(BatchDto batch, StageAdjustment adjustment)
     {

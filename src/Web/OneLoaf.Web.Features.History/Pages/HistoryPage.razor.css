@@ -84,8 +84,7 @@
     white-space: nowrap;
 }
 
-.history__meta,
-.history__help {
+.history__meta {
     margin: 0;
     font-size: 0.875rem;
     color: var(--ink-muted);

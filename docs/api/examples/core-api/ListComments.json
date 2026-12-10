@@ -2,17 +2,17 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/library/134ec3b8-2a48-4bcc-9dd9-b4c926d73367/comments?page=1&pageSize=20",
+    "path": "/api/v1/library/a87af847-08ae-47fb-83fe-921a078976da/comments?page=1&pageSize=20",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "items": [
         {
-          "id": "b2fc1136-77f6-4a50-8696-15e6e8f81435",
+          "id": "7cbcb217-8ca5-4568-a3e4-de40a434fc9a",
           "authorName": "Boris Novak",
           "body": "Baked it on Sunday, lovely crumb!",
-          "createdAt": "2026-12-03T21:42:26.98216+00:00",
+          "createdAt": "2026-12-09T12:07:46.694758+00:00",
           "editedAt": null,
           "isMine": true
         }

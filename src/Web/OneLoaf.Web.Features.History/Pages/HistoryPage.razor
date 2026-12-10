@@ -122,6 +122,8 @@
         }
     </section>
 
+    @if (State.Value.Statistics is not { Value: { Count: 0 } })
+    {
     <section class="history__stats" aria-labelledby="history-stats-title">
         <h2 class="h3" id="history-stats-title">By recipe</h2>
         @switch (State.Value.Statistics)
@@ -131,9 +133,6 @@
                 break;
             case { Value: null }:
                 <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
-                break;
-            case { Value: { Count: 0 } }:
-                <p class="history__help">Statistics appear after your first bake.</p>
                 break;
             case { Value: { } stats }:
                 <OlBarChart Caption="Bakes per recipe" Items="BakeBars(stats)" />
@@ -168,6 +167,7 @@
                 break;
         }
     </section>
+    }
 </div>
 
 @code {

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Time.Testing;
 using OneLoaf.Web.Features.Production.Pages;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
@@ -9,10 +10,12 @@ public sealed class BatchPageTests : BunitContext
     private static readonly Guid BatchId = Guid.NewGuid();
     private readonly Api _api = new();
 
-    public BatchPageTests() => this.AddProductionFakes(_api);
+    private readonly FakeTimeProvider _time = new(DateTimeOffset.UnixEpoch.AddMinutes(5));
+
+    public BatchPageTests() => this.AddProductionFakes(_api, _time);
 
     [Fact]
-    public void Start_CurrentStage_CallsTheApiAndShowsTheReturnedBatch()
+    public void Start_CurrentStage_CallsTheApiAndCountsDownToTheEndOfTheStage()
     {
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
         cut.WaitForAssertion(() => Assert.Contains("Stage 1 of 2", cut.Find(".batch__summary").TextContent));
@@ -22,6 +25,25 @@ public sealed class BatchPageTests : BunitContext
         cut.WaitForAssertion(() => Assert.Equal("Running", cut.Find(".batch__current .ol-badge").TextContent));
         Assert.Equal(("start", _api.Stages[0].Id), _api.LastAction);
         Assert.Equal("0", cut.Find("[role=progressbar]").GetAttribute("aria-valuenow"));
+
+        Assert.Equal("15:00", cut.Find("[role=timer]").TextContent);
+        _time.Advance(TimeSpan.FromSeconds(1));
+        cut.WaitForAssertion(() => Assert.Equal("14:59", cut.Find("[role=timer]").TextContent));
+        Assert.Equal("Ready", cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").TextContent.Trim());
+    }
+
+    [Fact]
+    public void TimeOfTheStageIsOver_AsksTheApiAgainAndShowsTheBatchItCompleted()
+    {
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForAssertion(() => cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").Click());
+        cut.WaitForAssertion(() => cut.Find("[role=timer]"));
+        _api.FinishByTheClock();
+
+        _time.Advance(TimeSpan.FromMinutes(20));
+
+        cut.WaitForAssertion(() => Assert.Contains("Batch completed", cut.Find(".batch__current").TextContent));
+        Assert.Empty(cut.FindAll("[role=timer]"));
     }
 
     [Fact]
@@ -67,6 +89,14 @@ public sealed class BatchPageTests : BunitContext
             Loads++;
             return Ok(_batch);
         }
+
+        /// <summary>What the API does when the time of the last stage is over.</summary>
+        public void FinishByTheClock() =>
+            _batch = _batch with
+            {
+                Status = BatchStatuses.Done,
+                Items = [_batch.Items[0] with { Stages = [.. Stages.Select(s => s with { Status = StageStatuses.Done })] }],
+            };
 
         public override Task<ApiResult<BatchDto>> StageActionAsync(Guid batchId, Guid stageId, string action, StageActionRequest request, CancellationToken ct = default)
         {

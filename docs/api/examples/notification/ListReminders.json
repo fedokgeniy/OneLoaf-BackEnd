@@ -11,8 +11,8 @@
       "title": "A valid bearer token is required.",
       "status": 401,
       "instance": "/api/v1/reminders",
-      "traceId": "00-8795a8ba9aeab6d2e0b9cc143603ea21-de29edfb597ef617-02",
-      "correlationId": "4d611605ad054a4eb246a72f0632b410"
+      "traceId": "00-3e190cf0c5eb928c135bcf8acf09b9a2-e9758f7f56824fc7-02",
+      "correlationId": "0d943567cac34748b18f2b0822e70776"
     }
   },
   {
@@ -24,16 +24,16 @@
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "e79fbfec-35f7-4ab0-b731-f389e1baedd0",
+        "id": "f17aa0fe-f6d5-420f-bb51-8df4102d9abe",
         "kind": "starter_feeding",
         "channel": "push",
         "status": "scheduled",
         "message": "Time to feed starter \"Rye mother\"",
-        "dueAt": "2026-12-04T08:42:25.636774+00:00",
+        "dueAt": "2026-12-09T23:07:45.280717+00:00",
         "sentAt": null,
         "attempts": 0,
         "batchId": null,
-        "starterId": "1d4604cc-5697-40e7-8acf-0675a8d9b8fc"
+        "starterId": "809ca128-c655-42b8-8981-78b60a92206c"
       }
     ]
   }

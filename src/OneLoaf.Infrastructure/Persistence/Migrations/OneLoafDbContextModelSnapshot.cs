@@ -483,6 +483,10 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_batch_stages");
 
+                    b.HasIndex("PlannedEndMaxAt")
+                        .HasDatabaseName("ix_batch_stages_planned_end_max_at")
+                        .HasFilter("status = 'running'");
+
                     b.HasIndex("RecipeStageId")
                         .HasDatabaseName("ix_batch_stages_recipe_stage_id");
 

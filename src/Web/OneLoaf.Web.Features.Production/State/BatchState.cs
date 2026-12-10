@@ -141,17 +141,26 @@ public static class BatchReducers
 }
 
 /// <summary>Side effects of batch execution.</summary>
-public sealed class BatchEffects(IProductionApi api)
+public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
 {
-    /// <summary>Loads the batch and its kneading plan in parallel.</summary>
+    /// <summary>
+    /// Loads the batch and its kneading plan in parallel. A batch that was running on the page and comes back done
+    /// was completed by the API when its last stage ended.
+    /// </summary>
     [EffectMethod]
     public async Task HandleOpen(OpenBatch action, IDispatcher dispatcher)
     {
         ArgumentNullException.ThrowIfNull(action);
         ArgumentNullException.ThrowIfNull(dispatcher);
+        var wasRunning = WasRunning(action.Id);
         var batch = api.GetBatchAsync(action.Id);
         var plan = api.GetKneadingPlanAsync(action.Id);
-        dispatcher.Dispatch(new BatchLoaded(action.Id, (await batch).ToLoadable(), (await plan).ToLoadable()));
+        var loaded = (await batch).ToLoadable();
+        dispatcher.Dispatch(new BatchLoaded(action.Id, loaded, (await plan).ToLoadable()));
+        if (wasRunning && loaded.Value is { } current)
+        {
+            AnnounceIfCompleted(current, dispatcher);
+        }
     }
 
     /// <summary>Runs the stage command; a 409 (stage already running, wrong state) reloads the batch.</summary>
@@ -175,6 +184,7 @@ public sealed class BatchEffects(IProductionApi api)
         {
             case ApiResult<BatchDto>.Success { Value: var batch }:
                 dispatcher.Dispatch(new StageCommandDone(batch));
+                AnnounceIfCompleted(batch, dispatcher);
                 break;
             case ApiResult<BatchDto>.Failure { Error: var error }:
                 Fail(error, dispatcher, reloadBatchId: error.Kind == ApiErrorKind.Conflict ? action.BatchId : null);
@@ -195,7 +205,7 @@ public sealed class BatchEffects(IProductionApi api)
                 dispatcher.Dispatch(new ShowToast(done.BakeRecordId is { } record
                     ? Toast.Success("Batch completed — rate it in your history", "Rate the bake", $"history/{record}")
                     : Toast.Success("Batch completed")));
-                dispatcher.Dispatch(new OpenBatch(action.Id));
+                dispatcher.Dispatch(new BatchLoaded(action.Id, (await api.GetBatchAsync(action.Id)).ToLoadable(), state.Value.Plan));
                 break;
             case ApiResult<CompleteBatchResponse>.Failure { Error: var error }:
                 Fail(error, dispatcher, reloadBatchId: null);
@@ -256,6 +266,23 @@ public sealed class BatchEffects(IProductionApi api)
                 Fail(error, dispatcher, reloadBatchId: null);
                 break;
         }
+    }
+
+    private bool WasRunning(Guid id) =>
+        state.Value.Batch.Value is { Status: BatchStatuses.InProgress } shown && shown.Id == id;
+
+    /// <summary>The end of the last stage completes the batch (US-31): History reloads and the baker is told.</summary>
+    private static void AnnounceIfCompleted(BatchDto batch, IDispatcher dispatcher)
+    {
+        if (batch.Status != BatchStatuses.Done)
+        {
+            return;
+        }
+
+        dispatcher.Dispatch(new BatchCompleted(batch.Id, batch.BakeRecordId));
+        dispatcher.Dispatch(new ShowToast(batch.BakeRecordId is { } record
+            ? Toast.Success("Batch completed — rate it in your history", "Rate the bake", $"history/{record}")
+            : Toast.Success("Batch completed")));
     }
 
     private static void Fail(ApiError error, IDispatcher dispatcher, Guid? reloadBatchId)

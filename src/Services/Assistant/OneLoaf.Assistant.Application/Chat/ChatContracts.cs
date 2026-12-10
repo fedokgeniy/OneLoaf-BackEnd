@@ -24,7 +24,7 @@ public sealed record MessageDto(Guid Id, ChatRole Role, string Content, string? 
 public sealed record CreateConversationRequest(string? Title = null);
 
 /// <summary>Body of <c>POST /conversations/{id}/messages</c>.</summary>
-/// <param name="Content">The baker's message, up to 2000 characters.</param>
+/// <param name="Content">The baker's message, up to 4000 characters.</param>
 public sealed record SendMessageRequest(string Content);
 
 /// <summary>Query of <c>GET /conversations/{id}/messages</c>.</summary>

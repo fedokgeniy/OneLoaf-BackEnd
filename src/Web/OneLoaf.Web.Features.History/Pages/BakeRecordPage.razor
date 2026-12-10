@@ -182,6 +182,20 @@
                     <OlAlert Kind="AlertKind.Danger" CorrelationId="@_photoError.CorrelationId">@_photoError.Message</OlAlert>
                 }
             </section>
+
+            <div class="bake__danger">
+                <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Trash" Loading="State.Value.Deleting" OnClick="() => _confirmDelete = true">Delete bake</OlButton>
+            </div>
             break;
     }
 </div>
+
+<OlDialog Open="_confirmDelete" Title="Delete this bake?" OnClose="() => _confirmDelete = false">
+    <ChildContent>
+        <p>The record leaves your history with its rating, comment, assistant analysis and crumb photos, and the statistics no longer count it. This cannot be undone. The batch it came from stays.</p>
+    </ChildContent>
+    <Footer>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmDelete = false">Keep the bake</OlButton>
+        <OlButton Variant="ButtonVariant.Danger" OnClick="Delete">Delete bake</OlButton>
+    </Footer>
+</OlDialog>

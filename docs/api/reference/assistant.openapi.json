@@ -939,7 +939,7 @@
         "properties": {
           "content": {
             "type": "string",
-            "description": "The baker's message, up to 2000 characters."
+            "description": "The baker's message, up to 4000 characters."
           }
         },
         "description": "Body of POST /conversations/{id}/messages."

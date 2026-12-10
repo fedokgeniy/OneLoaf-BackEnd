@@ -104,16 +104,18 @@
         <form class="ol-composer" @onsubmit="Send" @onsubmit:preventDefault>
             <label class="ol-visually-hidden" for="composer">Message</label>
             <textarea id="composer" class="ol-textarea" rows="1" placeholder="Message" maxlength="@MaxLength"
-                      @bind="_draft" @bind:event="oninput" @onkeydown="OnKeyDown" aria-describedby="composer-help"></textarea>
+                      @bind="_draft" @bind:event="oninput" data-enter-submits aria-describedby="composer-help"></textarea>
             <OlIconButton Type="submit" Icon="IconName.ChevronRight" Label="Send message" class="assistant__send"
                           Disabled="@(State.Value.Sending is not null || string.IsNullOrWhiteSpace(_draft))" />
         </form>
         <p class="assistant__help" id="composer-help">
-            Ctrl + Enter sends. The assistant only saves a batch or a recipe after you confirm it.
-            @if (State.Value.Usage.Value is { } usage)
-            {
-                <span>Today: @usage.Requests of @usage.RequestLimit requests.</span>
-            }
+            <span>
+                @if (State.Value.Usage.Value is { } usage)
+                {
+                    @($"Today: {usage.Requests} of {usage.RequestLimit} requests.")
+                }
+            </span>
+            <span class="assistant__count ol-num">@(_draft?.Length ?? 0) / @MaxLength<span class="ol-visually-hidden"> characters</span></span>
         </p>
     </section>
 </div>

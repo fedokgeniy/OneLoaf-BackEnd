@@ -22,7 +22,7 @@ public sealed class IngredientsPageTests : BunitContext
     {
         var cut = Render<IngredientsPage>();
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".ingredients__row").Count));
-        Assert.Contains("1.35 /kg", cut.FindAll(".ingredients__row")[0].TextContent);
+        Assert.Contains("1.35 EUR/kg", cut.FindAll(".ingredients__row")[0].TextContent);
         Assert.Contains("Price missing", cut.FindAll(".ingredients__row")[1].TextContent);
 
         cut.FindAll(".ingredients__row")[0].Click();

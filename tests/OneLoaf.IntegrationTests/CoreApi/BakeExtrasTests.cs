@@ -68,6 +68,33 @@ public sealed class BakeExtrasTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
     }
 
+    [Fact]
+    public async Task DeleteBakeRecord_Own_RemovesItWithItsPhotosAndKeepsTheBatch()
+    {
+        using var anna = fixture.CreateClientAs(Seed.Anna);
+        var batch = await CreateBatchAsync(anna, "Bake to forget");
+        var first = batch.Items[0].Stages[0].Id;
+        using var started = await anna.PostAsJsonAsync($"/api/v1/batches/{batch.Id}/stages/{first}/start", new StageActionRequest(), CoreApiFactory.Json, Ct);
+        var completed = await (await anna.PostAsync($"/api/v1/batches/{batch.Id}/complete", null, Ct)).ReadAsync<CompleteBatchResponse>();
+        var url = $"/api/v1/bake-records/{completed.BakeRecordId}";
+        var photo = await (await anna.PostAsync($"{url}/photos", Form(Png, "crumb.png", "image/png"), Ct)).ReadAsync<BakeRecordPhotoDto>();
+
+        using var boris = fixture.CreateClientAs(Seed.Boris);
+        using var foreign = await boris.DeleteAsync(url, Ct);
+        using var deleted = await anna.DeleteAsync(url, Ct);
+        using var gone = await anna.GetAsync(url, Ct);
+        using var photoGone = await anna.GetAsync(photo.Url, Ct);
+        using var again = await anna.DeleteAsync(url, Ct);
+        var kept = await (await anna.GetAsync($"/api/v1/batches/{batch.Id}", Ct)).ReadAsync<BatchDto>();
+
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, photoGone.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
+        Assert.Null(kept.BakeRecordId);
+    }
+
     private static async Task<BatchDto> CreateBatchAsync(HttpClient client, string name)
     {
         var request = new BatchRequest(name, DateTimeOffset.UtcNow.AddDays(10), [new BatchItemRequest(Seed.R1, 2)]);

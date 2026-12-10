@@ -29,6 +29,12 @@ public sealed partial class RecipeDetailPage
     private string _tab = "cost";
     private VariantForm? _variantForm;
     private ApiError? _variantError;
+    private CostLineDto? _recordFor;
+    private IngredientRecordForm _recordForm = new();
+    private ApiError? _recordError;
+
+    [Inject]
+    private IState<CatalogState> Catalog { get; set; } = default!;
 
     [Inject]
     private IState<RecipeDetailState> State { get; set; } = default!;
@@ -84,6 +90,21 @@ public sealed partial class RecipeDetailPage
         base.OnInitialized();
         SubscribeToAction<RecipeSaveFailed>(a => _variantError = a.Error);
         SubscribeToAction<RecipeSaved>(_ => _variantForm = null);
+        SubscribeToAction<StockChanged>(_ =>
+        {
+            if (_recordFor is not null)
+            {
+                _recordFor = null;
+                Reload();
+            }
+        });
+        SubscribeToAction<CatalogCommandFailed>(failed =>
+        {
+            if (_recordFor is not null && failed.Command == nameof(AddRecord))
+            {
+                _recordError = failed.Error;
+            }
+        });
         SubscribeToAction<RecipeLoaded>(loaded => Dispatcher.Dispatch(new LoadRecipePhoto(loaded.Recipe.Id, loaded.Recipe.HasPhoto)));
     }
 
@@ -140,6 +161,34 @@ public sealed partial class RecipeDetailPage
         Dispatcher.Dispatch(new CreateVariant(recipe.Id, title));
     }
 
+    private IReadOnlyList<SelectOption> RecordCurrencies =>
+        Catalog.Value.Reference.Value?.Currencies.Select(c => new SelectOption(c.Code, c.Code)).ToList()
+        ?? [new SelectOption(_recordForm.Currency ?? "EUR", _recordForm.Currency ?? "EUR")];
+
+    private void OpenRecord(CostLineDto line, string currency)
+    {
+        _recordError = null;
+        _recordForm = new IngredientRecordForm
+        {
+            Currency = currency,
+            Date = Time.GetLocalNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        };
+        _recordFor = line;
+        if (Catalog.Value.Reference.Value is null)
+        {
+            Dispatcher.Dispatch(new LoadIngredients(Catalog.Value.Search, Catalog.Value.Category));
+        }
+    }
+
+    private void SaveRecord()
+    {
+        if (!Catalog.Value.Busy && _recordFor is { IngredientId: { } ingredientId })
+        {
+            _recordError = null;
+            Dispatcher.Dispatch(new AddRecord(ingredientId, _recordForm.ToRequest()));
+        }
+    }
+
     private void Reload() => Dispatcher.Dispatch(new OpenRecipe(Id, State.Value.TimelineStart ?? NextFullHour()));
 
     private void OnAsOfChanged(ChangeEventArgs e) =>
@@ -150,7 +199,7 @@ public sealed partial class RecipeDetailPage
 
     private void OnStartChanged(ChangeEventArgs e)
     {
-        if (DateTime.TryParseExact(e.Value as string, "yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var local))
+        if (BrowserInput.TryParseLocalDateTime(e.Value as string, out var local))
         {
             Dispatcher.Dispatch(new ChangeTimelineStart(new DateTimeOffset(local, TimeZoneInfo.Local.GetUtcOffset(local))));
         }

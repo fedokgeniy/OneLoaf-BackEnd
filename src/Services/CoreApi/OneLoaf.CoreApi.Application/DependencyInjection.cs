@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<CalculationService>();
         services.AddScoped<WarningsService>();
         services.AddScoped<BatchService>();
+        services.AddScoped<Batches.BatchClock>();
         services.AddScoped<StarterService>();
         services.AddScoped<BakeRecordService>();
         services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>(ServiceLifetime.Singleton);

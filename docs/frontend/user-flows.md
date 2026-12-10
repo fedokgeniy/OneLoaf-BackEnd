@@ -84,17 +84,27 @@ sequenceDiagram
     UI->>C: POST /batches
     C-->>UI: 201 batch (planned)
     UI->>UI: navigate /batches/:id, toast "Batch planned"
-    B->>UI: Start (stage 1) … Complete
-    UI->>C: POST …/stages/{id}/start · /complete · /extend {minutes:30}
-    C-->>UI: updated batch (statuses, recalculated times)
-    B->>UI: Complete last stage
-    C-->>UI: batch done → bake record created by the DB
-    UI->>UI: toast "Bake saved to history" + link /history/:id
+    B->>UI: Start
+    UI->>C: POST …/stages/{id}/start
+    C-->>UI: batch in progress, plan counted from now
+    loop every stage
+        UI->>UI: countdown to plannedEndMaxAt
+        opt the baker steps in
+            B->>UI: Ready (end earlier) or Add time
+            UI->>C: POST …/stages/{id}/complete · /extend {minutes:30}
+            C-->>UI: updated batch (next stage running, recalculated times)
+        end
+        C->>C: clock: the time is over → stage done, next stage started, push "… has started"
+        UI->>C: GET /batches/{id} when the countdown reaches zero
+    end
+    C-->>UI: last stage ended → batch done, bake record created by the DB
+    UI->>UI: toast "Batch completed — rate it in your history" + link /history/:id
     B->>UI: rating 4 + comment → Save
     UI->>C: PATCH /bake-records/{id}
 ```
 
-Errors on the way: 409 "stage already running" → reload batch; 422 "oven capacity not set" → alert with link to kitchen.
+The baker presses one button to bake: stages are not confirmed by hand, because the duration of a stage already
+covers everything the recipe asks for in it. Errors on the way: 409 "stage already running" → reload batch; 422 "oven capacity not set" → alert with link to kitchen.
 
 ## 4. Flow — batch through the assistant (UC-01: US-34, US-35)
 

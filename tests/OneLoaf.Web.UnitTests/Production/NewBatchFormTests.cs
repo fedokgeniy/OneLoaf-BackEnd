@@ -1,8 +1,10 @@
 using Microsoft.Extensions.Time.Testing;
+using OneLoaf.Web.Features.Production.Models;
 using OneLoaf.Web.Features.Production.Pages;
 using OneLoaf.Web.Features.Production.State;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
 
 namespace OneLoaf.Web.UnitTests.Production;
 
@@ -24,6 +26,24 @@ public sealed class NewBatchFormTests : BunitContext
         Assert.Contains("Choose a recipe.", cut.Markup);
         Assert.Contains("Enter a name.", cut.Markup);
         Assert.Null(_api.Created);
+    }
+
+    [Theory]
+    [InlineData("11:22")]
+    [InlineData("11:22:00")]
+    public void Time_AsTheBrowserFieldSendsIt_IsValidAndGivesTheMoment(string time)
+    {
+        var form = new BatchForm { Name = "Loaf", Date = "2026-12-09", Time = time };
+        var errors = new List<System.ComponentModel.DataAnnotations.ValidationResult>();
+
+        System.ComponentModel.DataAnnotations.Validator.TryValidateObject(
+            form, new System.ComponentModel.DataAnnotations.ValidationContext(form), errors, validateAllProperties: true);
+
+        Assert.DoesNotContain(errors, e => e.MemberNames.Contains(nameof(BatchForm.Time)));
+        Assert.Equal(new TimeSpan(11, 22, 0), form.Moment()!.Value.TimeOfDay);
+
+        Assert.True(BrowserInput.TryParseLocalDateTime($"2026-12-09T{time}", out var local));
+        Assert.Equal(new DateTime(2026, 12, 9, 11, 22, 0), local);
     }
 
     [Fact]

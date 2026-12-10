@@ -1,4 +1,31 @@
-/* The main action on the left, Adjust on the right, also in a narrow column. */
+.stage-timer {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0 var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--warning-tint);
+}
+
+.stage-timer__label {
+    font-size: 1rem;
+    color: var(--ink-muted);
+}
+
+.stage-timer__value {
+    font: 700 2rem/1.1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+
+.stage-timer__hint {
+    grid-column: 1 / -1;
+    font-size: 1rem;
+    color: var(--ink-muted);
+}
+
 .stage-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

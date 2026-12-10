@@ -92,6 +92,23 @@ public sealed class BakeRecordRepository(OneLoafDbContext db) : IBakeRecordRepos
     }
 
     /// <inheritdoc />
+    public async Task<IReadOnlyList<string>?> DeleteAsync(Guid ownerId, Guid id, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        var photoKeys = await db.BakeRecordPhotos.AsNoTracking().Where(p => p.BakeRecordId == id && p.BakeRecord.OwnerId == ownerId)
+            .Select(p => p.StorageKey).ToListAsync(cancellationToken);
+
+        if (await db.BakeRecords.Where(r => r.OwnerId == ownerId && r.Id == id).ExecuteDeleteAsync(cancellationToken) == 0)
+        {
+            return null;
+        }
+
+        await db.Database.ExecuteSqlInterpolatedAsync($"SELECT fn_refresh_bake_statistics()", cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return photoKeys;
+    }
+
+    /// <inheritdoc />
     public async Task<IReadOnlyList<StageLogEntryDto>?> GetStageLogAsync(Guid ownerId, Guid id, CancellationToken cancellationToken)
     {
         var record = await db.BakeRecords.AsNoTracking().Where(r => r.OwnerId == ownerId && r.Id == id)

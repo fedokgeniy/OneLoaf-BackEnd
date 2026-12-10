@@ -12,7 +12,7 @@
 
 <ShellTitle Text="Batches">
     <Actions>
-        <OlButton Href="batches/new" Icon="IconName.Plus" class="app-hide-compact">New batch</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" Href="batches/new" Icon="IconName.Plus" class="app-hide-compact">New batch</OlButton>
     </Actions>
 </ShellTitle>
 
@@ -28,7 +28,7 @@
     </div>
     <ul class="calendar__legend" aria-label="Status legend">
         <li><span class="ol-badge ol-badge--planned">Planned</span></li>
-        <li><span class="ol-badge ol-badge--running">In progress</span></li>
+        <li><span class="ol-badge ol-badge--running">Running</span></li>
         <li><span class="ol-badge ol-badge--done">Done</span></li>
         <li><span class="ol-badge ol-badge--neutral">Cancelled</span></li>
         <li class="calendar__legend-reminder"><OlIcon Name="IconName.Bell" Size="IconSize.Sm" /> Reminder</li>
@@ -67,13 +67,16 @@
                                 @day.ToString("ddd d MMM", CultureInfo.InvariantCulture)
                                 @if (isToday)
                                 {
-                                    <span class="ol-badge ol-badge--neutral">Today</span>
+                                    <span class="calendar__today">Today</span>
                                 }
                             </h3>
                             @foreach (var batch in batches)
                             {
                                 <a class="calendar__batch" href="@($"batches/{batch.Id}")" @key="batch.Id">
-                                    <span class="calendar__time ol-num">@DisplayFormat.Time(batch.PlannedStartAt)</span>
+                                    <span class="calendar__batch-head">
+                                        <span class="calendar__time ol-num">@DisplayFormat.Time(batch.PlannedStartAt)</span>
+                                        <span class="ol-badge @Badge(batch.Status)">@StatusText(batch.Status)</span>
+                                    </span>
                                     <span class="calendar__name">@batch.Name</span>
                                     <span class="calendar__meta">
                                         @DisplayFormat.Loaves(batch.TotalLoaves)
@@ -82,7 +85,6 @@
                                             <span> · ready @DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt)</span>
                                         }
                                     </span>
-                                    <span class="ol-badge @Badge(batch.Status)">@StatusText(batch.Status)</span>
                                 </a>
                             }
                             @foreach (var reminder in reminders)
@@ -134,7 +136,7 @@
 
     private static string StatusText(string status) => status switch
     {
-        BatchStatuses.InProgress => "In progress",
+        BatchStatuses.InProgress => "Running",
         BatchStatuses.Done => "Done",
         BatchStatuses.Cancelled => "Cancelled",
         _ => "Planned",

@@ -2,7 +2,7 @@
   {
     "case": "plans a batch with tools (proposal to confirm)",
     "method": "POST",
-    "path": "/api/v1/conversations/fdeff689-d047-4f46-a904-bbed0f3ef0c8/messages",
+    "path": "/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages",
     "authenticated": true,
     "requestBody": {
       "content": "Plan 2 loaves of my Country sourdough for next Saturday morning."
@@ -11,35 +11,35 @@
     "responseContentType": "application/json",
     "responseBody": {
       "message": {
-        "id": "08b0dc73-8aea-4aa9-83f5-678bf5b39e43",
+        "id": "ad95f2b8-e572-4190-95c3-2d2b9e0ef5b1",
         "role": "assistant",
         "content": "I am an AI assistant. I prepared the Saturday bake of Country sourdough; it costs 7.98 EUR. Please confirm it.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-12-03T21:42:28.547375+00:00"
+        "createdAt": "2026-12-09T12:07:49.2357013+00:00"
       },
       "pendingAction": {
-        "actionId": "d410f4af-2110-48e6-806e-45bf7906de44",
+        "actionId": "78979f85-a591-4a9c-87df-5667d7323224",
         "kind": "create_batch",
-        "expiresAt": "2026-12-03T22:12:28.5320272+00:00",
+        "expiresAt": "2026-12-09T12:37:49.2012628+00:00",
         "plan": {
           "id": "00000000-0000-0000-0000-000000000000",
           "name": "Saturday bake",
           "status": "planned",
           "source": "manual",
-          "plannedStartAt": "2026-12-12T06:00:00+00:00",
-          "plannedReadyFrom": "2026-12-12T21:05:00+00:00",
-          "plannedReadyTo": "2026-12-13T00:20:00+00:00",
+          "plannedStartAt": "2026-12-18T06:00:00+00:00",
+          "plannedReadyFrom": "2026-12-18T21:05:00+00:00",
+          "plannedReadyTo": "2026-12-19T00:20:00+00:00",
           "actualStartAt": null,
           "completedAt": null,
-          "priceDate": "2026-12-03",
+          "priceDate": "2026-12-09",
           "totalCost": 7.98,
           "currency": "EUR",
           "notes": null,
           "items": [
             {
               "id": "00000000-0000-0000-0000-000000000000",
-              "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
+              "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
               "recipeTitle": "Country sourdough",
               "loaves": 2,
               "starterId": null,
@@ -55,9 +55,9 @@
                   "stageTypeCode": "mix",
                   "plannedMinMinutes": 15,
                   "plannedMaxMinutes": 20,
-                  "plannedStartAt": "2026-12-12T06:00:00+00:00",
-                  "plannedEndMinAt": "2026-12-12T06:15:00+00:00",
-                  "plannedEndMaxAt": "2026-12-12T06:20:00+00:00",
+                  "plannedStartAt": "2026-12-18T06:00:00+00:00",
+                  "plannedEndMinAt": "2026-12-18T06:15:00+00:00",
+                  "plannedEndMaxAt": "2026-12-18T06:20:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -73,9 +73,9 @@
                   "stageTypeCode": "bulk_fermentation",
                   "plannedMinMinutes": 240,
                   "plannedMaxMinutes": 300,
-                  "plannedStartAt": "2026-12-12T06:15:00+00:00",
-                  "plannedEndMinAt": "2026-12-12T10:15:00+00:00",
-                  "plannedEndMaxAt": "2026-12-12T11:20:00+00:00",
+                  "plannedStartAt": "2026-12-18T06:15:00+00:00",
+                  "plannedEndMinAt": "2026-12-18T10:15:00+00:00",
+                  "plannedEndMaxAt": "2026-12-18T11:20:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -91,9 +91,9 @@
                   "stageTypeCode": "shape",
                   "plannedMinMinutes": 10,
                   "plannedMaxMinutes": 15,
-                  "plannedStartAt": "2026-12-12T10:15:00+00:00",
-                  "plannedEndMinAt": "2026-12-12T10:25:00+00:00",
-                  "plannedEndMaxAt": "2026-12-12T11:35:00+00:00",
+                  "plannedStartAt": "2026-12-18T10:15:00+00:00",
+                  "plannedEndMinAt": "2026-12-18T10:25:00+00:00",
+                  "plannedEndMaxAt": "2026-12-18T11:35:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -109,9 +109,9 @@
                   "stageTypeCode": "proof",
                   "plannedMinMinutes": 600,
                   "plannedMaxMinutes": 720,
-                  "plannedStartAt": "2026-12-12T10:25:00+00:00",
-                  "plannedEndMinAt": "2026-12-12T20:25:00+00:00",
-                  "plannedEndMaxAt": "2026-12-12T23:35:00+00:00",
+                  "plannedStartAt": "2026-12-18T10:25:00+00:00",
+                  "plannedEndMinAt": "2026-12-18T20:25:00+00:00",
+                  "plannedEndMaxAt": "2026-12-18T23:35:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -127,9 +127,9 @@
                   "stageTypeCode": "bake",
                   "plannedMinMinutes": 40,
                   "plannedMaxMinutes": 45,
-                  "plannedStartAt": "2026-12-12T20:25:00+00:00",
-                  "plannedEndMinAt": "2026-12-12T21:05:00+00:00",
-                  "plannedEndMaxAt": "2026-12-13T00:20:00+00:00",
+                  "plannedStartAt": "2026-12-18T20:25:00+00:00",
+                  "plannedEndMinAt": "2026-12-18T21:05:00+00:00",
+                  "plannedEndMaxAt": "2026-12-19T00:20:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -168,7 +168,7 @@
   {
     "case": "empty message",
     "method": "POST",
-    "path": "/api/v1/conversations/fdeff689-d047-4f46-a904-bbed0f3ef0c8/messages",
+    "path": "/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages",
     "authenticated": true,
     "requestBody": {
       "content": ""
@@ -179,21 +179,21 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/conversations/fdeff689-d047-4f46-a904-bbed0f3ef0c8/messages",
+      "instance": "/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages",
       "errors": {
         "content": [
           "'Content' должно быть заполнено.",
           "Не выполнено указанное условие для 'Content'."
         ]
       },
-      "traceId": "00-adbae988a03102ab237490d48ab5d3db-2d164e42164dcdf9-02",
-      "correlationId": "c6514bea70074f67a6bbad84bcb99010"
+      "traceId": "00-e921965466310b99b86335cd585a13be-6c6b2c6b96f845f2-02",
+      "correlationId": "71d4fc1413e84dd1b7dba47893ab9600"
     }
   },
   {
     "case": "second proposal",
     "method": "POST",
-    "path": "/api/v1/conversations/fdeff689-d047-4f46-a904-bbed0f3ef0c8/messages",
+    "path": "/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages",
     "authenticated": true,
     "requestBody": {
       "content": "And one loaf on Sunday."
@@ -202,35 +202,35 @@
     "responseContentType": "application/json",
     "responseBody": {
       "message": {
-        "id": "f068eb0f-e6d4-4495-b1f4-ed8e91294ea7",
+        "id": "008073df-7792-4578-94e5-8aef5cb9df50",
         "role": "assistant",
         "content": "I prepared the Sunday bake as well. Confirm or decline it.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-12-03T21:42:28.6488696+00:00"
+        "createdAt": "2026-12-09T12:07:49.4962428+00:00"
       },
       "pendingAction": {
-        "actionId": "bff2cc0c-5fc4-4662-b838-19f1361f9309",
+        "actionId": "007cee4b-988a-40e7-abcb-d7f31efc3846",
         "kind": "create_batch",
-        "expiresAt": "2026-12-03T22:12:28.6448053+00:00",
+        "expiresAt": "2026-12-09T12:37:49.4871773+00:00",
         "plan": {
           "id": "00000000-0000-0000-0000-000000000000",
           "name": "Sunday bake",
           "status": "planned",
           "source": "manual",
-          "plannedStartAt": "2026-12-13T06:00:00+00:00",
-          "plannedReadyFrom": "2026-12-13T21:05:00+00:00",
-          "plannedReadyTo": "2026-12-14T00:20:00+00:00",
+          "plannedStartAt": "2026-12-19T06:00:00+00:00",
+          "plannedReadyFrom": "2026-12-19T21:05:00+00:00",
+          "plannedReadyTo": "2026-12-20T00:20:00+00:00",
           "actualStartAt": null,
           "completedAt": null,
-          "priceDate": "2026-12-03",
+          "priceDate": "2026-12-09",
           "totalCost": 7.00,
           "currency": "EUR",
           "notes": null,
           "items": [
             {
               "id": "00000000-0000-0000-0000-000000000000",
-              "recipeId": "30057adb-cf90-4519-a50b-83a9591d4f72",
+              "recipeId": "4e263e04-c1be-4abb-80e9-dab10c6ca082",
               "recipeTitle": "Country sourdough",
               "loaves": 1,
               "starterId": null,
@@ -246,9 +246,9 @@
                   "stageTypeCode": "mix",
                   "plannedMinMinutes": 15,
                   "plannedMaxMinutes": 20,
-                  "plannedStartAt": "2026-12-13T06:00:00+00:00",
-                  "plannedEndMinAt": "2026-12-13T06:15:00+00:00",
-                  "plannedEndMaxAt": "2026-12-13T06:20:00+00:00",
+                  "plannedStartAt": "2026-12-19T06:00:00+00:00",
+                  "plannedEndMinAt": "2026-12-19T06:15:00+00:00",
+                  "plannedEndMaxAt": "2026-12-19T06:20:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -264,9 +264,9 @@
                   "stageTypeCode": "bulk_fermentation",
                   "plannedMinMinutes": 240,
                   "plannedMaxMinutes": 300,
-                  "plannedStartAt": "2026-12-13T06:15:00+00:00",
-                  "plannedEndMinAt": "2026-12-13T10:15:00+00:00",
-                  "plannedEndMaxAt": "2026-12-13T11:20:00+00:00",
+                  "plannedStartAt": "2026-12-19T06:15:00+00:00",
+                  "plannedEndMinAt": "2026-12-19T10:15:00+00:00",
+                  "plannedEndMaxAt": "2026-12-19T11:20:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -282,9 +282,9 @@
                   "stageTypeCode": "shape",
                   "plannedMinMinutes": 10,
                   "plannedMaxMinutes": 15,
-                  "plannedStartAt": "2026-12-13T10:15:00+00:00",
-                  "plannedEndMinAt": "2026-12-13T10:25:00+00:00",
-                  "plannedEndMaxAt": "2026-12-13T11:35:00+00:00",
+                  "plannedStartAt": "2026-12-19T10:15:00+00:00",
+                  "plannedEndMinAt": "2026-12-19T10:25:00+00:00",
+                  "plannedEndMaxAt": "2026-12-19T11:35:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -300,9 +300,9 @@
                   "stageTypeCode": "proof",
                   "plannedMinMinutes": 600,
                   "plannedMaxMinutes": 720,
-                  "plannedStartAt": "2026-12-13T10:25:00+00:00",
-                  "plannedEndMinAt": "2026-12-13T20:25:00+00:00",
-                  "plannedEndMaxAt": "2026-12-13T23:35:00+00:00",
+                  "plannedStartAt": "2026-12-19T10:25:00+00:00",
+                  "plannedEndMinAt": "2026-12-19T20:25:00+00:00",
+                  "plannedEndMaxAt": "2026-12-19T23:35:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -318,9 +318,9 @@
                   "stageTypeCode": "bake",
                   "plannedMinMinutes": 40,
                   "plannedMaxMinutes": 45,
-                  "plannedStartAt": "2026-12-13T20:25:00+00:00",
-                  "plannedEndMinAt": "2026-12-13T21:05:00+00:00",
-                  "plannedEndMaxAt": "2026-12-14T00:20:00+00:00",
+                  "plannedStartAt": "2026-12-19T20:25:00+00:00",
+                  "plannedEndMinAt": "2026-12-19T21:05:00+00:00",
+                  "plannedEndMaxAt": "2026-12-20T00:20:00+00:00",
                   "actualStartAt": null,
                   "actualEndAt": null,
                   "status": "pending",
@@ -355,7 +355,7 @@
   {
     "case": "Claude unavailable",
     "method": "POST",
-    "path": "/api/v1/conversations/2ea5c810-afb0-4142-b838-5e1165178860/messages",
+    "path": "/api/v1/conversations/03defe7e-c628-4f0a-bc0a-7adc7ec5bdd1/messages",
     "authenticated": true,
     "requestBody": {
       "content": "When should I start for bread at 8 am?"
@@ -367,9 +367,9 @@
       "title": "A required service is temporarily unavailable.",
       "status": 503,
       "detail": "The assistant is temporarily unavailable. Use the planning form or try again later.",
-      "instance": "/api/v1/conversations/2ea5c810-afb0-4142-b838-5e1165178860/messages",
-      "traceId": "00-ca6979a9243b3d823832610c055ceaf7-b6bd9acd355d5405-02",
-      "correlationId": "1b5b127f9e1247fa895142ceaf22b0ae"
+      "instance": "/api/v1/conversations/03defe7e-c628-4f0a-bc0a-7adc7ec5bdd1/messages",
+      "traceId": "00-dfabe499c586541585c4cc8e35d8ab73-dfde2128b9d77c01-02",
+      "correlationId": "ae0c8b5e88924986a71291e5a0eaff96"
     }
   }
 ]

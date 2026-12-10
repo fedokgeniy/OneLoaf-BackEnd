@@ -1,7 +1,8 @@
 @* Batch stage (.ol-stage, StageItem page): number, name, status word with dot (never colour alone), planned and actual
-   times, and the actions: the main one on the left (Start for a pending stage, Complete for a running one), Adjust on
-   the right, and under them a slider that chooses by how many minutes Adjust changes the time of the stage. Done or
-   skipped: no actions. Callbacks carry the stage; the page talks to the API. *@
+   times. A running stage counts down to its latest planned end, where the API ends it and starts the next one; the
+   baker can end it earlier (Ready) or give it more time (Add time). A pending stage offers Start and Adjust. Under the
+   two buttons a slider chooses the minutes. Done or skipped: no actions. Callbacks carry the stage; the page talks to
+   the API and supplies the current time. *@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 
@@ -37,20 +38,31 @@
     </dl>
     @if (Stage.Status is StageStatuses.Pending or StageStatuses.Running && Actionable)
     {
+        var running = Stage.Status == StageStatuses.Running;
+        @if (running && Left is { } left)
+        {
+            <div class="stage-timer">
+                <span class="stage-timer__label">@(left > TimeSpan.Zero ? "Ends in" : "Time is over")</span>
+                <span class="stage-timer__value" role="timer" aria-label="Time left">@DisplayFormat.Countdown(left)</span>
+                <OlIconButton Icon="IconName.Help" Label="How the stage timer works" OnClick="() => _helpOpen = true" />
+                <span class="stage-timer__hint">@TimerHint(left)</span>
+            </div>
+        }
         <div class="ol-stage__actions stage-actions">
-            @if (Stage.Status == StageStatuses.Pending)
+            @if (running)
             {
-                <OlButton Large="true" Loading="Busy" OnClick="() => OnStart.InvokeAsync(Stage)">Start</OlButton>
+                <OlButton Large="true" Loading="Busy" Icon="IconName.Check" OnClick="() => OnComplete.InvokeAsync(Stage)">Ready</OlButton>
             }
             else
             {
-                <OlButton Large="true" Loading="Busy" OnClick="() => OnComplete.InvokeAsync(Stage)">Complete</OlButton>
+                <OlButton Large="true" Loading="Busy" OnClick="() => OnStart.InvokeAsync(Stage)">Start</OlButton>
             }
             <OlButton Variant="ButtonVariant.Secondary" Large="true" Icon="IconName.TimerPlus" Disabled="@(Busy || _minutes == 0)"
-                      aria-label="@($"Adjust {Stage.Name.ToLowerInvariant()}: {DeltaText}")" OnClick="Adjust">Adjust</OlButton>
+                      aria-label="@(running ? $"Add {DeltaText} to {Stage.Name.ToLowerInvariant()}" : $"Adjust {Stage.Name.ToLowerInvariant()}: {DeltaText}")"
+                      OnClick="Adjust">@(running ? "Add time" : "Adjust")</OlButton>
         </div>
         <div class="stage-adjust">
-            <label class="stage-adjust__label" for="@SliderId">Change the time by <output class="stage-adjust__value" for="@SliderId">@DeltaText</output></label>
+            <label class="stage-adjust__label" for="@SliderId">@(running ? "Add" : "Change the time by") <output class="stage-adjust__value" for="@SliderId">@DeltaText</output></label>
             @* A line and a circle drawn by the stylesheet; the range control on top keeps the keyboard, touch and
                screen-reader behaviour and shows only its circle. *@
             <div class="stage-adjust__control">
@@ -66,7 +78,10 @@
                 }
                 <span>0</span><span>+1 h</span><span>+2 h</span><span>+3 h</span>
             </div>
-            <p class="ol-field__help">The following stages, the reminders and the ready time move with it.</p>
+            @if (!running)
+            {
+                <p class="ol-field__help">The following stages and the ready time move with it.</p>
+            }
             <div class="stage-adjust__more">
                 @if (Stage.Status == StageStatuses.Pending)
                 {
@@ -81,7 +96,19 @@
     }
 </article>
 
+<OlDialog Open="_helpOpen" Title="Stage timer" OnClose="() => _helpOpen = false">
+    <ChildContent>
+        <p>The stage ends by itself when the time is over, and the next one starts.</p>
+        <p>Ready ends the stage now. Add time moves the following stages and the ready time.</p>
+    </ChildContent>
+    <Footer>
+        <OlButton OnClick="() => _helpOpen = false">Got it</OlButton>
+    </Footer>
+</OlDialog>
+
 @code {
+    private bool _helpOpen;
+
     /// <summary>The stage.</summary>
     [Parameter, EditorRequired] public BatchStageDto Stage { get; set; } = default!;
 
@@ -94,10 +121,16 @@
     /// <summary>Actions are offered (false for a finished or cancelled batch).</summary>
     [Parameter] public bool Actionable { get; set; } = true;
 
+    /// <summary>
+    /// The current time, supplied by the page every second; without it a running stage shows no countdown. The time
+    /// left is only what the clock shows until the planned end the API sent: nothing is planned here.
+    /// </summary>
+    [Parameter] public DateTimeOffset? Now { get; set; }
+
     /// <summary>Start pressed.</summary>
     [Parameter] public EventCallback<BatchStageDto> OnStart { get; set; }
 
-    /// <summary>Complete pressed.</summary>
+    /// <summary>Ready pressed: the running stage ends now.</summary>
     [Parameter] public EventCallback<BatchStageDto> OnComplete { get; set; }
 
     /// <summary>Skip pressed.</summary>
@@ -140,6 +173,18 @@
             return $"calc({share} * (100% - 1.5rem) + 0.75rem)";
         }
     }
+
+    /// <summary>Time until the stage ends by itself; never below zero.</summary>
+    private TimeSpan? Left => Now is { } now
+        ? Stage.PlannedEndMaxAt > now ? Stage.PlannedEndMaxAt - now : TimeSpan.Zero
+        : null;
+
+    /// <summary>A stage with one duration has no earliest end to wait for: only its end is named.</summary>
+    private string TimerHint(TimeSpan left) =>
+        left <= TimeSpan.Zero ? "The next stage starts in a moment."
+        : Stage.PlannedEndMinAt >= Stage.PlannedEndMaxAt ? $"Until {DisplayFormat.Time(Stage.PlannedEndMaxAt)}."
+        : Now >= Stage.PlannedEndMinAt ? $"Until {DisplayFormat.Time(Stage.PlannedEndMaxAt)} at the latest. You can finish the stage now."
+        : $"Until {DisplayFormat.Time(Stage.PlannedEndMaxAt)} at the latest. You can finish it from {DisplayFormat.Time(Stage.PlannedEndMinAt)}.";
 
     private string DeltaText => _minutes switch
     {

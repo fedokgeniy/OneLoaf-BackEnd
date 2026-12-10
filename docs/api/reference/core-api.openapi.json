@@ -4150,7 +4150,7 @@
           "Production"
         ],
         "summary": "Start a stage now",
-        "description": "US-23. Stores the actual start; the first started stage moves the batch to in_progress.",
+        "description": "US-23. Starts the batch: the first stage of every recipe in it begins and the batch moves to in_progress. From here the stages follow the clock: a running stage ends at its plannedEndMaxAt and the next one starts by itself.",
         "operationId": "StartStage",
         "parameters": [
           {
@@ -4248,8 +4248,8 @@
         "tags": [
           "Production"
         ],
-        "summary": "Complete a running stage now",
-        "description": "US-23.",
+        "summary": "End a running stage before its time is over",
+        "description": "US-23. The next stage starts at once; after the last stage the batch is completed and gets its history record.",
         "operationId": "CompleteStage",
         "parameters": [
           {
@@ -5476,6 +5476,56 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "History"
+        ],
+        "summary": "Delete a history record",
+        "description": "Removes the record with its rating, comment, analysis and crumb photos; the statistics no longer count the bake. The batch it came from stays.",
+        "operationId": "DeleteBakeRecord",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
           },
           "404": {
             "description": "Not Found",
