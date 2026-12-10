@@ -136,7 +136,7 @@
                                 break;
                             case { Value: { } cost }:
                                 <OlBarChart Caption="Where the money goes" Items="CostBars(cost)" />
-                                <CostTable Cost="cost" />
+                                <CostTable Cost="cost" OnAddRecord="line => OpenRecord(line, cost.Currency)" />
                                 break;
                             default:
                                 <OlSkeleton Variant="SkeletonVariant.Row" Count="5" />
@@ -178,3 +178,6 @@
         </OlDialog>
         break;
 }
+
+<IngredientRecordDialog Name="@_recordFor?.Description" UnitCode="@_recordFor?.Unit" Form="_recordForm" Currencies="RecordCurrencies"
+                        Busy="Catalog.Value.Busy" Error="_recordError" OnSubmit="SaveRecord" OnClose="() => _recordFor = null" />

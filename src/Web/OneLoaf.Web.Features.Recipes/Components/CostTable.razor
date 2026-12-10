@@ -29,7 +29,20 @@
             {
                 var isTotal = line.Type == CostLineTypes.Total;
                 <tr class="@RowClass(line, isTotal)" @key="line.LineNo">
-                    <td>@line.Description</td>
+                    <td>
+                        @if (line.IngredientId is not null && OnAddRecord.HasDelegate)
+                        {
+                            <span class="cost__line">
+                                @line.Description
+                                <OlIconButton Icon="IconName.Edit" Label="@($"Add a record for {line.Description}")" class="cost__edit"
+                                              OnClick="() => OnAddRecord.InvokeAsync(line)" />
+                            </span>
+                        }
+                        else
+                        {
+                            @line.Description
+                        }
+                    </td>
                     <td class="ol-num" data-label="Quantity">@(line.Quantity is { } q && !isTotal ? DisplayFormat.Quantity(q, line.Unit) : isTotal ? DisplayFormat.Loaves(Cost.Loaves) : "—")</td>
                     <td class="ol-num" data-label="Unit price">@(line.UnitPrice is { } p && !isTotal ? DisplayFormat.UnitPrice(p, line.Unit) : "—")</td>
                     <td class="ol-num" data-label="Amount">
@@ -51,6 +64,9 @@
 @code {
     /// <summary>The cost breakdown from <c>GET /recipes/{id}/cost</c>.</summary>
     [Parameter, EditorRequired] public CostBreakdownDto Cost { get; set; } = default!;
+
+    /// <summary>The pencil of an ingredient line pressed; without a handler no pencil is shown.</summary>
+    [Parameter] public EventCallback<CostLineDto> OnAddRecord { get; set; }
 
     private static string? RowClass(CostLineDto line, bool isTotal) =>
         isTotal ? "is-total" : line.IsComplete ? null : "is-missing";

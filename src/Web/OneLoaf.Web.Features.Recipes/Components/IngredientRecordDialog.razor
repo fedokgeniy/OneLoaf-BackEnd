@@ -5,16 +5,16 @@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Forms
 
-<OlDialog Open="Ingredient is not null" Title="@($"Record for {Ingredient?.Name}")" OnClose="OnClose">
+<OlDialog Open="Name is not null" Title="@($"Record for {Name}")" OnClose="OnClose">
     <ChildContent>
-        @if (Ingredient is not null)
+        @if (Name is not null)
         {
             <EditForm id="record-form" Model="Form" OnValidSubmit="SubmitAsync" class="form-stack" novalidate>
                 <ObjectGraphValidation />
                 <ServerValidation @ref="Server" />
                 <OlNumberField TValue="int?" Label="Packs" @bind-Value="Form.PackCount" />
-                <OlNumberField TValue="decimal?" Label="Size of one pack" Suffix="@Ingredient.UnitCode"
-                               Help="@PackHelp(Ingredient)" @bind-Value="Form.PackSize" />
+                <OlNumberField TValue="decimal?" Label="Size of one pack" Suffix="@UnitCode"
+                               Help="@PackHelp(UnitCode)" @bind-Value="Form.PackSize" />
                 <OlNumberField TValue="decimal?" Label="Paid for all packs" @bind-Value="Form.TotalCost" />
                 <OlSelect Label="Currency" Options="Currencies" @bind-Value="Form.Currency" />
                 <OlTextField Label="Date" Type="date" Help="The price applies from this date; a price already entered for it is replaced."
@@ -38,8 +38,11 @@
 </OlDialog>
 
 @code {
-    /// <summary>The ingredient the record is for; null closes the dialog.</summary>
-    [Parameter] public IngredientDto? Ingredient { get; set; }
+    /// <summary>Name of the ingredient the record is for; null closes the dialog.</summary>
+    [Parameter] public string? Name { get; set; }
+
+    /// <summary>Unit of the ingredient.</summary>
+    [Parameter] public string? UnitCode { get; set; }
 
     /// <summary>The form the page owns.</summary>
     [Parameter, EditorRequired] public IngredientRecordForm Form { get; set; } = new();
@@ -47,11 +50,11 @@
     /// <summary>Currencies of the reference data.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<SelectOption> Currencies { get; set; } = [];
 
-    private static string PackHelp(IngredientDto ingredient) => ingredient.UnitCode switch
+    private static string PackHelp(string? unit) => unit switch
     {
         "g" => "A 1 kg bag is 1000 g.",
         "ml" => "A 1 litre bottle is 1000 ml.",
         "pcs" => "A box of ten eggs is 10 pcs.",
-        _ => $"In {ingredient.UnitCode}, the unit of this ingredient.",
+        _ => $"In {unit}, the unit of this ingredient.",
     };
 }

@@ -1,3 +1,25 @@
 .cost__missing {
     margin: 0 0 var(--space-1);
 }
+
+.cost__line {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.cost__line ::deep .cost__edit {
+    margin-block: calc(var(--space-3) * -1);
+    opacity: 0;
+}
+
+tr:hover .cost__line ::deep .cost__edit,
+.cost__line ::deep .cost__edit:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .cost__line ::deep .cost__edit {
+        opacity: 1;
+    }
+}
