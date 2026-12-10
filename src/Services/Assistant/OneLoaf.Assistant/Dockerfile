@@ -21,6 +21,7 @@ RUN dotnet publish src/Services/Assistant/OneLoaf.Assistant/OneLoaf.Assistant.cs
     --configuration Release --no-restore --output /app /p:UseAppHost=false
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app ./
 
