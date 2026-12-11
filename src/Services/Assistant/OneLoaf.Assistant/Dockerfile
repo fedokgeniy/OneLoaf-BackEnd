@@ -2,7 +2,7 @@
 #   docker build -f src/Services/Assistant/OneLoaf.Assistant/Dockerfile -t oneloaf-assistant .
 # Configuration comes only from environment variables (see .env.example); the image contains no secrets.
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.404 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 WORKDIR /src
 
 # Restore first, from project files and lock files only, so the layer is cached while the code changes.

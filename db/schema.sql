@@ -1306,7 +1306,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261115222953_InitialSchema') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261115222953_InitialSchema', '10.0.15');
+    VALUES ('20261115222953_InitialSchema', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -1338,7 +1338,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261115222959_DeferrableProtectiveForeignKeys') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261115222959_DeferrableProtectiveForeignKeys', '10.0.15');
+    VALUES ('20261115222959_DeferrableProtectiveForeignKeys', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -1910,7 +1910,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261115223005_CoreFunctions') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261115223005_CoreFunctions', '10.0.15');
+    VALUES ('20261115223005_CoreFunctions', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -2540,7 +2540,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261115223011_IntegrityTriggers') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261115223011_IntegrityTriggers', '10.0.15');
+    VALUES ('20261115223011_IntegrityTriggers', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -2787,7 +2787,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261115223018_BusinessProcedures') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261115223018_BusinessProcedures', '10.0.15');
+    VALUES ('20261115223018_BusinessProcedures', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -3072,7 +3072,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261115223025_ReportingViewsAndMasking') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261115223025_ReportingViewsAndMasking', '10.0.15');
+    VALUES ('20261115223025_ReportingViewsAndMasking', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -3183,7 +3183,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261115223031_AccessPrivileges') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261115223031_AccessPrivileges', '10.0.15');
+    VALUES ('20261115223031_AccessPrivileges', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -3621,7 +3621,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261124161242_IngredientStock') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261124161242_IngredientStock', '10.0.15');
+    VALUES ('20261124161242_IngredientStock', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -3958,7 +3958,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261124190938_StarterIngredients') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261124190938_StarterIngredients', '10.0.15');
+    VALUES ('20261124190938_StarterIngredients', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -4052,7 +4052,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261124193748_RefreshTokens') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261124193748_RefreshTokens', '10.0.15');
+    VALUES ('20261124193748_RefreshTokens', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -4307,7 +4307,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261124211347_StarterFeedingIngredients') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261124211347_StarterFeedingIngredients', '10.0.15');
+    VALUES ('20261124211347_StarterFeedingIngredients', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -4425,7 +4425,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261124232906_StarterFeedingReminder') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261124232906_StarterFeedingReminder', '10.0.15');
+    VALUES ('20261124232906_StarterFeedingReminder', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
@@ -4631,7 +4631,7 @@ DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261208230112_StageCountdown') THEN
     INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
-    VALUES ('20261208230112_StageCountdown', '10.0.15');
+    VALUES ('20261208230112_StageCountdown', '10.0.16');
     END IF;
 END $EF$;
 COMMIT;
