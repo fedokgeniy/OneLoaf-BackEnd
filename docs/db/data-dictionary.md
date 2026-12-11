@@ -1807,6 +1807,7 @@ Trigger functions are listed above in the sections of their tables.
 | `fn_is_strong_password_hash` | function | `p_hash text` | `boolean` | Checks the password hash format: Identity v3, PBKDF2-HMAC-SHA256/512, >= 100000 iterations, salt >= 16 bytes (NFR-04). |
 | `fn_is_valid_recipe_snapshot` | function | `p jsonb` | `boolean` | Checks the structure of published_recipes.snapshot (schemaVersion 1). |
 | `fn_is_valid_variant_overrides` | function | `p jsonb` | `boolean` | Checks the structure of recipes.variant_overrides: object with the optional keys description, loafWeightG, notes. |
+| `fn_kitchen_today` | function | `p_owner_id uuid` | `date` | Current date in the time zone of the kitchen of a user; the current price, the data quality checks and the stock movements use it instead of the server date (US-12). |
 | `fn_kneading_cycles` | function | `p_recipe_id uuid, p_loaves integer` | `integer` | Number of kneads for N loaves in the mixers of the owner; NULL if the kitchen has no mixer (US-17). |
 | `fn_mask_email` | function | `p_email text` | `text` | Masks an e-mail: baker@example.com -> b***@e***.com. |
 | `fn_mask_name` | function | `p_name text` | `text` | Masks a name word by word: Anna Baker -> A*** B***. |

@@ -33,6 +33,8 @@ SELECT pg_temp.check_equal('US-15 price as of 15 Sep = 1.20', (SELECT price FROM
 SELECT pg_temp.check_equal('US-15 price as of 1 Oct = 1.35',  (SELECT price FROM fn_price_on_date(:flour, '2026-10-01')), 1.35::numeric);
 SELECT pg_temp.check_equal('US-12 old prices are kept (3 rows)', (SELECT count(*) FROM ingredient_prices WHERE ingredient_id = :flour), 3::bigint);
 SELECT pg_temp.check_equal('no price before the first one', (SELECT count(*) FROM fn_price_on_date(:flour, '2026-01-01')), 0::bigint);
+SELECT pg_temp.check_equal('today of a kitchen is the date in its time zone',
+    fn_kitchen_today(:anna), (now() AT TIME ZONE (SELECT time_zone FROM kitchen_settings WHERE user_id = :anna))::date);
 
 -- US-07: effective content of variants
 SELECT pg_temp.check_equal('US-07 variant R2 lines',

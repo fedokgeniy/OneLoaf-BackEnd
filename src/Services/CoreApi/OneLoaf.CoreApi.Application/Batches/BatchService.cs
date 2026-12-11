@@ -346,11 +346,8 @@ public sealed partial class BatchService(
             string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(), items, request.IngredientScale ?? 1m);
     }
 
-    private async Task<DateOnly> TodayInKitchenAsync(CancellationToken cancellationToken)
-    {
-        var zone = await kitchen.GetTimeZoneAsync(cancellationToken);
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone).DateTime);
-    }
+    private Task<DateOnly> TodayInKitchenAsync(CancellationToken cancellationToken) =>
+        kitchen.GetTodayAsync(timeProvider, cancellationToken);
 
     private async Task<StageState> GetActiveStageAsync(Guid batchId, Guid stageId, CancellationToken cancellationToken)
     {

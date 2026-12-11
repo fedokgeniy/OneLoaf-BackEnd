@@ -1,4 +1,5 @@
 using OneLoaf.CoreApi.Application.Common;
+using OneLoaf.CoreApi.Application.Kitchen;
 using OneLoaf.CoreApi.Application.Reference;
 using OneLoaf.SharedKernel.Exceptions;
 using OneLoaf.SharedKernel.Security;
@@ -10,7 +11,8 @@ namespace OneLoaf.CoreApi.Application.Catalog;
 /// take from the stock in the database (<c>sp_apply_batch_stock</c>, <c>trg_starter_feedings_stock</c>).
 /// </summary>
 public sealed class StockService(
-    IIngredientRepository ingredients, ReferenceGuard reference, TimeProvider timeProvider, ICurrentUser currentUser)
+    IIngredientRepository ingredients, ReferenceGuard reference, KitchenSettingsService kitchen, TimeProvider timeProvider,
+    ICurrentUser currentUser)
 {
     /// <summary>Message when a correction does not change the stock.</summary>
     public const string NothingToAdjustMessage = "The stock already equals this quantity.";
@@ -46,7 +48,7 @@ public sealed class StockService(
             throw ValidationFailures.For("actualQuantity", NothingToAdjustMessage);
         }
 
-        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+        var today = await kitchen.GetTodayAsync(timeProvider, cancellationToken);
         var id = await ingredients.AddAdjustmentAsync(ingredientId, difference, today, request.Note.Trim(), cancellationToken);
         return await ingredients.GetMovementAsync(id, cancellationToken);
     }

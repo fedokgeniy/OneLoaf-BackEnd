@@ -160,4 +160,12 @@ public sealed class KitchenSettingsService(
             ? zone
             : TimeZoneInfo.Utc;
     }
+
+    /// <summary>Current date in the time zone of the current user's kitchen.</summary>
+    public async Task<DateOnly> GetTodayAsync(TimeProvider timeProvider, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        var zone = await GetTimeZoneAsync(cancellationToken);
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone).DateTime);
+    }
 }

@@ -427,7 +427,8 @@ public sealed class WorkspaceServiceTests
     private RecipeService Recipes() => new(_recipes, _ingredients, _reference, new ImmediateTransaction(), _user);
 
     private StockService Stock() =>
-        new(_ingredients, _reference, new FixedTimeProvider(new DateTimeOffset(2026, 11, 24, 8, 0, 0, TimeSpan.Zero)), _user);
+        new(_ingredients, _reference, new KitchenSettingsService(_kitchen, _reference, _user),
+            new FixedTimeProvider(new DateTimeOffset(2026, 11, 24, 8, 0, 0, TimeSpan.Zero)), _user);
 
     private CalculationService Calculations(FakeCalculations calculations, DateTimeOffset? now = null) =>
         new(calculations, _recipes, new KitchenSettingsService(_kitchen, _reference, _user),

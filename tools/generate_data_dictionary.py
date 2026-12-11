@@ -444,6 +444,7 @@ FUNC_DESC = {
     "sp_start_batch": "Starts the stages of the kitchen of a batch that can run now and re-plans the equipment queue (US-23).",
     "sp_complete_batch_stage": "Ends a running stage, starts the stages of the kitchen that can run now, completes the batch after its last stage and re-plans the equipment queue (US-23, US-31).",
     "fn_advance_batches": "Clock tick: ends the running stages whose latest planned end has passed, starts the following ones and completes finished batches; returns the completed batches (US-23).",
+    "fn_kitchen_today": "Current date in the time zone of the kitchen of a user; the current price, the data quality checks and the stock movements use it instead of the server date (US-12).",
     "fn_equipment_loads": "Splits loaves (ovens) or grams of dough (mixers) into loads of the equipment of a kitchen, the largest first, round after round; no rows if the kitchen has no such equipment (US-13, US-17, US-19).",
     "sp_schedule_equipment": "Re-plans the pending stages of all active batches of a kitchen: a stage starts when the previous stages of its item are over and, for a load, when an oven or mixer that holds it is free and hot; moves the ready windows and the reminders (US-17, US-19, US-20, US-24).",
     "sp_begin_batch_stage": "Marks a stage as started at a moment on the given equipment; used by the procedures that start stages (US-23).",
