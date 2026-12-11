@@ -5,9 +5,20 @@
     "path": "/api/v1/kitchen-settings",
     "authenticated": true,
     "requestBody": {
-      "ovenPowerKw": 2.5,
-      "ovenCapacityLoaves": 4,
-      "mixerBowlCapacityKg": 4.0,
+      "ovens": [
+        {
+          "name": "Deck oven",
+          "capacityLoaves": 4,
+          "powerKw": 2.5,
+          "preheatMinutes": 30
+        }
+      ],
+      "mixers": [
+        {
+          "name": "Spiral mixer",
+          "bowlCapacityKg": 4.0
+        }
+      ],
       "electricityTariffPerKwh": 0.25,
       "packagingCostPerLoaf": 0.15,
       "lossRatePercent": 10,
@@ -18,16 +29,29 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "ovenPowerKw": 2.50,
-      "ovenCapacityLoaves": 4,
-      "mixerBowlCapacityKg": 4.00,
+      "ovens": [
+        {
+          "id": "255babda-3b4c-4444-b8da-91ab8dd92793",
+          "name": "Deck oven",
+          "capacityLoaves": 4,
+          "powerKw": 2.50,
+          "preheatMinutes": 30
+        }
+      ],
+      "mixers": [
+        {
+          "id": "90578152-5e25-4637-a8a0-fcbb3c1a5f33",
+          "name": "Spiral mixer",
+          "bowlCapacityKg": 4.00
+        }
+      ],
       "electricityTariffPerKwh": 0.2500,
       "packagingCostPerLoaf": 0.1500,
       "lossRatePercent": 10.00,
       "laborRatePerHour": 12.00,
       "currency": "EUR",
       "timeZone": "Europe/Vilnius",
-      "updatedAt": "2026-12-09T12:07:43.460774+00:00"
+      "updatedAt": "2026-12-11T14:12:13.173428+00:00"
     }
   },
   {
@@ -36,9 +60,20 @@
     "path": "/api/v1/kitchen-settings",
     "authenticated": true,
     "requestBody": {
-      "ovenPowerKw": 2.5,
-      "ovenCapacityLoaves": 4,
-      "mixerBowlCapacityKg": 4.0,
+      "ovens": [
+        {
+          "name": "Deck oven",
+          "capacityLoaves": 4,
+          "powerKw": 2.5,
+          "preheatMinutes": 30
+        }
+      ],
+      "mixers": [
+        {
+          "name": "Spiral mixer",
+          "bowlCapacityKg": 4.0
+        }
+      ],
       "electricityTariffPerKwh": 0.25,
       "packagingCostPerLoaf": 0.15,
       "lossRatePercent": 10,
@@ -58,8 +93,8 @@
           "'Time Zone' must be an IANA time zone, for example Europe/Vilnius."
         ]
       },
-      "traceId": "00-176b74fb936d07def1f4b623e9d78c9e-630273d04df1065d-02",
-      "correlationId": "809a70f391204a5c848e9d877d4c39d2"
+      "traceId": "00-0a302f84135dfd733fa257e99998a333-eb0a7cf3b19def54-02",
+      "correlationId": "0db87f54e1dc402b8b00de1ee891513b"
     }
   }
 ]

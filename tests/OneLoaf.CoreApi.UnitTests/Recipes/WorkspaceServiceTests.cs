@@ -32,10 +32,12 @@ public sealed class WorkspaceServiceTests
     {
         var service = new KitchenSettingsService(_kitchen, _reference, _user);
 
-        var result = await service.UpdateAsync(new KitchenSettingsRequest(2.5m, 4, 4, 0.25m, 0.15m, 10, 12, "USD", "UTC"), Ct);
+        var result = await service.UpdateAsync(new KitchenSettingsRequest(
+            [new OvenRequest(null, "Deck oven", 4, 2.5m, 30)], [new MixerRequest(null, "Spiral mixer", 4)], 0.25m, 0.15m, 10, 12, "USD", "UTC"), Ct);
 
         Assert.Equal("USD", result.Currency);
-        Assert.Equal(2.5m, result.OvenPowerKw);
+        Assert.Equal(2.5m, Assert.Single(result.Ovens).PowerKw);
+        Assert.Equal(4m, Assert.Single(result.Mixers).BowlCapacityKg);
     }
 
     [Fact]
@@ -44,7 +46,7 @@ public sealed class WorkspaceServiceTests
         var service = new KitchenSettingsService(_kitchen, _reference, _user);
 
         var exception = await Assert.ThrowsAsync<ValidationException>(() =>
-            service.UpdateAsync(new KitchenSettingsRequest(null, null, null, null, 0, 0, null, "XXX", "UTC"), Ct));
+            service.UpdateAsync(new KitchenSettingsRequest(null, null, null, 0, 0, null, "XXX", "UTC"), Ct));
 
         Assert.Equal("currency", Assert.Single(exception.Errors).PropertyName);
     }
@@ -57,7 +59,7 @@ public sealed class WorkspaceServiceTests
 
         await Assert.ThrowsAsync<NotFoundException>(() => service.GetAsync(Ct));
         await Assert.ThrowsAsync<NotFoundException>(() =>
-            service.UpdateAsync(new KitchenSettingsRequest(null, null, null, null, 0, 0, null, "EUR", "UTC"), Ct));
+            service.UpdateAsync(new KitchenSettingsRequest(null, null, null, 0, 0, null, "EUR", "UTC"), Ct));
         Assert.Equal(TimeZoneInfo.Utc, await service.GetTimeZoneAsync(Ct));
     }
 

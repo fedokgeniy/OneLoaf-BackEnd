@@ -54,14 +54,17 @@ token = (await api('POST', `${core}/auth/login`, { email: 'baker@example.com', p
 
 ## Step 2 — Kitchen settings
 
-Costs and timelines depend on the kitchen: oven power and capacity, electricity tariff, packaging, losses, labour rate,
-currency and time zone.
+Costs and timelines depend on the kitchen: its ovens (capacity, power, heat-up time) and mixers (bowl capacity), the
+electricity tariff, packaging, losses, labour rate, currency and time zone. The response returns every oven and mixer
+with its `id`; send the `id` back to change it, leave it out to add a new one, and leave an oven or mixer out of the
+list to remove it.
 
 ```http
 PUT /api/v1/kitchen-settings
 Authorization: Bearer <token>
 
-{ "ovenPowerKw": 2.5, "ovenCapacityLoaves": 4, "mixerBowlCapacityKg": 4.0, "electricityTariffPerKwh": 0.25,
+{ "ovens": [{ "name": "Deck oven", "capacityLoaves": 4, "powerKw": 2.5, "preheatMinutes": 30 }],
+  "mixers": [{ "name": "Spiral mixer", "bowlCapacityKg": 4.0 }], "electricityTariffPerKwh": 0.25,
   "packagingCostPerLoaf": 0.15, "lossRatePercent": 10, "laborRatePerHour": 12, "currency": "EUR", "timeZone": "Europe/Vilnius" }
 ```
 

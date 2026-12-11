@@ -5,7 +5,7 @@
     "path": "/api/v1/push/subscriptions",
     "authenticated": true,
     "requestBody": {
-      "endpoint": "https://fcm.googleapis.com/fcm/send/docs-b29184b9574840b7bcef336d4ff85067",
+      "endpoint": "https://fcm.googleapis.com/fcm/send/docs-84a422e2ab9a40f086664a80635f68dd",
       "keys": {
         "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
         "auth": "tBHItJI5svbpez7KI4CCXg"
@@ -14,9 +14,9 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "086d8a15-6e63-455a-8e97-fe8a965f8176",
-      "endpoint": "https://fcm.googleapis.com/fcm/send/docs-b29184b9574840b7bcef336d4ff85067",
-      "createdAt": "2026-12-09T12:07:50.26727+00:00"
+      "id": "26fbfc56-7942-432c-ad7e-e281636600ea",
+      "endpoint": "https://fcm.googleapis.com/fcm/send/docs-84a422e2ab9a40f086664a80635f68dd",
+      "createdAt": "2026-12-11T14:12:20.139106+00:00"
     }
   },
   {
@@ -25,7 +25,7 @@
     "path": "/api/v1/push/subscriptions",
     "authenticated": true,
     "requestBody": {
-      "endpoint": "https://fcm.googleapis.com/fcm/send/docs-b29184b9574840b7bcef336d4ff85067",
+      "endpoint": "https://fcm.googleapis.com/fcm/send/docs-84a422e2ab9a40f086664a80635f68dd",
       "keys": {
         "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
         "auth": "tBHItJI5svbpez7KI4CCXg"
@@ -34,9 +34,9 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "086d8a15-6e63-455a-8e97-fe8a965f8176",
-      "endpoint": "https://fcm.googleapis.com/fcm/send/docs-b29184b9574840b7bcef336d4ff85067",
-      "createdAt": "2026-12-09T12:07:50.26727+00:00"
+      "id": "26fbfc56-7942-432c-ad7e-e281636600ea",
+      "endpoint": "https://fcm.googleapis.com/fcm/send/docs-84a422e2ab9a40f086664a80635f68dd",
+      "createdAt": "2026-12-11T14:12:20.139106+00:00"
     }
   },
   {
@@ -63,8 +63,8 @@
           "endpoint must be an absolute https URL."
         ]
       },
-      "traceId": "00-20acc4b8900d174646d53471bce4cb5b-c5a2b234026ede0f-02",
-      "correlationId": "4d56e3c23d144b71b9f153f3441575ee"
+      "traceId": "00-4118032d368f074cf91914638b67afca-95f79d98d60b8ce6-02",
+      "correlationId": "6bd96b6affc149328c61438869921f5d"
     }
   }
 ]

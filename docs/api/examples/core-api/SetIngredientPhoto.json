@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/photo",
+    "path": "/api/v1/ingredients/b0182143-44ea-48ff-9b00-92d5ff85f216/photo",
     "authenticated": true,
     "requestBody": {
       "multipart/form-data": {
@@ -14,7 +14,7 @@
   {
     "case": "not an image",
     "method": "PUT",
-    "path": "/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/photo",
+    "path": "/api/v1/ingredients/b0182143-44ea-48ff-9b00-92d5ff85f216/photo",
     "authenticated": true,
     "requestBody": {
       "multipart/form-data": {
@@ -28,9 +28,9 @@
       "title": "The request violates a business rule.",
       "status": 422,
       "detail": "Only JPEG, PNG and WebP images are accepted.",
-      "instance": "/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/photo",
-      "traceId": "00-8bed96eecd477004c54744915e1ad246-ff4bc5a3a7d597f2-02",
-      "correlationId": "808d9035d457447186676b578a7a5bd2"
+      "instance": "/api/v1/ingredients/b0182143-44ea-48ff-9b00-92d5ff85f216/photo",
+      "traceId": "00-7f07c148f0e05e157cda24f0f7462d9b-525f83997eebdb8c-02",
+      "correlationId": "d6854045791e4979889a9ba06242eab8"
     }
   }
 ]

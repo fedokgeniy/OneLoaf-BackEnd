@@ -9,9 +9,10 @@ is their private **workspace**. Only the shared **library** is public. See [auth
 
 ## Kitchen settings
 
-One row per user: oven power and capacity, mixer bowl capacity, electricity tariff, packaging cost per loaf, loss rate,
-labour rate, currency and IANA time zone. They feed the cost (electricity, packaging, labour, loss lines), kneading
-cycles (bowl capacity) and oven loading (capacity).
+One per user: a list of **ovens** (loaves per load, power, time to reach the working temperature) and a list of
+**mixers** (bowl capacity), the electricity tariff, packaging cost per loaf, loss rate, labour rate, currency and IANA
+time zone. They feed the cost (electricity of every oven load and of heating the ovens up, packaging, labour, loss
+lines) and the plan of a batch: the kneads, the oven loads and the time each of them can start.
 
 ## Catalog: flours, ingredients, prices, stock
 
@@ -82,6 +83,15 @@ recomputes the next feeding and expected peak, and reschedules the feeding remin
 A **batch** bakes one or more recipes (items, with loaves and an optional starter) from a planned start. Creating it
 runs `sp_build_batch_plan`: every stage gets a planned window, the starter amount and kneading cycles are computed, the
 cost is frozen at the price date, and **reminders** are scheduled.
+
+The plan follows the equipment of the kitchen. A stage that uses the mixer or the oven is planned once per **load**
+(`loadNo` of `loadCount`): the dough is split by the bowl capacities, the loaves by the oven capacities, and every load
+names its mixer or oven (`equipmentName`) and its `doughWeightG` or `loaves`. Loads on different ovens or mixers run at
+the same time; a load that has no free oven or mixer waits for one, and the next stage of the item starts after the
+last load. All planned and running batches of a kitchen share one queue, so a change in one batch (a later start, an
+extended stage, a cancellation) moves the waiting loads of the others. An oven with a heat-up time is switched on that
+early: the load carries `preheatStartAt` and the baker gets an `oven_preheat` reminder. A kitchen without ovens or
+mixers is planned as before, one stage per recipe stage with no waiting.
 
 ```mermaid
 stateDiagram-v2

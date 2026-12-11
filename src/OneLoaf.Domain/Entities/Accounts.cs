@@ -21,9 +21,6 @@ public class User
 public class KitchenSettings
 {
     public Guid UserId { get; set; }
-    public decimal? OvenPowerKw { get; set; }
-    public int? OvenCapacityLoaves { get; set; }
-    public decimal? MixerBowlCapacityKg { get; set; }
     public decimal? ElectricityTariffPerKwh { get; set; }
     public decimal PackagingCostPerLoaf { get; set; }
     public decimal LossRatePercent { get; set; }
@@ -33,6 +30,22 @@ public class KitchenSettings
     public DateTime UpdatedAt { get; set; }
 
     public User User { get; set; } = null!;
+}
+
+/// <summary>An oven or a dough mixer of a user's kitchen; a kitchen may have several of each (US-13).</summary>
+public class KitchenEquipment
+{
+    public Guid Id { get; set; }
+    public Guid OwnerId { get; set; }
+    public EquipmentKind Kind { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public int SortOrder { get; set; }
+    public int? CapacityLoaves { get; set; }
+    public decimal? PowerKw { get; set; }
+    public int? PreheatMinutes { get; set; }
+    public decimal? BowlCapacityKg { get; set; }
+
+    public User Owner { get; set; } = null!;
 }
 
 /// <summary>Web Push subscription of a user's device (Notification service).</summary>

@@ -64,7 +64,7 @@ Components and states: `Components-States` board = the component library with al
 | US-10 Ingredients + units | M | `/ingredients`, editor | unit select from `/reference/units` |
 | US-11 Flour catalog | S | `/ingredients` form and detail, recipe header | *Add flour* next to the flour-details select opens a dialog (name, type, protein, grind, notes) and selects the new flour; the detail pane edits and deletes the flour details; a duplicate name (409) is shown under the name; protein % shown in the recipe header ("Bread flour · 12.8 % protein") |
 | US-12 Price history | M | `/ingredients` card, tab Prices | a price is entered with *Add record* (with *Only price* when nothing was bought for the stock); every row can be edited (dialog, 409 duplicate date → field error) and deleted (confirmation that costs fall back to the previous price) |
-| US-13 My kitchen | M | `/settings/kitchen` | oven, mixer (bowl capacity), cost settings |
+| US-13 My kitchen | M | `/settings/kitchen` | lists of ovens (capacity, power, heat-up time) and mixers (bowl capacity), cost settings |
 | US-14 Cost | M | detail → Cost tab | lines exactly as returned, including the API's `total` line; total tile = API `total`; incomplete cost lists `missingPrices` with a link to Ingredients |
 | US-15 Prices as of | M | detail → "Prices as of" date | `asOf` param |
 | US-16 Timeline + ready window | M | detail → Timeline tab, stats | "Start at" (default: next full hour) → `GET /timeline?start=`; Ready tile shows `readyFrom–readyTo` with "next day" |

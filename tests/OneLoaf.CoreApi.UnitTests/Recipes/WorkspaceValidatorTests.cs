@@ -12,11 +12,14 @@ public sealed class WorkspaceValidatorTests
     {
         var validator = new KitchenSettingsRequestValidator();
 
-        Assert.True(validator.Validate(new KitchenSettingsRequest(2.5m, 4, 4, 0.25m, 0.15m, 10, 12, "EUR", "Europe/Vilnius")).IsValid);
-        var invalid = validator.Validate(new KitchenSettingsRequest(0, 0, -1, -1, -1, 101, -1, "EURO", "Nowhere/City"));
+        Assert.True(validator.Validate(new KitchenSettingsRequest(
+            [new OvenRequest(null, "Oven", 4, 2.5m, 30)], [new MixerRequest(null, "Mixer", 4)], 0.25m, 0.15m, 10, 12, "EUR", "Europe/Vilnius")).IsValid);
+        var invalid = validator.Validate(new KitchenSettingsRequest(
+            [new OvenRequest(null, "", 0, 0, 601)], [new MixerRequest(null, "Mixer", -1)], -1, -1, 101, -1, "EURO", "Nowhere/City"));
         Assert.Equal(
-            ["Currency", "ElectricityTariffPerKwh", "LaborRatePerHour", "LossRatePercent", "MixerBowlCapacityKg",
-             "OvenCapacityLoaves", "OvenPowerKw", "PackagingCostPerLoaf", "TimeZone"],
+            ["Currency", "ElectricityTariffPerKwh", "LaborRatePerHour", "LossRatePercent", "Mixers[0].BowlCapacityKg",
+             "Ovens[0].CapacityLoaves", "Ovens[0].Name", "Ovens[0].PowerKw", "Ovens[0].PreheatMinutes", "PackagingCostPerLoaf",
+             "TimeZone"],
             invalid.Errors.Select(e => e.PropertyName).Distinct().Order(StringComparer.Ordinal));
     }
 

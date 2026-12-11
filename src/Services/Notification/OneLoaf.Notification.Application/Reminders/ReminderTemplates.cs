@@ -13,6 +13,7 @@ public static class ReminderTemplates
         {
             ReminderKind.StarterFeeding => "Time to feed your starter",
             ReminderKind.BeforeKneading => "Feed your starter for the batch",
+            ReminderKind.OvenPreheat => "Time to heat the oven",
             _ => "Your batch",
         };
         var url = reminder.BatchId is { } batchId ? $"/batches/{batchId}"

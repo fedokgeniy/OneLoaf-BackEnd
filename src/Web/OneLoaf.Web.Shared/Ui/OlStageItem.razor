@@ -18,12 +18,22 @@
         }
     </span>
     <div class="ol-stage__head">
-        <h3 class="ol-stage__name" id="@($"stage-{Stage.Id}")">@Stage.Name</h3>
+        <h3 class="ol-stage__name" id="@($"stage-{Stage.Id}")">@Stage.Name@(Stage is { LoadNo: { } load, LoadCount: > 1 } ? $" · load {load} of {Stage.LoadCount}" : null)</h3>
         <span class="ol-badge @BadgeClass">@StatusText</span>
     </div>
     <dl class="ol-stage__times">
         <dt>Planned</dt>
         <dd>@DisplayFormat.Time(Stage.PlannedStartAt)–@DisplayFormat.Time(Stage.PlannedEndMaxAt) · @DisplayFormat.DurationRange(Stage.PlannedMinMinutes, Stage.PlannedMaxMinutes)@(Stage.IsOverridden ? " · adjusted" : null)</dd>
+        @if (LoadText is { } loadText)
+        {
+            <dt>@(Stage.Loaves is null ? "Mixer" : "Oven")</dt>
+            <dd>@loadText</dd>
+        }
+        @if (Stage is { PreheatStartAt: { } preheat, Status: StageStatuses.Pending })
+        {
+            <dt>Heat the oven</dt>
+            <dd>from @DisplayFormat.Time(preheat)</dd>
+        }
         @if (Stage.ActualStartAt is { } started)
         {
             <dt>Actual</dt>
@@ -108,6 +118,13 @@
 
 @code {
     private bool _helpOpen;
+
+    private string? LoadText => Stage switch
+    {
+        { Loaves: { } loaves } => Stage.EquipmentName is null ? DisplayFormat.Loaves(loaves) : $"{Stage.EquipmentName} · {DisplayFormat.Loaves(loaves)}",
+        { DoughWeightG: { } dough } => Stage.EquipmentName is null ? $"{DisplayFormat.Grams(dough)} of dough" : $"{Stage.EquipmentName} · {DisplayFormat.Grams(dough)} of dough",
+        _ => null,
+    };
 
     /// <summary>The stage.</summary>
     [Parameter, EditorRequired] public BatchStageDto Stage { get; set; } = default!;

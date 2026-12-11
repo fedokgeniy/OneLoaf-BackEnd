@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/photos/e096d1bb-1539-4f1c-9294-1177fe04cb8a",
+    "path": "/api/v1/bake-records/e5a52d39-13e1-4dfd-999a-40ca38c7c136/photos/1dfe5583-a0b8-4c81-82da-0564fd4b9abc",
     "authenticated": true,
     "status": 200,
     "responseContentType": "image/png",

@@ -23,10 +23,38 @@ public sealed class ProductionTests(ApiFixture fixture)
 
     private static readonly DateTimeOffset Start = new(2030, 3, 1, 12, 0, 0, TimeSpan.Zero);
 
+    private static int _week;
+
+    private static DateTimeOffset NextStart() => Start.AddDays(7 * Interlocked.Increment(ref _week));
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private static BatchRequest AnnaBatch(string name, int loaves = 3) =>
-        new(name, Start, [new(Seed.R1, loaves, null, false)], new DateOnly(2026, 11, 15));
+        new(name, NextStart(), [new(Seed.R1, loaves, null, false)], new DateOnly(2026, 11, 15));
+
+    [Fact]
+    public async Task US17_US19_Preview_SplitsKneadingAndBakingIntoLoadsOfTheEquipment()
+    {
+        using var anna = fixture.CreateClientAs(Seed.Anna);
+        var start = new DateTimeOffset(2031, 5, 5, 6, 0, 0, TimeSpan.Zero);
+        var request = new BatchRequest("Ten loaves", start, [new(Seed.R1, 10)], new DateOnly(2026, 11, 15));
+
+        var preview = await (await anna.PostAsJsonAsync($"{Batches}/preview", request, CoreApiFactory.Json, Ct)).ReadAsync<BatchDto>();
+
+        var item = Assert.Single(preview.Items);
+        var kneads = item.Stages.Where(s => s.DoughWeightG is not null).ToList();
+        var loads = item.Stages.Where(s => s.Loaves is not null).ToList();
+        Assert.Equal(3, item.KneadingCycles);
+        Assert.Equal(3, kneads.Count);
+        Assert.All(kneads, s => Assert.Equal("Mixer", s.EquipmentName));
+        Assert.Equal([4, 4, 2], loads.Select(s => s.Loaves!.Value));
+        Assert.Equal([1, 2, 3], loads.Select(s => s.LoadNo!.Value));
+        Assert.All(loads, s => Assert.Equal(3, s.LoadCount));
+        Assert.Equal(loads[0].PlannedEndMinAt, loads[1].PlannedStartAt);
+        Assert.Equal(loads[1].PlannedEndMinAt, loads[2].PlannedStartAt);
+        Assert.Equal(loads[2].PlannedEndMinAt, preview.PlannedReadyFrom);
+        Assert.Equal(9, item.Stages.Count);
+    }
 
     [Fact]
     public async Task US20_CreateBatch_PlanFromTheDatabase()
@@ -43,8 +71,8 @@ public sealed class ProductionTests(ApiFixture fixture)
         Assert.Equal(5, item.Stages.Count);
         Assert.Equal(300m, item.StarterAmountG);
         Assert.Equal(1, item.KneadingCycles);
-        Assert.Equal(Start.AddHours(14), batch.PlannedReadyFrom);
-        Assert.Equal(Start.AddHours(16), batch.PlannedReadyTo);
+        Assert.Equal(batch.PlannedStartAt.AddHours(14), batch.PlannedReadyFrom);
+        Assert.Equal(batch.PlannedStartAt.AddHours(16), batch.PlannedReadyTo);
         Assert.Equal($"{Batches}/{batch.Id}", response.Headers.Location?.OriginalString);
     }
 
@@ -210,7 +238,7 @@ public sealed class ProductionTests(ApiFixture fixture)
     public async Task US22_KneadingPlan_MergesItemsOfTheSameDough()
     {
         using var anna = fixture.CreateClientAs(Seed.Anna);
-        var request = new BatchRequest("Two of the same", Start, [new(Seed.R1, 3), new(Seed.R1, 2)], new DateOnly(2026, 11, 15));
+        var request = new BatchRequest("Two of the same", NextStart(), [new(Seed.R1, 3), new(Seed.R1, 2)], new DateOnly(2026, 11, 15));
         var batch = await (await anna.PostAsJsonAsync(Batches, request, CoreApiFactory.Json, Ct)).ReadAsync<BatchDto>();
 
         var plan = await (await anna.GetAsync($"{Batches}/{batch.Id}/kneading-plan", Ct)).ReadAsync<KneadingPlanDto>();

@@ -29,7 +29,7 @@ public sealed record OvenRoundItemDto(Guid RecipeId, string Title, int Loaves);
 public sealed record OvenRoundDto(int Round, int Loaves, int BakeMinutes, int StartOffsetMinutes, IReadOnlyList<OvenRoundItemDto> Items);
 
 /// <summary>Oven loading plan (US-19).</summary>
-/// <param name="OvenCapacityLoaves">Capacity from the kitchen settings.</param>
+/// <param name="OvenCapacityLoaves">Loaves that fit into all ovens of the kitchen at once.</param>
 /// <param name="TotalLoaves">Loaves of all items.</param>
 /// <param name="Rounds">Oven loads in order.</param>
 /// <param name="TotalOvenMinutes">Oven time of all rounds.</param>
@@ -122,10 +122,12 @@ public sealed class OvenLoadingService(RecipeService recipes, KitchenSettingsSer
     {
         ArgumentNullException.ThrowIfNull(request);
         var settings = await kitchen.GetAsync(cancellationToken);
-        if (settings.OvenCapacityLoaves is null or < 1)
+        if (settings.Ovens.Count == 0 || settings.Ovens.Any(o => o.CapacityLoaves is null))
         {
             throw new BusinessRuleException("Set the oven capacity (loaves) in the kitchen settings first.");
         }
+
+        var capacity = settings.Ovens.Sum(o => o.CapacityLoaves!.Value);
 
         var loads = new List<OvenLoad>();
         foreach (var item in request.Items)
@@ -135,6 +137,6 @@ public sealed class OvenLoadingService(RecipeService recipes, KitchenSettingsSer
             loads.Add(new OvenLoad(recipe.Id, recipe.Title, item.Loaves, bake));
         }
 
-        return OvenLoadingPlanner.Plan(loads, settings.OvenCapacityLoaves!.Value);
+        return OvenLoadingPlanner.Plan(loads, capacity);
     }
 }

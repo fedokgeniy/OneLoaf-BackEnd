@@ -76,11 +76,21 @@ public sealed record BatchStockRow(Guid IngredientId, string Name, string UnitCo
 /// <param name="IsOverridden">Durations changed for this batch only.</param>
 /// <param name="ActualTemperatureC">Measured temperature.</param>
 /// <param name="Note">Note of the baker.</param>
+/// <param name="StepNo">Number of the recipe stage in the item; the loads of one stage share it.</param>
+/// <param name="EquipmentId">Oven or mixer of a load.</param>
+/// <param name="EquipmentName">Name of the oven or mixer.</param>
+/// <param name="LoadNo">Number of the load of an oven or mixer stage, from 1; null for a stage without loads.</param>
+/// <param name="LoadCount">Loads of the stage.</param>
+/// <param name="Loaves">Loaves in an oven load.</param>
+/// <param name="DoughWeightG">Dough in a mixer load, g.</param>
+/// <param name="PreheatStartAt">When to switch the oven on so that it is hot for this load; null when it is already hot.</param>
 public sealed record BatchStageDto(
     Guid Id, int SortOrder, string Name, string StageTypeCode, int PlannedMinMinutes, int PlannedMaxMinutes,
     DateTimeOffset PlannedStartAt, DateTimeOffset PlannedEndMinAt, DateTimeOffset PlannedEndMaxAt,
     DateTimeOffset? ActualStartAt, DateTimeOffset? ActualEndAt, StageStatus Status, int ExtendedMinutes, bool IsOverridden,
-    decimal? ActualTemperatureC, string? Note);
+    decimal? ActualTemperatureC, string? Note, int StepNo = 0, Guid? EquipmentId = null, string? EquipmentName = null,
+    int? LoadNo = null, int? LoadCount = null, int? Loaves = null, decimal? DoughWeightG = null,
+    DateTimeOffset? PreheatStartAt = null);
 
 /// <summary>Item of a batch with the figures computed by the plan.</summary>
 /// <param name="Id">Item id.</param>
@@ -282,7 +292,7 @@ public interface IBatchRepository
     Task<IReadOnlyList<CompletedBatch>> AdvanceAsync(DateTimeOffset now, CancellationToken cancellationToken);
 
     /// <summary>Marks the stage as skipped.</summary>
-    Task SkipStageAsync(Guid stageId, StageActionRequest action, CancellationToken cancellationToken);
+    Task SkipStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken);
 
     /// <summary>Runs <c>sp_extend_batch_stage</c>.</summary>
     Task ExtendStageAsync(Guid stageId, int minutes, CancellationToken cancellationToken);

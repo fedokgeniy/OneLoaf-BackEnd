@@ -206,7 +206,8 @@
     "enum": [
       "starter_feeding",
       "before_kneading",
-      "stage_start"
+      "stage_start",
+      "oven_preheat"
     ],
     "description": "Kind."
   },

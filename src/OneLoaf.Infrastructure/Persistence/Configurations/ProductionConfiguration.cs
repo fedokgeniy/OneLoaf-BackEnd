@@ -71,6 +71,8 @@ public class BatchStageConfiguration : IEntityTypeConfiguration<BatchStage>
             t.HasCheckConstraint("ck_batch_stages_temperature", "actual_temperature_c BETWEEN -30 AND 350");
             t.HasCheckConstraint("ck_batch_stages_extended_minutes", "extended_minutes >= 0");
             t.HasCheckConstraint("ck_batch_stages_planned_minutes", "planned_min_minutes >= 0 AND planned_max_minutes >= planned_min_minutes");
+            t.HasCheckConstraint("ck_batch_stages_load", "num_nonnulls(load_no, load_count) IN (0, 2) AND load_no BETWEEN 1 AND load_count");
+            t.HasCheckConstraint("ck_batch_stages_load_amount", "num_nonnulls(loaves, dough_weight_g) <= 1 AND loaves > 0 AND dough_weight_g > 0");
         });
         b.HasKey(x => x.Id);
         b.Property(x => x.Name).HasMaxLength(100).IsRequired();
@@ -83,5 +85,8 @@ public class BatchStageConfiguration : IEntityTypeConfiguration<BatchStage>
         b.HasOne<StageType>().WithMany().HasForeignKey(x => x.StageTypeCode).OnDelete(DeleteBehavior.NoAction);
         b.HasOne(x => x.BatchItem).WithMany(x => x.Stages).HasForeignKey(x => x.BatchItemId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne(x => x.RecipeStage).WithMany().HasForeignKey(x => x.RecipeStageId).OnDelete(DeleteBehavior.SetNull);
+        b.Property(x => x.DoughWeightG).HasPrecision(10, 1);
+        b.HasIndex(x => x.EquipmentId);
+        b.HasOne(x => x.Equipment).WithMany().HasForeignKey(x => x.EquipmentId).OnDelete(DeleteBehavior.SetNull);
     }
 }

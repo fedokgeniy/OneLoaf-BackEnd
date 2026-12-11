@@ -33,7 +33,7 @@ internal sealed class FakeReferenceReader : IReferenceDataReader
 internal sealed class FakeKitchenRepository : IKitchenSettingsRepository
 {
     public KitchenSettingsDto? Settings { get; set; } =
-        new(null, null, null, null, 0, 0, null, "EUR", "Europe/Vilnius", DateTimeOffset.UnixEpoch);
+        new([], [], null, 0, 0, null, "EUR", "Europe/Vilnius", DateTimeOffset.UnixEpoch);
 
     public Task<KitchenSettingsDto?> GetAsync(Guid ownerId, CancellationToken cancellationToken) => Task.FromResult(Settings);
 
@@ -44,7 +44,9 @@ internal sealed class FakeKitchenRepository : IKitchenSettingsRepository
             return Task.FromResult(false);
         }
 
-        Settings = new KitchenSettingsDto(settings.OvenPowerKw, settings.OvenCapacityLoaves, settings.MixerBowlCapacityKg,
+        Settings = new KitchenSettingsDto(
+            [.. (settings.Ovens ?? []).Select(o => new OvenDto(o.Id ?? Guid.NewGuid(), o.Name, o.CapacityLoaves, o.PowerKw, o.PreheatMinutes))],
+            [.. (settings.Mixers ?? []).Select(m => new MixerDto(m.Id ?? Guid.NewGuid(), m.Name, m.BowlCapacityKg))],
             settings.ElectricityTariffPerKwh, settings.PackagingCostPerLoaf, settings.LossRatePercent,
             settings.LaborRatePerHour, settings.Currency, settings.TimeZone, DateTimeOffset.UnixEpoch);
         return Task.FromResult(true);

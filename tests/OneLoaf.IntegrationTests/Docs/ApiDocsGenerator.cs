@@ -112,9 +112,8 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("GetKitchenSettings", "defaults after registration", HttpMethod.Get, "/api/v1/kitchen-settings");
         var kitchen = new
         {
-            ovenPowerKw = 2.5m,
-            ovenCapacityLoaves = 4,
-            mixerBowlCapacityKg = 4.0m,
+            ovens = new[] { new { name = "Deck oven", capacityLoaves = 4, powerKw = 2.5m, preheatMinutes = 30 } },
+            mixers = new[] { new { name = "Spiral mixer", bowlCapacityKg = 4.0m } },
             electricityTariffPerKwh = 0.25m,
             packagingCostPerLoaf = 0.15m,
             lossRatePercent = 10m,

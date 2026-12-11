@@ -42,18 +42,63 @@
                 <OlAlert Kind="AlertKind.Danger" CorrelationId="@_error.CorrelationId">@_error.Message</OlAlert>
             }
 
-            <section class="ol-card editor__card" aria-labelledby="kitchen-oven">
-                <h2 class="h3 editor__card-title" id="kitchen-oven">Oven</h2>
-                <div class="editor__general">
-                    <OlNumberField TValue="decimal?" Label="Power" Suffix="kW" Help="From the type plate; used for the electricity cost." @bind-Value="_form.OvenPowerKw" />
-                    <OlNumberField TValue="int?" Label="Capacity" Suffix="loaves" Help="Loaves in one oven load." @bind-Value="_form.OvenCapacityLoaves" />
+            <section class="ol-card editor__card" aria-labelledby="kitchen-ovens">
+                <h2 class="h3 editor__card-title" id="kitchen-ovens">Ovens</h2>
+                <p class="kitchen__hint">A batch is split into oven loads; with several ovens the loads bake at the same time.</p>
+                @if (_form.Ovens.Count > 0)
+                {
+                    <ol class="line-list">
+                        @for (var i = 0; i < _form.Ovens.Count; i++)
+                        {
+                            var index = i;
+                            var oven = _form.Ovens[index];
+                            <li class="line" @key="oven">
+                                <span class="ol-stage__marker" aria-hidden="true">@(index + 1)</span>
+                                <div class="line__fields kitchen__fields kitchen__fields--oven">
+                                    <OlTextField Label="@($"Oven {index + 1} name")" @bind-Value="oven.Name" />
+                                    <OlNumberField TValue="int?" Label="Capacity" Suffix="loaves" Help="Loaves in one load." @bind-Value="oven.CapacityLoaves" />
+                                    <OlNumberField TValue="decimal?" Label="Power" Suffix="kW" Help="For the electricity cost." @bind-Value="oven.PowerKw" />
+                                    <OlNumberField TValue="int?" Label="Heat-up time" Suffix="min" Help="To reach the working temperature." @bind-Value="oven.PreheatMinutes" />
+                                </div>
+                                <div class="line__actions">
+                                    <OlIconButton Icon="IconName.Trash" Label="@($"Remove {Named(oven.Name, "oven", index)}")" Danger="true" OnClick="() => _form.Ovens.RemoveAt(index)" />
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+                <div>
+                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" Disabled="@(_form.Ovens.Count >= KitchenForm.MaxEquipment)"
+                              OnClick="AddOven">Add oven</OlButton>
                 </div>
             </section>
 
-            <section class="ol-card editor__card" aria-labelledby="kitchen-mixer">
-                <h2 class="h3 editor__card-title" id="kitchen-mixer">Mixer</h2>
-                <div class="editor__general">
-                    <OlNumberField TValue="decimal?" Label="Bowl capacity" Suffix="kg" Help="Dough per kneading cycle." @bind-Value="_form.MixerBowlCapacityKg" />
+            <section class="ol-card editor__card" aria-labelledby="kitchen-mixers">
+                <h2 class="h3 editor__card-title" id="kitchen-mixers">Mixers</h2>
+                <p class="kitchen__hint">Dough that does not fit into one bowl is kneaded in several kneads; with several mixers they run at the same time.</p>
+                @if (_form.Mixers.Count > 0)
+                {
+                    <ol class="line-list">
+                        @for (var i = 0; i < _form.Mixers.Count; i++)
+                        {
+                            var index = i;
+                            var mixer = _form.Mixers[index];
+                            <li class="line" @key="mixer">
+                                <span class="ol-stage__marker" aria-hidden="true">@(index + 1)</span>
+                                <div class="line__fields kitchen__fields">
+                                    <OlTextField Label="@($"Mixer {index + 1} name")" @bind-Value="mixer.Name" />
+                                    <OlNumberField TValue="decimal?" Label="Bowl capacity" Suffix="kg" Help="Dough per knead." @bind-Value="mixer.BowlCapacityKg" />
+                                </div>
+                                <div class="line__actions">
+                                    <OlIconButton Icon="IconName.Trash" Label="@($"Remove {Named(mixer.Name, "mixer", index)}")" Danger="true" OnClick="() => _form.Mixers.RemoveAt(index)" />
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+                <div>
+                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" Disabled="@(_form.Mixers.Count >= KitchenForm.MaxEquipment)"
+                              OnClick="AddMixer">Add mixer</OlButton>
                 </div>
             </section>
 
@@ -99,12 +144,40 @@
         {
             _error = a.Error.Kind == ApiErrorKind.Validation && _server is not null && _server.Display(a.Error.FieldErrors).Count == 0 ? null : a.Error;
         });
-        SubscribeToAction<KitchenSaved>(_ => _error = null);
+        SubscribeToAction<KitchenSaved>(a =>
+        {
+            _error = null;
+            _form = KitchenForm.From(a.Settings, TimeZoneInfo.Local.Id);
+        });
         Dispatcher.Dispatch(new LoadKitchen());
     }
 
     private static IReadOnlyList<SelectOption> CurrencyOptions(KitchenData data) =>
         data.Currencies.Count == 0 ? [new SelectOption("EUR", "EUR")] : data.Currencies.Select(c => new SelectOption(c.Code, $"{c.Code} · {c.Name}")).ToList();
+
+    private static string Named(string? name, string kind, int index) =>
+        string.IsNullOrWhiteSpace(name) ? $"{kind} {index + 1}" : name;
+
+    private static string NextName(IEnumerable<string?> taken, string kind)
+    {
+        var names = taken.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!names.Contains(kind))
+        {
+            return kind;
+        }
+
+        var number = 2;
+        while (names.Contains($"{kind} {number}"))
+        {
+            number++;
+        }
+
+        return $"{kind} {number}";
+    }
+
+    private void AddOven() => _form?.Ovens.Add(new OvenForm { Name = NextName(_form.Ovens.Select(o => o.Name), "Oven") });
+
+    private void AddMixer() => _form?.Mixers.Add(new MixerForm { Name = NextName(_form.Mixers.Select(m => m.Name), "Mixer") });
 
     private void Save()
     {

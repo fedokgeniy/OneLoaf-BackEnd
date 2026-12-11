@@ -255,7 +255,7 @@ public sealed partial class BatchService(
     {
         var stage = await GetActiveStageAsync(batchId, stageId, cancellationToken);
         EnsureStage(stage.Status == StageStatus.Pending);
-        await batches.SkipStageAsync(stageId, action, cancellationToken);
+        await batches.SkipStageAsync(stageId, timeProvider.GetUtcNow(), action, cancellationToken);
         return await GetAsync(batchId, cancellationToken);
     }
 

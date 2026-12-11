@@ -42,7 +42,6 @@ public sealed class AuthServiceTests
         Assert.Equal(KitchenSettingsDefaults.TimeZone, kitchen.TimeZone);
         Assert.Equal(0m, kitchen.PackagingCostPerLoaf);
         Assert.Equal(0m, kitchen.LossRatePercent);
-        Assert.Null(kitchen.OvenPowerKw);
         Assert.Null(kitchen.LaborRatePerHour);
     }
 

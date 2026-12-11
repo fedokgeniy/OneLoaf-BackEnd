@@ -60,7 +60,7 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
     {
         var batch = await db.Batches.AsNoTracking()
             .Include(b => b.Items).ThenInclude(i => i.Recipe)
-            .Include(b => b.Items).ThenInclude(i => i.Stages)
+            .Include(b => b.Items).ThenInclude(i => i.Stages).ThenInclude(s => s.Equipment)
             .AsSplitQuery()
             .SingleOrDefaultAsync(b => b.OwnerId == ownerId && b.Id == id, cancellationToken);
         if (batch is null)
@@ -146,6 +146,7 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
         }
 
         await SetStatusAsync(ownerId, id, BatchStatus.Cancelled, cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_schedule_equipment({ownerId})", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -165,6 +166,7 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
 
         // The ledger rows of the batch stay (batch_id becomes NULL), so the stock keeps its history.
         await db.Batches.Where(b => b.OwnerId == ownerId && b.Id == id).ExecuteDeleteAsync(cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_schedule_equipment({ownerId})", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
     }
@@ -241,12 +243,17 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
     }
 
     /// <inheritdoc />
-    public Task SkipStageAsync(Guid stageId, StageActionRequest action, CancellationToken cancellationToken)
+    public async Task SkipStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(action);
-        return db.BatchStages.Where(s => s.Id == stageId).ExecuteUpdateAsync(s => s
+        var utc = at.UtcDateTime;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await db.BatchStages.Where(s => s.Id == stageId).ExecuteUpdateAsync(s => s
             .SetProperty(x => x.Status, StageStatus.Skipped)
             .SetProperty(x => x.Note, x => action.Note ?? x.Note), cancellationToken);
+        var batchId = await db.BatchStages.Where(s => s.Id == stageId).Select(s => s.BatchItem.BatchId).SingleAsync(cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_start_batch({batchId}, {utc})", cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
     }
 
     /// <inheritdoc />
@@ -257,44 +264,19 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
     public async Task ChangeStageDurationsAsync(Guid stageId, int minMinutes, int maxMinutes, bool overridden, CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var stage = await db.BatchStages.AsNoTracking().Where(s => s.Id == stageId)
-            .Select(s => new { s.BatchItemId, s.BatchItem.BatchId, s.SortOrder, s.PlannedMinMinutes, s.PlannedMaxMinutes })
-            .SingleAsync(cancellationToken);
-        var deltaMin = minMinutes - stage.PlannedMinMinutes;
-        var deltaMax = maxMinutes - stage.PlannedMaxMinutes;
+        var ownerId = await db.BatchStages.AsNoTracking().Where(s => s.Id == stageId)
+            .Select(s => s.BatchItem.Batch.OwnerId).SingleAsync(cancellationToken);
 
         await db.Database.ExecuteSqlInterpolatedAsync($"""
             UPDATE batch_stages
             SET planned_min_minutes = {minMinutes},
                 planned_max_minutes = {maxMinutes},
-                planned_end_min_at  = planned_end_min_at + make_interval(mins => {deltaMin}),
-                planned_end_max_at  = planned_end_max_at + make_interval(mins => {deltaMax}),
+                planned_end_min_at  = planned_start_at + make_interval(mins => {minMinutes} + extended_minutes),
+                planned_end_max_at  = planned_start_at + make_interval(mins => {maxMinutes} + extended_minutes),
                 is_overridden       = {overridden}
             WHERE id = {stageId}
             """, cancellationToken);
-        await db.Database.ExecuteSqlInterpolatedAsync($"""
-            UPDATE batch_stages
-            SET planned_start_at   = planned_start_at + make_interval(mins => {deltaMin}),
-                planned_end_min_at = planned_end_min_at + make_interval(mins => {deltaMin}),
-                planned_end_max_at = planned_end_max_at + make_interval(mins => {deltaMax})
-            WHERE batch_item_id = {stage.BatchItemId} AND sort_order > {stage.SortOrder} AND status = 'pending'
-            """, cancellationToken);
-        await db.Database.ExecuteSqlInterpolatedAsync($"""
-            UPDATE reminders
-            SET due_at = due_at + make_interval(mins => {deltaMin})
-            WHERE status = 'scheduled'
-              AND batch_stage_id IN (SELECT id FROM batch_stages
-                                     WHERE batch_item_id = {stage.BatchItemId} AND sort_order > {stage.SortOrder})
-            """, cancellationToken);
-        await db.Database.ExecuteSqlInterpolatedAsync($"""
-            UPDATE batches
-            SET planned_ready_from = s.ready_from,
-                planned_ready_to   = s.ready_to
-            FROM (SELECT max(bs.planned_end_min_at) AS ready_from, max(bs.planned_end_max_at) AS ready_to
-                  FROM batch_stages bs JOIN batch_items bi ON bi.id = bs.batch_item_id
-                  WHERE bi.batch_id = {stage.BatchId}) s
-            WHERE id = {stage.BatchId}
-            """, cancellationToken);
+        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_schedule_equipment({ownerId})", cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 
@@ -357,7 +339,8 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
             i.Stages.OrderBy(s => s.SortOrder).Select(s => new BatchStageDto(s.Id, s.SortOrder, s.Name, s.StageTypeCode,
                 s.PlannedMinMinutes, s.PlannedMaxMinutes, Utc(s.PlannedStartAt), Utc(s.PlannedEndMinAt), Utc(s.PlannedEndMaxAt),
                 Utc(s.ActualStartAt), Utc(s.ActualEndAt), s.Status, s.ExtendedMinutes, s.IsOverridden, s.ActualTemperatureC,
-                s.Note)).ToList())).ToList(),
+                s.Note, s.StepNo, s.EquipmentId, s.Equipment?.Name, s.LoadNo, s.LoadCount, s.Loaves, s.DoughWeightG,
+                Utc(s.PreheatStartAt))).ToList())).ToList(),
         bakeRecordId, b.IngredientScale);
 
     /// <summary>A preview is not stored: its ids are cleared so that they cannot be used.</summary>

@@ -13,7 +13,7 @@ The overview shows every table with its key columns; all columns are in the per-
 | Block | Tables | Purpose |
 |---|---|---|
 | Reference data | `units`, `currencies`, `stage_types`, `ingredient_categories`, `flour_types` | Fixed data: units, currencies, stage types, ingredient categories, flour types. Inserted by a migration; the services only read them. |
-| E1 Accounts and kitchen | `users`, `kitchen_settings`, `push_subscriptions`, `refresh_tokens` | The user is the root of a workspace. All data of a baker references the user through owner_id and is deleted with the account. |
+| E1 Accounts and kitchen | `users`, `kitchen_settings`, `kitchen_equipment`, `push_subscriptions`, `refresh_tokens` | The user is the root of a workspace. All data of a baker references the user through owner_id and is deleted with the account. |
 | E3 Catalog, prices and stock | `flours`, `ingredients`, `ingredient_prices`, `stock_movements` | Flours, ingredients and price history - the basis of the cost on any date - and the stock ledger of purchases and consumption. |
 | E2 Recipes and variants | `recipes`, `recipe_ingredients`, `recipe_stages` | Recipe knowledge base. A variant references its parent and stores only the differences: replacing lines and variant_overrides. |
 | E5 Production | `batches`, `batch_items`, `batch_stages` | Batch - items (recipe x loaves) - stage log with plan and actual times. |
@@ -43,11 +43,19 @@ The user is the root of a workspace. All data of a baker references the user thr
 
 ```mermaid
 erDiagram
+    kitchen_equipment {
+        uuid id PK
+        uuid owner_id FK
+        varchar kind
+        varchar name
+        int sort_order
+        int capacity_loaves
+        numeric power_kw
+        int preheat_minutes
+        numeric bowl_capacity_kg
+    }
     kitchen_settings {
         uuid user_id PK,FK
-        numeric oven_power_kw
-        int oven_capacity_loaves
-        numeric mixer_bowl_capacity_kg
         numeric electricity_tariff_per_kwh
         numeric packaging_cost_per_loaf
         numeric loss_rate_percent
@@ -85,6 +93,15 @@ erDiagram
         timestamptz updated_at
         timestamptz last_login_at
     }
+    batch_stages {
+        uuid id PK
+        uuid batch_item_id FK
+        uuid recipe_stage_id FK
+        varchar stage_type_code FK
+        uuid equipment_id FK
+    }
+    kitchen_equipment |o--o{ batch_stages : "equipment_id"
+    users ||--o{ kitchen_equipment : "owner_id"
     users ||--o| kitchen_settings : "user_id"
     users ||--o{ push_subscriptions : "user_id"
     users ||--o{ refresh_tokens : "user_id"
@@ -259,6 +276,7 @@ erDiagram
         uuid batch_item_id FK
         uuid recipe_stage_id FK
         varchar stage_type_code FK
+        uuid equipment_id FK
     }
     ingredients {
         uuid id PK
@@ -326,6 +344,13 @@ erDiagram
         bool is_overridden
         numeric actual_temperature_c
         varchar note
+        numeric dough_weight_g
+        uuid equipment_id FK
+        int load_count
+        int load_no
+        int loaves
+        timestamptz preheat_start_at
+        int step_no
     }
     batches {
         uuid id PK
@@ -351,6 +376,10 @@ erDiagram
         uuid owner_id FK
         uuid batch_id FK,UK
         char currency FK
+    }
+    kitchen_equipment {
+        uuid id PK
+        uuid owner_id FK
     }
     recipe_stages {
         uuid id PK
@@ -395,6 +424,7 @@ erDiagram
     recipes ||--o{ batch_items : "recipe_id"
     starters |o--o{ batch_items : "starter_id"
     batch_items ||--o{ batch_stages : "batch_item_id"
+    kitchen_equipment |o--o{ batch_stages : "equipment_id"
     recipe_stages |o--o{ batch_stages : "recipe_stage_id"
     users ||--o{ batches : "owner_id"
     batch_items |o--o{ reminders : "batch_item_id"
@@ -466,6 +496,7 @@ erDiagram
         uuid batch_item_id FK
         uuid recipe_stage_id FK
         varchar stage_type_code FK
+        uuid equipment_id FK
     }
     flours {
         uuid id PK

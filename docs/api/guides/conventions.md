@@ -9,7 +9,7 @@
 | JSON fields | camelCase | `plannedStartAt`, `loafWeightG` |
 | Enums | snake_case strings, also in query strings | `"in_progress"`, `?status=want_to_bake` |
 | Numbers | JSON numbers only (`"3"` is rejected); money and quantities are decimals | `"price": 1.20` |
-| Units in names | suffix with the unit | `loafWeightG`, `temperatureC`, `ovenPowerKw`, `minDurationMinutes` |
+| Units in names | suffix with the unit | `loafWeightG`, `temperatureC`, `powerKw`, `minDurationMinutes` |
 | Instants | ISO 8601 with offset; the response keeps the offset of the request | `2026-12-05T08:00:00+02:00` |
 | Dates | ISO 8601 date | `"asOf": "2026-11-15"` |
 | Nullability | `null` means "not set"; absent optional request fields are `null` | `"loafWeightG": null` |
