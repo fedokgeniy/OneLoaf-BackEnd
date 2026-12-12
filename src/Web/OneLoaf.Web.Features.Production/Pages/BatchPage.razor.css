@@ -97,9 +97,16 @@
         align-items: start;
     }
 
-    .batch__current {
+    .batch__current,
+    .batch__stages {
         position: sticky;
-        top: calc(var(--topbar-height) + var(--space-5));
+        top: calc(var(--topbar-height) + var(--space-3));
+        max-height: calc(100dvh - var(--topbar-height) - var(--space-5));
+        margin: calc(-1 * var(--space-2));
+        padding: var(--space-2);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
     }
 }
 
