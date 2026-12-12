@@ -142,11 +142,14 @@ public sealed partial class BatchPage
         }
     }
 
-    /// <summary>The stage whose media the viewer shows: the chosen one, else the first current stage with media, else the first with media.</summary>
+    /// <summary>
+    /// The stage whose media the viewer shows. While stages are current it is one of them: the chosen one, else the first
+    /// with media, so a finished stage gives way to the next. A batch without current stages shows the first stage with media.
+    /// </summary>
     private BatchStageDto? MediaStage(List<BatchStageDto> stages, List<BatchStageDto> current) =>
-        stages.FirstOrDefault(s => s.Id == _mediaStageId && s.Media.Count > 0)
-        ?? current.FirstOrDefault(s => s.Media.Count > 0)
-        ?? stages.FirstOrDefault(s => s.Media.Count > 0);
+        current.Count > 0
+            ? current.FirstOrDefault(s => s.Id == _mediaStageId && s.Media.Count > 0) ?? current.FirstOrDefault(s => s.Media.Count > 0)
+            : stages.FirstOrDefault(s => s.Media.Count > 0);
 
     /// <summary>Shows a photo or video in the right column; a video first needs a link its player can open.</summary>
     private void OpenMedia(BatchStageDto? stage, StageMediaDto? item)

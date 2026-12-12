@@ -85,6 +85,10 @@ public sealed class BatchPageTests : BunitContext
         Assert.Contains("How to mix", cut.Find(".media__caption").TextContent);
         Assert.Empty(cut.FindAll(".plan"));
 
+        cut.Find(".now-card__actions .ol-btn--primary").Click();
+        cut.WaitForElement(".now-card--running .now-card__actions .ol-btn--primary").Click();
+        cut.WaitForAssertion(() => Assert.Contains("No photos or video", cut.Find(".media__empty").TextContent));
+
         cut.Find("[role=tab]").Click();
         Assert.NotEmpty(cut.FindAll(".plan-row"));
         Assert.Empty(cut.FindAll(".media"));
@@ -167,7 +171,9 @@ public sealed class BatchPageTests : BunitContext
                 return Task.FromResult(ApiResult<BatchDto>.Fail(ApiError.FromStatus(409)));
             }
 
-            var running = Stages[0] with { Status = StageStatuses.Running, ActualStartAt = DateTimeOffset.UnixEpoch };
+            var running = action == "complete"
+                ? Stages[0] with { Status = StageStatuses.Done, ActualStartAt = DateTimeOffset.UnixEpoch, ActualEndAt = DateTimeOffset.UnixEpoch }
+                : Stages[0] with { Status = StageStatuses.Running, ActualStartAt = DateTimeOffset.UnixEpoch };
             _batch = _batch with
             {
                 Status = BatchStatuses.InProgress,
