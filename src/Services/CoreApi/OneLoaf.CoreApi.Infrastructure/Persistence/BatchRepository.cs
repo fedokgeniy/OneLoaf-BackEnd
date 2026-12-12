@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OneLoaf.CoreApi.Application.Batches;
 using OneLoaf.CoreApi.Application.Common;
+using OneLoaf.CoreApi.Application.Recipes;
 using OneLoaf.Domain;
 using OneLoaf.Domain.Entities;
 using OneLoaf.Infrastructure.Persistence;
@@ -61,7 +62,7 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
         var batch = await db.Batches.AsNoTracking()
             .Include(b => b.Items).ThenInclude(i => i.Recipe)
             .Include(b => b.Items).ThenInclude(i => i.Stages).ThenInclude(s => s.Equipment)
-            .Include(b => b.Items).ThenInclude(i => i.Stages).ThenInclude(s => s.RecipeStage)
+            .Include(b => b.Items).ThenInclude(i => i.Stages).ThenInclude(s => s.RecipeStage).ThenInclude(r => r!.Media)
             .AsSplitQuery()
             .SingleOrDefaultAsync(b => b.OwnerId == ownerId && b.Id == id, cancellationToken);
         if (batch is null)
@@ -341,7 +342,9 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
                 s.PlannedMinMinutes, s.PlannedMaxMinutes, Utc(s.PlannedStartAt), Utc(s.PlannedEndMinAt), Utc(s.PlannedEndMaxAt),
                 Utc(s.ActualStartAt), Utc(s.ActualEndAt), s.Status, s.ExtendedMinutes, s.IsOverridden, s.ActualTemperatureC,
                 s.Note, s.StepNo, s.EquipmentId, s.Equipment?.Name, s.LoadNo, s.LoadCount, s.Loaves, s.DoughWeightG,
-                Utc(s.PreheatStartAt), s.RecipeStage?.Instructions, s.RecipeStage?.TemperatureC)).ToList())).ToList(),
+                Utc(s.PreheatStartAt), s.RecipeStage?.Instructions, s.RecipeStage?.TemperatureC,
+                s.RecipeStage?.Media.OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)
+                    .Select(m => StageMediaDto.From(m.Id, m.ContentType, m.Caption, Utc(m.CreatedAt))).ToList() ?? [])).ToList())).ToList(),
         bakeRecordId, b.IngredientScale);
 
     /// <summary>A preview is not stored: its ids are cleared so that they cannot be used.</summary>

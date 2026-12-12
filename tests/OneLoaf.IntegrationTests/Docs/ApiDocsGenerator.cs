@@ -483,6 +483,19 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("DeleteRecipePhoto", "typical", HttpMethod.Delete, $"/api/v1/recipes/{recipe}/photo");
         await api.CallAsync("GetRecipePhoto", "no photo", HttpMethod.Get, $"/api/v1/recipes/{recipe}/photo");
 
+        // Photos and videos of a recipe stage; removed again as well.
+        var recipeNow = await api.CallAsync("GetRecipe", "stages with their ids", HttpMethod.Get, $"/api/v1/recipes/{recipe}");
+        var recipeStage = recipeNow!["stages"]![0]!["lineId"]!.GetValue<string>();
+        byte[] clip = [0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x70, 0x34, 0x32, 0, 0, 0, 0, 0x6D, 0x70, 0x34, 0x32, 0x69, 0x73, 0x6F, 0x6D];
+        var stageMedia = Id(await api.UploadAsync("UploadStageMedia", "typical", HttpMethod.Post, $"/api/v1/recipe-stages/{recipeStage}/media", "file", "fold.mp4", "video/mp4", clip));
+        await api.UploadAsync("UploadStageMedia", "not a photo or a video", HttpMethod.Post, $"/api/v1/recipe-stages/{recipeStage}/media", "file", "notes.mp4", "video/mp4", "plain text"u8.ToArray());
+        await api.CallAsync("ListStageMedia", "typical", HttpMethod.Get, $"/api/v1/recipe-stages/{recipeStage}/media");
+        await api.CallAsync("GetStageMedia", "typical", HttpMethod.Get, $"/api/v1/stage-media/{stageMedia}");
+        var mediaLink = await api.CallAsync("CreateStageMediaLink", "typical", HttpMethod.Post, $"/api/v1/stage-media/{stageMedia}/link");
+        await api.CallAsync("GetStageMediaStream", "typical", HttpMethod.Get, mediaLink!["url"]!.GetValue<string>());
+        await api.CallAsync("GetStageMediaStream", "wrong or expired signature", HttpMethod.Get, $"/api/v1/stage-media/{stageMedia}/stream?expires=0&signature=0");
+        await api.CallAsync("DeleteStageMedia", "typical", HttpMethod.Delete, $"/api/v1/stage-media/{stageMedia}");
+
         // Account (a separate throw-away account, so the workspace above stays for the other services)
         api.As(null);
         var throwaway = $"leaving.{Guid.NewGuid():N}"[..16] + "@example.com";

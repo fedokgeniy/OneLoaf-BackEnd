@@ -1,0 +1,45 @@
+[
+  {
+    "case": "typical",
+    "method": "POST",
+    "path": "/api/v1/recipe-stages/7bee4f94-c119-4e88-b1f6-5c650d711914/media",
+    "authenticated": true,
+    "requestBody": {
+      "multipart/form-data": {
+        "file": "<fold.mp4, video/mp4, 24 bytes>"
+      }
+    },
+    "status": 201,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "id": "cf06deae-68e3-4544-90ba-aad3bdc2c05b",
+      "kind": "video",
+      "contentType": "video/mp4",
+      "caption": null,
+      "url": "/api/v1/stage-media/cf06deae-68e3-4544-90ba-aad3bdc2c05b",
+      "createdAt": "2026-12-12T20:18:35.111729+00:00"
+    }
+  },
+  {
+    "case": "not a photo or a video",
+    "method": "POST",
+    "path": "/api/v1/recipe-stages/7bee4f94-c119-4e88-b1f6-5c650d711914/media",
+    "authenticated": true,
+    "requestBody": {
+      "multipart/form-data": {
+        "file": "<notes.mp4, video/mp4, 10 bytes>"
+      }
+    },
+    "status": 422,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/business-rule",
+      "title": "The request violates a business rule.",
+      "status": 422,
+      "detail": "Only JPEG, PNG and WebP images and MP4 and WebM videos are accepted.",
+      "instance": "/api/v1/recipe-stages/7bee4f94-c119-4e88-b1f6-5c650d711914/media",
+      "traceId": "00-aaab2e2d29b8515de3a4932c38d3e888-e8103bdd29c9fa93-02",
+      "correlationId": "a2e89d9f591046cc84f4e30a7580aedf"
+    }
+  }
+]

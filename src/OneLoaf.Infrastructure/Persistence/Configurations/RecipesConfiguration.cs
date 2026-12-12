@@ -98,3 +98,21 @@ public class RecipeStageConfiguration : IEntityTypeConfiguration<RecipeStage>
         b.HasOne(x => x.ReplacesStage).WithMany().HasForeignKey(x => x.ReplacesStageId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+public class RecipeStageMediaConfiguration : IEntityTypeConfiguration<RecipeStageMedia>
+{
+    public void Configure(EntityTypeBuilder<RecipeStageMedia> b)
+    {
+        b.ToTable("recipe_stage_media", t =>
+        {
+            t.HasComment("E2. Photos and videos of a recipe stage; files live in object storage, the row keeps the key.");
+            t.HasCheckConstraint("ck_recipe_stage_media_content_type", "content_type LIKE 'image/%' OR content_type LIKE 'video/%'");
+        });
+        b.HasKey(x => x.Id);
+        b.Property(x => x.StorageKey).HasMaxLength(500).IsRequired();
+        b.Property(x => x.ContentType).HasMaxLength(100).IsRequired();
+        b.Property(x => x.Caption).HasMaxLength(200);
+        b.HasIndex(x => x.RecipeStageId);
+        b.HasOne(x => x.RecipeStage).WithMany(x => x.Media).HasForeignKey(x => x.RecipeStageId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

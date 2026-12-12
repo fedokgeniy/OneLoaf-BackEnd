@@ -36,6 +36,14 @@
         var recipes = batch.Items.SelectMany(i => i.Stages.Select(s => (s.Id, i.RecipeTitle))).ToDictionary(p => p.Id, p => p.RecipeTitle);
         var view = _view ?? (batch.Status == BatchStatuses.InProgress ? StageView.ByTime : StageView.ByRecipe);
         var byTime = several && view == StageView.ByTime;
+        var hasMedia = stages.Any(s => s.Media.Count > 0);
+        var mediaStage = MediaStage(stages, currentStages);
+        var mediaItem = mediaStage?.Media.FirstOrDefault(m => m.Id == _mediaId) ?? mediaStage?.Media.FirstOrDefault();
+        var showMedia = _showMedia && hasMedia;
+        RenderFragment? tabs = !hasMedia ? null : @<div class="batch__tabs" role="tablist" aria-label="Plan or media">
+            <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "false" : "true")" @onclick="() => _showMedia = false">Plan</button>
+            <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "true" : "false")" @onclick="() => OpenMedia(mediaStage, mediaItem)">Media</button>
+        </div>;
         var canSaveVariant = batch.Status == BatchStatuses.Done || stages.Any(s => s.ActualEndAt is not null);
         <ShellTitle Text="@($"{batch.Name} · {DisplayFormat.Loaves(batch.Items.Sum(i => i.Loaves))}")" BackHref="batches" BackLabel="Back to the calendar">
             <Actions>
@@ -100,7 +108,8 @@
                         @foreach (var stage in currentStages.OrderBy(s => s.PlannedEndMaxAt))
                         {
                             <CurrentStageCard @key="stage.Id" Stage="stage" Busy="State.Value.BusyStageId == stage.Id"
-                                              Recipe="@(several ? recipes[stage.Id] : null)" Now="_now"
+                                              Recipe="@(several ? recipes[stage.Id] : null)" Now="_now" Photos="Photos.Value"
+                                              SelectedMediaId="@(showMedia ? mediaItem?.Id : null)" OnOpenMedia="m => OpenMedia(stage, m)"
                                               OnStart="s => Run(batch, s, StageCommandKind.Start)" OnComplete="s => Run(batch, s, StageCommandKind.Complete)"
                                               OnSkip="s => Run(batch, s, StageCommandKind.Skip)" OnAdjust="a => Adjust(batch, a)"
                                               OnReset="s => Run(batch, s, StageCommandKind.Reset)" />
@@ -194,15 +203,27 @@
                     </section>
                 </section>
 
-                <BatchPlan Items="batch.Items" ByTime="byTime" FoldFinished="@(batch.Status == BatchStatuses.InProgress)"
-                           CurrentIds="@([.. currentStages.Select(s => s.Id)])">
-                    <Switch>
-                        @if (several)
-                        {
-                            <OlSegmented TValue="StageView" Label="Order of the stages" Options="ViewOptions" Value="view" ValueChanged="v => _view = v" />
-                        }
-                    </Switch>
-                </BatchPlan>
+                <div class="batch__side" tabindex="-1" @ref="_side">
+                    @if (showMedia)
+                    {
+                        <StageMediaViewer Stage="mediaStage" Recipe="@(several && mediaStage is not null ? recipes[mediaStage.Id] : null)"
+                                          Selected="mediaItem" Photos="Photos.Value" Tabs="tabs"
+                                          VideoSrc="@(mediaItem is { IsVideo: true } ? Media.Value.LinkFor(mediaItem.Id) : null)"
+                                          OnSelect="m => OpenMedia(mediaStage, m)" />
+                    }
+                    else
+                    {
+                        <BatchPlan Items="batch.Items" ByTime="byTime" FoldFinished="@(batch.Status == BatchStatuses.InProgress)"
+                                   CurrentIds="@([.. currentStages.Select(s => s.Id)])" Tabs="tabs">
+                            <Switch>
+                                @if (several)
+                                {
+                                    <OlSegmented TValue="StageView" Label="Order of the stages" Options="ViewOptions" Value="view" ValueChanged="v => _view = v" />
+                                }
+                            </Switch>
+                        </BatchPlan>
+                    }
+                </div>
             </div>
         </div>
 

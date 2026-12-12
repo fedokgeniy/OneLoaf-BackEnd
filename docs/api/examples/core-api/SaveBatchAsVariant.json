@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/batches/e0995352-326b-4f53-9bcc-4a7f36de55f7/save-as-variant",
+    "path": "/api/v1/batches/9a58f37c-dde5-4004-a588-00d845096e1a/save-as-variant",
     "authenticated": true,
     "requestBody": {
       "itemId": null,
@@ -12,8 +12,8 @@
     "responseContentType": "application/json",
     "responseBody": {
       "recipe": {
-        "id": "9231782c-d1d3-46a3-9c10-0e606197693e",
-        "parentRecipeId": "470b9921-e600-4945-9e54-c42f40ff7962",
+        "id": "700a80f5-cd7e-444d-a69c-1044664406b6",
+        "parentRecipeId": "34fb97de-4253-431f-a40f-18de74949438",
         "title": "Country sourdough, as baked",
         "description": "Open crumb, crisp crust.",
         "yieldLoaves": 1,
@@ -22,8 +22,8 @@
         "isArchived": false,
         "ingredients": [
           {
-            "lineId": "3ea08d2c-b8e8-4adc-801f-4e54ff4cd134",
-            "ingredientId": "1cb845ef-b107-498e-8192-90f5f139d4f0",
+            "lineId": "7e8c0dc9-84f6-4e2c-ac2e-9b1cca9474dc",
+            "ingredientId": "ae3e6bb2-21f6-412e-b6a4-055c03219e46",
             "ingredientName": "Bread flour",
             "categoryCode": "flour",
             "unitCode": "g",
@@ -35,8 +35,8 @@
             "isInherited": true
           },
           {
-            "lineId": "7908d72c-5c80-4d04-baa0-fbc5be3c2116",
-            "ingredientId": "ab528ae4-c1d7-4f9f-994f-19c107052b36",
+            "lineId": "005c564c-53ee-4509-883f-5fe777d4b5e0",
+            "ingredientId": "7ada76d4-3fe1-43fe-aa8c-e7972b0f335e",
             "ingredientName": "Water",
             "categoryCode": "water",
             "unitCode": "g",
@@ -48,8 +48,8 @@
             "isInherited": true
           },
           {
-            "lineId": "66da8dfa-ef3d-4941-b13d-ddb09601a9e3",
-            "ingredientId": "e455cc62-8091-475a-8400-cd02469bcbaa",
+            "lineId": "45070be2-6d7c-4719-99d5-3170368042ed",
+            "ingredientId": "d38f3df2-7f9e-4663-a9c8-a8b1e0b2a3b2",
             "ingredientName": "Sea salt",
             "categoryCode": "salt",
             "unitCode": "g",
@@ -61,8 +61,8 @@
             "isInherited": true
           },
           {
-            "lineId": "76d1f621-130e-4800-8827-a7a899ade9ec",
-            "ingredientId": "6e115b8e-5654-4c93-a033-402fcbe65642",
+            "lineId": "78d7ae37-2d7b-4da0-afde-1fc4f79ba41f",
+            "ingredientId": "7f8326af-bec7-49f7-bc11-b29fe56a1bcc",
             "ingredientName": "Rye starter",
             "categoryCode": "starter",
             "unitCode": "g",
@@ -76,7 +76,7 @@
         ],
         "stages": [
           {
-            "lineId": "33be75d2-e412-4352-9e08-0b77100c12aa",
+            "lineId": "74e3b3db-3c64-4ff1-8e12-11f61eaaf207",
             "sortOrder": 1,
             "name": "Mix",
             "stageTypeCode": "mix",
@@ -89,10 +89,11 @@
             "usesMixer": true,
             "isOptional": false,
             "instructions": null,
-            "isInherited": false
+            "isInherited": false,
+            "media": []
           },
           {
-            "lineId": "1b059c35-4d07-4e10-a50f-f62c72b677c7",
+            "lineId": "904fb5e8-de73-45d8-83cf-c8df6cac72fa",
             "sortOrder": 2,
             "name": "Bulk fermentation",
             "stageTypeCode": "bulk_fermentation",
@@ -105,10 +106,11 @@
             "usesMixer": false,
             "isOptional": false,
             "instructions": null,
-            "isInherited": false
+            "isInherited": false,
+            "media": []
           },
           {
-            "lineId": "0c4f275f-6588-4ecc-93f3-010cba38b513",
+            "lineId": "273d661f-5175-4039-8eb8-391a0426d099",
             "sortOrder": 3,
             "name": "Shape",
             "stageTypeCode": "shape",
@@ -121,10 +123,11 @@
             "usesMixer": false,
             "isOptional": false,
             "instructions": null,
-            "isInherited": false
+            "isInherited": false,
+            "media": []
           },
           {
-            "lineId": "d7f3ff49-7fde-46bc-baf4-fbf55a96a8e3",
+            "lineId": "ec5bd1c5-ab46-48b1-83e3-601a73ce9e5d",
             "sortOrder": 4,
             "name": "Cold proof",
             "stageTypeCode": "proof",
@@ -137,10 +140,11 @@
             "usesMixer": false,
             "isOptional": false,
             "instructions": null,
-            "isInherited": false
+            "isInherited": false,
+            "media": []
           },
           {
-            "lineId": "c2e1959c-030a-4f49-aaa7-24354265714f",
+            "lineId": "081802df-5017-4bef-a7c5-4de700062b44",
             "sortOrder": 5,
             "name": "Bake",
             "stageTypeCode": "bake",
@@ -153,11 +157,12 @@
             "usesMixer": false,
             "isOptional": false,
             "instructions": null,
-            "isInherited": true
+            "isInherited": true,
+            "media": []
           }
         ],
-        "createdAt": "2026-12-12T00:30:37.921691+00:00",
-        "updatedAt": "2026-12-12T00:30:37.921691+00:00",
+        "createdAt": "2026-12-12T20:18:34.542268+00:00",
+        "updatedAt": "2026-12-12T20:18:34.542268+00:00",
         "hasPhoto": false
       },
       "changes": [
@@ -199,7 +204,7 @@
   {
     "case": "batch followed the recipe",
     "method": "POST",
-    "path": "/api/v1/batches/8ac1a82c-5756-45e4-ab61-77f6871b9858/save-as-variant",
+    "path": "/api/v1/batches/2849b421-67aa-4b22-9e5e-6792630a80ae/save-as-variant",
     "authenticated": true,
     "requestBody": {
       "itemId": null,
@@ -212,9 +217,9 @@
       "title": "The request violates a business rule.",
       "status": 422,
       "detail": "The batch followed the recipe; there is nothing to save as a variant.",
-      "instance": "/api/v1/batches/8ac1a82c-5756-45e4-ab61-77f6871b9858/save-as-variant",
-      "traceId": "00-e57a205dcd4478b4e2a50b1da919bbf7-2b53abe0493e2518-02",
-      "correlationId": "c7563b91ce6f41159b3deaad0f81a7b4"
+      "instance": "/api/v1/batches/2849b421-67aa-4b22-9e5e-6792630a80ae/save-as-variant",
+      "traceId": "00-253fa1c81fb6d5f8fb6f6fdf55b78548-3b403c55cccecffd-02",
+      "correlationId": "2d543efa989d495eb60280194b93551a"
     }
   }
 ]

@@ -47,7 +47,7 @@
     "responseContentType": "application/json",
     "responseBody": {
       "recipe": {
-        "id": "6b600535-52ff-466c-832f-41146fe0733f",
+        "id": "3caffff1-225e-49cf-86c0-4e43692a97c2",
         "parentRecipeId": null,
         "title": "Beginner sourdough",
         "description": "A simple first loaf.",
@@ -57,8 +57,8 @@
         "isArchived": false,
         "ingredients": [
           {
-            "lineId": "2982d651-d14f-4b46-83c6-a40178b4c59b",
-            "ingredientId": "fd3d57c5-ee41-43cb-8b88-c4b00ef579f0",
+            "lineId": "a4bcd73d-a30c-43fd-8bee-ac7f9199f43b",
+            "ingredientId": "171cfd0e-174a-40c7-8fba-2d672f3d24b4",
             "ingredientName": "Whole wheat flour",
             "categoryCode": "flour",
             "unitCode": "g",
@@ -70,8 +70,8 @@
             "isInherited": false
           },
           {
-            "lineId": "a86c0e4a-f215-4c96-8438-59e3e3f544e3",
-            "ingredientId": "5dbf49fa-18e5-496f-9aad-014b6d0f645b",
+            "lineId": "28923822-c18c-4f77-a4ec-769f9fc92733",
+            "ingredientId": "9b0f1421-24e7-4735-9fa0-f92e8e30592a",
             "ingredientName": "Honey",
             "categoryCode": "sweetener",
             "unitCode": "g",
@@ -85,7 +85,7 @@
         ],
         "stages": [
           {
-            "lineId": "94024909-3b0c-491b-a8c3-4ea314804468",
+            "lineId": "d6d6625d-e946-4262-8422-97c9897edd25",
             "sortOrder": 1,
             "name": "Mix",
             "stageTypeCode": "mix",
@@ -98,10 +98,11 @@
             "usesMixer": true,
             "isOptional": false,
             "instructions": null,
-            "isInherited": false
+            "isInherited": false,
+            "media": []
           },
           {
-            "lineId": "b5039783-9743-4189-b447-7c0bce0aa1cb",
+            "lineId": "a15bbfe3-4e13-42d9-badc-e799664acb98",
             "sortOrder": 2,
             "name": "Bake",
             "stageTypeCode": "bake",
@@ -114,11 +115,12 @@
             "usesMixer": false,
             "isOptional": false,
             "instructions": null,
-            "isInherited": false
+            "isInherited": false,
+            "media": []
           }
         ],
-        "createdAt": "2026-12-12T00:30:37.017965+00:00",
-        "updatedAt": "2026-12-12T00:30:37.017965+00:00",
+        "createdAt": "2026-12-12T20:18:33.690533+00:00",
+        "updatedAt": "2026-12-12T20:18:33.690533+00:00",
         "hasPhoto": false
       },
       "createdIngredients": [
@@ -169,8 +171,8 @@
           "Unknown stage type 'nap'."
         ]
       },
-      "traceId": "00-d6678c1e3c0e063e3eb8248f7ffe4af5-e204e7e322085f29-02",
-      "correlationId": "cb4b798005214c49b6f3828da5d77136"
+      "traceId": "00-59123893fb160eda95c7716b64e56371-5eb8c5e614451401-02",
+      "correlationId": "dac6614a8ed542d492b12f23c027390e"
     }
   }
 ]

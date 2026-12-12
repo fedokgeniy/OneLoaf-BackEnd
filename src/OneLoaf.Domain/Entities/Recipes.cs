@@ -80,4 +80,19 @@ public class RecipeStage
 
     public Recipe Recipe { get; set; } = null!;
     public RecipeStage? ReplacesStage { get; set; }
+    public ICollection<RecipeStageMedia> Media { get; set; } = new List<RecipeStageMedia>();
+}
+
+/// <summary>E2. A photo or a video that shows how to do a recipe stage; the file itself is in object storage, the DB keeps the key.</summary>
+public class RecipeStageMedia
+{
+    public Guid Id { get; set; }
+    public Guid RecipeStageId { get; set; }
+    public string StorageKey { get; set; } = string.Empty;
+    /// <summary>image/* for a photo, video/* for a video.</summary>
+    public string ContentType { get; set; } = string.Empty;
+    public string? Caption { get; set; }
+    public DateTime CreatedAt { get; set; }
+
+    public RecipeStage RecipeStage { get; set; } = null!;
 }

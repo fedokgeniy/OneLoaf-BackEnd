@@ -27,6 +27,7 @@ internal static class RecipesTestServices
         services.AddSingleton(recipes);
         services.AddSingleton(catalog ?? new CatalogApiStub());
         services.AddSingleton(reference ?? new ReferenceApiStub());
+        services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly, typeof(RecipesFeature).Assembly));
         context.Render<Fluxor.Blazor.Web.StoreInitializer>();
     }

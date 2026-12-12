@@ -35,6 +35,8 @@ public static class DependencyInjection
         services.AddScoped<Batches.BatchVariantService>();
         services.AddScoped<History.BakeRecordPhotoService>();
         services.AddScoped<History.EntityPhotoService>();
+        services.AddScoped<Recipes.StageMediaService>();
+        services.AddSingleton<Recipes.MediaLinkSigner>();
         services.AddScoped<CalculationService>();
         services.AddScoped<WarningsService>();
         services.AddScoped<BatchService>();

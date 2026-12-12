@@ -28,6 +28,9 @@ public static class PhotoKeys
     /// <summary>The photo of a published recipe.</summary>
     public static string Publication(Guid id) => $"library/{id:N}";
 
+    /// <summary>A photo of a recipe stage.</summary>
+    public static string StageMedia(Guid mediaId) => $"stage-media/{mediaId:N}";
+
     /// <summary>A crumb photo of a bake record; another photo is another key.</summary>
     public static string Bake(Guid recordId, Guid photoId) => $"bakes/{recordId:N}/{photoId:N}";
 }

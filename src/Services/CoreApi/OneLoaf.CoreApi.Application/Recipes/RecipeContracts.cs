@@ -45,10 +45,11 @@ public sealed record RecipeIngredientDto(
 /// <param name="IsOptional">Optional stage.</param>
 /// <param name="Instructions">Instructions.</param>
 /// <param name="IsInherited">Comes from a parent recipe.</param>
+/// <param name="Media">Photos and videos of the stage.</param>
 public sealed record RecipeStageDto(
     Guid LineId, int SortOrder, string Name, string StageTypeCode, int MinDurationMinutes, int MaxDurationMinutes,
     int ActiveMinutes, ProofMode? ProofMode, decimal? TemperatureC, bool UsesOven, bool UsesMixer, bool IsOptional,
-    string? Instructions, bool IsInherited);
+    string? Instructions, bool IsInherited, IReadOnlyList<StageMediaDto>? Media = null);
 
 /// <summary>Effective recipe (US-05, US-07): a variant is shown with the inherited content resolved.</summary>
 /// <param name="Id">Id.</param>

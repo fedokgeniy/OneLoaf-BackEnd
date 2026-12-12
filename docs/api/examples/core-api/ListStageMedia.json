@@ -1,0 +1,20 @@
+[
+  {
+    "case": "typical",
+    "method": "GET",
+    "path": "/api/v1/recipe-stages/7bee4f94-c119-4e88-b1f6-5c650d711914/media",
+    "authenticated": true,
+    "status": 200,
+    "responseContentType": "application/json",
+    "responseBody": [
+      {
+        "id": "cf06deae-68e3-4544-90ba-aad3bdc2c05b",
+        "kind": "video",
+        "contentType": "video/mp4",
+        "caption": null,
+        "url": "/api/v1/stage-media/cf06deae-68e3-4544-90ba-aad3bdc2c05b",
+        "createdAt": "2026-12-12T20:18:35.111729+00:00"
+      }
+    ]
+  }
+]

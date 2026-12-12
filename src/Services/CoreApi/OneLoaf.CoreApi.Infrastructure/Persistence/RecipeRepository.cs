@@ -95,6 +95,12 @@ public sealed class RecipeRepository(OneLoafDbContext db) : IRecipeRepository
             ORDER BY e.sort_order, e.line_id
             """).ToListAsync(cancellationToken);
 
+        var stageIds = stages.Select(s => s.LineId).ToList();
+        var media = (await db.RecipeStageMedia.AsNoTracking().Where(m => stageIds.Contains(m.RecipeStageId))
+                .OrderBy(m => m.CreatedAt).ThenBy(m => m.Id).ToListAsync(cancellationToken))
+            .ToLookup(m => m.RecipeStageId, m => StageMediaDto.From(m.Id, m.ContentType, m.Caption,
+                new DateTimeOffset(DateTime.SpecifyKind(m.CreatedAt, DateTimeKind.Utc))));
+
         return new RecipeDto(
             id, recipe.ParentRecipeId, header.Title, header.Description, header.YieldLoaves, header.LoafWeightG,
             header.Notes, recipe.IsArchived,
@@ -102,7 +108,7 @@ public sealed class RecipeRepository(OneLoafDbContext db) : IRecipeRepository
                 l.UnitCode, l.Quantity, l.IsOptional, l.SortOrder, l.Note, l.ProteinPercent, l.OriginRecipeId != id)).ToList(),
             stages.Select(s => new RecipeStageDto(s.LineId, s.SortOrder, s.Name, s.StageTypeCode, s.MinDurationMinutes,
                 s.MaxDurationMinutes, s.ActiveMinutes, s.ProofMode is null ? null : ProofModes[s.ProofMode], s.TemperatureC,
-                s.UsesOven, s.UsesMixer, s.IsOptional, s.Instructions, s.OriginRecipeId != id)).ToList(),
+                s.UsesOven, s.UsesMixer, s.IsOptional, s.Instructions, s.OriginRecipeId != id, media[s.LineId].ToList())).ToList(),
             new DateTimeOffset(recipe.CreatedAt, TimeSpan.Zero), new DateTimeOffset(recipe.UpdatedAt, TimeSpan.Zero), recipe.HasPhoto);
     }
 

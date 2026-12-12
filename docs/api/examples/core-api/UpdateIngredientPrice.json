@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/prices/44af2cfb-24da-4780-9360-8bfec240d83f",
+    "path": "/api/v1/ingredients/b9defd9b-2aaf-4aa5-9f92-f77bc2901d4b/prices/388a1091-f65b-4bc1-a0de-9c29ef1fe6a5",
     "authenticated": true,
     "requestBody": {
       "price": 4.5,
@@ -13,7 +13,7 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "44af2cfb-24da-4780-9360-8bfec240d83f",
+      "id": "388a1091-f65b-4bc1-a0de-9c29ef1fe6a5",
       "price": 4.5000,
       "perQuantity": 1000.000,
       "unitPrice": 0.0045,
@@ -25,7 +25,7 @@
   {
     "case": "price not found",
     "method": "PUT",
-    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/prices/00000000-0000-4000-9999-000000000000",
+    "path": "/api/v1/ingredients/b9defd9b-2aaf-4aa5-9f92-f77bc2901d4b/prices/00000000-0000-4000-9999-000000000000",
     "authenticated": true,
     "requestBody": {
       "price": 4.5,
@@ -40,9 +40,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The price was not found.",
-      "instance": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/prices/00000000-0000-4000-9999-000000000000",
-      "traceId": "00-2c052cbdd5ac604d28f20a15dadc26c5-7a81bfba83edc55c-02",
-      "correlationId": "c3c98172723749f59d4ab0f589e43137"
+      "instance": "/api/v1/ingredients/b9defd9b-2aaf-4aa5-9f92-f77bc2901d4b/prices/00000000-0000-4000-9999-000000000000",
+      "traceId": "00-ea592e742af7998d1af3b24556d83f31-ec23f8a7773dcae9-02",
+      "correlationId": "9cf4d007ba9e4de2ad5eb6fba8c2abdd"
     }
   }
 ]

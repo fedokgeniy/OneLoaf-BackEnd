@@ -2,14 +2,14 @@
   {
     "case": "purchase and correction",
     "method": "GET",
-    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/stock-movements?page=1&pageSize=20",
+    "path": "/api/v1/ingredients/b9defd9b-2aaf-4aa5-9f92-f77bc2901d4b/stock-movements?page=1&pageSize=20",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "items": [
         {
-          "id": "05ce7316-13b4-4108-aaf7-ad5c345566c0",
+          "id": "d8e0d5b4-0ca7-4b3f-ae9b-61e95ec9038c",
           "type": "adjustment",
           "quantity": -70.000,
           "occurredOn": "2026-12-12",
@@ -20,10 +20,10 @@
           "totalCost": null,
           "currency": null,
           "note": "Counted the shelf",
-          "createdAt": "2026-12-12T00:30:36.86625+00:00"
+          "createdAt": "2026-12-12T20:18:33.586243+00:00"
         },
         {
-          "id": "d25cbe5d-c3e0-4e5e-8e20-f78e7ac726c2",
+          "id": "34756484-137e-4135-87f5-11c41ed68316",
           "type": "purchase",
           "quantity": 500.000,
           "occurredOn": "2026-12-10",
@@ -34,7 +34,7 @@
           "totalCost": 3.2000,
           "currency": "EUR",
           "note": "Market",
-          "createdAt": "2026-12-12T00:30:36.810211+00:00"
+          "createdAt": "2026-12-12T20:18:33.535959+00:00"
         }
       ],
       "page": 1,

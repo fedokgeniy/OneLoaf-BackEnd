@@ -2,13 +2,13 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/library/5a09f690-a367-422b-bd74-b52b15aa3561/copy",
+    "path": "/api/v1/library/867304c5-f26b-4aac-a7d1-bec031327f56/copy",
     "authenticated": true,
     "requestBody": {
       "ingredients": [
         {
           "name": "Bread flour",
-          "useIngredientId": "ad7948d3-3f81-4042-ae4c-7fd77650da0a",
+          "useIngredientId": "57562546-7e37-4983-b9ba-86a5407b83ae",
           "stockQuantity": null
         },
         {
@@ -21,7 +21,7 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "19276971-2a52-40bb-bdd9-dfff088ec2c3",
+      "id": "48a1daaf-6ec3-4614-8a79-4f7c2b4bf977",
       "parentRecipeId": null,
       "title": "Country sourdough",
       "description": "Open crumb, crisp crust.",
@@ -31,8 +31,8 @@
       "isArchived": false,
       "ingredients": [
         {
-          "lineId": "88f9e3bb-ec53-47dc-839f-67403de6bae3",
-          "ingredientId": "ad7948d3-3f81-4042-ae4c-7fd77650da0a",
+          "lineId": "3f8700f9-7ec3-473b-8060-bab1c8fe3acf",
+          "ingredientId": "57562546-7e37-4983-b9ba-86a5407b83ae",
           "ingredientName": "Strong white flour",
           "categoryCode": "flour",
           "unitCode": "g",
@@ -44,7 +44,7 @@
           "isInherited": false
         },
         {
-          "lineId": "89d14803-9f23-445f-9a0a-073e91ffc759",
+          "lineId": "8c688929-81d1-4752-a8ca-51176f17a9b7",
           "ingredientId": "00000000-0000-4000-1001-000000000012",
           "ingredientName": "Water",
           "categoryCode": "water",
@@ -57,8 +57,8 @@
           "isInherited": false
         },
         {
-          "lineId": "61e43da8-48c0-45e8-95e0-fb4676eb8c05",
-          "ingredientId": "2cc787cc-4a75-401f-9481-233a1218d14e",
+          "lineId": "4e542942-f292-4b12-ac97-5abd5ab32591",
+          "ingredientId": "1ab9a697-8d35-42fa-9b0b-c70528993767",
           "ingredientName": "Sea salt",
           "categoryCode": "salt",
           "unitCode": "g",
@@ -70,8 +70,8 @@
           "isInherited": false
         },
         {
-          "lineId": "1ba72feb-92db-49df-8277-19555a6e17db",
-          "ingredientId": "482ed266-8cb1-4ca2-bc94-371f89dcedc9",
+          "lineId": "6b2ef756-77ba-43bd-b724-fb33cd0342dd",
+          "ingredientId": "41303334-0fb8-4fcd-9434-4e8be90a4fd1",
           "ingredientName": "Rye starter",
           "categoryCode": "starter",
           "unitCode": "g",
@@ -85,7 +85,7 @@
       ],
       "stages": [
         {
-          "lineId": "dfc5856d-380c-4802-a028-46b12cd4c691",
+          "lineId": "e9756049-7b85-49f3-b260-0220c0807bd3",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
@@ -98,10 +98,11 @@
           "usesMixer": true,
           "isOptional": false,
           "instructions": null,
-          "isInherited": false
+          "isInherited": false,
+          "media": []
         },
         {
-          "lineId": "4de17c40-7920-4032-bdfa-08d7e93b0b8f",
+          "lineId": "79759ce5-19c3-4bb1-96f1-7355a8946e0e",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
@@ -114,10 +115,11 @@
           "usesMixer": false,
           "isOptional": false,
           "instructions": null,
-          "isInherited": false
+          "isInherited": false,
+          "media": []
         },
         {
-          "lineId": "b14c578b-12fc-45ea-bbf7-b50b6ead1877",
+          "lineId": "16a7c957-d909-4222-a812-b69a815516e4",
           "sortOrder": 3,
           "name": "Shape",
           "stageTypeCode": "shape",
@@ -130,10 +132,11 @@
           "usesMixer": false,
           "isOptional": false,
           "instructions": null,
-          "isInherited": false
+          "isInherited": false,
+          "media": []
         },
         {
-          "lineId": "189adeaa-b1c3-4d94-9d89-45f1c4646c61",
+          "lineId": "01e7be92-6142-45b8-b44c-dddafc288406",
           "sortOrder": 4,
           "name": "Cold proof",
           "stageTypeCode": "proof",
@@ -146,10 +149,11 @@
           "usesMixer": false,
           "isOptional": false,
           "instructions": null,
-          "isInherited": false
+          "isInherited": false,
+          "media": []
         },
         {
-          "lineId": "dc554fa9-a612-4ccb-9607-7119e38c6267",
+          "lineId": "f2812e93-3fef-4614-8b64-4190a7c65093",
           "sortOrder": 5,
           "name": "Bake",
           "stageTypeCode": "bake",
@@ -162,11 +166,12 @@
           "usesMixer": false,
           "isOptional": false,
           "instructions": null,
-          "isInherited": false
+          "isInherited": false,
+          "media": []
         }
       ],
-      "createdAt": "2026-12-12T00:30:38.436022+00:00",
-      "updatedAt": "2026-12-12T00:30:38.436022+00:00",
+      "createdAt": "2026-12-12T20:18:34.998832+00:00",
+      "updatedAt": "2026-12-12T20:18:34.998832+00:00",
       "hasPhoto": false
     }
   }

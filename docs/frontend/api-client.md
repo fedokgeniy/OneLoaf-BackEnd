@@ -67,6 +67,7 @@ public sealed class ApiClient(HttpClient http, ILogger<ApiClient> log)
 }
 ```
 
+- A `<video>` element cannot send the bearer token, so a video of a stage is played through a link: `POST /stage-media/{id}/link` returns an address that is signed and works for 30 minutes (a pre-signed URL of the object storage, or the stream endpoint of the Core API). `StageMediaApi` makes a relative address absolute against the Core API base URL; `StageMediaState` keeps the link and asks for a new one shortly before it expires. Photos are downloaded with the token as every other photo and kept in `PhotosState`.
 - JSON: `System.Text.Json` with `JsonSerializerDefaults.Web` + `JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)`
   where the API uses snake-case codes (check the examples: `"status": "planned"`, `"kind": "create_batch"`). Use a
   **source-generated** `JsonSerializerContext` per service (trimming-safe, faster).
@@ -145,6 +146,7 @@ public sealed class CalculatorApi(ApiClientFactory f)
 | `RecipesApi` (Recipes) | `recipes` CRUD, `archive`, `unarchive`, `variants`, `comparison`, `scaled` |
 | `CalculatorApi` (Recipes) | `cost`, `timeline`, `start-window`, `production-figures`, `calculations/oven-loading` |
 | `IngredientsApi`, `FloursApi`, `KitchenApi` (Recipes) | `ingredients` + `prices`, `stock-movements`, `purchases`, `stock-adjustments`, `flours`, `kitchen-settings`, `warnings` |
+| `StageMediaApi` (Shared — used by the recipe editor and the batch screen) | `recipe-stages/{stageId}/media` (POST, multipart `file` + `caption`), `stage-media/{id}` get/delete, `stage-media/{id}/link` |
 | `BatchesApi` (Production) | `batches` list/get/create/update/preview/cancel/complete/save-as-variant/kneading-plan, stage start/complete/skip/extend/patch/reset |
 | `StartersApi` (Production) | `starters` CRUD, `feedings` |
 | `RemindersApi` (Shared — used by Home and Calendar) | notification `reminders` |

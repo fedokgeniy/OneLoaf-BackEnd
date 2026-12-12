@@ -49,6 +49,19 @@ public sealed class S3PhotoStorage(IAmazonS3 s3, IOptions<PhotoStorageOptions> o
     }
 
     /// <inheritdoc />
+    public async Task<Uri?> GetTemporaryUrlAsync(string key, TimeSpan lifetime, CancellationToken cancellationToken)
+    {
+        var url = await s3.GetPreSignedURLAsync(new GetPreSignedUrlRequest
+        {
+            BucketName = _bucket,
+            Key = KeyOf(key),
+            Verb = HttpVerb.GET,
+            Expires = DateTime.UtcNow.Add(lifetime),
+        });
+        return new Uri(url);
+    }
+
+    /// <inheritdoc />
     public Task DeleteAsync(string key, CancellationToken cancellationToken) =>
         s3.DeleteObjectAsync(_bucket, KeyOf(key), cancellationToken);
 

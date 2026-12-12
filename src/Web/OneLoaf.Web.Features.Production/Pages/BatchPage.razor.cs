@@ -5,6 +5,8 @@ using OneLoaf.Web.Features.Production.Components;
 using OneLoaf.Web.Features.Production.State;
 using OneLoaf.Web.Shared.Contracts.Core;
 using OneLoaf.Web.Shared.State;
+using OneLoaf.Web.Shared.State.Media;
+using OneLoaf.Web.Shared.State.Photos;
 using OneLoaf.Web.Shared.Ui;
 
 namespace OneLoaf.Web.Features.Production.Pages;
@@ -28,6 +30,11 @@ public sealed partial class BatchPage
     private StageView? _view;
     private DateTimeOffset _now;
     private DateTimeOffset _refreshedAt;
+    private bool _showMedia;
+    private bool _focusSide;
+    private Guid? _mediaStageId;
+    private Guid? _mediaId;
+    private ElementReference _side;
     private bool _confirmCancel;
     private bool _confirmDelete;
     private bool _ingredientsUsed;
@@ -38,6 +45,12 @@ public sealed partial class BatchPage
 
     [Inject]
     private IDispatcher Dispatcher { get; set; } = default!;
+
+    [Inject]
+    private IState<StageMediaState> Media { get; set; } = default!;
+
+    [Inject]
+    private IState<PhotosState> Photos { get; set; } = default!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
@@ -126,6 +139,37 @@ public sealed partial class BatchPage
         if (State.Value.Ingredients is Loadable<BatchIngredientsDto>.NotAsked or Loadable<BatchIngredientsDto>.Failed)
         {
             Dispatcher.Dispatch(new LoadBatchIngredients(batch.Id));
+        }
+    }
+
+    /// <summary>The stage whose media the viewer shows: the chosen one, else the first current stage with media, else the first with media.</summary>
+    private BatchStageDto? MediaStage(List<BatchStageDto> stages, List<BatchStageDto> current) =>
+        stages.FirstOrDefault(s => s.Id == _mediaStageId && s.Media.Count > 0)
+        ?? current.FirstOrDefault(s => s.Media.Count > 0)
+        ?? stages.FirstOrDefault(s => s.Media.Count > 0);
+
+    /// <summary>Shows a photo or video in the right column; a video first needs a link its player can open.</summary>
+    private void OpenMedia(BatchStageDto? stage, StageMediaDto? item)
+    {
+        _showMedia = true;
+        _focusSide = true;
+        _mediaStageId = stage?.Id;
+        _mediaId = item?.Id;
+        if (item is { IsVideo: true })
+        {
+            Dispatcher.Dispatch(new OpenStageVideo(item.Id));
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_focusSide)
+        {
+            // On a phone the viewer is below the cards: focus brings it into view.
+            _focusSide = false;
+            await _side.FocusAsync();
         }
     }
 

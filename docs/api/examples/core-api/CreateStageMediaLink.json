@@ -1,0 +1,14 @@
+[
+  {
+    "case": "typical",
+    "method": "POST",
+    "path": "/api/v1/stage-media/cf06deae-68e3-4544-90ba-aad3bdc2c05b/link",
+    "authenticated": true,
+    "status": 200,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "url": "/api/v1/stage-media/cf06deae-68e3-4544-90ba-aad3bdc2c05b/stream?expires=1797108515&signature=cb7ba15e94c683024d656a0cdb06dc3234598c0dfb10c3d40a543472e82cd145",
+      "expiresAt": "2026-12-12T20:48:35.1348963+00:00"
+    }
+  }
+]

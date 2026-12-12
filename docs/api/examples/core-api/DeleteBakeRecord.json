@@ -12,8 +12,8 @@
       "status": 404,
       "detail": "The bake record was not found.",
       "instance": "/api/v1/bake-records/00000000-0000-0000-0000-00000000dead",
-      "traceId": "00-feab8aa6f18e4bfd4b7ecc6139ea3be3-8d4c56d4c670c811-02",
-      "correlationId": "ef4eaa73ba9344cfa1060e79291373ce"
+      "traceId": "00-6730d9ff57ae29b46902aa2d2db2455b-8ca9caa7329cd639-02",
+      "correlationId": "9477ef4ff59d4091bd5143ec9f56741d"
     }
   }
 ]

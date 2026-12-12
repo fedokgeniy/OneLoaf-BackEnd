@@ -32,6 +32,7 @@ public sealed class SettingsPageTests : BunitContext
         Services.AddScoped<OneLoaf.Web.Account.SessionRefresher>();
         Services.AddScoped<DeviceContext>();
         Services.AddSingleton<ISettingsService>(_settings);
+        Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SettingsPage).Assembly, typeof(SessionState).Assembly));
         Render<Fluxor.Blazor.Web.StoreInitializer>();
     }

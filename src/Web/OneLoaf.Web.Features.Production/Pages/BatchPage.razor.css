@@ -66,6 +66,37 @@
     min-width: 0;
 }
 
+.batch__side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    outline: none;
+    scroll-margin-top: var(--topbar-height);
+}
+
+.batch__tabs {
+    display: flex;
+    align-self: stretch;
+    margin-left: calc(-1 * var(--space-2));
+}
+
+.batch__tab {
+    min-width: var(--target-min);
+    min-height: 3.5rem;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-bottom: 0.125rem solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font: 600 0.9375rem/1 var(--font-sans);
+    cursor: pointer;
+}
+
+.batch__tab[aria-selected="true"] {
+    border-bottom-color: var(--primary);
+    color: var(--ink);
+}
+
 .batch__now-head {
     display: flex;
     align-items: baseline;
@@ -205,13 +236,21 @@
         scrollbar-width: thin;
     }
 
-    .batch__layout ::deep .plan {
+    .batch__side {
+        min-height: 0;
+    }
+
+    .batch__side ::deep .plan,
+    .batch__side ::deep .media {
+        flex: 1;
+        min-height: 0;
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
     }
 
-    .batch__layout ::deep .plan__head {
+    .batch__side ::deep .plan__head,
+    .batch__side ::deep .media__head {
         position: sticky;
         top: 0;
         z-index: 2;

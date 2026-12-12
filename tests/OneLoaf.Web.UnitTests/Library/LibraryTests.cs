@@ -26,6 +26,7 @@ public sealed class LibraryTests : BunitContext
         Services.AddSingleton(TimeProvider.System);
         Services.AddScoped<OneLoaf.Web.Shared.Device.DeviceContext>();
         Services.AddSingleton<ILibraryApi>(_api);
+        Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly, typeof(LibraryFeature).Assembly));
         _auth = AddAuthorization();
         Render<Fluxor.Blazor.Web.StoreInitializer>();

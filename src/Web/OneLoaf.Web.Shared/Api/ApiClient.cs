@@ -66,12 +66,22 @@ public sealed partial class ApiClient(HttpClient http, ApiJsonOptions json, ILog
         SendAsync(WithBody(HttpMethod.Patch, path, body), ct);
 
     /// <summary>POST of a file as <c>multipart/form-data</c> (field <c>file</c>), returning a body (crumb photo, US-51).</summary>
-    public Task<ApiResult<T>> PostFileAsync<T>(string path, Stream file, string fileName, string contentType, CancellationToken ct = default)
+    public Task<ApiResult<T>> PostFileAsync<T>(string path, Stream file, string fileName, string contentType, CancellationToken ct = default) =>
+        PostFileAsync<T>(path, file, fileName, contentType, null, ct);
+
+    /// <summary>POST of a file as <c>multipart/form-data</c> (field <c>file</c>) with text fields next to it, returning a body.</summary>
+    public Task<ApiResult<T>> PostFileAsync<T>(
+        string path, Stream file, string fileName, string contentType, IReadOnlyDictionary<string, string>? fields, CancellationToken ct = default)
     {
         var content = new MultipartFormDataContent();
         var part = new StreamContent(file);
         part.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
         content.Add(part, "file", fileName);
+        foreach (var (name, value) in fields ?? new Dictionary<string, string>())
+        {
+            content.Add(new StringContent(value), name);
+        }
+
         return SendAsync<T>(new HttpRequestMessage(HttpMethod.Post, path) { Content = content }, ct);
     }
 
@@ -83,6 +93,13 @@ public sealed partial class ApiClient(HttpClient http, ApiJsonOptions json, ILog
         part.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
         content.Add(part, "file", fileName);
         return SendAsync(new HttpRequestMessage(HttpMethod.Put, path) { Content = content }, ct);
+    }
+
+    /// <summary>Absolute address of a path of this service, for an element that loads it by itself (a video player).</summary>
+    public Uri Resolve(string path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        return new Uri(http.BaseAddress ?? throw new InvalidOperationException("The API client has no base address."), path.TrimStart('/'));
     }
 
     /// <summary>GET of binary content with its media type (photos, CSV export); the bearer token is sent as for JSON.</summary>

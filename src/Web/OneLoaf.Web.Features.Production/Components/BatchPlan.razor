@@ -4,9 +4,16 @@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 
-<section class="plan" aria-labelledby="batch-plan">
+<section class="plan" aria-label="Plan">
     <header class="plan__head">
-        <h2 class="plan__title" id="batch-plan">Plan</h2>
+        @if (Tabs is null)
+        {
+            <h2 class="plan__title">Plan</h2>
+        }
+        else
+        {
+            @Tabs
+        }
         <span class="plan__count">@(Count == 1 ? "1 stage" : $"{Count} stages")</span>
         <span class="plan__key"><StageLegend Skipped="@Items.Any(i => i.Stages.Any(s => s.Status == StageStatuses.Skipped))" /></span>
         @if (Switch is not null)
@@ -129,6 +136,9 @@
 
     /// <summary>Stages shown as current stage cards beside the plan.</summary>
     [Parameter] public IReadOnlyCollection<Guid> CurrentIds { get; set; } = [];
+
+    /// <summary>The tabs of the panel, shown in place of its title.</summary>
+    [Parameter] public RenderFragment? Tabs { get; set; }
 
     /// <summary>The switch of the order, shown in the head of the plan.</summary>
     [Parameter] public RenderFragment? Switch { get; set; }

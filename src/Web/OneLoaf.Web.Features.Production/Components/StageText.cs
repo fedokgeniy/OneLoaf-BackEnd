@@ -46,6 +46,28 @@ public static class StageText
         return stage.TemperatureC is { } c ? $"{DisplayFormat.Number(c, 0)} °C" : null;
     }
 
+    /// <summary>What a photo or video is, for its button: "Video: how to fold".</summary>
+    public static string MediaLabel(StageMediaDto item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var kind = item.IsVideo ? "Video" : "Photo";
+        return item.Caption is null ? kind : $"{kind}: {item.Caption}";
+    }
+
+    /// <summary>How many videos and photos a stage has, e.g. "1 video · 2 photos".</summary>
+    public static string MediaNote(IReadOnlyList<StageMediaDto> media)
+    {
+        ArgumentNullException.ThrowIfNull(media);
+        var videos = media.Count(m => m.IsVideo);
+        var photos = media.Count - videos;
+        string?[] parts =
+        [
+            videos switch { 0 => null, 1 => "1 video", _ => $"{videos} videos" },
+            photos switch { 0 => null, 1 => "1 photo", _ => $"{photos} photos" },
+        ];
+        return string.Join(" · ", parts.Where(p => p is not null));
+    }
+
     /// <summary>Status word.</summary>
     public static string Status(string status) => status switch
     {

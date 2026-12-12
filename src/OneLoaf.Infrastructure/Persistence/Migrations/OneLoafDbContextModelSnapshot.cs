@@ -1875,6 +1875,55 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OneLoaf.Domain.Entities.RecipeStageMedia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Caption")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("caption");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid>("RecipeStageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipe_stage_id");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("storage_key");
+
+                    b.HasKey("Id")
+                        .HasName("pk_recipe_stage_media");
+
+                    b.HasIndex("RecipeStageId")
+                        .HasDatabaseName("ix_recipe_stage_media_recipe_stage_id");
+
+                    b.ToTable("recipe_stage_media", null, t =>
+                        {
+                            t.HasComment("E2. Photos and videos of a recipe stage; files live in object storage, the row keeps the key.");
+
+                            t.HasCheckConstraint("ck_recipe_stage_media_content_type", "content_type LIKE 'image/%' OR content_type LIKE 'video/%'");
+                        });
+                });
+
             modelBuilder.Entity("OneLoaf.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3111,6 +3160,18 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                     b.Navigation("ReplacesStage");
                 });
 
+            modelBuilder.Entity("OneLoaf.Domain.Entities.RecipeStageMedia", b =>
+                {
+                    b.HasOne("OneLoaf.Domain.Entities.RecipeStage", "RecipeStage")
+                        .WithMany("Media")
+                        .HasForeignKey("RecipeStageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_recipe_stage_media_recipe_stages_recipe_stage_id");
+
+                    b.Navigation("RecipeStage");
+                });
+
             modelBuilder.Entity("OneLoaf.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("OneLoaf.Domain.Entities.User", "User")
@@ -3307,6 +3368,11 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                     b.Navigation("Stages");
 
                     b.Navigation("Variants");
+                });
+
+            modelBuilder.Entity("OneLoaf.Domain.Entities.RecipeStage", b =>
+                {
+                    b.Navigation("Media");
                 });
 
             modelBuilder.Entity("OneLoaf.Domain.Entities.Starter", b =>

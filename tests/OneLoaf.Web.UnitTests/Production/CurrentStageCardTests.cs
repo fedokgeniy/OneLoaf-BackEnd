@@ -59,6 +59,24 @@ public sealed class CurrentStageCardTests : BunitContext
         Assert.Empty(cut.FindAll(".stage-adjust"));
     }
 
+    [Fact]
+    public void Render_StageWithMedia_ShowsAPreviewOfEachAndRaisesThePressedOne()
+    {
+        var video = new StageMediaDto(Guid.NewGuid(), "video", "video/mp4", "How to fold", "/v", DateTimeOffset.UnixEpoch);
+        var photo = new StageMediaDto(Guid.NewGuid(), "photo", "image/jpeg", null, "/p", DateTimeOffset.UnixEpoch);
+        var stage = Stage(StageStatuses.Pending) with { Media = [video, photo] };
+        StageMediaDto? opened = null;
+
+        var cut = Render<CurrentStageCard>(p => p.Add(s => s.Stage, stage)
+            .Add(s => s.SelectedMediaId, photo.Id)
+            .Add(s => s.OnOpenMedia, (StageMediaDto m) => opened = m));
+        cut.Find("[aria-label='Video: How to fold']").Click();
+
+        Assert.Same(video, opened);
+        Assert.Equal("1 video · 1 photo", cut.Find(".now-card__media-note").TextContent);
+        Assert.Equal("true", cut.Find("[aria-label='Photo']").GetAttribute("aria-pressed"));
+    }
+
     private static BatchStageDto Stage(string status) =>
         new(Guid.NewGuid(), 2, "Bulk fermentation", "bulk", 240, 300, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddHours(4),
             DateTimeOffset.UnixEpoch.AddHours(5), null, null, status, 0, false, null, null)

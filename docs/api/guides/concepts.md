@@ -38,7 +38,10 @@ lines) and the plan of a batch: the kneads, the oven loads and the time each of 
   next feeding returns the ripe starter that is left: `suggestedKeptG` is the reserve plus what no batch used. A batch
   is checked against the stock at its planned start, so a starter fed today counts for a batch tomorrow.
 - Ingredients and recipes have one **photo** each (`PUT/GET/DELETE …/photo`, multipart field `file`; `hasPhoto` in the
-  DTOs). Only ingredients with `trackStock = true` are consumed and checked: the first
+  DTOs). A recipe stage has up to 6 **photos and videos** that show how to do it (`POST /recipe-stages/{stageId}/media`,
+  multipart `file` and optional `caption`; JPEG, PNG or WebP up to 5 MB, MP4 or WebM up to 50 MB). They come in `media`
+  of the stages of a recipe and of a batch. A file is read with the bearer token (`GET /stage-media/{id}`) or, for a
+  player that cannot send it, through `POST /stage-media/{id}/link`: a signed address that works for 30 minutes. Only ingredients with `trackStock = true` are consumed and checked: the first
   purchase or correction switches it on, and `PUT /ingredients/{id}` can switch it off. `isLowStock` and the
   `low_stock` warning report a stock below `reorderLevel` (or below zero).
 - A batch **preview** returns the stock check: `stock.shortages`, `stock.maxLoaves` (loaves the stock covers at full

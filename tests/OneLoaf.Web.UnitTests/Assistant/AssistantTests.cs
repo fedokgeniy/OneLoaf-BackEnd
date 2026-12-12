@@ -29,6 +29,7 @@ public sealed class AssistantTests : BunitContext
         Services.AddSingleton(TimeProvider.System);
         Services.AddScoped<OneLoaf.Web.Shared.Device.DeviceContext>();
         Services.AddSingleton<IAssistantApi>(_api);
+        Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly, typeof(AssistantFeature).Assembly));
         Render<Fluxor.Blazor.Web.StoreInitializer>();
         Services.GetRequiredService<IActionSubscriber>().SubscribeToAction<BatchCreated>(this, a => _dispatched.Add(a));

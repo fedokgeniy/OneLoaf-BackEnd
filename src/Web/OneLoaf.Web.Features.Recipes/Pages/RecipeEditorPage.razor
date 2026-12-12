@@ -127,7 +127,14 @@
                                          StageTypes="data.StageTypes" Options="_stageTypeOptions"
                                          OnMoveUp="() => Move(_form.Stages, index, -1)" OnMoveDown="() => Move(_form.Stages, index, 1)"
                                          OnRemove="() => _form.Stages.RemoveAt(index)"
-                                         OnCopy="() => _form.Stages.Insert(index + 1, stage.Copy())" />
+                                         OnCopy="() => _form.Stages.Insert(index + 1, stage.Copy())">
+                            <Media>
+                                <StageMediaEditor StageName="@stage.Name" Saved="@(stage.LineId is not null)"
+                                                  Items="@(stage.LineId is { } lineId ? Media.Value.For(lineId) : [])" Photos="Photos.Value"
+                                                  Busy="@(stage.LineId is not null && Media.Value.BusyStageId == stage.LineId)"
+                                                  OnUpload="upload => UploadMedia(stage, upload)" OnRemove="mediaId => RemoveMedia(stage, mediaId)" />
+                            </Media>
+                        </StageLineEditor>
                     }
                 </ol>
                 <div>

@@ -77,6 +77,7 @@ public sealed class LoginPageTests : BunitContext
         Services.AddScoped<AccountApi>();
         Services.AddScoped<OneLoaf.Web.Account.SessionRefresher>();
         Services.AddScoped<DeviceContext>();
+        Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(LoginPage).Assembly, typeof(SessionState).Assembly));
 
         Services.GetRequiredService<NavigationManager>().NavigateTo("login?returnUrl=%2Frecipes");

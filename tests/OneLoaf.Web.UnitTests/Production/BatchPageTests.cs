@@ -2,6 +2,7 @@ using Microsoft.Extensions.Time.Testing;
 using OneLoaf.Web.Features.Production.Pages;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.UnitTests.Api;
 
 namespace OneLoaf.Web.UnitTests.Production;
 
@@ -72,6 +73,23 @@ public sealed class BatchPageTests : BunitContext
         Assert.All(cut.FindAll(".plan-row__head .ol-visually-hidden"), status => Assert.Equal("Planned", status.TextContent));
     }
 
+    [Fact]
+    public void StageWithAVideo_PreviewPressed_ShowsThePlayerInTheMediaTabAndPlanReturnsThePlan()
+    {
+        _api.AddVideoToTheFirstStage();
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForElement(".now-card__thumb").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(StageMediaApiStub.LinkUrl, cut.Find(".media video").GetAttribute("src")));
+        Assert.Equal("true", cut.Find("[role=tab]:nth-child(2)").GetAttribute("aria-selected"));
+        Assert.Contains("How to mix", cut.Find(".media__caption").TextContent);
+        Assert.Empty(cut.FindAll(".plan"));
+
+        cut.Find("[role=tab]").Click();
+        Assert.NotEmpty(cut.FindAll(".plan-row"));
+        Assert.Empty(cut.FindAll(".media"));
+    }
+
     private sealed class Api : ProductionApiStub
     {
         private BatchDto _batch;
@@ -90,6 +108,12 @@ public sealed class BatchPageTests : BunitContext
         }
 
         public List<BatchStageDto> Stages { get; }
+
+        public void AddVideoToTheFirstStage()
+        {
+            Stages[0] = Stages[0] with { Media = [new StageMediaDto(Guid.NewGuid(), "video", "video/mp4", "How to mix", "/v", DateTimeOffset.UnixEpoch)] };
+            _batch = _batch with { Items = [_batch.Items[0] with { Stages = [.. Stages] }] };
+        }
 
         public void AddSecondRecipe()
         {

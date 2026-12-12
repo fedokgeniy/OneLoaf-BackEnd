@@ -4,6 +4,7 @@
    open. Callbacks carry the stage; the page talks to the API and supplies the current time. *@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
+@using OneLoaf.Web.Shared.State.Photos
 
 <article class="now-card @(Running ? "now-card--running" : "now-card--planned")" aria-labelledby="@TitleId">
     <header class="now-card__head">
@@ -86,6 +87,32 @@
         <p class="now-card__how">@instructions</p>
     }
 
+    @if (Stage.Media.Count > 0)
+    {
+        <div class="now-card__media">
+            @foreach (var item in Stage.Media)
+            {
+                <button type="button" class="now-card__thumb @(item.Id == SelectedMediaId ? "is-selected" : null)" @key="item.Id"
+                        aria-pressed="@(item.Id == SelectedMediaId ? "true" : "false")" aria-label="@StageText.MediaLabel(item)"
+                        @onclick="() => OnOpenMedia.InvokeAsync(item)">
+                    @if (item.IsVideo)
+                    {
+                        <OlIcon Name="IconName.Play" />
+                    }
+                    else if (Photos?.For(PhotoKeys.StageMedia(item.Id)) is { } src)
+                    {
+                        <img src="@src" alt="" />
+                    }
+                    else
+                    {
+                        <span class="ol-skeleton now-card__thumb-wait" aria-hidden="true"></span>
+                    }
+                </button>
+            }
+            <span class="now-card__media-note">@StageText.MediaNote(Stage.Media)</span>
+        </div>
+    }
+
     <div class="now-card__actions">
         @if (Running)
         {
@@ -165,6 +192,15 @@
     /// left is only what the clock shows until the planned end the API sent: nothing is planned here.
     /// </summary>
     [Parameter] public DateTimeOffset? Now { get; set; }
+
+    /// <summary>Loaded images, for the previews of the photos of the stage.</summary>
+    [Parameter] public PhotosState? Photos { get; set; }
+
+    /// <summary>The photo or video open in the viewer; its preview is highlighted.</summary>
+    [Parameter] public Guid? SelectedMediaId { get; set; }
+
+    /// <summary>A preview pressed: the photo or video to open.</summary>
+    [Parameter] public EventCallback<StageMediaDto> OnOpenMedia { get; set; }
 
     /// <summary>Start pressed.</summary>
     [Parameter] public EventCallback<BatchStageDto> OnStart { get; set; }

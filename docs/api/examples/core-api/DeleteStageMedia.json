@@ -1,0 +1,9 @@
+[
+  {
+    "case": "typical",
+    "method": "DELETE",
+    "path": "/api/v1/stage-media/cf06deae-68e3-4544-90ba-aad3bdc2c05b",
+    "authenticated": true,
+    "status": 204
+  }
+]

@@ -885,6 +885,16 @@
         ],
         "description": "Temperature of the stage in the recipe.",
         "format": "double"
+      },
+      "media": {
+        "type": [
+          "null",
+          "array"
+        ],
+        "items": {
+          "$ref": "#/components/schemas/StageMediaDto"
+        },
+        "description": "Photos and videos of the stage, from the recipe as it is now."
       }
     },
     "description": "Planned and actual data of a batch stage."
@@ -3890,6 +3900,16 @@
       "isInherited": {
         "type": "boolean",
         "description": "Comes from a parent recipe."
+      },
+      "media": {
+        "type": [
+          "null",
+          "array"
+        ],
+        "items": {
+          "$ref": "#/components/schemas/StageMediaDto"
+        },
+        "description": "Photos and videos of the stage."
       }
     },
     "description": "Effective stage."
@@ -4603,6 +4623,68 @@
       }
     },
     "description": "Planned vs actual times of a stage (v_batch_stage_log, US-36)."
+  },
+  "StageMediaDto": {
+    "required": [
+      "id",
+      "kind",
+      "contentType",
+      "caption",
+      "url",
+      "createdAt"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Media item.",
+        "format": "uuid"
+      },
+      "kind": {
+        "type": "string",
+        "description": "photo or video."
+      },
+      "contentType": {
+        "type": "string",
+        "description": "image/jpeg, image/png, image/webp, video/mp4 or video/webm."
+      },
+      "caption": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "What it shows; null without a caption."
+      },
+      "url": {
+        "type": "string",
+        "description": "Relative URL of the file (needs the bearer token). A video is played through a link, see StageMediaLinkDto."
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "Upload time.",
+        "format": "date-time"
+      }
+    },
+    "description": "A photo or a video that shows how to do a recipe stage."
+  },
+  "StageMediaLinkDto": {
+    "required": [
+      "url",
+      "expiresAt"
+    ],
+    "type": "object",
+    "properties": {
+      "url": {
+        "type": "string",
+        "description": "Absolute URL of the storage, or a URL relative to the API."
+      },
+      "expiresAt": {
+        "type": "string",
+        "description": "When the link stops working.",
+        "format": "date-time"
+      }
+    },
+    "description": "A link a player can open without the bearer token; valid for a short time."
   },
   "StageStatus": {
     "enum": [

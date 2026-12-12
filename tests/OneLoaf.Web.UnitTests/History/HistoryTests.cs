@@ -24,6 +24,7 @@ public sealed class HistoryTests : BunitContext
         Services.AddSingleton(TimeProvider.System);
         Services.AddScoped<OneLoaf.Web.Shared.Device.DeviceContext>();
         Services.AddSingleton<IHistoryApi>(_api);
+        Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly, typeof(HistoryFeature).Assembly));
         Render<Fluxor.Blazor.Web.StoreInitializer>();
     }

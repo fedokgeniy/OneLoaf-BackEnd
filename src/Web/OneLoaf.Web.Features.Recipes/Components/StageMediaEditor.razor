@@ -1,0 +1,118 @@
+@* Photos and videos of one stage in the recipe editor: what is attached, with a button to remove each, and a form to
+   add another with a caption. The page uploads and removes; this component only shows and collects. *@
+@using Microsoft.AspNetCore.Components.Forms
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.State.Media
+@using OneLoaf.Web.Shared.State.Photos
+
+<div class="stage-media" role="group" aria-label="@($"Photos and video of {Name}")">
+    <span class="ol-field__label">Photos and video</span>
+    @if (!Saved)
+    {
+        <p class="ol-field__help">Save the recipe first; then you can add photos and a video of this stage here.</p>
+    }
+    else
+    {
+        @if (Items.Count > 0)
+        {
+            <ul class="stage-media__list">
+                @foreach (var item in Items)
+                {
+                    <li class="stage-media__item" @key="item.Id">
+                        <span class="stage-media__thumb">
+                            @if (item.IsVideo)
+                            {
+                                <OlIcon Name="IconName.Play" />
+                            }
+                            else if (Photos.For(PhotoKeys.StageMedia(item.Id)) is { } src)
+                            {
+                                <img src="@src" alt="" />
+                            }
+                            else
+                            {
+                                <span class="ol-skeleton stage-media__wait" aria-hidden="true"></span>
+                            }
+                        </span>
+                        <span class="stage-media__text">
+                            <b>@(item.IsVideo ? "Video" : "Photo")</b>
+                            <span>@(item.Caption ?? "No caption")</span>
+                        </span>
+                        <OlIconButton Icon="IconName.Trash" Danger="true" Disabled="Busy" OnClick="() => OnRemove.InvokeAsync(item.Id)"
+                                      Label="@($"Remove the {(item.IsVideo ? "video" : "photo")} {item.Caption} of {Name}")" />
+                    </li>
+                }
+            </ul>
+        }
+        @if (Items.Count < MaxPerStage)
+        {
+            <div class="stage-media__add">
+                <OlTextField Label="Caption" @bind-Value="_caption" />
+                <label class="ol-btn ol-btn--secondary" for="@_inputId" aria-disabled="@(Busy ? "true" : null)">
+                    <OlIcon Name="IconName.Plus" /> @(Busy ? "Uploading…" : "Add a photo or video")
+                </label>
+                <InputFile id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                           OnChange="Choose" disabled="@Busy" />
+            </div>
+        }
+        <p class="ol-field__help">JPEG, PNG or WebP up to 5 MB; MP4 or WebM up to 50 MB. At most @MaxPerStage per stage.</p>
+        @if (_error is not null)
+        {
+            <p class="ol-field__error" role="alert">@_error</p>
+        }
+    }
+</div>
+
+@code {
+    private const int MaxPerStage = 6;
+    private const long MaxVideoBytes = 50L * 1024 * 1024;
+
+    private readonly string _inputId = $"stage-media-{Guid.NewGuid():N}";
+    private string? _caption;
+    private string? _error;
+
+    /// <summary>Name of the stage, for the labels.</summary>
+    [Parameter] public string? StageName { get; set; }
+
+    /// <summary>The stage is stored, so files can be attached to it.</summary>
+    [Parameter] public bool Saved { get; set; }
+
+    /// <summary>Photos and videos of the stage.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<StageMediaDto> Items { get; set; } = [];
+
+    /// <summary>Loaded images.</summary>
+    [Parameter, EditorRequired] public PhotosState Photos { get; set; } = default!;
+
+    /// <summary>An upload or a removal for this stage runs.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Raised with the chosen file and its caption.</summary>
+    [Parameter] public EventCallback<StageMediaUpload> OnUpload { get; set; }
+
+    /// <summary>Raised with the item to remove.</summary>
+    [Parameter] public EventCallback<Guid> OnRemove { get; set; }
+
+    private string Name => string.IsNullOrWhiteSpace(StageName) ? "this stage" : StageName;
+
+    private async Task Choose(InputFileChangeEventArgs e)
+    {
+        _error = null;
+        var file = e.File;
+        var isVideo = file.ContentType.StartsWith("video/", StringComparison.Ordinal);
+        var limit = isVideo ? MaxVideoBytes : OlPhotoPicker.MaxBytes;
+        if (file.Size > limit)
+        {
+            _error = isVideo ? "The video is larger than 50 MB." : "The photo is larger than 5 MB.";
+            return;
+        }
+
+        using var buffer = new MemoryStream();
+        await using (var stream = file.OpenReadStream(limit))
+        {
+            await stream.CopyToAsync(buffer);
+        }
+
+        var caption = _caption;
+        _caption = null;
+        await OnUpload.InvokeAsync(new StageMediaUpload(new PhotoFile(buffer.ToArray(), file.Name, file.ContentType), caption));
+    }
+}
