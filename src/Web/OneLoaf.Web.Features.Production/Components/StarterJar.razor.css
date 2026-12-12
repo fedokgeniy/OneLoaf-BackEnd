@@ -69,15 +69,17 @@
     stroke-linejoin: round;
 }
 
+.jar__picture {
+    stroke-width: 2;
+}
+
 .jar__glass {
     stroke: var(--ink);
-    stroke-width: 0.75;
 }
 
 .jar__content {
     fill: var(--primary-tint);
     stroke: var(--primary);
-    stroke-width: 0.4;
 }
 
 .jar--peak .jar__content {
@@ -95,24 +97,29 @@
     stroke: var(--border-control);
 }
 
-.jar__bubbles {
+.jar__bubbles,
+.jar__mark {
     stroke: var(--ink-muted);
-    stroke-width: 1.1;
+}
+
+.jar__mark {
+    stroke-dasharray: 4 5;
 }
 
 .jar--peak .jar__bubbles {
     stroke: var(--success);
-    animation: jar-rise 2.4s ease-in-out infinite;
+    animation: jar-rise 2.5s linear infinite;
 }
 
 .jar--peak .jar__bubbles--more {
-    animation-delay: 1.2s;
+    animation-delay: -1.25s;
 }
 
 @keyframes jar-rise {
-    0% { transform: translateY(0.06rem); opacity: 0.3; }
-    50% { opacity: 1; }
-    100% { transform: translateY(-0.12rem); opacity: 0.3; }
+    0% { transform: translateY(2px); opacity: 0; }
+    25% { opacity: 1; }
+    70% { opacity: 1; }
+    100% { transform: translateY(-6px); opacity: 0; }
 }
 
 .jar__name {
