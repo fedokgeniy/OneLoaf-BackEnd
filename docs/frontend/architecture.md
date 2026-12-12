@@ -127,7 +127,7 @@ flowchart TB
 
 | Kind | Knows about | Example |
 |---|---|---|
-| **Design-system component** (`Shared/Ui`) | Only its parameters and `EventCallback`s; renders `ol-*` classes; owns its ARIA | `OlButton`, `OlTextField`, `OlStageItem`, `OlSkeleton`, `OlDialog` |
+| **Design-system component** (`Shared/Ui`) | Only its parameters and `EventCallback`s; renders `ol-*` classes; owns its ARIA | `OlButton`, `OlTextField`, `OlPopover`, `OlSkeleton`, `OlDialog` |
 | **Layout component** | Navigation, device class, session | `MainLayout`, `AppShell`, `BottomBar`, `NavRail`, `Sidebar`, `PageHeader`, `TwoPane` |
 | **Feature component** | Feature view models; may dispatch feature actions through a callback from the page | `CostTable`, `StageEditorRow`, `PlanCard`, `FeedingForm` |
 | **Page (container)** | Route parameters, `IState<>`, `IDispatcher`, `NavigationManager` | `RecipesPage`, `BatchPage`, `AssistantPage` |

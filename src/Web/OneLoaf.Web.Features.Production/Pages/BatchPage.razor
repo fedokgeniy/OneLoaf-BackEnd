@@ -1,5 +1,6 @@
 @page "/batches/{Id:guid}"
 @inherits FluxorComponent
+@using OneLoaf.Web.Features.Production.Components
 @using OneLoaf.Web.Features.Production.State
 @using OneLoaf.Web.Shared.Api
 @using OneLoaf.Web.Shared.Contracts.Core
@@ -30,55 +31,90 @@
         var stages = AllStages(batch);
         var open = batch.Status is BatchStatuses.Planned or BatchStatuses.InProgress;
         var currentStages = open ? CurrentStages(stages) : [];
-        var current = currentStages.FirstOrDefault();
+        var running = currentStages.Count(s => s.Status == StageStatuses.Running);
         var several = batch.Items.Count > 1;
-        var places = Places(batch);
+        var recipes = batch.Items.SelectMany(i => i.Stages.Select(s => (s.Id, i.RecipeTitle))).ToDictionary(p => p.Id, p => p.RecipeTitle);
         var view = _view ?? (batch.Status == BatchStatuses.InProgress ? StageView.ByTime : StageView.ByRecipe);
-        var timeNumbers = ByTime(stages).Select((stage, index) => (stage.Id, Number: index + 1)).ToDictionary(p => p.Id, p => p.Number);
+        var byTime = several && view == StageView.ByTime;
+        var numbers = Numbers(batch, byTime);
+        var next = open ? NextSteps(batch, currentStages, several) : [];
+        var canSaveVariant = batch.Status == BatchStatuses.Done || stages.Any(s => s.ActualEndAt is not null);
         <ShellTitle Text="@($"{batch.Name} · {DisplayFormat.Loaves(batch.Items.Sum(i => i.Loaves))}")" BackHref="batches" BackLabel="Back to the calendar">
             <Actions>
-                @* Next to the profile button, so it is in the same place at every stage of the batch. *@
-                @if (open)
-                {
-                    <OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Close" Disabled="State.Value.BusyBatch" class="app-hide-compact" OnClick="() => AskCancel(batch)">Cancel batch</OlButton>
-                    @* On a phone the name of the batch needs the width: the same action as an icon button. *@
-                    <span class="ol-show-compact"><OlIconButton Icon="IconName.Close" Label="Cancel batch" Disabled="State.Value.BusyBatch" OnClick="() => AskCancel(batch)" /></span>
-                }
+                <span class="ol-badge @StatusBadge(batch.Status) app-hide-compact">@StatusText(batch.Status)</span>
+                <dl class="batch__stats app-hide-compact">
+                    @if (batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to)
+                    {
+                        <div class="batch__stat">
+                            <dt>Ready</dt>
+                            <dd class="ol-num">@DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt)</dd>
+                        </div>
+                    }
+                    <div class="batch__stat">
+                        <dt>Stages finished</dt>
+                        <dd class="ol-num">@Finished(stages) of @stages.Count</dd>
+                    </div>
+                </dl>
+                <OlPopover Label="Batch actions" Menu="true" Disabled="State.Value.BusyBatch">
+                    <Trigger><span class="batch__dots" aria-hidden="true">⋯</span></Trigger>
+                    <ChildContent>
+                        @if (canSaveVariant)
+                        {
+                            <button type="button" role="menuitem" @onclick="() => _variantTitle = string.Empty">Save as recipe variant</button>
+                        }
+                        @if (open)
+                        {
+                            <button type="button" role="menuitem" @onclick="() => AskCancel(batch)">Cancel batch</button>
+                        }
+                        @if (batch.Status != BatchStatuses.InProgress)
+                        {
+                            @if (canSaveVariant || open)
+                            {
+                                <hr />
+                            }
+                            <button type="button" role="menuitem" class="is-danger" @onclick="() => AskDelete(batch)"><OlIcon Name="IconName.Trash" Size="IconSize.Sm" /> Delete batch</button>
+                        }
+                    </ChildContent>
+                </OlPopover>
             </Actions>
         </ShellTitle>
         <div class="ol-container batch">
-            <section class="batch__summary" aria-label="Progress">
-                <div class="batch__summary-line">
-                    <span class="ol-badge @StatusBadge(batch.Status)">@StatusText(batch.Status)</span>
-                    <span>@(current is null ? $"{stages.Count} stages" : $"{Finished(stages)} of {stages.Count} stages finished")</span>
-                    @if (batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to)
-                    {
-                        <span class="ol-num">Ready @DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt)</span>
-                    }
-                </div>
-                <div class="batch__progress" role="progressbar" aria-label="Batch progress" aria-valuemin="0" aria-valuemax="@stages.Count"
-                     aria-valuenow="@Finished(stages)" aria-valuetext="@($"{Finished(stages)} of {stages.Count} stages finished")">
-                    @* Width is the share of finished stages: a computed value that cannot be a class. *@
-                    <div class="batch__progress-bar" style="width: @ProgressWidth(stages)"></div>
-                </div>
-            </section>
+            <div class="batch__progress" role="progressbar" aria-label="Batch progress" aria-valuemin="0" aria-valuemax="@stages.Count"
+                 aria-valuenow="@Finished(stages)" aria-valuetext="@($"{Finished(stages)} of {stages.Count} stages finished")">
+                @* Width is the share of finished stages: a computed value that cannot be a class. *@
+                <div class="batch__progress-bar" style="width: @ProgressWidth(stages)"></div>
+            </div>
+            <p class="batch__summary">
+                <span class="ol-badge @StatusBadge(batch.Status)">@StatusText(batch.Status)</span>
+                <span>@Finished(stages) of @stages.Count stages finished</span>
+                @if (batch.PlannedReadyFrom is { } readyFrom && batch.PlannedReadyTo is { } readyTo)
+                {
+                    <span class="ol-num">Ready @DisplayFormat.TimeWindow(readyFrom, readyTo, batch.PlannedStartAt)</span>
+                }
+            </p>
 
             <div class="batch__layout">
-                <section class="batch__current" aria-labelledby="batch-current">
-                    <h2 class="h3 batch__heading" id="batch-current">@(currentStages.Count switch { 0 => "Stages", 1 => "Current stage", _ => "Current stages" })</h2>
-                    @if (current is not null)
-                    {
-                        @foreach (var stage in currentStages)
+                <section class="batch__now" aria-labelledby="batch-now">
+                    <div class="batch__now-head">
+                        <h2 class="batch__heading" id="batch-now">@(running > 0 ? "Now" : currentStages.Count > 0 ? "Up first" : "Batch")</h2>
+                        @if (running > 0)
                         {
-                            <OlStageItem @key="stage.Id" Stage="stage" Number="@(several && view == StageView.ByTime ? timeNumbers[stage.Id] : places[stage.Id].Number)" Busy="State.Value.BusyStageId == stage.Id"
-                                         Recipe="@(several ? places[stage.Id].Recipe : null)" Actionable="true" Now="_now"
-                                         OnStart="s => Run(batch, s, StageCommandKind.Start)" OnComplete="s => Run(batch, s, StageCommandKind.Complete)"
-                                         OnSkip="s => Run(batch, s, StageCommandKind.Skip)" OnAdjust="a => Adjust(batch, a)"
-                                         OnReset="s => Run(batch, s, StageCommandKind.Reset)" />
+                            <span class="batch__sub">@(running == 1 ? "1 stage running" : $"{running} stages running")</span>
                         }
-                        @if (batch.Status == BatchStatuses.Planned)
+                        else if (currentStages.Count > 0)
                         {
-                            <p class="batch__hint">Start begins the batch. After that every stage counts down and the next one starts by itself; you only step in to finish a stage early or to give it more time.</p>
+                            <span class="batch__sub">Stage @numbers[currentStages[0].Id] of @stages.Count</span>
+                        }
+                    </div>
+                    @if (currentStages.Count > 0)
+                    {
+                        @foreach (var stage in currentStages.OrderBy(s => s.PlannedEndMaxAt))
+                        {
+                            <CurrentStageCard @key="stage.Id" Stage="stage" Number="numbers[stage.Id]" Busy="State.Value.BusyStageId == stage.Id"
+                                              Recipe="@(several ? recipes[stage.Id] : null)" Now="_now"
+                                              OnStart="s => Run(batch, s, StageCommandKind.Start)" OnComplete="s => Run(batch, s, StageCommandKind.Complete)"
+                                              OnSkip="s => Run(batch, s, StageCommandKind.Skip)" OnAdjust="a => Adjust(batch, a)"
+                                              OnReset="s => Run(batch, s, StageCommandKind.Reset)" />
                         }
                     }
                     else if (batch.Status == BatchStatuses.Done)
@@ -99,10 +135,28 @@
                         <OlAlert Kind="AlertKind.Success" Title="All stages are finished.">
                             <p>Complete the batch to add it to your history.</p>
                         </OlAlert>
+                        <OlButton Large="true" Loading="State.Value.BusyBatch" OnClick="() => Dispatcher.Dispatch(new CompleteBatch(batch.Id))">Complete batch</OlButton>
                     }
 
-                    <div class="batch__figures">
-                        @foreach (var item in batch.Items)
+                    @if (next.Count > 0)
+                    {
+                        <section class="batch__panel" aria-labelledby="batch-next">
+                            <h3 class="batch__panel-title" id="batch-next">Next</h3>
+                            <ol class="batch__next">
+                                @foreach (var step in next)
+                                {
+                                    <li>
+                                        <span class="batch__next-time ol-num">@DisplayFormat.Time(step.At)</span>
+                                        <span class="batch__next-text"><b>@step.Name</b>@(step.Who is null ? null : $" · {step.Who}")</span>
+                                    </li>
+                                }
+                            </ol>
+                        </section>
+                    }
+
+                    <section class="batch__panel" aria-labelledby="batch-about">
+                        <h3 class="batch__panel-title" id="batch-about">About this batch</h3>
+                        @foreach (var item in batch.Items.OrderBy(i => i.SortOrder))
                         {
                             <details class="batch__figure" @key="item.Id" @ontoggle="() => LoadIngredients(batch)">
                                 <summary class="batch__figure-head">
@@ -149,81 +203,33 @@
                         }
                         @if (State.Value.Plan.Value is { TotalMergedCycles: { } merged, TotalSeparateCycles: { } separate } plan && merged < separate)
                         {
-                            <OlAlert Kind="AlertKind.Info" Title="@($"Knead together: {merged} instead of {separate} cycles")">
+                            <div class="batch__note">
+                                <b>Knead together: @merged instead of @separate cycles</b>
                                 @foreach (var group in plan.Groups)
                                 {
                                     <p class="batch__explanation">@group.Explanation</p>
                                 }
-                            </OlAlert>
+                            </div>
                         }
-                        @if (batch.IngredientScale < 1m)
-                        {
-                            <span class="batch__figure-meta">Baked from what was in stock: @DisplayFormat.Percent(batch.IngredientScale * 100m) of the recipe quantities.</span>
-                        }
-                        <span class="batch__cost">
-                            Total cost @(batch.TotalCost is { } cost ? DisplayFormat.Money(cost, batch.Currency) : "incomplete") · prices as of @DisplayFormat.Date(batch.PriceDate)
-                        </span>
-                    </div>
-
-                    @if (open && current is null)
-                    {
-                        <div class="batch__actions">
-                            <OlButton Large="true" Loading="State.Value.BusyBatch" OnClick="() => Dispatcher.Dispatch(new CompleteBatch(batch.Id))">Complete batch</OlButton>
-                        </div>
-                    }
-                    @if (batch.Status == BatchStatuses.Done || stages.Any(s => s.ActualEndAt is not null))
-                    {
-                        <div class="batch__actions">
-                            <OlButton Variant="ButtonVariant.Secondary" Disabled="State.Value.BusyBatch" OnClick="() => _variantTitle = string.Empty">Save as recipe variant</OlButton>
-                        </div>
-                    }
-                    @if (batch.Status != BatchStatuses.InProgress)
-                    {
-                        <div class="batch__actions">
-                            <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Trash" Disabled="State.Value.BusyBatch" OnClick="() => AskDelete(batch)">Delete batch</OlButton>
-                        </div>
-                    }
+                        <p class="batch__cost">
+                            @if (batch.IngredientScale < 1m)
+                            {
+                                <span>Baked from what was in stock: @DisplayFormat.Percent(batch.IngredientScale * 100m) of the recipe quantities.</span>
+                            }
+                            <span>Total cost @(batch.TotalCost is { } cost ? DisplayFormat.Money(cost, batch.Currency) : "incomplete") · prices as of @DisplayFormat.Date(batch.PriceDate)</span>
+                        </p>
+                    </section>
                 </section>
 
-                <section class="batch__stages" aria-labelledby="batch-all">
-                    <div class="batch__stages-head">
-                        <h2 class="h3 batch__heading" id="batch-all">All stages</h2>
+                <BatchPlan Items="batch.Items" ByTime="byTime" FoldFinished="@(batch.Status == BatchStatuses.InProgress)" Numbers="numbers"
+                           CurrentIds="@([.. currentStages.Select(s => s.Id)])">
+                    <Switch>
                         @if (several)
                         {
                             <OlSegmented TValue="StageView" Label="Order of the stages" Options="ViewOptions" Value="view" ValueChanged="v => _view = v" />
                         }
-                    </div>
-                    @if (several && view == StageView.ByTime)
-                    {
-                        <ol class="batch__list">
-                            @foreach (var stage in ByTime(stages))
-                            {
-                                <li @key="stage.Id">
-                                    <OlStageItem Stage="stage" Number="timeNumbers[stage.Id]" Recipe="@places[stage.Id].Recipe" Actionable="false" />
-                                </li>
-                            }
-                        </ol>
-                    }
-                    else
-                    {
-                        @foreach (var item in batch.Items.OrderBy(i => i.SortOrder))
-                        {
-                            @if (several)
-                            {
-                                <h3 class="ol-card__overline">@item.RecipeTitle</h3>
-                            }
-                            <ol class="batch__list">
-                                @foreach (var stage in item.Stages.OrderBy(s => s.SortOrder))
-                                {
-                                    <li @key="stage.Id">
-                                        @* The list is read-only like the Batch-* boards; actions live on the current stage card. *@
-                                        <OlStageItem Stage="stage" Number="places[stage.Id].Number" Actionable="false" />
-                                    </li>
-                                }
-                            </ol>
-                        }
-                    }
-                </section>
+                    </Switch>
+                </BatchPlan>
             </div>
         </div>
 

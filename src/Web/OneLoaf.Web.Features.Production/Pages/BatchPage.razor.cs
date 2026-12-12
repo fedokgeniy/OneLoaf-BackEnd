@@ -1,6 +1,7 @@
 using System.Globalization;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
+using OneLoaf.Web.Features.Production.Components;
 using OneLoaf.Web.Features.Production.State;
 using OneLoaf.Web.Shared.Contracts.Core;
 using OneLoaf.Web.Shared.State;
@@ -22,6 +23,8 @@ public sealed partial class BatchPage
 
     private static readonly IReadOnlyList<SegmentOption<StageView>> ViewOptions =
         [new(StageView.ByRecipe, "By recipe"), new(StageView.ByTime, "By time")];
+
+    private const int NextCount = 4;
 
     private readonly CancellationTokenSource _leaving = new();
     private StageView? _view;
@@ -128,14 +131,40 @@ public sealed partial class BatchPage
         }
     }
 
-    /// <summary>Number of every stage inside its recipe and the title of the recipe.</summary>
-    private static Dictionary<Guid, (int Number, string Recipe)> Places(BatchDto batch) =>
-        batch.Items.SelectMany(i => i.Stages.OrderBy(s => s.SortOrder).Select((s, index) => (s.Id, Place: (index + 1, i.RecipeTitle))))
-            .ToDictionary(p => p.Id, p => p.Place);
+    /// <summary>
+    /// Number of every stage in the chosen order: inside its recipe, or in one list by the planned start when a
+    /// batch of several recipes is shown by time.
+    /// </summary>
+    private static Dictionary<Guid, int> Numbers(BatchDto batch, bool byTime) => byTime
+        ? AllStages(batch).Select((stage, index) => (stage, index)).OrderBy(p => p.stage.PlannedStartAt).ThenBy(p => p.index)
+            .Select((p, index) => (p.stage.Id, Number: index + 1)).ToDictionary(p => p.Id, p => p.Number)
+        : batch.Items.SelectMany(i => i.Stages.OrderBy(s => s.SortOrder).Select((s, index) => (s.Id, Number: index + 1)))
+            .ToDictionary(p => p.Id, p => p.Number);
 
-    /// <summary>Stages of all recipes in the order of their planned start.</summary>
-    private static IEnumerable<BatchStageDto> ByTime(List<BatchStageDto> stages) =>
-        stages.Select((stage, index) => (stage, index)).OrderBy(p => p.stage.PlannedStartAt).ThenBy(p => p.index).Select(p => p.stage);
+    /// <summary>What comes after the current stages: the next stages and the moments to switch an oven on.</summary>
+    private static List<NextStep> NextSteps(BatchDto batch, List<BatchStageDto> current, bool several)
+    {
+        var steps = new List<NextStep>();
+        foreach (var item in batch.Items)
+        {
+            foreach (var stage in item.Stages.Where(s => s.Status == StageStatuses.Pending))
+            {
+                if (!current.Contains(stage))
+                {
+                    string?[] who = [several ? item.RecipeTitle : null, StageText.Equipment(stage)];
+                    var text = string.Join(" · ", who.Where(w => w is not null));
+                    steps.Add(new NextStep(stage.PlannedStartAt, StageText.Name(stage), text.Length == 0 ? null : text));
+                }
+
+                if (stage.PreheatStartAt is { } preheat)
+                {
+                    steps.Add(new NextStep(preheat, "Heat the oven", $"{stage.EquipmentName ?? "Oven"}, for {StageText.Name(stage)}"));
+                }
+            }
+        }
+
+        return [.. steps.OrderBy(s => s.At).Take(NextCount)];
+    }
 
     /// <summary>The running stages (one per recipe of the batch), else the first pending one, else none.</summary>
     private static List<BatchStageDto> CurrentStages(List<BatchStageDto> stages)
@@ -228,6 +257,8 @@ public sealed partial class BatchPage
         _variantTitle = null;
         Dispatcher.Dispatch(new SaveBatchAsVariant(batch.Id, batch.Items.OrderBy(i => i.SortOrder).FirstOrDefault()?.Id, title));
     }
+
+    private sealed record NextStep(DateTimeOffset At, string Name, string? Who);
 
     private enum StageView
     {

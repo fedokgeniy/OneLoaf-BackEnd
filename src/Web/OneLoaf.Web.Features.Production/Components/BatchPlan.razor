@@ -1,0 +1,178 @@
+@* The plan of a batch as dense rows: start, number, stage, equipment, duration and status; a row unfolds into the
+   planned and actual times and the instructions. Beside the rows every recipe has a lane, so parallel stages of
+   different recipes read as parallel. Finished stages of a batch in progress are folded into one row. *@
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.Formatting
+
+<section class="plan" aria-labelledby="batch-plan">
+    <header class="plan__head">
+        <h2 class="plan__title" id="batch-plan">Plan</h2>
+        <span class="plan__count">@(Count == 1 ? "1 stage" : $"{Count} stages")</span>
+        @if (Switch is not null)
+        {
+            <span class="plan__switch">@Switch</span>
+        }
+    </header>
+    @if (Legend.Count > 1)
+    {
+        <ul class="plan__legend" aria-label="Recipes">
+            @for (var i = 0; i < Legend.Count; i++)
+            {
+                var index = i;
+                <li class="plan__legend-row" @key="index">
+                    <span class="plan__lanes" aria-hidden="true">
+                        @for (var lane = 0; lane < Legend.Count; lane++)
+                        {
+                            <span class="lane @(lane < index ? "lane--top-lead lane--bottom-lead" : lane == index ? "lane--bottom-lead" : null)">
+                                @if (lane == index)
+                                {
+                                    <span class="lane__disc">@(index + 1)</span>
+                                }
+                            </span>
+                        }
+                    </span>
+                    <span class="plan__legend-name"><span class="ol-visually-hidden">Recipe @(index + 1): </span>@Legend[index]</span>
+                </li>
+            }
+        </ul>
+    }
+    @foreach (var group in Groups)
+    {
+        @if (group.Title is not null)
+        {
+            <h3 class="plan__group">@group.Title</h3>
+        }
+        <ol class="plan__list">
+            @foreach (var row in group.Rows)
+            {
+                <li class="plan-row @(row.Stage?.Status == StageStatuses.Running ? "plan-row--running" : null) @(row.Stage is { } s && CurrentIds.Contains(s.Id) ? "plan-row--current" : null)" @key="@(row.Stage?.Id ?? Guid.Empty)">
+                    <span class="plan__lanes" aria-hidden="true">
+                        @foreach (var lane in row.Lanes)
+                        {
+                            <span class="lane lane--top-@lane.Top lane--bottom-@lane.Bottom">
+                                @if (lane.Node is not null)
+                                {
+                                    <span class="lane__dot lane__dot--@lane.Node"></span>
+                                }
+                            </span>
+                        }
+                    </span>
+                    @if (row.Stage is { } stage)
+                    {
+                        <details class="plan-row__body">
+                            <summary class="plan-row__head">
+                                <span class="plan-row__time ol-num">@DisplayFormat.Time(stage.PlannedStartAt)</span>
+                                <span class="plan-row__name"><span class="plan-row__number">@row.Number</span> <b>@stage.Name</b>@(stage is { LoadNo: { } load, LoadCount: > 1 } ? $" · load {load} of {stage.LoadCount}" : null)</span>
+                                <span class="plan-row__sub">@Sub(stage)</span>
+                                <span class="ol-badge @StageText.Badge(stage.Status)">@StageText.Status(stage.Status)</span>
+                                <span class="plan-row__mark"><OlIcon Name="IconName.ChevronDown" /></span>
+                            </summary>
+                            <div class="plan-row__more">
+                                <p class="plan-row__facts">
+                                    <span>Planned <b class="ol-num">@StageText.Planned(stage)</b> · @DisplayFormat.DurationRange(stage.PlannedMinMinutes, stage.PlannedMaxMinutes)@(stage.IsOverridden ? " · adjusted" : null)</span>
+                                    @if (Legend.Count > 1)
+                                    {
+                                        <span>@row.Recipe</span>
+                                    }
+                                    @if (stage.ActualStartAt is { } started)
+                                    {
+                                        <span>Actual <span class="ol-num">@(stage.ActualEndAt is { } ended ? $"{DisplayFormat.Time(started)}–{DisplayFormat.Time(ended)}" : $"from {DisplayFormat.Time(started)}")</span>@(stage.ExtendedMinutes > 0 ? $" · +{DisplayFormat.Duration(stage.ExtendedMinutes)}" : null)</span>
+                                    }
+                                    @if (StageText.Load(stage) is { } loadText)
+                                    {
+                                        <span>@loadText</span>
+                                    }
+                                    @if (stage is { PreheatStartAt: { } preheat, Status: StageStatuses.Pending })
+                                    {
+                                        <span>Heat the oven from <span class="ol-num">@DisplayFormat.Time(preheat)</span></span>
+                                    }
+                                </p>
+                                @if (stage.Instructions is { Length: > 0 } instructions)
+                                {
+                                    <p class="plan-row__how"><b>How to@(StageText.Temperature(stage) is { } temperature ? $" · {temperature}" : null)</b> · @instructions</p>
+                                }
+                            </div>
+                        </details>
+                    }
+                    else
+                    {
+                        <button type="button" class="plan-row__fold" aria-expanded="false" @onclick="() => _showFinished = true">
+                            <OlIcon Name="IconName.CheckCircle" />
+                            <span><b>@(row.Finished == 1 ? "1 finished stage" : $"{row.Finished} finished stages")</b></span>
+                            <span class="plan-row__show">Show</span>
+                        </button>
+                    }
+                </li>
+            }
+        </ol>
+    }
+    @if (FoldFinished && _showFinished)
+    {
+        <button type="button" class="plan-row__fold plan-row__fold--hide" aria-expanded="true" @onclick="() => _showFinished = false">
+            <span class="plan-row__show">Hide finished stages</span>
+        </button>
+    }
+</section>
+
+@code {
+    private bool _showFinished;
+
+    /// <summary>Recipes of the batch with their stages.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<BatchItemDto> Items { get; set; } = [];
+
+    /// <summary>One list in the order of the planned start; otherwise a list per recipe.</summary>
+    [Parameter] public bool ByTime { get; set; }
+
+    /// <summary>Finished stages are folded into one row (a batch in progress).</summary>
+    [Parameter] public bool FoldFinished { get; set; }
+
+    /// <summary>Number of every stage in the chosen order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyDictionary<Guid, int> Numbers { get; set; } = new Dictionary<Guid, int>();
+
+    /// <summary>Stages shown as current stage cards beside the plan.</summary>
+    [Parameter] public IReadOnlyCollection<Guid> CurrentIds { get; set; } = [];
+
+    /// <summary>The switch of the order, shown in the head of the plan.</summary>
+    [Parameter] public RenderFragment? Switch { get; set; }
+
+    private int Count => Items.Sum(i => i.Stages.Count);
+
+    private IReadOnlyList<string> Legend => ByTime
+        ? [.. Ordered.Select(i => $"{i.RecipeTitle} · {DisplayFormat.Loaves(i.Loaves)}")]
+        : [];
+
+    private IEnumerable<BatchItemDto> Ordered => Items.OrderBy(i => i.SortOrder);
+
+    private IEnumerable<(string? Title, IReadOnlyList<PlanRow> Rows)> Groups
+    {
+        get
+        {
+            var fold = FoldFinished && !_showFinished;
+            if (ByTime)
+            {
+                var stages = Ordered
+                    .SelectMany(i => i.Stages.OrderBy(s => s.SortOrder).Select(s => new PlanStage(s, Numbers.GetValueOrDefault(s.Id), i.Id, i.RecipeTitle)))
+                    .Select((stage, index) => (stage, index))
+                    .OrderBy(p => p.stage.Stage.PlannedStartAt).ThenBy(p => p.index)
+                    .Select(p => p.stage)
+                    .ToList();
+                yield return (null, PlanRows.Build(stages, [.. Ordered.Select(i => i.Id)], fold));
+                yield break;
+            }
+
+            foreach (var item in Ordered)
+            {
+                var stages = item.Stages.OrderBy(s => s.SortOrder)
+                    .Select(s => new PlanStage(s, Numbers.GetValueOrDefault(s.Id), item.Id, item.RecipeTitle))
+                    .ToList();
+                yield return (Items.Count > 1 ? $"{item.RecipeTitle} · {DisplayFormat.Loaves(item.Loaves)}" : null, PlanRows.Build(stages, [item.Id], fold));
+            }
+        }
+    }
+
+    private static string Sub(BatchStageDto stage)
+    {
+        var duration = DisplayFormat.DurationRange(stage.PlannedMinMinutes, stage.PlannedMaxMinutes);
+        return StageText.Equipment(stage) is { } equipment ? $"{equipment} · {duration}" : duration;
+    }
+}

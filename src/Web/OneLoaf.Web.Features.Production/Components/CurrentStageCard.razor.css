@@ -1,38 +1,168 @@
-.stage-timer {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 0 var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
-    background: var(--warning-tint);
+.now-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    background: var(--surface-raised);
+    box-shadow: var(--shadow-card);
 }
 
-.stage-timer__label {
-    font-size: 1rem;
+.now-card--running {
+    border: 0.09375rem solid var(--warning);
+}
+
+.now-card--planned {
+    background: var(--primary-tint);
+    gap: var(--space-3);
+}
+
+.now-card__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.now-card__number {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 0.09375rem solid var(--border-control);
+    border-radius: 50%;
+    font: 600 0.875rem/1 var(--font-sans);
+}
+
+.now-card__title {
+    flex: 1;
+    min-width: 0;
+}
+
+.now-card__recipe {
+    display: block;
+    font: 600 0.8125rem/1.3 var(--font-sans);
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.now-card__name {
+    margin: 0;
+    font: 600 1.625rem/1.1 var(--font-display);
+    overflow-wrap: anywhere;
+}
+
+.now-card__head ::deep .now-card__help {
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) calc(-1 * var(--space-1)) calc(-1 * var(--space-1));
     color: var(--ink-muted);
 }
 
-.stage-timer__value {
-    font: 700 2rem/1.1 var(--font-sans);
-    font-variant-numeric: tabular-nums;
+.now-card__tip {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+}
+
+.now-card__tip + .now-card__tip {
+    margin-top: var(--space-2);
+}
+
+.now-card__timer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-1) var(--space-4);
+}
+
+.now-card__label {
+    display: block;
+    font: 600 0.8125rem/1.3 var(--font-sans);
+    color: var(--ink-muted);
+}
+
+.now-card__count {
+    display: block;
+    font: 600 3.25rem/1 var(--font-sans);
+    letter-spacing: -0.02em;
+}
+
+.now-card__count--planned {
+    font-size: 3rem;
+    line-height: 1.05;
+}
+
+.now-card__hint {
+    flex: 1 1 11rem;
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--ink-muted);
+}
+
+.now-card__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+}
+
+.now-card__facts b {
+    font-weight: 600;
     color: var(--ink);
 }
 
-.stage-timer__hint {
-    grid-column: 1 / -1;
-    font-size: 1rem;
-    color: var(--ink-muted);
+.now-card__planned .now-card__facts {
+    margin-top: var(--space-1);
+    font-size: 0.9375rem;
 }
 
-.stage-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.now-card__how {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    white-space: pre-line;
+}
+
+.now-card__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+}
+
+.now-card__actions ::deep .now-card__main {
+    flex: 1;
+}
+
+.now-card__actions ::deep .ol-btn {
+    padding-inline: var(--space-4);
+    white-space: nowrap;
+}
+
+.now-card__actions ::deep .now-card__more {
+    border: 2px solid var(--primary);
+    border-radius: 50%;
+}
+
+@media (max-width: 89.99em) {
+    .now-card__name {
+        font-size: 1.5rem;
+    }
+
+    .now-card__count {
+        font-size: 2.5rem;
+    }
 }
 
 .stage-adjust {
-    grid-column: 1 / -1;
+    width: min(18rem, calc(100vw - 4 * var(--space-4)));
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -198,31 +328,12 @@
     display: none;
 }
 
-.stage-recipe {
-    flex-basis: 100%;
-}
-
-.stage-how {
-    grid-column: 2;
+.stage-adjust__buttons {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    font-size: 0.9375rem;
+    flex-wrap: wrap;
+    gap: var(--space-2);
 }
 
-.stage-how__text {
-    margin: 0;
-    white-space: pre-line;
-}
-
-.stage-how__temperature {
-    font-weight: 600;
-}
-
-.stage-how--folded summary {
-    min-height: var(--target-min);
-    display: flex;
-    align-items: center;
-    color: var(--ink-muted);
-    cursor: pointer;
+.now-card__dots {
+    font: 600 1.5rem/1 var(--font-sans);
 }

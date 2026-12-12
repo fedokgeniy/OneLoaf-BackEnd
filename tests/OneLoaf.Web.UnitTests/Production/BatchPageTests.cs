@@ -20,29 +20,29 @@ public sealed class BatchPageTests : BunitContext
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
         cut.WaitForAssertion(() => Assert.Contains("0 of 2 stages finished", cut.Find(".batch__summary").TextContent));
 
-        cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").Click();
+        cut.Find(".now-card__actions .ol-btn--primary").Click();
 
-        cut.WaitForAssertion(() => Assert.Equal("Running", cut.Find(".batch__current .ol-badge").TextContent));
+        cut.WaitForAssertion(() => Assert.Equal("Running", cut.Find(".now-card .ol-badge").TextContent));
         Assert.Equal(("start", _api.Stages[0].Id), _api.LastAction);
         Assert.Equal("0", cut.Find("[role=progressbar]").GetAttribute("aria-valuenow"));
 
         Assert.Equal("15:00", cut.Find("[role=timer]").TextContent);
         _time.Advance(TimeSpan.FromSeconds(1));
         cut.WaitForAssertion(() => Assert.Equal("14:59", cut.Find("[role=timer]").TextContent));
-        Assert.Equal("Ready", cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").TextContent.Trim());
+        Assert.Equal("Ready", cut.Find(".now-card__actions .ol-btn--primary").TextContent.Trim());
     }
 
     [Fact]
     public void TimeOfTheStageIsOver_AsksTheApiAgainAndShowsTheBatchItCompleted()
     {
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").Click());
+        cut.WaitForAssertion(() => cut.Find(".now-card__actions .ol-btn--primary").Click());
         cut.WaitForAssertion(() => cut.Find("[role=timer]"));
         _api.FinishByTheClock();
 
         _time.Advance(TimeSpan.FromMinutes(20));
 
-        cut.WaitForAssertion(() => Assert.Contains("Batch completed", cut.Find(".batch__current").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("Batch completed", cut.Find(".batch__now").TextContent));
         Assert.Empty(cut.FindAll("[role=timer]"));
     }
 
@@ -51,10 +51,10 @@ public sealed class BatchPageTests : BunitContext
     {
         _api.Conflict = true;
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => cut.Find(".batch__current .ol-stage__actions .ol-btn--primary"));
+        cut.WaitForAssertion(() => cut.Find(".now-card__actions .ol-btn--primary"));
         var loadsBefore = _api.Loads;
 
-        cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").Click();
+        cut.Find(".now-card__actions .ol-btn--primary").Click();
 
         cut.WaitForAssertion(() => Assert.True(_api.Loads > loadsBefore));
     }
@@ -64,12 +64,14 @@ public sealed class BatchPageTests : BunitContext
     {
         _api.AddSecondRecipe();
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => Assert.Equal(["1", "2", "1"], cut.FindAll(".batch__stages .ol-stage__marker").Select(m => m.TextContent.Trim())));
+        cut.WaitForAssertion(() => Assert.Equal(["1", "2", "1"], cut.FindAll(".plan-row__number").Select(m => m.TextContent.Trim())));
 
-        cut.FindAll(".batch__stages .ol-segmented__opt").First(b => b.TextContent.Contains("By time", StringComparison.Ordinal)).Click();
+        cut.FindAll(".plan .ol-segmented__opt").First(b => b.TextContent.Contains("By time", StringComparison.Ordinal)).Click();
 
-        Assert.Equal(["Mix", "Knead", "Bake"], cut.FindAll(".batch__stages .ol-stage__name").Select(n => n.TextContent.Trim()));
-        Assert.Equal(["Country sourdough", "Rye loaf", "Country sourdough"], cut.FindAll(".batch__stages .stage-recipe").Select(n => n.TextContent.Trim()));
+        Assert.Equal(["Mix", "Knead", "Bake"], cut.FindAll(".plan-row__name b").Select(n => n.TextContent.Trim()));
+        Assert.Equal(["1", "2", "3"], cut.FindAll(".plan-row__number").Select(m => m.TextContent.Trim()));
+        Assert.Equal(2, cut.FindAll(".plan__legend-row").Count);
+        Assert.Equal(["Knead", "Bake"], cut.FindAll(".batch__next-text b").Select(n => n.TextContent.Trim()));
     }
 
     private sealed class Api : ProductionApiStub
