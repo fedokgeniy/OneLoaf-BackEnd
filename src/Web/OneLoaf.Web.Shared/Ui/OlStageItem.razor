@@ -25,9 +25,14 @@
         <h3 class="ol-stage__name" id="@($"stage-{Stage.Id}")">@Stage.Name@(Stage is { LoadNo: { } load, LoadCount: > 1 } ? $" · load {load} of {Stage.LoadCount}" : null)</h3>
         <span class="ol-badge @BadgeClass">@StatusText</span>
     </div>
+    @if (ShowsTimes || LoadText is not null)
+    {
     <dl class="ol-stage__times">
+        @if (ShowsTimes)
+        {
         <dt>Planned</dt>
         <dd>@DisplayFormat.Time(Stage.PlannedStartAt)–@DisplayFormat.Time(Stage.PlannedEndMaxAt) · @DisplayFormat.DurationRange(Stage.PlannedMinMinutes, Stage.PlannedMaxMinutes)@(Stage.IsOverridden ? " · adjusted" : null)</dd>
+        }
         @if (LoadText is { } loadText)
         {
             <dt>@(Stage.Loaves is null ? "Mixer" : "Oven")</dt>
@@ -38,7 +43,7 @@
             <dt>Heat the oven</dt>
             <dd>from @DisplayFormat.Time(preheat)</dd>
         }
-        @if (Stage.ActualStartAt is { } started)
+        @if (ShowsTimes && Stage.ActualStartAt is { } started)
         {
             <dt>Actual</dt>
             <dd>
@@ -50,6 +55,7 @@
             </dd>
         }
     </dl>
+    }
     @if (Stage.Instructions is { Length: > 0 } instructions)
     {
         @if (Actionable)
@@ -142,6 +148,8 @@
 
 @code {
     private bool _helpOpen;
+
+    private bool ShowsTimes => !(Actionable && Stage.Status == StageStatuses.Running);
 
     private string? LoadText => Stage switch
     {
