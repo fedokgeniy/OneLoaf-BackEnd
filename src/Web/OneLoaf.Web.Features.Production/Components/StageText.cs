@@ -25,6 +25,18 @@ public static class StageText
         };
     }
 
+    /// <summary>What the oven or mixer holds, e.g. "4 loaves" or "994 g of dough".</summary>
+    public static string? Amount(BatchStageDto stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return stage switch
+        {
+            { Loaves: { } loaves } => DisplayFormat.Loaves(loaves),
+            { DoughWeightG: { } dough } => $"{DisplayFormat.Grams(dough)} of dough",
+            _ => null,
+        };
+    }
+
     /// <summary>The oven or mixer alone, e.g. "Oven 2".</summary>
     public static string? Equipment(BatchStageDto stage)
     {

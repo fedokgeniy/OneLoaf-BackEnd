@@ -30,6 +30,8 @@ public enum IconName
     Close,
     /// <summary>icons/edit.svg</summary>
     Edit,
+    /// <summary>icons/flame.svg</summary>
+    Flame,
     /// <summary>icons/help.svg</summary>
     Help,
     /// <summary>icons/history.svg</summary>
@@ -48,10 +50,14 @@ public enum IconName
     Menu,
     /// <summary>icons/minus.svg</summary>
     Minus,
+    /// <summary>icons/mixer.svg</summary>
+    Mixer,
     /// <summary>icons/monitor.svg</summary>
     Monitor,
     /// <summary>icons/moon.svg</summary>
     Moon,
+    /// <summary>icons/oven.svg</summary>
+    Oven,
     /// <summary>icons/play.svg</summary>
     Play,
     /// <summary>icons/plus.svg</summary>
@@ -70,6 +76,8 @@ public enum IconName
     Sun,
     /// <summary>icons/text-size.svg</summary>
     TextSize,
+    /// <summary>icons/thermometer.svg</summary>
+    Thermometer,
     /// <summary>icons/timer-plus.svg</summary>
     TimerPlus,
     /// <summary>icons/trash.svg</summary>

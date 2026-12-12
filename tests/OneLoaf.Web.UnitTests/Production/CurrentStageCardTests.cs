@@ -14,12 +14,15 @@ public sealed class CurrentStageCardTests : BunitContext
         BatchStageDto? skipped = null;
 
         var cut = Render<CurrentStageCard>(p => p.Add(s => s.Stage, stage)
+            .Add(s => s.Recipe, "Rye loaf")
+            .Add(s => s.RecipeNo, 2)
             .Add(s => s.OnStart, (BatchStageDto s) => started = s)
             .Add(s => s.OnSkip, (BatchStageDto s) => skipped = s));
         cut.Find(".now-card__actions .ol-btn--primary").Click();
 
         Assert.Same(stage, started);
-        Assert.Contains("Planned", cut.Find(".now-card__planned").TextContent);
+        Assert.Contains("Planned", cut.Find(".now-card__window").TextContent);
+        Assert.Equal("Recipe 2: Rye loaf", cut.Find(".now-card__disc").GetAttribute("aria-label"));
         Assert.Contains("Fold every 30 minutes.", cut.Find(".now-card__how").TextContent);
         Assert.Empty(cut.FindAll("[role=timer]"));
 
@@ -42,13 +45,14 @@ public sealed class CurrentStageCardTests : BunitContext
             .Add(s => s.OnComplete, (BatchStageDto s) => completed = s));
 
         Assert.Equal("1:24:05", cut.Find("[role=timer]").TextContent);
-        Assert.Contains("You can finish it from", cut.Find(".now-card__hint").TextContent);
+        Assert.Contains("You can finish it from", cut.Find(".now-card__time").TextContent);
         cut.Find(".now-card__actions .ol-btn--primary").Click();
         Assert.Same(stage, completed);
 
         cut.Render(p => p.Add(s => s.Now, DateTimeOffset.UnixEpoch.AddHours(6)));
         Assert.Equal("0:00", cut.Find("[role=timer]").TextContent);
         Assert.Contains("Time is over", cut.Find(".now-card__timer").TextContent);
+        Assert.Equal("left: 100%", cut.Find(".now-card__bar-now").GetAttribute("style"));
 
         cut.Find(".now-card__actions .ol-popover > .ol-btn--secondary").Click();
         cut.Find(".stage-adjust__slider").Input("45");

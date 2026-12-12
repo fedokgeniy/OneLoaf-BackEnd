@@ -34,6 +34,7 @@
         var running = currentStages.Count(s => s.Status == StageStatuses.Running);
         var several = batch.Items.Count > 1;
         var recipes = batch.Items.SelectMany(i => i.Stages.Select(s => (s.Id, i.RecipeTitle))).ToDictionary(p => p.Id, p => p.RecipeTitle);
+        var recipeNumbers = batch.Items.OrderBy(i => i.SortOrder).SelectMany((i, index) => i.Stages.Select(s => (s.Id, No: index + 1))).ToDictionary(p => p.Id, p => p.No);
         var view = _view ?? (batch.Status == BatchStatuses.InProgress ? StageView.ByTime : StageView.ByRecipe);
         var byTime = several && view == StageView.ByTime;
         var mediaStage = MediaStage(stages, currentStages);
@@ -108,7 +109,7 @@
                         @foreach (var stage in currentStages.OrderBy(s => s.PlannedEndMaxAt))
                         {
                             <CurrentStageCard @key="stage.Id" Stage="stage" Busy="State.Value.BusyStageId == stage.Id"
-                                              Recipe="@(several ? recipes[stage.Id] : null)" Now="_now" Photos="Photos.Value"
+                                              Recipe="@(several ? recipes[stage.Id] : null)" RecipeNo="@(several ? recipeNumbers[stage.Id] : null)" Now="_now" Photos="Photos.Value"
                                               SelectedMediaId="@(showMedia ? mediaItem?.Id : null)" OnOpenMedia="m => OpenMedia(stage, m)"
                                               OnStart="s => Run(batch, s, StageCommandKind.Start)" OnComplete="s => Run(batch, s, StageCommandKind.Complete)"
                                               OnSkip="s => Run(batch, s, StageCommandKind.Skip)" OnAdjust="a => Adjust(batch, a)"
