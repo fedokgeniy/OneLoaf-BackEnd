@@ -104,6 +104,21 @@ public sealed class BatchPageTests : BunitContext
         Assert.EndsWith("/edit", cut.Find(".media__empty a").GetAttribute("href"), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void MediaTab_FileChosenForTheCurrentStage_IsUploadedToItsRecipeStageAndShownOnTheCard()
+    {
+        _api.Stages[0] = _api.Stages[0] with { RecipeStageId = Guid.NewGuid() };
+        _api.AddVideoToTheFirstStage();
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForElement("[role=tab]:nth-child(2)").Click();
+
+        cut.FindComponent<Microsoft.AspNetCore.Components.Forms.InputFile>()
+            .UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "crumb.png", contentType: "image/png"));
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".now-card__thumb").Count));
+        Assert.Equal("1 video · 1 photo", cut.Find(".now-card__media-note").TextContent);
+    }
+
     private sealed class Api : ProductionApiStub
     {
         private BatchDto _batch;

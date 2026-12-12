@@ -1,7 +1,6 @@
 @* Photos and videos of one stage in the recipe editor: what is attached, with a button to remove each, and a form to
    add another with a caption. Files of a stage that is not stored yet wait for the recipe to be saved. The page uploads
    and removes; this component only shows and collects. *@
-@using Microsoft.AspNetCore.Components.Forms
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.State.Media
 @using OneLoaf.Web.Shared.State.Photos
@@ -50,32 +49,13 @@
             }
         </ul>
     }
-    @if (Items.Count + Pending.Count < MaxPerStage)
+    @if (Items.Count + Pending.Count < OlMediaPicker.MaxPerStage)
     {
-        <div class="stage-media__add">
-            <OlTextField Label="Photo or video caption" @bind-Value="_caption" />
-            <label class="ol-btn ol-btn--secondary" for="@_inputId" aria-disabled="@(Busy ? "true" : null)">
-                <OlIcon Name="IconName.Plus" /> @(Busy ? "Uploading…" : "Add a photo or video")
-            </label>
-            <InputFile id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
-                       OnChange="Choose" disabled="@Busy" />
-        </div>
-    }
-    <p class="ol-field__help">JPEG, PNG or WebP up to 5 MB; MP4 or WebM up to 50 MB. At most @MaxPerStage per stage.</p>
-    @if (_error is not null)
-    {
-        <p class="ol-field__error" role="alert">@_error</p>
+        <OlMediaPicker Busy="Busy" OnSelected="OnUpload" />
     }
 </div>
 
 @code {
-    private const int MaxPerStage = 6;
-    private const long MaxVideoBytes = 50L * 1024 * 1024;
-
-    private readonly string _inputId = $"stage-media-{Guid.NewGuid():N}";
-    private string? _caption;
-    private string? _error;
-
     /// <summary>Name of the stage, for the labels.</summary>
     [Parameter] public string? StageName { get; set; }
 
@@ -103,27 +83,4 @@
     private string Name => string.IsNullOrWhiteSpace(StageName) ? "this stage" : StageName;
 
     private static bool IsVideo(string contentType) => contentType.StartsWith("video/", StringComparison.Ordinal);
-
-    private async Task Choose(InputFileChangeEventArgs e)
-    {
-        _error = null;
-        var file = e.File;
-        var isVideo = IsVideo(file.ContentType);
-        var limit = isVideo ? MaxVideoBytes : OlPhotoPicker.MaxBytes;
-        if (file.Size > limit)
-        {
-            _error = isVideo ? "The video is larger than 50 MB." : "The photo is larger than 5 MB.";
-            return;
-        }
-
-        using var buffer = new MemoryStream();
-        await using (var stream = file.OpenReadStream(limit))
-        {
-            await stream.CopyToAsync(buffer);
-        }
-
-        var caption = string.IsNullOrWhiteSpace(_caption) ? null : _caption.Trim();
-        _caption = null;
-        await OnUpload.InvokeAsync(new StageMediaUpload(new PhotoFile(buffer.ToArray(), file.Name, file.ContentType), caption));
-    }
 }

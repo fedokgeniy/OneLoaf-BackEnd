@@ -1,0 +1,60 @@
+@* Adds a photo or a video with a caption: a caption field and a file button. The size limits of the Core API are
+   checked before anything is sent; the page uploads the chosen file. *@
+@using Microsoft.AspNetCore.Components.Forms
+@using OneLoaf.Web.Shared.State.Media
+
+<div class="ol-media-picker">
+    <div class="ol-media-picker__row">
+        <OlTextField Label="Photo or video caption" @bind-Value="_caption" />
+        <label class="ol-btn ol-btn--secondary" for="@_inputId" aria-disabled="@(Busy ? "true" : null)">
+            <OlIcon Name="IconName.Plus" /> @(Busy ? "Uploading…" : "Add a photo or video")
+        </label>
+        <InputFile id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                   OnChange="Choose" disabled="@Busy" />
+    </div>
+    <p class="ol-field__help">JPEG, PNG or WebP up to 5 MB; MP4 or WebM up to 50 MB. At most @MaxPerStage per stage.</p>
+    @if (_error is not null)
+    {
+        <p class="ol-field__error" role="alert">@_error</p>
+    }
+</div>
+
+@code {
+    /// <summary>Most photos and videos a stage keeps.</summary>
+    public const int MaxPerStage = 6;
+
+    private const long MaxVideoBytes = 50L * 1024 * 1024;
+
+    private readonly string _inputId = ElementIds.Next("media");
+    private string? _caption;
+    private string? _error;
+
+    /// <summary>An upload runs.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Raised with the chosen file and its caption.</summary>
+    [Parameter] public EventCallback<StageMediaUpload> OnSelected { get; set; }
+
+    private async Task Choose(InputFileChangeEventArgs e)
+    {
+        _error = null;
+        var file = e.File;
+        var isVideo = file.ContentType.StartsWith("video/", StringComparison.Ordinal);
+        var limit = isVideo ? MaxVideoBytes : OlPhotoPicker.MaxBytes;
+        if (file.Size > limit)
+        {
+            _error = isVideo ? "The video is larger than 50 MB." : "The photo is larger than 5 MB.";
+            return;
+        }
+
+        using var buffer = new MemoryStream();
+        await using (var stream = file.OpenReadStream(limit))
+        {
+            await stream.CopyToAsync(buffer);
+        }
+
+        var caption = string.IsNullOrWhiteSpace(_caption) ? null : _caption.Trim();
+        _caption = null;
+        await OnSelected.InvokeAsync(new StageMediaUpload(new PhotoFile(buffer.ToArray(), file.Name, file.ContentType), caption));
+    }
+}

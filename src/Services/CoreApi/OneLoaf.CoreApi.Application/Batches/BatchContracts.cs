@@ -88,6 +88,7 @@ public sealed record BatchStockRow(Guid IngredientId, string Name, string UnitCo
 /// <param name="Instructions">What to do at this stage, from the recipe as it is now.</param>
 /// <param name="TemperatureC">Temperature of the stage in the recipe.</param>
 /// <param name="Media">Photos and videos of the stage, from the recipe as it is now.</param>
+/// <param name="RecipeStageId">Stage of the recipe the plan was built from; photos and videos are added to it.</param>
 public sealed record BatchStageDto(
     Guid Id, int SortOrder, string Name, string StageTypeCode, int PlannedMinMinutes, int PlannedMaxMinutes,
     DateTimeOffset PlannedStartAt, DateTimeOffset PlannedEndMinAt, DateTimeOffset PlannedEndMaxAt,
@@ -95,7 +96,7 @@ public sealed record BatchStageDto(
     decimal? ActualTemperatureC, string? Note, int StepNo = 0, Guid? EquipmentId = null, string? EquipmentName = null,
     int? LoadNo = null, int? LoadCount = null, int? Loaves = null, decimal? DoughWeightG = null,
     DateTimeOffset? PreheatStartAt = null, string? Instructions = null, decimal? TemperatureC = null,
-    IReadOnlyList<StageMediaDto>? Media = null);
+    IReadOnlyList<StageMediaDto>? Media = null, Guid? RecipeStageId = null);
 
 /// <summary>Ingredients of the recipes of a batch in the quantities of the batch.</summary>
 /// <param name="BatchId">Batch.</param>

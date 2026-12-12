@@ -344,7 +344,8 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
                 s.Note, s.StepNo, s.EquipmentId, s.Equipment?.Name, s.LoadNo, s.LoadCount, s.Loaves, s.DoughWeightG,
                 Utc(s.PreheatStartAt), s.RecipeStage?.Instructions, s.RecipeStage?.TemperatureC,
                 s.RecipeStage?.Media.OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)
-                    .Select(m => StageMediaDto.From(m.Id, m.ContentType, m.Caption, Utc(m.CreatedAt))).ToList() ?? [])).ToList())).ToList(),
+                    .Select(m => StageMediaDto.From(m.Id, m.ContentType, m.Caption, Utc(m.CreatedAt))).ToList() ?? [],
+                s.RecipeStageId)).ToList())).ToList(),
         bakeRecordId, b.IngredientScale);
 
     /// <summary>A preview is not stored: its ids are cleared so that they cannot be used.</summary>

@@ -2,7 +2,7 @@
   {
     "case": "two packs of 250 g",
     "method": "POST",
-    "path": "/api/v1/ingredients/b9defd9b-2aaf-4aa5-9f92-f77bc2901d4b/records",
+    "path": "/api/v1/ingredients/1aa7248d-c027-4198-ad83-07b98d5b8af7/records",
     "authenticated": true,
     "requestBody": {
       "packCount": 2,
@@ -16,7 +16,7 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "b9defd9b-2aaf-4aa5-9f92-f77bc2901d4b",
+      "id": "1aa7248d-c027-4198-ad83-07b98d5b8af7",
       "name": "Sunflower seeds",
       "categoryCode": "add_in",
       "unitCode": "g",
@@ -30,8 +30,8 @@
         "currency": "EUR",
         "effectiveFrom": "2026-12-10"
       },
-      "createdAt": "2026-12-12T20:18:33.495595+00:00",
-      "updatedAt": "2026-12-12T20:18:33.535959+00:00",
+      "createdAt": "2026-12-12T21:20:08.307504+00:00",
+      "updatedAt": "2026-12-12T21:20:08.34818+00:00",
       "trackStock": true,
       "stock": 500.000,
       "reorderLevel": null,
@@ -43,7 +43,7 @@
   {
     "case": "price only",
     "method": "POST",
-    "path": "/api/v1/ingredients/d38f3df2-7f9e-4663-a9c8-a8b1e0b2a3b2/records",
+    "path": "/api/v1/ingredients/6efbb595-0b3a-4fac-bf71-a22b1fa0db29/records",
     "authenticated": true,
     "requestBody": {
       "packCount": 1,
@@ -57,7 +57,7 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "d38f3df2-7f9e-4663-a9c8-a8b1e0b2a3b2",
+      "id": "6efbb595-0b3a-4fac-bf71-a22b1fa0db29",
       "name": "Sea salt",
       "categoryCode": "salt",
       "unitCode": "g",
@@ -71,8 +71,8 @@
         "currency": "EUR",
         "effectiveFrom": "2026-12-09"
       },
-      "createdAt": "2026-12-12T20:18:33.364965+00:00",
-      "updatedAt": "2026-12-12T20:18:33.401014+00:00",
+      "createdAt": "2026-12-12T21:20:08.186414+00:00",
+      "updatedAt": "2026-12-12T21:20:08.220796+00:00",
       "trackStock": false,
       "stock": null,
       "reorderLevel": null,
@@ -84,7 +84,7 @@
   {
     "case": "no packs",
     "method": "POST",
-    "path": "/api/v1/ingredients/b9defd9b-2aaf-4aa5-9f92-f77bc2901d4b/records",
+    "path": "/api/v1/ingredients/1aa7248d-c027-4198-ad83-07b98d5b8af7/records",
     "authenticated": true,
     "requestBody": {
       "packCount": 0,
@@ -101,14 +101,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/ingredients/b9defd9b-2aaf-4aa5-9f92-f77bc2901d4b/records",
+      "instance": "/api/v1/ingredients/1aa7248d-c027-4198-ad83-07b98d5b8af7/records",
       "errors": {
         "packCount": [
           "'Pack Count' должно быть в диапазоне от 1 до 10000. Введенное значение: 0."
         ]
       },
-      "traceId": "00-77cd193b129f9239f8f48b754fc3a394-4c26e59a437bd5b4-02",
-      "correlationId": "b76e4ca150004f5e9f79ed841b80fff1"
+      "traceId": "00-32e61350503a03dcf3f9e0af5a3508b7-d6bcc26079a440e7-02",
+      "correlationId": "0709b2b311424c07a92c23a00d21923a"
     }
   }
 ]

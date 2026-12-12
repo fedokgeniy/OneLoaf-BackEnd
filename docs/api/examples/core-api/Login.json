@@ -5,21 +5,21 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.99ade4015@example.com",
+      "email": "docs.baker.cb0d36f9e@example.com",
       "password": "Rye-Bread-2026!"
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.<payload>.<signature>",
-      "expiresAt": "2026-12-12T21:18:33.0448749+00:00",
+      "expiresAt": "2026-12-12T22:20:07.8394274+00:00",
       "user": {
-        "id": "75db2c77-6516-40d2-8122-0a6145f19066",
-        "email": "docs.baker.99ade4015@example.com",
+        "id": "b0e9dc07-c496-48e1-9c89-83d96c45b995",
+        "email": "docs.baker.cb0d36f9e@example.com",
         "displayName": "Docs Baker",
         "role": "user",
-        "createdAt": "2026-12-12T20:18:32.967969+00:00",
-        "lastLoginAt": "2026-12-12T20:18:33.0425817+00:00"
+        "createdAt": "2026-12-12T21:20:07.753506+00:00",
+        "lastLoginAt": "2026-12-12T21:20:07.8367271+00:00"
       }
     }
   },
@@ -29,7 +29,7 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.99ade4015@example.com",
+      "email": "docs.baker.cb0d36f9e@example.com",
       "password": "Wrong-Password-1"
     },
     "status": 401,
@@ -39,8 +39,8 @@
       "title": "Invalid e-mail or password.",
       "status": 401,
       "instance": "/api/v1/auth/login",
-      "traceId": "00-2500d2cdcf1f33820cd1910672062496-0cc80274a335766e-02",
-      "correlationId": "35cea9c5e6b340f587d9121c3a1edaf5"
+      "traceId": "00-045680141ffdbbf181503c819e60531a-bc87c38ffb69e323-02",
+      "correlationId": "a7fd43ead5a5488f91d1d6b017645bb6"
     }
   },
   {
@@ -49,21 +49,21 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "leaving.d7f1790f@example.com",
+      "email": "leaving.c5956720@example.com",
       "password": "Rye-Bread-2026!"
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.<payload>.<signature>",
-      "expiresAt": "2026-12-12T21:18:35.2642496+00:00",
+      "expiresAt": "2026-12-12T22:20:10.108639+00:00",
       "user": {
-        "id": "a93f7c2b-27bf-4b62-b7db-22d6b57c2481",
-        "email": "leaving.d7f1790f@example.com",
+        "id": "e44c321b-bcbe-42f8-bae1-8cf119773ba2",
+        "email": "leaving.c5956720@example.com",
         "displayName": "Leaving Baker",
         "role": "user",
-        "createdAt": "2026-12-12T20:18:35.198709+00:00",
-        "lastLoginAt": "2026-12-12T20:18:35.2624569+00:00"
+        "createdAt": "2026-12-12T21:20:10.044384+00:00",
+        "lastLoginAt": "2026-12-12T21:20:10.1069839+00:00"
       }
     }
   }

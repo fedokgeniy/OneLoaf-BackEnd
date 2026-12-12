@@ -1,6 +1,7 @@
 @* The photos and videos of a stage beside the current stage cards: a large player or photo, its caption, and all the
    materials of the stage to switch between. The page supplies the loaded images and the link the player opens. *@
 @using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.State.Media
 @using OneLoaf.Web.Shared.State.Photos
 
 <section class="media" aria-label="Stage media">
@@ -15,10 +16,14 @@
         @if (Stage is null || Selected is null)
         {
             <div class="media__empty">
-                <p>No photos or video for the current stage.</p>
-                <p>Add them to a stage in the recipe editor; they appear here and on the card of the stage.</p>
-                @if (RecipeHref is not null)
+                <p>No photos or video for @(Stage is null ? "this batch" : "this stage") yet.</p>
+                @if (OnUpload.HasDelegate && Stage?.RecipeStageId is not null)
                 {
+                    <p>Add one here: it is kept with the stage of the recipe and shown in every batch of it.</p>
+                }
+                else if (RecipeHref is not null)
+                {
+                    <p>Add them to a stage in the recipe editor; they appear here and on the card of the stage.</p>
                     <a class="ol-btn ol-btn--secondary" href="@RecipeHref"><OlIcon Name="IconName.Edit" /> Open the recipe editor</a>
                 }
             </div>
@@ -81,6 +86,10 @@
                 </ul>
             }
         }
+        @if (OnUpload.HasDelegate && Stage is { RecipeStageId: not null } && Stage.Media.Count < OlMediaPicker.MaxPerStage)
+        {
+            <OlMediaPicker Busy="Busy" OnSelected="OnUpload" />
+        }
     </div>
 </section>
 
@@ -105,6 +114,12 @@
 
     /// <summary>The tabs of the panel, shown in its head.</summary>
     [Parameter] public RenderFragment? Tabs { get; set; }
+
+    /// <summary>An upload for the stage runs.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Raised with a file to add to the stage of the recipe.</summary>
+    [Parameter] public EventCallback<StageMediaUpload> OnUpload { get; set; }
 
     /// <summary>Another photo or video chosen.</summary>
     [Parameter] public EventCallback<StageMediaDto> OnSelect { get; set; }

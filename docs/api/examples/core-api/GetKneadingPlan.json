@@ -2,18 +2,18 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/batches/9a58f37c-dde5-4004-a588-00d845096e1a/kneading-plan",
+    "path": "/api/v1/batches/06435d1d-63bf-483e-9f27-f23aaa028729/kneading-plan",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "batchId": "9a58f37c-dde5-4004-a588-00d845096e1a",
+      "batchId": "06435d1d-63bf-483e-9f27-f23aaa028729",
       "groups": [
         {
-          "recipeId": "34fb97de-4253-431f-a40f-18de74949438",
+          "recipeId": "18d9fb3c-e131-452d-942f-cf584e162cad",
           "recipeTitle": "Country sourdough",
           "itemIds": [
-            "009d9e45-74ac-44e1-9677-594d3e0b3783"
+            "39fac3eb-5a6f-4210-90f1-57913d54e40c"
           ],
           "loaves": 3,
           "doughWeightG": 2880.0000000000000000,

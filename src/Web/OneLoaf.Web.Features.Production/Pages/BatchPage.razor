@@ -210,7 +210,8 @@
                                           Selected="mediaItem" Photos="Photos.Value" Tabs="tabs"
                                           RecipeHref="@(mediaRecipeId is { } recipeId ? $"recipes/{recipeId}/edit" : null)"
                                           VideoSrc="@(mediaItem is { IsVideo: true } ? Media.Value.LinkFor(mediaItem.Id) : null)"
-                                          OnSelect="m => OpenMedia(mediaStage, m)" />
+                                          Busy="@(mediaStage?.RecipeStageId is { } busyId && Media.Value.BusyStageId == busyId)"
+                                          OnUpload="upload => UploadMedia(mediaStage, upload)" OnSelect="m => OpenMedia(mediaStage, m)" />
                     }
                     else
                     {

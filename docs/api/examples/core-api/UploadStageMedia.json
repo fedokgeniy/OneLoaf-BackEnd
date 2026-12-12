@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/recipe-stages/7bee4f94-c119-4e88-b1f6-5c650d711914/media",
+    "path": "/api/v1/recipe-stages/655ca6e9-b062-42b6-a0c6-7cce83e67388/media",
     "authenticated": true,
     "requestBody": {
       "multipart/form-data": {
@@ -12,18 +12,18 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "cf06deae-68e3-4544-90ba-aad3bdc2c05b",
+      "id": "e4b092c7-9d02-4d7f-a09e-ef0fda227980",
       "kind": "video",
       "contentType": "video/mp4",
       "caption": null,
-      "url": "/api/v1/stage-media/cf06deae-68e3-4544-90ba-aad3bdc2c05b",
-      "createdAt": "2026-12-12T20:18:35.111729+00:00"
+      "url": "/api/v1/stage-media/e4b092c7-9d02-4d7f-a09e-ef0fda227980",
+      "createdAt": "2026-12-12T21:20:09.95807+00:00"
     }
   },
   {
     "case": "not a photo or a video",
     "method": "POST",
-    "path": "/api/v1/recipe-stages/7bee4f94-c119-4e88-b1f6-5c650d711914/media",
+    "path": "/api/v1/recipe-stages/655ca6e9-b062-42b6-a0c6-7cce83e67388/media",
     "authenticated": true,
     "requestBody": {
       "multipart/form-data": {
@@ -37,9 +37,9 @@
       "title": "The request violates a business rule.",
       "status": 422,
       "detail": "Only JPEG, PNG and WebP images and MP4 and WebM videos are accepted.",
-      "instance": "/api/v1/recipe-stages/7bee4f94-c119-4e88-b1f6-5c650d711914/media",
-      "traceId": "00-aaab2e2d29b8515de3a4932c38d3e888-e8103bdd29c9fa93-02",
-      "correlationId": "a2e89d9f591046cc84f4e30a7580aedf"
+      "instance": "/api/v1/recipe-stages/655ca6e9-b062-42b6-a0c6-7cce83e67388/media",
+      "traceId": "00-ec2cc0fadf056c88d3f45c2c2f62818d-d7668e5bf085c0c1-02",
+      "correlationId": "30ccea43e1924ceb90c6740022df824f"
     }
   }
 ]

@@ -2,12 +2,12 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/batches/9a58f37c-dde5-4004-a588-00d845096e1a",
+    "path": "/api/v1/batches/06435d1d-63bf-483e-9f27-f23aaa028729",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "9a58f37c-dde5-4004-a588-00d845096e1a",
+      "id": "06435d1d-63bf-483e-9f27-f23aaa028729",
       "name": "Weekend bake",
       "status": "planned",
       "source": "manual",
@@ -22,18 +22,18 @@
       "notes": null,
       "items": [
         {
-          "id": "009d9e45-74ac-44e1-9677-594d3e0b3783",
-          "recipeId": "34fb97de-4253-431f-a40f-18de74949438",
+          "id": "39fac3eb-5a6f-4210-90f1-57913d54e40c",
+          "recipeId": "18d9fb3c-e131-452d-942f-cf584e162cad",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "78097060-093e-4d38-8ac5-f8d897d822ad",
+          "starterId": "0c69d0a4-c819-462a-87cb-99bc0d5f854b",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "e5bcb92d-46e4-486e-87ee-8f219c85b49b",
+              "id": "b2ef62df-34ee-4023-ae78-d82b8e3c854d",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
@@ -50,7 +50,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "6797d7eb-395e-4914-903a-5d66b7896948",
+              "equipmentId": "5e4faf3b-bef2-4505-8122-6160c1b6c7e6",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
@@ -59,10 +59,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": null,
-              "media": []
+              "media": [],
+              "recipeStageId": "655ca6e9-b062-42b6-a0c6-7cce83e67388"
             },
             {
-              "id": "70121944-ea9a-4382-b775-e099b76e6eb4",
+              "id": "417cd184-5829-47ac-bdf5-4c5aa0043997",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
@@ -88,10 +89,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": 24.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "10fdcfe3-531f-429b-bbac-d349c91eaa69"
             },
             {
-              "id": "e0a91431-222c-45c8-8cc2-325c7e8403bc",
+              "id": "b2cbf507-69e5-42e5-bd63-84b486bbe897",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
@@ -117,10 +119,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": null,
-              "media": []
+              "media": [],
+              "recipeStageId": "ceb6c30a-4c42-41b1-a2e2-74670332ac4f"
             },
             {
-              "id": "ca65f146-f1d0-4206-bea5-7aca7ed2e8ad",
+              "id": "cfd19858-bdde-43a9-93fb-6b7c7bf2e68b",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
@@ -146,10 +149,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": 4.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "d41a3f02-213d-4a73-85fd-bd48231e24d7"
             },
             {
-              "id": "9ec868d8-f65c-42c8-9c73-b5c421c9d0e1",
+              "id": "cdf15b27-c21b-4d45-97fb-2a94fcc7e6e3",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
@@ -166,7 +170,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "c86c01f2-6ccb-46ce-b223-ff297a0c3be6",
+              "equipmentId": "148d97ee-cf52-4851-8af9-5c15d064585e",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
@@ -175,7 +179,8 @@
               "preheatStartAt": "2026-12-14T19:55:00+00:00",
               "instructions": null,
               "temperatureC": 240.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "a1882aa3-a7ee-47cf-8858-469d3c0d56a2"
             }
           ]
         }
@@ -188,12 +193,12 @@
   {
     "case": "after replanning",
     "method": "GET",
-    "path": "/api/v1/batches/9a58f37c-dde5-4004-a588-00d845096e1a",
+    "path": "/api/v1/batches/06435d1d-63bf-483e-9f27-f23aaa028729",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "9a58f37c-dde5-4004-a588-00d845096e1a",
+      "id": "06435d1d-63bf-483e-9f27-f23aaa028729",
       "name": "Weekend bake",
       "status": "planned",
       "source": "manual",
@@ -208,18 +213,18 @@
       "notes": null,
       "items": [
         {
-          "id": "891689d2-e9ff-4ae7-a8ab-c7a293b092a7",
-          "recipeId": "34fb97de-4253-431f-a40f-18de74949438",
+          "id": "f8f8b46d-08ca-4ba5-b26b-f0cc6bf169b6",
+          "recipeId": "18d9fb3c-e131-452d-942f-cf584e162cad",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "78097060-093e-4d38-8ac5-f8d897d822ad",
+          "starterId": "0c69d0a4-c819-462a-87cb-99bc0d5f854b",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "bdbbe52f-a663-47ef-b452-70dc0bb1b39c",
+              "id": "c25743c2-a7da-4901-9cb0-c8c3e96ef326",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
@@ -236,7 +241,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "6797d7eb-395e-4914-903a-5d66b7896948",
+              "equipmentId": "5e4faf3b-bef2-4505-8122-6160c1b6c7e6",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
@@ -245,10 +250,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": null,
-              "media": []
+              "media": [],
+              "recipeStageId": "655ca6e9-b062-42b6-a0c6-7cce83e67388"
             },
             {
-              "id": "448b28a2-ddeb-4844-b0c1-a058f330bbb1",
+              "id": "b02f59ab-1f8b-4f03-977a-4a9e2cd3a317",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
@@ -274,10 +280,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": 24.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "10fdcfe3-531f-429b-bbac-d349c91eaa69"
             },
             {
-              "id": "42ba78cc-ebfa-47d7-b29d-0368217e0eff",
+              "id": "0200c1ef-bd80-4f9b-b60a-b98b76c7b1dc",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
@@ -303,10 +310,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": null,
-              "media": []
+              "media": [],
+              "recipeStageId": "ceb6c30a-4c42-41b1-a2e2-74670332ac4f"
             },
             {
-              "id": "982fde56-defe-403e-97f6-64a82c3de7a4",
+              "id": "c2c76074-2abc-4267-bd1a-3cdc6927c6b8",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
@@ -332,10 +340,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": 4.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "d41a3f02-213d-4a73-85fd-bd48231e24d7"
             },
             {
-              "id": "2bfa094b-e528-4909-b8a8-417fce1d7599",
+              "id": "e30935d5-19a2-49c7-ac06-b37498ddb210",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
@@ -352,7 +361,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "c86c01f2-6ccb-46ce-b223-ff297a0c3be6",
+              "equipmentId": "148d97ee-cf52-4851-8af9-5c15d064585e",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
@@ -361,7 +370,8 @@
               "preheatStartAt": "2026-12-14T20:55:00+00:00",
               "instructions": null,
               "temperatureC": 240.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "a1882aa3-a7ee-47cf-8858-469d3c0d56a2"
             }
           ]
         }
@@ -374,12 +384,12 @@
   {
     "case": "second batch",
     "method": "GET",
-    "path": "/api/v1/batches/8dcf4f05-edf2-4a01-8ab5-6ed8ea641fa4",
+    "path": "/api/v1/batches/1f8f1ffb-eb62-41ad-ba6f-564751b096da",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "8dcf4f05-edf2-4a01-8ab5-6ed8ea641fa4",
+      "id": "1f8f1ffb-eb62-41ad-ba6f-564751b096da",
       "name": "Weekday bake",
       "status": "planned",
       "source": "manual",
@@ -394,18 +404,18 @@
       "notes": null,
       "items": [
         {
-          "id": "fbeac8f5-1abd-48e2-abf0-9790426205b0",
-          "recipeId": "34fb97de-4253-431f-a40f-18de74949438",
+          "id": "eb0d0052-43c3-4a0e-a09d-7424cf95d1a2",
+          "recipeId": "18d9fb3c-e131-452d-942f-cf584e162cad",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "78097060-093e-4d38-8ac5-f8d897d822ad",
+          "starterId": "0c69d0a4-c819-462a-87cb-99bc0d5f854b",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "b11d2e72-4ee1-47f0-923c-91b308ef5b1c",
+              "id": "a269c72f-75fb-4c92-adf0-59676642aeb5",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
@@ -422,7 +432,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "6797d7eb-395e-4914-903a-5d66b7896948",
+              "equipmentId": "5e4faf3b-bef2-4505-8122-6160c1b6c7e6",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
@@ -431,10 +441,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": null,
-              "media": []
+              "media": [],
+              "recipeStageId": "655ca6e9-b062-42b6-a0c6-7cce83e67388"
             },
             {
-              "id": "fa666d9f-f91e-4c9b-b52c-55019e3c3ce1",
+              "id": "30024911-683d-49d7-b32c-d03b0c6ae40f",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
@@ -460,10 +471,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": 24.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "10fdcfe3-531f-429b-bbac-d349c91eaa69"
             },
             {
-              "id": "ae0c74f5-71b8-49e8-9294-76a86e9f0076",
+              "id": "831ad174-1e54-4f22-a975-23b399f1538f",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
@@ -489,10 +501,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": null,
-              "media": []
+              "media": [],
+              "recipeStageId": "ceb6c30a-4c42-41b1-a2e2-74670332ac4f"
             },
             {
-              "id": "32db0d65-5b37-4c39-940b-4e75e9a33548",
+              "id": "87ee9c1c-63bd-42c9-a2b9-26030d84b1fa",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
@@ -518,10 +531,11 @@
               "preheatStartAt": null,
               "instructions": null,
               "temperatureC": 4.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "d41a3f02-213d-4a73-85fd-bd48231e24d7"
             },
             {
-              "id": "c84046da-f549-45f5-a5e5-e34f1fc225a2",
+              "id": "747a5746-ff84-465c-9a28-7af607e48a2b",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
@@ -538,7 +552,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "c86c01f2-6ccb-46ce-b223-ff297a0c3be6",
+              "equipmentId": "148d97ee-cf52-4851-8af9-5c15d064585e",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
@@ -547,7 +561,8 @@
               "preheatStartAt": "2026-12-17T19:55:00+00:00",
               "instructions": null,
               "temperatureC": 240.0,
-              "media": []
+              "media": [],
+              "recipeStageId": "a1882aa3-a7ee-47cf-8858-469d3c0d56a2"
             }
           ]
         }

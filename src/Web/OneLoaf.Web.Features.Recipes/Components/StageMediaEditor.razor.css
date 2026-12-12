@@ -54,14 +54,3 @@
     font-weight: 600;
     color: var(--ink);
 }
-
-.stage-media__add {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-3);
-}
-
-.stage-media__add ::deep .ol-field {
-    flex: 1 1 14rem;
-}
