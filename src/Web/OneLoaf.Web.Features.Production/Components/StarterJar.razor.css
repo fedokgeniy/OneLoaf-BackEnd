@@ -1,0 +1,177 @@
+.jar {
+    height: var(--jar-height, 20rem);
+    perspective: 60rem;
+}
+
+.jar__inner {
+    position: relative;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s ease;
+}
+
+.jar.is-turned .jar__inner,
+.jar:focus-within .jar__inner {
+    transform: rotateY(180deg);
+}
+
+@media (hover: hover) {
+    .jar:hover .jar__inner {
+        transform: rotateY(180deg);
+    }
+}
+
+.jar__face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-4);
+    background: var(--surface);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    box-shadow: var(--shadow-card);
+    backface-visibility: hidden;
+}
+
+.jar__front {
+    align-items: center;
+    gap: var(--space-1);
+    cursor: pointer;
+}
+
+.jar__back {
+    gap: var(--space-3);
+    transform: rotateY(180deg);
+    pointer-events: none;
+}
+
+.jar.is-turned .jar__back,
+.jar:focus-within .jar__back {
+    pointer-events: auto;
+}
+
+@media (hover: hover) {
+    .jar:hover .jar__back {
+        pointer-events: auto;
+    }
+}
+
+.jar__badge {
+    align-self: flex-end;
+}
+
+.jar__picture {
+    width: 10rem;
+    height: 10rem;
+    margin-block: auto;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.jar__glass {
+    stroke: var(--ink);
+    stroke-width: 0.75;
+}
+
+.jar__content {
+    fill: var(--primary-tint);
+    stroke: var(--primary);
+    stroke-width: 0.4;
+}
+
+.jar--peak .jar__content {
+    fill: var(--success-tint);
+    stroke: var(--success);
+}
+
+.jar--overdue .jar__content {
+    fill: var(--danger-tint);
+    stroke: var(--danger);
+}
+
+.jar--resting .jar__content {
+    fill: var(--surface-sunken);
+    stroke: var(--border-control);
+}
+
+.jar__bubbles {
+    stroke: var(--ink-muted);
+    stroke-width: 1.1;
+}
+
+.jar--peak .jar__bubbles {
+    stroke: var(--success);
+    animation: jar-rise 2.4s ease-in-out infinite;
+}
+
+.jar--peak .jar__bubbles--more {
+    animation-delay: 1.2s;
+}
+
+@keyframes jar-rise {
+    0% { transform: translateY(0.06rem); opacity: 0.3; }
+    50% { opacity: 1; }
+    100% { transform: translateY(-0.12rem); opacity: 0.3; }
+}
+
+.jar__name {
+    margin: 0;
+    font: 600 1.25rem/1.3 var(--font-display);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.jar__name--back {
+    text-align: left;
+    font-size: 1.125rem;
+}
+
+.jar__label {
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+}
+
+.jar__ready {
+    font: 600 1.25rem/1.3 var(--font-sans);
+    text-align: center;
+}
+
+.jar__facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.jar__facts dt {
+    color: var(--ink-muted);
+}
+
+.jar__facts dd {
+    margin: 0;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.jar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: auto;
+}
+
+.jar__actions ::deep .ol-btn {
+    flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jar__inner {
+        transition: none;
+    }
+
+    .jar--peak .jar__bubbles {
+        animation: none;
+    }
+}

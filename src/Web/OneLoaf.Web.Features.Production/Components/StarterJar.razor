@@ -1,0 +1,116 @@
+@* A starter as a jar on the shelf. The front shows the jar, the name, the state and the starter ready for dough; the
+   back shows the schedule and the actions. The card turns on hover, on a tap and when the keyboard focus enters it.
+   The level in the jar follows the state only; every text comes from the page. *@
+
+<article class="jar jar--@StateClass @(_turned ? "is-turned" : null)" aria-labelledby="@TitleId">
+    <div class="jar__inner">
+        <div class="jar__face jar__front" @onclick="() => _turned = true">
+            <span class="ol-badge @BadgeClass jar__badge">@StateText</span>
+            <svg class="jar__picture" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <clipPath id="@ClipId"><path d="M7 6h10l1 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9z" /></clipPath>
+                @if (Level is { } level)
+                {
+                    <path class="jar__content" clip-path="url(#@ClipId)" d="@level" />
+                }
+                <path class="jar__glass" d="M8 3h8v3H8z" />
+                <path class="jar__glass" d="M7 6h10l1 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9z" />
+                @if (Condition is StarterCondition.Ripening or StarterCondition.AtPeak)
+                {
+                    <path class="jar__bubbles" d="M10 17h.01M13.5 18.5h.01M14.5 15.5h.01" />
+                }
+                @if (Condition == StarterCondition.AtPeak)
+                {
+                    <path class="jar__bubbles jar__bubbles--more" d="M9 13.5h.01M12 12h.01M15 12.8h.01" />
+                }
+            </svg>
+            <h2 class="jar__name" id="@TitleId">@Name</h2>
+            <span class="jar__label">Ready for dough</span>
+            <span class="jar__ready ol-num">@Ready</span>
+        </div>
+        <div class="jar__face jar__back" @onclick="() => _turned = false">
+            <p class="jar__name jar__name--back" aria-hidden="true">@Name</p>
+            <dl class="jar__facts">
+                @foreach (var fact in Facts)
+                {
+                    <dt>@fact.Label</dt>
+                    <dd class="ol-num">@fact.Value</dd>
+                }
+            </dl>
+            <div class="jar__actions" @onclick:stopPropagation="true">
+                <OlButton Icon="IconName.Plus" OnClick="OnLog">Log feeding</OlButton>
+                <OlIconButton Icon="IconName.History" Label="@($"Feedings of {Name}")" aria-expanded="@(FeedingsOpen ? "true" : "false")" OnClick="OnFeedings" />
+                <OlIconButton Icon="IconName.Edit" Label="@($"Edit {Name}")" OnClick="OnEdit" />
+            </div>
+        </div>
+    </div>
+</article>
+
+@code {
+    private bool _turned;
+
+    /// <summary>Id of the starter, for the element ids.</summary>
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+
+    /// <summary>Name of the starter.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = string.Empty;
+
+    /// <summary>State that chooses the tag and the level in the jar.</summary>
+    [Parameter] public StarterCondition Condition { get; set; }
+
+    /// <summary>Starter ready for dough, formatted.</summary>
+    [Parameter] public string Ready { get; set; } = string.Empty;
+
+    /// <summary>Lines of the back side.</summary>
+    [Parameter] public IReadOnlyList<StarterFact> Facts { get; set; } = [];
+
+    /// <summary>The feedings of this starter are shown under the shelf.</summary>
+    [Parameter] public bool FeedingsOpen { get; set; }
+
+    /// <summary>"Log feeding" pressed.</summary>
+    [Parameter] public EventCallback OnLog { get; set; }
+
+    /// <summary>The feedings button pressed.</summary>
+    [Parameter] public EventCallback OnFeedings { get; set; }
+
+    /// <summary>Edit pressed.</summary>
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    private string TitleId => $"starter-{Id}";
+
+    private string ClipId => $"jar-{Id}";
+
+    private string StateClass => Condition switch
+    {
+        StarterCondition.AtPeak => "peak",
+        StarterCondition.Overdue => "overdue",
+        StarterCondition.Ripening => "ripening",
+        StarterCondition.Resting => "resting",
+        _ => "empty",
+    };
+
+    private string StateText => Condition switch
+    {
+        StarterCondition.AtPeak => "At peak",
+        StarterCondition.Overdue => "Overdue",
+        StarterCondition.Ripening => "Ripening",
+        StarterCondition.Resting => "Resting",
+        _ => "Not fed yet",
+    };
+
+    private string BadgeClass => Condition switch
+    {
+        StarterCondition.AtPeak => "ol-badge--done",
+        StarterCondition.Overdue => "ol-badge--overdue",
+        StarterCondition.Ripening => "ol-badge--planned",
+        _ => "ol-badge--neutral",
+    };
+
+    private string? Level => Condition switch
+    {
+        StarterCondition.AtPeak => "M5 10q3.5-2.5 7-1t7-1v14H5z",
+        StarterCondition.Ripening => "M5 14h14v8H5z",
+        StarterCondition.Resting => "M5 15h14v7H5z",
+        StarterCondition.Overdue => "M5 18.5h14V22H5z",
+        _ => null,
+    };
+}

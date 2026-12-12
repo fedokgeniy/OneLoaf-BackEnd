@@ -197,3 +197,7 @@
 .stage-adjust__more:empty {
     display: none;
 }
+
+.stage-recipe {
+    flex-basis: 100%;
+}

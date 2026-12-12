@@ -31,6 +31,9 @@
         var open = batch.Status is BatchStatuses.Planned or BatchStatuses.InProgress;
         var currentStages = open ? CurrentStages(stages) : [];
         var current = currentStages.FirstOrDefault();
+        var several = batch.Items.Count > 1;
+        var places = Places(batch);
+        var view = _view ?? (batch.Status == BatchStatuses.InProgress ? StageView.ByTime : StageView.ByRecipe);
         <ShellTitle Text="@($"{batch.Name} · {DisplayFormat.Loaves(batch.Items.Sum(i => i.Loaves))}")" BackHref="batches" BackLabel="Back to the calendar">
             <Actions>
                 @* Next to the profile button, so it is in the same place at every stage of the batch. *@
@@ -46,7 +49,7 @@
             <section class="batch__summary" aria-label="Progress">
                 <div class="batch__summary-line">
                     <span class="ol-badge @StatusBadge(batch.Status)">@StatusText(batch.Status)</span>
-                    <span>@(current is null ? $"{stages.Count} stages" : $"Stage {stages.IndexOf(current) + 1} of {stages.Count}")</span>
+                    <span>@(current is null ? $"{stages.Count} stages" : $"{Finished(stages)} of {stages.Count} stages finished")</span>
                     @if (batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to)
                     {
                         <span class="ol-num">Ready @DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt)</span>
@@ -66,8 +69,8 @@
                     {
                         @foreach (var stage in currentStages)
                         {
-                            <OlStageItem @key="stage.Id" Stage="stage" Number="stages.IndexOf(stage) + 1" Busy="State.Value.BusyStageId == stage.Id"
-                                         Actionable="true" Now="_now"
+                            <OlStageItem @key="stage.Id" Stage="stage" Number="places[stage.Id].Number" Busy="State.Value.BusyStageId == stage.Id"
+                                         Recipe="@(several ? places[stage.Id].Recipe : null)" Actionable="true" Now="_now"
                                          OnStart="s => Run(batch, s, StageCommandKind.Start)" OnComplete="s => Run(batch, s, StageCommandKind.Complete)"
                                          OnSkip="s => Run(batch, s, StageCommandKind.Skip)" OnAdjust="a => Adjust(batch, a)"
                                          OnReset="s => Run(batch, s, StageCommandKind.Reset)" />
@@ -148,22 +151,42 @@
                 </section>
 
                 <section class="batch__stages" aria-labelledby="batch-all">
-                    <h2 class="h3 batch__heading" id="batch-all">All stages</h2>
-                    @foreach (var item in batch.Items)
-                    {
-                        @if (batch.Items.Count > 1)
+                    <div class="batch__stages-head">
+                        <h2 class="h3 batch__heading" id="batch-all">All stages</h2>
+                        @if (several)
                         {
-                            <h3 class="ol-card__overline">@item.RecipeTitle</h3>
+                            <OlSegmented TValue="StageView" Label="Order of the stages" Options="ViewOptions" Value="view" ValueChanged="v => _view = v" />
                         }
+                    </div>
+                    @if (several && view == StageView.ByTime)
+                    {
                         <ol class="batch__list">
-                            @foreach (var stage in item.Stages.OrderBy(s => s.SortOrder))
+                            @foreach (var (stage, index) in ByTime(stages).Select((s, i) => (s, i)))
                             {
                                 <li @key="stage.Id">
-                                    @* The list is read-only like the Batch-* boards; actions live on the current stage card. *@
-                                    <OlStageItem Stage="stage" Number="stages.IndexOf(stage) + 1" Actionable="false" />
+                                    <OlStageItem Stage="stage" Number="index + 1" Recipe="@places[stage.Id].Recipe" Actionable="false" />
                                 </li>
                             }
                         </ol>
+                    }
+                    else
+                    {
+                        @foreach (var item in batch.Items.OrderBy(i => i.SortOrder))
+                        {
+                            @if (several)
+                            {
+                                <h3 class="ol-card__overline">@item.RecipeTitle</h3>
+                            }
+                            <ol class="batch__list">
+                                @foreach (var stage in item.Stages.OrderBy(s => s.SortOrder))
+                                {
+                                    <li @key="stage.Id">
+                                        @* The list is read-only like the Batch-* boards; actions live on the current stage card. *@
+                                        <OlStageItem Stage="stage" Number="places[stage.Id].Number" Actionable="false" />
+                                    </li>
+                                }
+                            </ol>
+                        }
                     }
                 </section>
             </div>

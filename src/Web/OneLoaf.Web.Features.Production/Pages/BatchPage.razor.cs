@@ -19,7 +19,11 @@ public sealed partial class BatchPage
     /// <summary>How often the page asks the API again while it waits for a stage that should have ended.</summary>
     private static readonly TimeSpan RefreshEvery = TimeSpan.FromSeconds(5);
 
+    private static readonly IReadOnlyList<SegmentOption<StageView>> ViewOptions =
+        [new(StageView.ByRecipe, "By recipe"), new(StageView.ByTime, "By time")];
+
     private readonly CancellationTokenSource _leaving = new();
+    private StageView? _view;
     private DateTimeOffset _now;
     private DateTimeOffset _refreshedAt;
     private bool _confirmCancel;
@@ -115,6 +119,15 @@ public sealed partial class BatchPage
     private static List<BatchStageDto> AllStages(BatchDto batch) =>
         [.. batch.Items.OrderBy(i => i.SortOrder).SelectMany(i => i.Stages.OrderBy(s => s.SortOrder))];
 
+    /// <summary>Number of every stage inside its recipe and the title of the recipe.</summary>
+    private static Dictionary<Guid, (int Number, string Recipe)> Places(BatchDto batch) =>
+        batch.Items.SelectMany(i => i.Stages.OrderBy(s => s.SortOrder).Select((s, index) => (s.Id, Place: (index + 1, i.RecipeTitle))))
+            .ToDictionary(p => p.Id, p => p.Place);
+
+    /// <summary>Stages of all recipes in the order of their planned start.</summary>
+    private static IEnumerable<BatchStageDto> ByTime(List<BatchStageDto> stages) =>
+        stages.Select((stage, index) => (stage, index)).OrderBy(p => p.stage.PlannedStartAt).ThenBy(p => p.index).Select(p => p.stage);
+
     /// <summary>The running stages (one per recipe of the batch), else the first pending one, else none.</summary>
     private static List<BatchStageDto> CurrentStages(List<BatchStageDto> stages)
     {
@@ -205,5 +218,11 @@ public sealed partial class BatchPage
         var title = string.IsNullOrWhiteSpace(_variantTitle) ? null : _variantTitle.Trim();
         _variantTitle = null;
         Dispatcher.Dispatch(new SaveBatchAsVariant(batch.Id, batch.Items.OrderBy(i => i.SortOrder).FirstOrDefault()?.Id, title));
+    }
+
+    private enum StageView
+    {
+        ByRecipe,
+        ByTime,
     }
 }

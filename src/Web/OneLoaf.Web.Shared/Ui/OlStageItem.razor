@@ -18,6 +18,10 @@
         }
     </span>
     <div class="ol-stage__head">
+        @if (Recipe is not null)
+        {
+            <span class="ol-card__overline stage-recipe">@Recipe</span>
+        }
         <h3 class="ol-stage__name" id="@($"stage-{Stage.Id}")">@Stage.Name@(Stage is { LoadNo: { } load, LoadCount: > 1 } ? $" · load {load} of {Stage.LoadCount}" : null)</h3>
         <span class="ol-badge @BadgeClass">@StatusText</span>
     </div>
@@ -128,6 +132,9 @@
 
     /// <summary>The stage.</summary>
     [Parameter, EditorRequired] public BatchStageDto Stage { get; set; } = default!;
+
+    /// <summary>Recipe the stage belongs to; shown above the name when the batch has several recipes.</summary>
+    [Parameter] public string? Recipe { get; set; }
 
     /// <summary>Position shown in the marker.</summary>
     [Parameter] public int Number { get; set; }

@@ -11,56 +11,58 @@
     color: var(--ink-muted);
 }
 
-.starters__cards {
-    grid-template-columns: repeat(auto-fill, min(100%, 22rem));
-}
-
-.starters__times {
+.starters__shelf {
+    --jar-height: 20rem;
+    --plank: var(--space-2);
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-1) var(--space-3);
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-6);
     margin: 0;
-    font-size: 0.9375rem;
+    padding: 0;
+    list-style: none;
+    background: repeating-linear-gradient(
+        to bottom,
+        transparent 0 var(--jar-height),
+        var(--border-control) var(--jar-height) calc(var(--jar-height) + var(--plank)),
+        transparent calc(var(--jar-height) + var(--plank)) calc(var(--jar-height) + var(--plank) + var(--space-6)));
+    border-radius: var(--radius-sm);
 }
 
-.starters__times dt {
-    color: var(--ink-muted);
+.starters__place {
+    width: 100%;
+    max-width: 26rem;
+    justify-self: center;
+    padding: 0 var(--space-3) var(--plank);
 }
 
-.starters__times dd {
-    margin: 0;
+@media (min-width: 64em) {
+    .starters__shelf {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
-.starters__actions {
+@media (min-width: 90em) {
+    .starters__shelf {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.starters__log {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
 }
 
-.starters__edit {
-    margin-left: auto;
-    margin-right: calc(var(--space-3) * -1);
-}
-
-.starters__card .ol-card__body {
-    padding: var(--space-5);
-}
-
-.starters__head .ol-card__overline {
-    font-size: 0.6875rem;
-}
-
-.starters__head {
+.starters__log-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
 }
 
-.starters__log {
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--border-hairline);
+.starters__log-title {
+    margin: 0;
 }
 
 .starters__feedings {
