@@ -52,7 +52,7 @@ public sealed class CurrentStageCardTests : BunitContext
         cut.Render(p => p.Add(s => s.Now, DateTimeOffset.UnixEpoch.AddHours(6)));
         Assert.Equal("0:00", cut.Find("[role=timer]").TextContent);
         Assert.Contains("Time is over", cut.Find(".now-card__timer").TextContent);
-        Assert.Equal("left: 100%", cut.Find(".now-card__bar-now").GetAttribute("style"));
+        Assert.Equal("width: 100%", cut.Find(".now-card__bar-pos").GetAttribute("style"));
 
         cut.Find(".now-card__actions .ol-popover > .ol-btn--secondary").Click();
         cut.Find(".stage-adjust__slider").Input("45");

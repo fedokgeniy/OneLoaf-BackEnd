@@ -75,7 +75,7 @@
                     @* Widths and the place of the mark show where the clock stands between the two ends the API sent:
                        computed values that cannot be classes. *@
                     <span class="now-card__bar-window"><span class="now-card__bar-fill" style="width: @Percent(WindowShare * 100)"></span></span>
-                    <span class="now-card__bar-now @(Over ? "now-card__bar-now--end" : null)" style="left: @Percent(MarkAt)"></span>
+                    <span class="now-card__bar-pos" style="width: @Percent(MarkAt)"><span class="now-card__bar-now @(Over ? "now-card__bar-now--end" : null)"></span></span>
                     @if (HasWindow)
                     {
                         <span class="now-card__bar-from">from <b class="ol-num">@DisplayFormat.Time(Stage.PlannedEndMinAt)</b></span>

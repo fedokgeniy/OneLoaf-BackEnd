@@ -196,19 +196,26 @@
     background: var(--danger);
 }
 
+.now-card__bar-pos {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 0.75rem;
+}
+
 .now-card__bar-now {
     position: absolute;
+    right: -0.125rem;
     top: 0;
     width: 0.25rem;
     height: 0.75rem;
-    margin-left: -0.125rem;
     border-radius: 0.125rem;
     background: var(--ink);
     box-shadow: 0 0 0 0.125rem var(--surface-raised);
 }
 
 .now-card__bar-now--end {
-    margin-left: -0.25rem;
+    right: 0;
 }
 
 .now-card__bar-from {
