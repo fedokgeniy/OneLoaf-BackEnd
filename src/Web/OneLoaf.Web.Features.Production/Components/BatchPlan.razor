@@ -49,11 +49,15 @@
         </ul>
     }
     <div class="plan__body">
-    @foreach (var group in Groups)
+    @foreach (var (group, number) in Groups.Select((group, index) => (group, index + 1)))
     {
         @if (group.Title is not null)
         {
-            <h3 class="plan__group"><span>@group.Title</span><span class="plan__count">@Stages(group.Count)</span></h3>
+            <h3 class="plan__group">
+                <span class="plan__lanes" aria-hidden="true"><span class="lane lane--bottom-lead"><span class="lane__disc">@number</span></span></span>
+                <span class="plan__legend-name"><span class="ol-visually-hidden">Recipe @number: </span>@group.Title</span>
+                <span class="plan__count">@Stages(group.Count)</span>
+            </h3>
         }
         <ol class="plan__list">
             @foreach (var row in group.Rows)
