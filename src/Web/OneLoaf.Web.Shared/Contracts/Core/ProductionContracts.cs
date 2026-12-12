@@ -118,7 +118,16 @@ public sealed record BatchStageDto(
     int? LoadCount = null,
     int? Loaves = null,
     decimal? DoughWeightG = null,
-    DateTimeOffset? PreheatStartAt = null);
+    DateTimeOffset? PreheatStartAt = null,
+    string? Instructions = null,
+    decimal? TemperatureC = null);
+
+/// <summary><c>GET /batches/{id}/ingredients</c>: the ingredients of every recipe in the quantities of the batch.</summary>
+public sealed record BatchIngredientsDto(Guid BatchId, IReadOnlyList<BatchItemIngredientsDto> Items);
+
+/// <summary>Ingredients of one recipe of a batch.</summary>
+public sealed record BatchItemIngredientsDto(
+    Guid ItemId, Guid RecipeId, string RecipeTitle, int Loaves, IReadOnlyList<ScaledIngredientDto> Ingredients);
 
 /// <summary><c>POST /batches/{id}/complete</c> response (US-31): the bake record created for the history.</summary>
 public sealed record CompleteBatchResponse(Guid? BakeRecordId);

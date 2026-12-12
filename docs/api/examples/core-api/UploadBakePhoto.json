@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/bake-records/e5a52d39-13e1-4dfd-999a-40ca38c7c136/photos",
+    "path": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3/photos",
     "authenticated": true,
     "requestBody": {
       "multipart/form-data": {
@@ -12,16 +12,16 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "1dfe5583-a0b8-4c81-82da-0564fd4b9abc",
+      "id": "17653aa7-1586-477d-9e51-3d8b24c390e9",
       "contentType": "image/png",
-      "url": "/api/v1/bake-records/e5a52d39-13e1-4dfd-999a-40ca38c7c136/photos/1dfe5583-a0b8-4c81-82da-0564fd4b9abc",
-      "createdAt": "2026-12-11T14:12:17.278978+00:00"
+      "url": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3/photos/17653aa7-1586-477d-9e51-3d8b24c390e9",
+      "createdAt": "2026-12-12T00:30:38.29734+00:00"
     }
   },
   {
     "case": "not an image",
     "method": "POST",
-    "path": "/api/v1/bake-records/e5a52d39-13e1-4dfd-999a-40ca38c7c136/photos",
+    "path": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3/photos",
     "authenticated": true,
     "requestBody": {
       "multipart/form-data": {
@@ -35,15 +35,15 @@
       "title": "The request violates a business rule.",
       "status": 422,
       "detail": "Only JPEG, PNG and WebP images are accepted.",
-      "instance": "/api/v1/bake-records/e5a52d39-13e1-4dfd-999a-40ca38c7c136/photos",
-      "traceId": "00-9b0479ba7900c773c8f5bea549df831f-12f9d2e1cab6b25c-02",
-      "correlationId": "9a42e6412b4142959c65bcd5631da27f"
+      "instance": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3/photos",
+      "traceId": "00-ebd5036b15b9719bbbcb93bb9c204f9d-b44fd973571979f1-02",
+      "correlationId": "5399606bbe504a6b8a694ced174ccb93"
     }
   },
   {
     "case": "second photo",
     "method": "POST",
-    "path": "/api/v1/bake-records/e5a52d39-13e1-4dfd-999a-40ca38c7c136/photos",
+    "path": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3/photos",
     "authenticated": true,
     "requestBody": {
       "multipart/form-data": {
@@ -53,10 +53,10 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "c69160ec-adf2-485f-bd57-ea6bb3af18f5",
+      "id": "d99450d2-f84b-453b-bc4b-824b58d79298",
       "contentType": "image/png",
-      "url": "/api/v1/bake-records/e5a52d39-13e1-4dfd-999a-40ca38c7c136/photos/c69160ec-adf2-485f-bd57-ea6bb3af18f5",
-      "createdAt": "2026-12-11T14:12:17.377057+00:00"
+      "url": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3/photos/d99450d2-f84b-453b-bc4b-824b58d79298",
+      "createdAt": "2026-12-12T00:30:38.342171+00:00"
     }
   }
 ]

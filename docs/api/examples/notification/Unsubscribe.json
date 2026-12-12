@@ -2,14 +2,14 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/push/subscriptions/26fbfc56-7942-432c-ad7e-e281636600ea",
+    "path": "/api/v1/push/subscriptions/f911f1a6-b8e6-4a75-98b4-eb31536aa50c",
     "authenticated": true,
     "status": 204
   },
   {
     "case": "not found or another user's",
     "method": "DELETE",
-    "path": "/api/v1/push/subscriptions/26fbfc56-7942-432c-ad7e-e281636600ea",
+    "path": "/api/v1/push/subscriptions/f911f1a6-b8e6-4a75-98b4-eb31536aa50c",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -18,9 +18,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "Push subscription not found.",
-      "instance": "/api/v1/push/subscriptions/26fbfc56-7942-432c-ad7e-e281636600ea",
-      "traceId": "00-d4fd28c6b560c64a5d3c483d09a89bae-1871f5f2fc89d254-02",
-      "correlationId": "ae600730f18845fc9aa60ac5495cc93f"
+      "instance": "/api/v1/push/subscriptions/f911f1a6-b8e6-4a75-98b4-eb31536aa50c",
+      "traceId": "00-7dc98cbf8117d84ad5624eec547fb91f-50b9540633302589-02",
+      "correlationId": "fdde6380d6934e359accce96df6e5f98"
     }
   }
 ]

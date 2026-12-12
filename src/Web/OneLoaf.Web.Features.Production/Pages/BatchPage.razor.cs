@@ -24,6 +24,7 @@ public sealed partial class BatchPage
 
     private readonly CancellationTokenSource _leaving = new();
     private StageView? _view;
+    private BatchItemDto? _ingredientsOf;
     private DateTimeOffset _now;
     private DateTimeOffset _refreshedAt;
     private bool _confirmCancel;
@@ -118,6 +119,12 @@ public sealed partial class BatchPage
     /// <summary>Stages of all items in batch order.</summary>
     private static List<BatchStageDto> AllStages(BatchDto batch) =>
         [.. batch.Items.OrderBy(i => i.SortOrder).SelectMany(i => i.Stages.OrderBy(s => s.SortOrder))];
+
+    private void OpenIngredients(BatchDto batch, BatchItemDto item)
+    {
+        _ingredientsOf = item;
+        Dispatcher.Dispatch(new LoadBatchIngredients(batch.Id));
+    }
 
     /// <summary>Number of every stage inside its recipe and the title of the recipe.</summary>
     private static Dictionary<Guid, (int Number, string Recipe)> Places(BatchDto batch) =>

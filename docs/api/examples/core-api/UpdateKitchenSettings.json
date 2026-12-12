@@ -31,7 +31,7 @@
     "responseBody": {
       "ovens": [
         {
-          "id": "255babda-3b4c-4444-b8da-91ab8dd92793",
+          "id": "a8e64006-a13e-4096-bbac-9a367c0cb77f",
           "name": "Deck oven",
           "capacityLoaves": 4,
           "powerKw": 2.50,
@@ -40,7 +40,7 @@
       ],
       "mixers": [
         {
-          "id": "90578152-5e25-4637-a8a0-fcbb3c1a5f33",
+          "id": "d3c1e786-40da-444a-bed2-f1f2513c4be4",
           "name": "Spiral mixer",
           "bowlCapacityKg": 4.00
         }
@@ -51,7 +51,7 @@
       "laborRatePerHour": 12.00,
       "currency": "EUR",
       "timeZone": "Europe/Vilnius",
-      "updatedAt": "2026-12-11T14:12:13.173428+00:00"
+      "updatedAt": "2026-12-12T00:30:36.490304+00:00"
     }
   },
   {
@@ -93,8 +93,8 @@
           "'Time Zone' must be an IANA time zone, for example Europe/Vilnius."
         ]
       },
-      "traceId": "00-0a302f84135dfd733fa257e99998a333-eb0a7cf3b19def54-02",
-      "correlationId": "0db87f54e1dc402b8b00de1ee891513b"
+      "traceId": "00-abb54f496f36888dafdb05ac6522d489-766edb2761ca13f1-02",
+      "correlationId": "f1db2965ee7e41fcb49ce09e5c0687da"
     }
   }
 ]

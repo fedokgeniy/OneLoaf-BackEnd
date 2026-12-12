@@ -7,6 +7,7 @@ using Npgsql;
 using OneLoaf.CoreApi.Application.Batches;
 using OneLoaf.CoreApi.Application.Common;
 using OneLoaf.CoreApi.Application.History;
+using OneLoaf.CoreApi.Application.Recipes;
 using OneLoaf.CoreApi.Application.Starters;
 using OneLoaf.Domain;
 using OneLoaf.IntegrationTests.Infrastructure;
@@ -54,6 +55,22 @@ public sealed class ProductionTests(ApiFixture fixture)
         Assert.Equal(loads[1].PlannedEndMinAt, loads[2].PlannedStartAt);
         Assert.Equal(loads[2].PlannedEndMinAt, preview.PlannedReadyFrom);
         Assert.Equal(9, item.Stages.Count);
+    }
+
+    [Fact]
+    public async Task BatchIngredients_AreTheRecipeScaledToTheLoavesOfTheBatch()
+    {
+        using var anna = fixture.CreateClientAs(Seed.Anna);
+        var batch = await (await anna.PostAsJsonAsync(Batches, AnnaBatch("Ingredients check"), CoreApiFactory.Json, Ct)).ReadAsync<BatchDto>();
+
+        var ingredients = await (await anna.GetAsync(new Uri($"{Batches}/{batch.Id}/ingredients", UriKind.Relative), Ct)).ReadAsync<BatchIngredientsDto>();
+        var scaled = await (await anna.GetAsync(new Uri($"/api/v1/recipes/{Seed.R1}/scaled?loaves=3", UriKind.Relative), Ct)).ReadAsync<ScaledRecipeDto>();
+
+        var item = Assert.Single(ingredients.Items);
+        Assert.Equal(batch.Items[0].Id, item.ItemId);
+        Assert.NotEmpty(item.Ingredients);
+        Assert.Equal(scaled.Ingredients, item.Ingredients);
+        Assert.Contains(batch.Items[0].Stages, s => !string.IsNullOrEmpty(s.Instructions));
     }
 
     [Fact]

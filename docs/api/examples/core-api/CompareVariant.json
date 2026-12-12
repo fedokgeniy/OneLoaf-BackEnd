@@ -2,13 +2,13 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipes/4aa9fc3d-9bbe-493b-af0c-a9a8a75699a8/comparison",
+    "path": "/api/v1/recipes/a058749d-88b1-45c6-816c-f3ab8f8339b1/comparison",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "recipeId": "4aa9fc3d-9bbe-493b-af0c-a9a8a75699a8",
-      "parentRecipeId": "209cbdbb-18c8-46d4-9d1c-08f09dbe3e87",
+      "recipeId": "a058749d-88b1-45c6-816c-f3ab8f8339b1",
+      "parentRecipeId": "470b9921-e600-4945-9e54-c42f40ff7962",
       "changedFields": [
         "title",
         "notes"
@@ -17,8 +17,8 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "37ccb238-8763-4a6a-bb19-57d6cdca264d",
-            "ingredientId": "77b02598-6573-4761-8c14-8a8a62ec0418",
+            "lineId": "3ea08d2c-b8e8-4adc-801f-4e54ff4cd134",
+            "ingredientId": "1cb845ef-b107-498e-8192-90f5f139d4f0",
             "ingredientName": "Bread flour",
             "categoryCode": "flour",
             "unitCode": "g",
@@ -34,8 +34,8 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "cad639bd-5c7e-4758-983f-b4c220572fa1",
-            "ingredientId": "e86bb36b-8d9f-4d02-a79c-72579fb82e1d",
+            "lineId": "7908d72c-5c80-4d04-baa0-fbc5be3c2116",
+            "ingredientId": "ab528ae4-c1d7-4f9f-994f-19c107052b36",
             "ingredientName": "Water",
             "categoryCode": "water",
             "unitCode": "g",
@@ -51,8 +51,8 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "636c4fbe-5139-42b7-a074-26d4de84f136",
-            "ingredientId": "66d4cf17-06a3-4d24-a9f5-697321ff131d",
+            "lineId": "66da8dfa-ef3d-4941-b13d-ddb09601a9e3",
+            "ingredientId": "e455cc62-8091-475a-8400-cd02469bcbaa",
             "ingredientName": "Sea salt",
             "categoryCode": "salt",
             "unitCode": "g",
@@ -68,8 +68,8 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "57fa0edc-1e69-49c3-be12-348675d23cba",
-            "ingredientId": "78b210cf-5a37-4858-9784-bacc79500e3f",
+            "lineId": "76d1f621-130e-4800-8827-a7a899ade9ec",
+            "ingredientId": "6e115b8e-5654-4c93-a033-402fcbe65642",
             "ingredientName": "Rye starter",
             "categoryCode": "starter",
             "unitCode": "g",
@@ -86,8 +86,8 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "db253981-443c-4e02-bd76-0aa755f892df",
-            "ingredientId": "77b02598-6573-4761-8c14-8a8a62ec0418",
+            "lineId": "8c8b92da-ce82-4e05-b1a2-bb4c5e55e029",
+            "ingredientId": "1cb845ef-b107-498e-8192-90f5f139d4f0",
             "ingredientName": "Bread flour",
             "categoryCode": "flour",
             "unitCode": "g",
@@ -103,8 +103,8 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "fd4db2ea-d491-4214-b27e-c334c4b380f7",
-            "ingredientId": "e86bb36b-8d9f-4d02-a79c-72579fb82e1d",
+            "lineId": "dfc8d6bd-1060-4810-9231-0dec87d79a3c",
+            "ingredientId": "ab528ae4-c1d7-4f9f-994f-19c107052b36",
             "ingredientName": "Water",
             "categoryCode": "water",
             "unitCode": "g",
@@ -120,8 +120,8 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "09bebdd1-5ba4-4348-b05a-57630690ac6f",
-            "ingredientId": "66d4cf17-06a3-4d24-a9f5-697321ff131d",
+            "lineId": "0514363e-179f-4161-9cbd-5163470fce8a",
+            "ingredientId": "e455cc62-8091-475a-8400-cd02469bcbaa",
             "ingredientName": "Sea salt",
             "categoryCode": "salt",
             "unitCode": "g",
@@ -137,8 +137,8 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "b8ba3706-e8c8-4406-866c-5b04d4da68c8",
-            "ingredientId": "78b210cf-5a37-4858-9784-bacc79500e3f",
+            "lineId": "430f01db-2108-44fb-be37-a2fc5493d53d",
+            "ingredientId": "6e115b8e-5654-4c93-a033-402fcbe65642",
             "ingredientName": "Rye starter",
             "categoryCode": "starter",
             "unitCode": "g",
@@ -155,7 +155,7 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "693270cf-0ccb-4764-89b5-7a3b49d1cc8b",
+            "lineId": "3bcbee0e-c7d7-4873-a560-e26582ccdb69",
             "sortOrder": 1,
             "name": "Mix",
             "stageTypeCode": "mix",
@@ -175,7 +175,7 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "72a68d27-5c1a-49b8-97bd-60e7f4e5c740",
+            "lineId": "c6d98982-17d5-4be3-8679-cc990a8cc998",
             "sortOrder": 2,
             "name": "Bulk fermentation",
             "stageTypeCode": "bulk_fermentation",
@@ -195,7 +195,7 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "1454d51c-e613-4221-86ad-5091ec837000",
+            "lineId": "a01f4665-66e7-4e4f-be78-a9f194fdc6be",
             "sortOrder": 3,
             "name": "Shape",
             "stageTypeCode": "shape",
@@ -215,7 +215,7 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "2226ba8f-8731-4b3d-9943-a5b1396443ef",
+            "lineId": "f3cac2c0-0db8-4938-aa52-89a2142f8b01",
             "sortOrder": 4,
             "name": "Cold proof",
             "stageTypeCode": "proof",
@@ -235,7 +235,7 @@
         {
           "change": "removed",
           "parent": {
-            "lineId": "7eca4603-c528-4989-8192-59aedc11e603",
+            "lineId": "c2e1959c-030a-4f49-aaa7-24354265714f",
             "sortOrder": 5,
             "name": "Bake",
             "stageTypeCode": "bake",
@@ -256,7 +256,7 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "f5eda8b9-357f-49e3-b0d6-8b46d347171f",
+            "lineId": "cfa97fbb-4dbe-471f-8a9d-7242ccfd8cea",
             "sortOrder": 1,
             "name": "Mix",
             "stageTypeCode": "mix",
@@ -276,7 +276,7 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "dda7f900-13d6-4ba2-b4c5-1f986be537d8",
+            "lineId": "997a43a2-d7d9-49b7-9afd-77bf7cc7785f",
             "sortOrder": 2,
             "name": "Bulk fermentation",
             "stageTypeCode": "bulk_fermentation",
@@ -296,7 +296,7 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "5e04fa3d-dfbe-492d-82ee-86b726365bcc",
+            "lineId": "7dff042b-5f00-49eb-9ce7-299ef5ee7a12",
             "sortOrder": 3,
             "name": "Shape",
             "stageTypeCode": "shape",
@@ -316,7 +316,7 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "ebd8f34f-758e-48ef-b156-a7abcdf3a495",
+            "lineId": "7679f7ed-dca9-46c6-bbd2-901c32fd7fbb",
             "sortOrder": 4,
             "name": "Cold proof",
             "stageTypeCode": "proof",
@@ -336,7 +336,7 @@
           "change": "added",
           "parent": null,
           "variant": {
-            "lineId": "150f90e9-b7c5-4594-a3b6-7594f759d433",
+            "lineId": "504dc398-12b0-45db-aedc-f3c6818db3cb",
             "sortOrder": 5,
             "name": "Bake",
             "stageTypeCode": "bake",
@@ -358,7 +358,7 @@
   {
     "case": "not a variant",
     "method": "GET",
-    "path": "/api/v1/recipes/209cbdbb-18c8-46d4-9d1c-08f09dbe3e87/comparison",
+    "path": "/api/v1/recipes/470b9921-e600-4945-9e54-c42f40ff7962/comparison",
     "authenticated": true,
     "status": 422,
     "responseContentType": "application/problem+json",
@@ -367,9 +367,9 @@
       "title": "The request violates a business rule.",
       "status": 422,
       "detail": "Only a variant can be compared with its parent recipe.",
-      "instance": "/api/v1/recipes/209cbdbb-18c8-46d4-9d1c-08f09dbe3e87/comparison",
-      "traceId": "00-835e6a2ec9b77f15a05bcedfc7cc43bd-300ada01ce482f43-02",
-      "correlationId": "a9e31606153a445494deb40bba789494"
+      "instance": "/api/v1/recipes/470b9921-e600-4945-9e54-c42f40ff7962/comparison",
+      "traceId": "00-836aef99fe51af1d6ddb7ed5ca30f01e-7f8a2a917637fc47-02",
+      "correlationId": "d33adac423744a30a9039145d3428fa1"
     }
   }
 ]

@@ -6,6 +6,6 @@
     "authenticated": true,
     "status": 200,
     "responseContentType": "text/csv",
-    "responseBody": "baked_on,recipes,total_loaves,total_cost,currency,rating,comment\r\n2026-12-11,Country sourdough x3,3,9.30,EUR,4,\"Good oven spring, crumb a bit tight.\"\r\n"
+    "responseBody": "baked_on,recipes,total_loaves,total_cost,currency,rating,comment\r\n2026-12-12,Country sourdough x3,3,9.30,EUR,4,\"Good oven spring, crumb a bit tight.\"\r\n"
   }
 ]

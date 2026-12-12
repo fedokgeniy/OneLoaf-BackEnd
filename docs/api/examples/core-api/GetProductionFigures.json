@@ -2,12 +2,12 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipes/209cbdbb-18c8-46d4-9d1c-08f09dbe3e87/production-figures?loaves=3",
+    "path": "/api/v1/recipes/470b9921-e600-4945-9e54-c42f40ff7962/production-figures?loaves=3",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "recipeId": "209cbdbb-18c8-46d4-9d1c-08f09dbe3e87",
+      "recipeId": "470b9921-e600-4945-9e54-c42f40ff7962",
       "loaves": 3,
       "doughWeightG": 2880.0000000000000000,
       "kneadingCycles": 1,

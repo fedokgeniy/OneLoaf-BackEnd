@@ -1,0 +1,55 @@
+[
+  {
+    "case": "typical",
+    "method": "GET",
+    "path": "/api/v1/batches/e0995352-326b-4f53-9bcc-4a7f36de55f7/ingredients",
+    "authenticated": true,
+    "status": 200,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "batchId": "e0995352-326b-4f53-9bcc-4a7f36de55f7",
+      "items": [
+        {
+          "itemId": "d6ad8897-ff59-4aa7-9a9e-babee27bf09e",
+          "recipeId": "470b9921-e600-4945-9e54-c42f40ff7962",
+          "recipeTitle": "Country sourdough",
+          "loaves": 3,
+          "ingredients": [
+            {
+              "lineId": "3ea08d2c-b8e8-4adc-801f-4e54ff4cd134",
+              "ingredientId": "1cb845ef-b107-498e-8192-90f5f139d4f0",
+              "ingredientName": "Bread flour",
+              "unitCode": "g",
+              "quantity": 1500.000,
+              "isOptional": false
+            },
+            {
+              "lineId": "7908d72c-5c80-4d04-baa0-fbc5be3c2116",
+              "ingredientId": "ab528ae4-c1d7-4f9f-994f-19c107052b36",
+              "ingredientName": "Water",
+              "unitCode": "g",
+              "quantity": 1050.000,
+              "isOptional": false
+            },
+            {
+              "lineId": "66da8dfa-ef3d-4941-b13d-ddb09601a9e3",
+              "ingredientId": "e455cc62-8091-475a-8400-cd02469bcbaa",
+              "ingredientName": "Sea salt",
+              "unitCode": "g",
+              "quantity": 30.000,
+              "isOptional": false
+            },
+            {
+              "lineId": "76d1f621-130e-4800-8827-a7a899ade9ec",
+              "ingredientId": "6e115b8e-5654-4c93-a033-402fcbe65642",
+              "ingredientName": "Rye starter",
+              "unitCode": "g",
+              "quantity": 300.000,
+              "isOptional": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

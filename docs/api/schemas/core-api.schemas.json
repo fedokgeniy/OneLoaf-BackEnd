@@ -468,6 +468,28 @@
     },
     "description": "A production batch with its plan (US-20) and progress (US-23)."
   },
+  "BatchIngredientsDto": {
+    "required": [
+      "batchId",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "batchId": {
+        "type": "string",
+        "description": "Batch.",
+        "format": "uuid"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/BatchItemIngredientsDto"
+        },
+        "description": "One entry per recipe of the batch."
+      }
+    },
+    "description": "Ingredients of the recipes of a batch in the quantities of the batch."
+  },
   "BatchItemDto": {
     "required": [
       "id",
@@ -548,6 +570,45 @@
       }
     },
     "description": "Item of a batch with the figures computed by the plan."
+  },
+  "BatchItemIngredientsDto": {
+    "required": [
+      "itemId",
+      "recipeId",
+      "recipeTitle",
+      "loaves",
+      "ingredients"
+    ],
+    "type": "object",
+    "properties": {
+      "itemId": {
+        "type": "string",
+        "description": "Batch item.",
+        "format": "uuid"
+      },
+      "recipeId": {
+        "type": "string",
+        "description": "Recipe.",
+        "format": "uuid"
+      },
+      "recipeTitle": {
+        "type": "string",
+        "description": "Recipe title."
+      },
+      "loaves": {
+        "type": "integer",
+        "description": "Loaves of the item.",
+        "format": "int32"
+      },
+      "ingredients": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ScaledIngredientDto"
+        },
+        "description": "Quantities for the loaves of the item with the ingredient scale of the batch."
+      }
+    },
+    "description": "Ingredients of one recipe of a batch."
   },
   "BatchItemRequest": {
     "required": [
@@ -809,6 +870,21 @@
         ],
         "description": "When to switch the oven on so that it is hot for this load; null when it is already hot.",
         "format": "date-time"
+      },
+      "instructions": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "What to do at this stage, from the recipe as it is now."
+      },
+      "temperatureC": {
+        "type": [
+          "null",
+          "number"
+        ],
+        "description": "Temperature of the stage in the recipe.",
+        "format": "double"
       }
     },
     "description": "Planned and actual data of a batch stage."

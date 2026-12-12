@@ -50,6 +50,26 @@
             </dd>
         }
     </dl>
+    @if (Stage.Instructions is { Length: > 0 } instructions)
+    {
+        @if (Actionable)
+        {
+            <div class="stage-how">
+                @if (Stage.TemperatureC is { } atC)
+                {
+                    <span class="stage-how__temperature ol-num">@DisplayFormat.Number(atC, 0) °C</span>
+                }
+                <p class="stage-how__text">@instructions</p>
+            </div>
+        }
+        else
+        {
+            <details class="stage-how stage-how--folded">
+                <summary>How to@(Stage.TemperatureC is { } foldedC ? $" · {DisplayFormat.Number(foldedC, 0)} °C" : null)</summary>
+                <p class="stage-how__text">@instructions</p>
+            </details>
+        }
+    }
     @if (Stage.Status is StageStatuses.Pending or StageStatuses.Running && Actionable)
     {
         var running = Stage.Status == StageStatuses.Running;

@@ -6,13 +6,13 @@
     "authenticated": true,
     "requestBody": {
       "name": "Weekend bake",
-      "plannedStartAt": "2026-12-13T08:00:00+02:00",
+      "plannedStartAt": "2026-12-14T08:00:00+02:00",
       "source": "manual",
       "items": [
         {
-          "recipeId": "209cbdbb-18c8-46d4-9d1c-08f09dbe3e87",
+          "recipeId": "470b9921-e600-4945-9e54-c42f40ff7962",
           "loaves": 3,
-          "starterId": "8a1d6dac-d6e5-4c52-ae0a-12b8354fa87b",
+          "starterId": "d371c8bb-1525-44cb-afc2-e6883423d0de",
           "remindToFeedStarter": true
         }
       ]
@@ -24,22 +24,22 @@
       "name": "Weekend bake",
       "status": "planned",
       "source": "manual",
-      "plannedStartAt": "2026-12-13T06:00:00+00:00",
-      "plannedReadyFrom": "2026-12-13T21:05:00+00:00",
-      "plannedReadyTo": "2026-12-14T00:20:00+00:00",
+      "plannedStartAt": "2026-12-14T06:00:00+00:00",
+      "plannedReadyFrom": "2026-12-14T21:05:00+00:00",
+      "plannedReadyTo": "2026-12-15T00:20:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
-      "priceDate": "2026-12-11",
+      "priceDate": "2026-12-12",
       "totalCost": 9.30,
       "currency": "EUR",
       "notes": null,
       "items": [
         {
           "id": "00000000-0000-0000-0000-000000000000",
-          "recipeId": "209cbdbb-18c8-46d4-9d1c-08f09dbe3e87",
+          "recipeId": "470b9921-e600-4945-9e54-c42f40ff7962",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "8a1d6dac-d6e5-4c52-ae0a-12b8354fa87b",
+          "starterId": "d371c8bb-1525-44cb-afc2-e6883423d0de",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
@@ -52,9 +52,9 @@
               "stageTypeCode": "mix",
               "plannedMinMinutes": 15,
               "plannedMaxMinutes": 20,
-              "plannedStartAt": "2026-12-13T06:00:00+00:00",
-              "plannedEndMinAt": "2026-12-13T06:15:00+00:00",
-              "plannedEndMaxAt": "2026-12-13T06:20:00+00:00",
+              "plannedStartAt": "2026-12-14T06:00:00+00:00",
+              "plannedEndMinAt": "2026-12-14T06:15:00+00:00",
+              "plannedEndMaxAt": "2026-12-14T06:20:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -63,13 +63,15 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "90578152-5e25-4637-a8a0-fcbb3c1a5f33",
+              "equipmentId": "d3c1e786-40da-444a-bed2-f1f2513c4be4",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
               "loaves": null,
               "doughWeightG": 2880.0,
-              "preheatStartAt": null
+              "preheatStartAt": null,
+              "instructions": null,
+              "temperatureC": null
             },
             {
               "id": "00000000-0000-0000-0000-000000000000",
@@ -78,9 +80,9 @@
               "stageTypeCode": "bulk_fermentation",
               "plannedMinMinutes": 240,
               "plannedMaxMinutes": 300,
-              "plannedStartAt": "2026-12-13T06:15:00+00:00",
-              "plannedEndMinAt": "2026-12-13T10:15:00+00:00",
-              "plannedEndMaxAt": "2026-12-13T11:20:00+00:00",
+              "plannedStartAt": "2026-12-14T06:15:00+00:00",
+              "plannedEndMinAt": "2026-12-14T10:15:00+00:00",
+              "plannedEndMaxAt": "2026-12-14T11:20:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -95,7 +97,9 @@
               "loadCount": null,
               "loaves": null,
               "doughWeightG": null,
-              "preheatStartAt": null
+              "preheatStartAt": null,
+              "instructions": null,
+              "temperatureC": 24.0
             },
             {
               "id": "00000000-0000-0000-0000-000000000000",
@@ -104,9 +108,9 @@
               "stageTypeCode": "shape",
               "plannedMinMinutes": 10,
               "plannedMaxMinutes": 15,
-              "plannedStartAt": "2026-12-13T10:15:00+00:00",
-              "plannedEndMinAt": "2026-12-13T10:25:00+00:00",
-              "plannedEndMaxAt": "2026-12-13T11:35:00+00:00",
+              "plannedStartAt": "2026-12-14T10:15:00+00:00",
+              "plannedEndMinAt": "2026-12-14T10:25:00+00:00",
+              "plannedEndMaxAt": "2026-12-14T11:35:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -121,7 +125,9 @@
               "loadCount": null,
               "loaves": null,
               "doughWeightG": null,
-              "preheatStartAt": null
+              "preheatStartAt": null,
+              "instructions": null,
+              "temperatureC": null
             },
             {
               "id": "00000000-0000-0000-0000-000000000000",
@@ -130,9 +136,9 @@
               "stageTypeCode": "proof",
               "plannedMinMinutes": 600,
               "plannedMaxMinutes": 720,
-              "plannedStartAt": "2026-12-13T10:25:00+00:00",
-              "plannedEndMinAt": "2026-12-13T20:25:00+00:00",
-              "plannedEndMaxAt": "2026-12-13T23:35:00+00:00",
+              "plannedStartAt": "2026-12-14T10:25:00+00:00",
+              "plannedEndMinAt": "2026-12-14T20:25:00+00:00",
+              "plannedEndMaxAt": "2026-12-14T23:35:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -147,7 +153,9 @@
               "loadCount": null,
               "loaves": null,
               "doughWeightG": null,
-              "preheatStartAt": null
+              "preheatStartAt": null,
+              "instructions": null,
+              "temperatureC": 4.0
             },
             {
               "id": "00000000-0000-0000-0000-000000000000",
@@ -156,9 +164,9 @@
               "stageTypeCode": "bake",
               "plannedMinMinutes": 40,
               "plannedMaxMinutes": 45,
-              "plannedStartAt": "2026-12-13T20:25:00+00:00",
-              "plannedEndMinAt": "2026-12-13T21:05:00+00:00",
-              "plannedEndMaxAt": "2026-12-14T00:20:00+00:00",
+              "plannedStartAt": "2026-12-14T20:25:00+00:00",
+              "plannedEndMinAt": "2026-12-14T21:05:00+00:00",
+              "plannedEndMaxAt": "2026-12-15T00:20:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -167,13 +175,15 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "255babda-3b4c-4444-b8da-91ab8dd92793",
+              "equipmentId": "a8e64006-a13e-4096-bbac-9a367c0cb77f",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
               "loaves": 3,
               "doughWeightG": null,
-              "preheatStartAt": "2026-12-13T19:55:00+00:00"
+              "preheatStartAt": "2026-12-14T19:55:00+00:00",
+              "instructions": null,
+              "temperatureC": 240.0
             }
           ]
         }

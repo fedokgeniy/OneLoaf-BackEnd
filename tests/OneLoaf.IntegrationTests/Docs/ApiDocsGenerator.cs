@@ -346,6 +346,7 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
             $"/api/v1/batches?from={Uri.EscapeDataString(start.AddDays(-1).ToString("O", CultureInfo.InvariantCulture))}&page=1&pageSize=20");
         await api.CallAsync("GetBatch", "typical", HttpMethod.Get, $"/api/v1/batches/{batchId}");
         await api.CallAsync("GetKneadingPlan", "typical", HttpMethod.Get, $"/api/v1/batches/{batchId}/kneading-plan");
+        await api.CallAsync("GetBatchIngredients", "typical", HttpMethod.Get, $"/api/v1/batches/{batchId}/ingredients");
         await api.CallAsync("ReplanBatch", "move the start", HttpMethod.Put, $"/api/v1/batches/{batchId}", batchBody with { plannedStartAt = start.AddHours(1) });
 
         var current = await api.CallAsync("GetBatch", "after replanning", HttpMethod.Get, $"/api/v1/batches/{batchId}");
