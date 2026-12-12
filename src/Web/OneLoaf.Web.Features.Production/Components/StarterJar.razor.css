@@ -1,5 +1,5 @@
 .jar {
-    height: var(--jar-height, 20rem);
+    height: 20rem;
     perspective: 60rem;
 }
 
@@ -28,7 +28,7 @@
     flex-direction: column;
     padding: var(--space-4);
     background: var(--surface);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
     backface-visibility: hidden;
 }

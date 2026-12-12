@@ -1,6 +1,6 @@
 namespace OneLoaf.Web.Features.Production.Components;
 
-/// <summary>State of a starter on the shelf.</summary>
+/// <summary>State of a starter on its card.</summary>
 public enum StarterCondition
 {
     /// <summary>No feeding logged yet.</summary>
