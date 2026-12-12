@@ -1,64 +1,70 @@
 @* Photos and videos of one stage in the recipe editor: what is attached, with a button to remove each, and a form to
-   add another with a caption. The page uploads and removes; this component only shows and collects. *@
+   add another with a caption. Files of a stage that is not stored yet wait for the recipe to be saved. The page uploads
+   and removes; this component only shows and collects. *@
 @using Microsoft.AspNetCore.Components.Forms
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.State.Media
 @using OneLoaf.Web.Shared.State.Photos
 
 <div class="stage-media" role="group" aria-label="@($"Photos and video of {Name}")">
-    <span class="ol-field__label">Photos and video</span>
-    @if (!Saved)
+    @if (Items.Count + Pending.Count > 0)
     {
-        <p class="ol-field__help">Save the recipe first; then you can add photos and a video of this stage here.</p>
+        <ul class="stage-media__list">
+            @foreach (var item in Items)
+            {
+                <li class="stage-media__item" @key="item.Id">
+                    <span class="stage-media__thumb">
+                        @if (item.IsVideo)
+                        {
+                            <OlIcon Name="IconName.Play" />
+                        }
+                        else if (Photos.For(PhotoKeys.StageMedia(item.Id)) is { } src)
+                        {
+                            <img src="@src" alt="" />
+                        }
+                        else
+                        {
+                            <span class="ol-skeleton stage-media__wait" aria-hidden="true"></span>
+                        }
+                    </span>
+                    <span class="stage-media__text">
+                        <b>@(item.IsVideo ? "Video" : "Photo")</b>
+                        <span>@(item.Caption ?? "No caption")</span>
+                    </span>
+                    <OlIconButton Icon="IconName.Trash" Danger="true" Disabled="Busy" OnClick="() => OnRemove.InvokeAsync(item.Id)"
+                                  Label="@($"Remove the {(item.IsVideo ? "video" : "photo")} {item.Caption} of {Name}")" />
+                </li>
+            }
+            @foreach (var upload in Pending)
+            {
+                var video = IsVideo(upload.File.ContentType);
+                <li class="stage-media__item" @key="upload">
+                    <span class="stage-media__thumb"><OlIcon Name="@(video ? IconName.Play : IconName.Plus)" /></span>
+                    <span class="stage-media__text">
+                        <b>@(video ? "Video" : "Photo") · uploads when you save the recipe</b>
+                        <span>@(upload.Caption ?? upload.File.FileName)</span>
+                    </span>
+                    <OlIconButton Icon="IconName.Trash" Danger="true" OnClick="() => OnRemovePending.InvokeAsync(upload)"
+                                  Label="@($"Remove the {(video ? "video" : "photo")} {upload.Caption ?? upload.File.FileName} of {Name}")" />
+                </li>
+            }
+        </ul>
     }
-    else
+    @if (Items.Count + Pending.Count < MaxPerStage)
     {
-        @if (Items.Count > 0)
-        {
-            <ul class="stage-media__list">
-                @foreach (var item in Items)
-                {
-                    <li class="stage-media__item" @key="item.Id">
-                        <span class="stage-media__thumb">
-                            @if (item.IsVideo)
-                            {
-                                <OlIcon Name="IconName.Play" />
-                            }
-                            else if (Photos.For(PhotoKeys.StageMedia(item.Id)) is { } src)
-                            {
-                                <img src="@src" alt="" />
-                            }
-                            else
-                            {
-                                <span class="ol-skeleton stage-media__wait" aria-hidden="true"></span>
-                            }
-                        </span>
-                        <span class="stage-media__text">
-                            <b>@(item.IsVideo ? "Video" : "Photo")</b>
-                            <span>@(item.Caption ?? "No caption")</span>
-                        </span>
-                        <OlIconButton Icon="IconName.Trash" Danger="true" Disabled="Busy" OnClick="() => OnRemove.InvokeAsync(item.Id)"
-                                      Label="@($"Remove the {(item.IsVideo ? "video" : "photo")} {item.Caption} of {Name}")" />
-                    </li>
-                }
-            </ul>
-        }
-        @if (Items.Count < MaxPerStage)
-        {
-            <div class="stage-media__add">
-                <OlTextField Label="Caption" @bind-Value="_caption" />
-                <label class="ol-btn ol-btn--secondary" for="@_inputId" aria-disabled="@(Busy ? "true" : null)">
-                    <OlIcon Name="IconName.Plus" /> @(Busy ? "Uploading…" : "Add a photo or video")
-                </label>
-                <InputFile id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
-                           OnChange="Choose" disabled="@Busy" />
-            </div>
-        }
-        <p class="ol-field__help">JPEG, PNG or WebP up to 5 MB; MP4 or WebM up to 50 MB. At most @MaxPerStage per stage.</p>
-        @if (_error is not null)
-        {
-            <p class="ol-field__error" role="alert">@_error</p>
-        }
+        <div class="stage-media__add">
+            <OlTextField Label="Photo or video caption" @bind-Value="_caption" />
+            <label class="ol-btn ol-btn--secondary" for="@_inputId" aria-disabled="@(Busy ? "true" : null)">
+                <OlIcon Name="IconName.Plus" /> @(Busy ? "Uploading…" : "Add a photo or video")
+            </label>
+            <InputFile id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+                       OnChange="Choose" disabled="@Busy" />
+        </div>
+    }
+    <p class="ol-field__help">JPEG, PNG or WebP up to 5 MB; MP4 or WebM up to 50 MB. At most @MaxPerStage per stage.</p>
+    @if (_error is not null)
+    {
+        <p class="ol-field__error" role="alert">@_error</p>
     }
 </div>
 
@@ -73,8 +79,11 @@
     /// <summary>Name of the stage, for the labels.</summary>
     [Parameter] public string? StageName { get; set; }
 
-    /// <summary>The stage is stored, so files can be attached to it.</summary>
-    [Parameter] public bool Saved { get; set; }
+    /// <summary>Files chosen for a stage that is not stored yet.</summary>
+    [Parameter] public IReadOnlyList<StageMediaUpload> Pending { get; set; } = [];
+
+    /// <summary>Raised with a chosen file to drop before it is uploaded.</summary>
+    [Parameter] public EventCallback<StageMediaUpload> OnRemovePending { get; set; }
 
     /// <summary>Photos and videos of the stage.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<StageMediaDto> Items { get; set; } = [];
@@ -93,11 +102,13 @@
 
     private string Name => string.IsNullOrWhiteSpace(StageName) ? "this stage" : StageName;
 
+    private static bool IsVideo(string contentType) => contentType.StartsWith("video/", StringComparison.Ordinal);
+
     private async Task Choose(InputFileChangeEventArgs e)
     {
         _error = null;
         var file = e.File;
-        var isVideo = file.ContentType.StartsWith("video/", StringComparison.Ordinal);
+        var isVideo = IsVideo(file.ContentType);
         var limit = isVideo ? MaxVideoBytes : OlPhotoPicker.MaxBytes;
         if (file.Size > limit)
         {
@@ -111,7 +122,7 @@
             await stream.CopyToAsync(buffer);
         }
 
-        var caption = _caption;
+        var caption = string.IsNullOrWhiteSpace(_caption) ? null : _caption.Trim();
         _caption = null;
         await OnUpload.InvokeAsync(new StageMediaUpload(new PhotoFile(buffer.ToArray(), file.Name, file.ContentType), caption));
     }

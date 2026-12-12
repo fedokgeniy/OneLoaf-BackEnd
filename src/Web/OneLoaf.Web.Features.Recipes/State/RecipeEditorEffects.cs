@@ -1,3 +1,4 @@
+using OneLoaf.Web.Shared.State.Media;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
 using OneLoaf.Web.Features.Recipes.Services;
@@ -73,6 +74,17 @@ public sealed class RecipeEditorEffects(
         var result = action.Id is { } id
             ? await recipes.UpdateAsync(id, action.Request)
             : await recipes.CreateAsync(action.Request);
+        if (result is ApiResult<RecipeDto>.Success { Value: var saved })
+        {
+            foreach (var pending in action.Media)
+            {
+                if (saved.Stages.FirstOrDefault(s => s.SortOrder == pending.SortOrder) is { } stage)
+                {
+                    dispatcher.Dispatch(new UploadStageMedia(stage.LineId, pending.Upload));
+                }
+            }
+        }
+
         Complete(result, created: action.Id is null, dispatcher);
     }
 

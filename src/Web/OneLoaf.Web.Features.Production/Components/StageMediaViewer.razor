@@ -14,7 +14,14 @@
     <div class="media__body" role="@(Tabs is null ? null : "tabpanel")">
         @if (Stage is null || Selected is null)
         {
-            <p class="media__empty">This stage has no photos or video. Add them to the stage in the recipe editor.</p>
+            <div class="media__empty">
+                <p>No photos or video for the stages of this batch yet.</p>
+                <p>Add them to a stage in the recipe editor; they appear here and on the card of the stage.</p>
+                @if (RecipeHref is not null)
+                {
+                    <a class="ol-btn ol-btn--secondary" href="@RecipeHref"><OlIcon Name="IconName.Edit" /> Open the recipe editor</a>
+                }
+            </div>
         }
         else
         {
@@ -92,6 +99,9 @@
 
     /// <summary>Address the player opens for the selected video; null until the link has arrived.</summary>
     [Parameter] public string? VideoSrc { get; set; }
+
+    /// <summary>Address of the recipe editor, offered while there is nothing to show.</summary>
+    [Parameter] public string? RecipeHref { get; set; }
 
     /// <summary>The tabs of the panel, shown in its head.</summary>
     [Parameter] public RenderFragment? Tabs { get; set; }

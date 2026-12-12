@@ -36,11 +36,11 @@
         var recipes = batch.Items.SelectMany(i => i.Stages.Select(s => (s.Id, i.RecipeTitle))).ToDictionary(p => p.Id, p => p.RecipeTitle);
         var view = _view ?? (batch.Status == BatchStatuses.InProgress ? StageView.ByTime : StageView.ByRecipe);
         var byTime = several && view == StageView.ByTime;
-        var hasMedia = stages.Any(s => s.Media.Count > 0);
         var mediaStage = MediaStage(stages, currentStages);
         var mediaItem = mediaStage?.Media.FirstOrDefault(m => m.Id == _mediaId) ?? mediaStage?.Media.FirstOrDefault();
-        var showMedia = _showMedia && hasMedia;
-        RenderFragment? tabs = !hasMedia ? null : @<div class="batch__tabs" role="tablist" aria-label="Plan or media">
+        var showMedia = _showMedia;
+        var mediaRecipeId = batch.Items.FirstOrDefault(i => i.Stages.Any(s => s.Id == (mediaStage ?? currentStages.FirstOrDefault())?.Id))?.RecipeId ?? batch.Items.FirstOrDefault()?.RecipeId;
+        RenderFragment tabs = @<div class="batch__tabs" role="tablist" aria-label="Plan or media">
             <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "false" : "true")" @onclick="() => _showMedia = false">Plan</button>
             <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "true" : "false")" @onclick="() => OpenMedia(mediaStage, mediaItem)">Media</button>
         </div>;
@@ -208,6 +208,7 @@
                     {
                         <StageMediaViewer Stage="mediaStage" Recipe="@(several && mediaStage is not null ? recipes[mediaStage.Id] : null)"
                                           Selected="mediaItem" Photos="Photos.Value" Tabs="tabs"
+                                          RecipeHref="@(mediaRecipeId is { } recipeId ? $"recipes/{recipeId}/edit" : null)"
                                           VideoSrc="@(mediaItem is { IsVideo: true } ? Media.Value.LinkFor(mediaItem.Id) : null)"
                                           OnSelect="m => OpenMedia(mediaStage, m)" />
                     }

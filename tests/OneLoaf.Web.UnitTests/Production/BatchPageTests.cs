@@ -90,6 +90,16 @@ public sealed class BatchPageTests : BunitContext
         Assert.Empty(cut.FindAll(".media"));
     }
 
+    [Fact]
+    public void BatchWithoutMedia_MediaTab_OffersTheRecipeEditor()
+    {
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForElement("[role=tab]:nth-child(2)").Click();
+
+        Assert.Contains("No photos or video", cut.Find(".media__empty").TextContent);
+        Assert.EndsWith("/edit", cut.Find(".media__empty a").GetAttribute("href"), StringComparison.Ordinal);
+    }
+
     private sealed class Api : ProductionApiStub
     {
         private BatchDto _batch;

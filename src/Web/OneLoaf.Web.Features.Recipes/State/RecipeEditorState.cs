@@ -1,3 +1,4 @@
+using OneLoaf.Web.Shared.State.Media;
 using Fluxor;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
@@ -33,7 +34,14 @@ public sealed record EditorLoaded(Guid? Id, EditorData Data);
 public sealed record EditorLoadFailed(Guid? Id, ApiError Error);
 
 /// <summary>Intent: create (<paramref name="Id"/> null) or update a recipe.</summary>
-public sealed record SaveRecipe(Guid? Id, RecipeRequest Request);
+public sealed record SaveRecipe(Guid? Id, RecipeRequest Request)
+{
+    /// <summary>Files chosen for stages that had no id yet, by the sort order of the stage; uploaded once the recipe is stored.</summary>
+    public IReadOnlyList<PendingStageMedia> Media { get; init; } = [];
+}
+
+/// <summary>A file waiting for its stage to be stored.</summary>
+public sealed record PendingStageMedia(int SortOrder, StageMediaUpload Upload);
 
 /// <summary>Intent: add an ingredient to the catalog without leaving the editor.</summary>
 public sealed record CreateEditorIngredient(IngredientRequest Request);

@@ -142,6 +142,10 @@ public sealed partial class RecipeEditorPage
         {
             Dispatcher.Dispatch(new UploadStageMedia(stageId, upload));
         }
+        else
+        {
+            stage.PendingMedia.Add(upload);
+        }
     }
 
     private void RemoveMedia(StageLineForm stage, Guid mediaId)
@@ -204,7 +208,10 @@ public sealed partial class RecipeEditorPage
 
         _summary = null;
         _summaryReference = null;
-        Dispatcher.Dispatch(new SaveRecipe(Id, _form.ToRequest()));
+        Dispatcher.Dispatch(new SaveRecipe(Id, _form.ToRequest())
+        {
+            Media = [.. _form.Stages.SelectMany((stage, i) => stage.PendingMedia.Select(upload => new PendingStageMedia(i + 1, upload)))],
+        });
     }
 
     private void ShowSummary() =>
