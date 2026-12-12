@@ -205,9 +205,10 @@
 }
 
 .plan-row__head {
+    position: relative;
     display: grid;
-    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
-    grid-template-areas: "time name badge" ". sub badge";
+    grid-template-columns: 3.25rem minmax(0, 1fr) 1.25rem;
+    grid-template-areas: "time name mark" ". sub mark";
     align-items: center;
     gap: 0 var(--space-2);
     min-height: 3.5rem;
@@ -240,11 +241,6 @@
     color: var(--ink);
 }
 
-.plan-row__number {
-    font: 600 0.8125rem/1 var(--font-sans);
-    color: var(--ink-muted);
-}
-
 .plan-row__sub {
     grid-area: sub;
     min-width: 0;
@@ -255,13 +251,9 @@
     text-overflow: ellipsis;
 }
 
-.plan-row__head > .ol-badge {
-    grid-area: badge;
-    justify-self: start;
-}
-
 .plan-row__mark {
-    display: none;
+    grid-area: mark;
+    display: inline-flex;
     color: var(--ink-muted);
     transition: transform 0.2s ease;
 }
@@ -348,15 +340,14 @@
 
 @media (min-width: 90em) {
     .plan-row__head {
-        grid-template-columns: 3.25rem minmax(0, 1fr) auto 6.5rem 1.25rem;
-        grid-template-areas: "time name sub badge mark";
+        grid-template-columns: 3.25rem minmax(0, 1fr) auto 1.25rem;
+        grid-template-areas: "time name sub mark";
         gap: 0 var(--space-3);
         min-height: var(--target-min);
     }
 
-    .plan-row__mark {
-        grid-area: mark;
-        display: inline-flex;
+    .plan__key {
+        display: none;
     }
 
     .plan-row__more {

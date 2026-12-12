@@ -22,9 +22,8 @@ public sealed class BatchPageTests : BunitContext
 
         cut.Find(".now-card__actions .ol-btn--primary").Click();
 
-        cut.WaitForAssertion(() => Assert.Equal("Running", cut.Find(".now-card .ol-badge").TextContent));
+        cut.WaitForAssertion(() => cut.Find(".now-card--running"));
         Assert.Equal(("start", _api.Stages[0].Id), _api.LastAction);
-        Assert.Equal("0", cut.Find("[role=progressbar]").GetAttribute("aria-valuenow"));
 
         Assert.Equal("15:00", cut.Find("[role=timer]").TextContent);
         _time.Advance(TimeSpan.FromSeconds(1));
@@ -64,14 +63,13 @@ public sealed class BatchPageTests : BunitContext
     {
         _api.AddSecondRecipe();
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => Assert.Equal(["1", "2", "1"], cut.FindAll(".plan-row__number").Select(m => m.TextContent.Trim())));
+        cut.WaitForAssertion(() => Assert.Equal(["Mix", "Bake", "Knead"], cut.FindAll(".plan-row__name b").Select(n => n.TextContent.Trim())));
 
         cut.FindAll(".plan .ol-segmented__opt").First(b => b.TextContent.Contains("By time", StringComparison.Ordinal)).Click();
 
         Assert.Equal(["Mix", "Knead", "Bake"], cut.FindAll(".plan-row__name b").Select(n => n.TextContent.Trim()));
-        Assert.Equal(["1", "2", "3"], cut.FindAll(".plan-row__number").Select(m => m.TextContent.Trim()));
         Assert.Equal(2, cut.FindAll(".plan__legend-row").Count);
-        Assert.Equal(["Knead", "Bake"], cut.FindAll(".batch__next-text b").Select(n => n.TextContent.Trim()));
+        Assert.All(cut.FindAll(".plan-row__head .ol-visually-hidden"), status => Assert.Equal("Planned", status.TextContent));
     }
 
     private sealed class Api : ProductionApiStub

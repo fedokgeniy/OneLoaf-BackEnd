@@ -36,12 +36,10 @@
         var recipes = batch.Items.SelectMany(i => i.Stages.Select(s => (s.Id, i.RecipeTitle))).ToDictionary(p => p.Id, p => p.RecipeTitle);
         var view = _view ?? (batch.Status == BatchStatuses.InProgress ? StageView.ByTime : StageView.ByRecipe);
         var byTime = several && view == StageView.ByTime;
-        var numbers = Numbers(batch, byTime);
-        var next = open ? NextSteps(batch, currentStages, several) : [];
         var canSaveVariant = batch.Status == BatchStatuses.Done || stages.Any(s => s.ActualEndAt is not null);
         <ShellTitle Text="@($"{batch.Name} · {DisplayFormat.Loaves(batch.Items.Sum(i => i.Loaves))}")" BackHref="batches" BackLabel="Back to the calendar">
             <Actions>
-                <span class="ol-badge @StatusBadge(batch.Status) app-hide-compact">@StatusText(batch.Status)</span>
+                <span class="batch__key"><StageLegend Skipped="@stages.Any(s => s.Status == StageStatuses.Skipped)" /></span>
                 <dl class="batch__stats app-hide-compact">
                     @if (batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to)
                     {
@@ -79,11 +77,6 @@
             </Actions>
         </ShellTitle>
         <div class="ol-container batch">
-            <div class="batch__progress" role="progressbar" aria-label="Batch progress" aria-valuemin="0" aria-valuemax="@stages.Count"
-                 aria-valuenow="@Finished(stages)" aria-valuetext="@($"{Finished(stages)} of {stages.Count} stages finished")">
-                @* Width is the share of finished stages: a computed value that cannot be a class. *@
-                <div class="batch__progress-bar" style="width: @ProgressWidth(stages)"></div>
-            </div>
             <p class="batch__summary">
                 <span class="ol-badge @StatusBadge(batch.Status)">@StatusText(batch.Status)</span>
                 <span>@Finished(stages) of @stages.Count stages finished</span>
@@ -101,16 +94,12 @@
                         {
                             <span class="batch__sub">@(running == 1 ? "1 stage running" : $"{running} stages running")</span>
                         }
-                        else if (currentStages.Count > 0)
-                        {
-                            <span class="batch__sub">Stage @numbers[currentStages[0].Id] of @stages.Count</span>
-                        }
                     </div>
                     @if (currentStages.Count > 0)
                     {
                         @foreach (var stage in currentStages.OrderBy(s => s.PlannedEndMaxAt))
                         {
-                            <CurrentStageCard @key="stage.Id" Stage="stage" Number="numbers[stage.Id]" Busy="State.Value.BusyStageId == stage.Id"
+                            <CurrentStageCard @key="stage.Id" Stage="stage" Busy="State.Value.BusyStageId == stage.Id"
                                               Recipe="@(several ? recipes[stage.Id] : null)" Now="_now"
                                               OnStart="s => Run(batch, s, StageCommandKind.Start)" OnComplete="s => Run(batch, s, StageCommandKind.Complete)"
                                               OnSkip="s => Run(batch, s, StageCommandKind.Skip)" OnAdjust="a => Adjust(batch, a)"
@@ -136,22 +125,6 @@
                             <p>Complete the batch to add it to your history.</p>
                         </OlAlert>
                         <OlButton Large="true" Loading="State.Value.BusyBatch" OnClick="() => Dispatcher.Dispatch(new CompleteBatch(batch.Id))">Complete batch</OlButton>
-                    }
-
-                    @if (next.Count > 0)
-                    {
-                        <section class="batch__panel" aria-labelledby="batch-next">
-                            <h3 class="batch__panel-title" id="batch-next">Next</h3>
-                            <ol class="batch__next">
-                                @foreach (var step in next)
-                                {
-                                    <li>
-                                        <span class="batch__next-time ol-num">@DisplayFormat.Time(step.At)</span>
-                                        <span class="batch__next-text"><b>@step.Name</b>@(step.Who is null ? null : $" · {step.Who}")</span>
-                                    </li>
-                                }
-                            </ol>
-                        </section>
                     }
 
                     <section class="batch__panel" aria-labelledby="batch-about">
@@ -221,7 +194,7 @@
                     </section>
                 </section>
 
-                <BatchPlan Items="batch.Items" ByTime="byTime" FoldFinished="@(batch.Status == BatchStatuses.InProgress)" Numbers="numbers"
+                <BatchPlan Items="batch.Items" ByTime="byTime" FoldFinished="@(batch.Status == BatchStatuses.InProgress)"
                            CurrentIds="@([.. currentStages.Select(s => s.Id)])">
                     <Switch>
                         @if (several)

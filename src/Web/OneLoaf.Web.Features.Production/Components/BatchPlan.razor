@@ -8,6 +8,7 @@
     <header class="plan__head">
         <h2 class="plan__title" id="batch-plan">Plan</h2>
         <span class="plan__count">@(Count == 1 ? "1 stage" : $"{Count} stages")</span>
+        <span class="plan__key"><StageLegend Skipped="@Items.Any(i => i.Stages.Any(s => s.Status == StageStatuses.Skipped))" /></span>
         @if (Switch is not null)
         {
             <span class="plan__switch">@Switch</span>
@@ -62,9 +63,9 @@
                         <details class="plan-row__body">
                             <summary class="plan-row__head">
                                 <span class="plan-row__time ol-num">@DisplayFormat.Time(stage.PlannedStartAt)</span>
-                                <span class="plan-row__name"><span class="plan-row__number">@row.Number</span> <b>@stage.Name</b>@(stage is { LoadNo: { } load, LoadCount: > 1 } ? $" · load {load} of {stage.LoadCount}" : null)</span>
+                                <span class="plan-row__name"><b>@stage.Name</b>@(stage is { LoadNo: { } load, LoadCount: > 1 } ? $" · load {load} of {stage.LoadCount}" : null)</span>
                                 <span class="plan-row__sub">@Sub(stage)</span>
-                                <span class="ol-badge @StageText.Badge(stage.Status)">@StageText.Status(stage.Status)</span>
+                                <span class="ol-visually-hidden">@StageText.Status(stage.Status)</span>
                                 <span class="plan-row__mark"><OlIcon Name="IconName.ChevronDown" /></span>
                             </summary>
                             <div class="plan-row__more">
@@ -126,9 +127,6 @@
     /// <summary>Finished stages are folded into one row (a batch in progress).</summary>
     [Parameter] public bool FoldFinished { get; set; }
 
-    /// <summary>Number of every stage in the chosen order.</summary>
-    [Parameter, EditorRequired] public IReadOnlyDictionary<Guid, int> Numbers { get; set; } = new Dictionary<Guid, int>();
-
     /// <summary>Stages shown as current stage cards beside the plan.</summary>
     [Parameter] public IReadOnlyCollection<Guid> CurrentIds { get; set; } = [];
 
@@ -151,7 +149,7 @@
             if (ByTime)
             {
                 var stages = Ordered
-                    .SelectMany(i => i.Stages.OrderBy(s => s.SortOrder).Select(s => new PlanStage(s, Numbers.GetValueOrDefault(s.Id), i.Id, i.RecipeTitle)))
+                    .SelectMany(i => i.Stages.OrderBy(s => s.SortOrder).Select(s => new PlanStage(s, i.Id, i.RecipeTitle)))
                     .Select((stage, index) => (stage, index))
                     .OrderBy(p => p.stage.Stage.PlannedStartAt).ThenBy(p => p.index)
                     .Select(p => p.stage)
@@ -163,7 +161,7 @@
             foreach (var item in Ordered)
             {
                 var stages = item.Stages.OrderBy(s => s.SortOrder)
-                    .Select(s => new PlanStage(s, Numbers.GetValueOrDefault(s.Id), item.Id, item.RecipeTitle))
+                    .Select(s => new PlanStage(s, item.Id, item.RecipeTitle))
                     .ToList();
                 yield return (Items.Count > 1 ? $"{item.RecipeTitle} · {DisplayFormat.Loaves(item.Loaves)}" : null, PlanRows.Build(stages, [item.Id], fold));
             }

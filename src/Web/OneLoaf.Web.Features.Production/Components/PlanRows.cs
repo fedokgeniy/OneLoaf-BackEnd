@@ -10,18 +10,16 @@ public sealed record PlanLane(string Top, string Bottom, string? Node);
 
 /// <summary>A row of the plan: a stage, or the finished stages folded into one row.</summary>
 /// <param name="Stage">The stage; null for the folded row.</param>
-/// <param name="Number">Number of the stage in the chosen order.</param>
 /// <param name="Recipe">Title of the recipe of the stage.</param>
 /// <param name="Finished">Finished stages the folded row stands for.</param>
 /// <param name="Lanes">One lane per recipe shown beside the row.</param>
-public sealed record PlanRow(BatchStageDto? Stage, int Number, string Recipe, int Finished, IReadOnlyList<PlanLane> Lanes);
+public sealed record PlanRow(BatchStageDto? Stage, string Recipe, int Finished, IReadOnlyList<PlanLane> Lanes);
 
 /// <summary>A stage in the plan with its number and the recipe it belongs to.</summary>
 /// <param name="Stage">The stage.</param>
-/// <param name="Number">Number in the chosen order.</param>
 /// <param name="ItemId">Batch item of the stage.</param>
 /// <param name="Recipe">Title of the recipe.</param>
-public sealed record PlanStage(BatchStageDto Stage, int Number, Guid ItemId, string Recipe);
+public sealed record PlanStage(BatchStageDto Stage, Guid ItemId, string Recipe);
 
 /// <summary>
 /// Lays the stages of a batch out as rows with recipe lanes. A lane is a line per recipe: a dot marks a stage of
@@ -57,8 +55,8 @@ public static class PlanRows
             var row = rows[i];
             var rowLanes = lanes.Select(lane => Lane(rows, index, lane)).ToList();
             result.Add(row is null
-                ? new PlanRow(null, 0, string.Empty, finished, rowLanes)
-                : new PlanRow(row.Stage, row.Number, row.Recipe, 0, rowLanes));
+                ? new PlanRow(null, string.Empty, finished, rowLanes)
+                : new PlanRow(row.Stage, row.Recipe, 0, rowLanes));
         }
 
         return result;

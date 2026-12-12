@@ -25,17 +25,6 @@
     min-width: 0;
 }
 
-.now-card__number {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 0.09375rem solid var(--border-control);
-    border-radius: 50%;
-    font: 600 0.875rem/1 var(--font-sans);
-}
-
 .now-card__title {
     flex: 1;
     min-width: 0;

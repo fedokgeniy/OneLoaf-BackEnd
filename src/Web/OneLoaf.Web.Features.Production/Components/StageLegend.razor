@@ -1,0 +1,15 @@
+@* What the dots of the plan mean: the status of a stage is a dot on the lane of its recipe. *@
+<ul class="stage-key" aria-label="Stage statuses">
+    <li><span class="stage-key__dot stage-key__dot--planned" aria-hidden="true"></span>Planned</li>
+    <li><span class="stage-key__dot stage-key__dot--running" aria-hidden="true"></span>Running</li>
+    <li><span class="stage-key__dot stage-key__dot--done" aria-hidden="true"></span>Done</li>
+    @if (Skipped)
+    {
+        <li><span class="stage-key__dot stage-key__dot--skipped" aria-hidden="true"></span>Skipped</li>
+    }
+</ul>
+
+@code {
+    /// <summary>The batch has a skipped stage, so its dot is explained too.</summary>
+    [Parameter] public bool Skipped { get; set; }
+}

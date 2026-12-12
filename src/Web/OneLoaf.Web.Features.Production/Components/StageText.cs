@@ -54,13 +54,4 @@ public static class StageText
         StageStatuses.Skipped => "Skipped",
         _ => "Planned",
     };
-
-    /// <summary>Badge class of the status.</summary>
-    public static string Badge(string status) => status switch
-    {
-        StageStatuses.Running => "ol-badge--running",
-        StageStatuses.Done => "ol-badge--done",
-        StageStatuses.Skipped => "ol-badge--neutral",
-        _ => "ol-badge--planned",
-    };
 }

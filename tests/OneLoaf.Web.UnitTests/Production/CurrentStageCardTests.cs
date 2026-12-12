@@ -13,14 +13,13 @@ public sealed class CurrentStageCardTests : BunitContext
         BatchStageDto? started = null;
         BatchStageDto? skipped = null;
 
-        var cut = Render<CurrentStageCard>(p => p.Add(s => s.Stage, stage).Add(s => s.Number, 2)
+        var cut = Render<CurrentStageCard>(p => p.Add(s => s.Stage, stage)
             .Add(s => s.OnStart, (BatchStageDto s) => started = s)
             .Add(s => s.OnSkip, (BatchStageDto s) => skipped = s));
         cut.Find(".now-card__actions .ol-btn--primary").Click();
 
         Assert.Same(stage, started);
-        Assert.Equal("Planned", cut.Find(".ol-badge").TextContent);
-        Assert.Equal("2", cut.Find(".now-card__number").TextContent.Trim());
+        Assert.Contains("Planned", cut.Find(".now-card__planned").TextContent);
         Assert.Contains("Fold every 30 minutes.", cut.Find(".now-card__how").TextContent);
         Assert.Empty(cut.FindAll("[role=timer]"));
 
