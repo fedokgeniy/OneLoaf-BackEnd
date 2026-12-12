@@ -10,9 +10,9 @@
       "source": "manual",
       "items": [
         {
-          "recipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
+          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
           "loaves": 3,
-          "starterId": "63ab1c8f-0299-4f66-976f-6af846fd67d5",
+          "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
           "remindToFeedStarter": true
         }
       ]
@@ -36,10 +36,10 @@
       "items": [
         {
           "id": "00000000-0000-0000-0000-000000000000",
-          "recipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
+          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "63ab1c8f-0299-4f66-976f-6af846fd67d5",
+          "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
@@ -63,7 +63,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "205c1f20-1e31-487f-840a-2497bd5bb731",
+              "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
@@ -73,7 +73,7 @@
               "instructions": null,
               "temperatureC": null,
               "media": [],
-              "recipeStageId": "3cf0efa3-7cbf-4aa9-832f-1f1ebbd281f9"
+              "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
             },
             {
               "id": "00000000-0000-0000-0000-000000000000",
@@ -103,7 +103,7 @@
               "instructions": null,
               "temperatureC": 24.0,
               "media": [],
-              "recipeStageId": "c28d6021-9689-44a7-92ab-eb80a91fcbdf"
+              "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
             },
             {
               "id": "00000000-0000-0000-0000-000000000000",
@@ -133,7 +133,7 @@
               "instructions": null,
               "temperatureC": null,
               "media": [],
-              "recipeStageId": "2d13b3c8-e39b-412a-a70a-8e916670f26a"
+              "recipeStageId": "a85c5b3e-fe4b-487c-8a45-35ce7cb567c4"
             },
             {
               "id": "00000000-0000-0000-0000-000000000000",
@@ -163,7 +163,7 @@
               "instructions": null,
               "temperatureC": 4.0,
               "media": [],
-              "recipeStageId": "4f3775f5-03bb-4fc8-ae4b-f9a68426e019"
+              "recipeStageId": "6e401459-1179-4224-9359-0ec4323c17b4"
             },
             {
               "id": "00000000-0000-0000-0000-000000000000",
@@ -183,7 +183,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "f1922603-7f63-45a7-bae4-28661a16a003",
+              "equipmentId": "55f4e70c-c814-4625-8fa2-95363ca2bc09",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
@@ -193,7 +193,7 @@
               "instructions": null,
               "temperatureC": 240.0,
               "media": [],
-              "recipeStageId": "0a04f8c8-feab-42a9-9a91-4284d78d2c49"
+              "recipeStageId": "a784779a-3660-499d-83a2-60d1793fbc1f"
             }
           ]
         }

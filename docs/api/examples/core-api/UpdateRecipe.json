@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/recipes/f5a76947-bd47-4793-a755-ab8aff4b97ad",
+    "path": "/api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
     "authenticated": true,
     "requestBody": {
       "title": "Country sourdough",
@@ -12,19 +12,19 @@
       "notes": "Feed the starter the evening before.",
       "ingredients": [
         {
-          "ingredientId": "59d2c0c1-4f68-49f7-aaba-5aba45f41d67",
+          "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
           "quantity": 500
         },
         {
-          "ingredientId": "0c5a8fa2-d791-4f73-bb74-ea8082fd4914",
+          "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
           "quantity": 350
         },
         {
-          "ingredientId": "6857e997-618f-4098-99ce-d50ed969e675",
+          "ingredientId": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
           "quantity": 10
         },
         {
-          "ingredientId": "1174d2a5-9203-4990-b7c9-5f967a76a7d6",
+          "ingredientId": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
           "quantity": 100
         }
       ],
@@ -70,7 +70,7 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
+      "id": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
       "parentRecipeId": null,
       "title": "Country sourdough",
       "description": "Open crumb, crisp crust.",
@@ -80,8 +80,8 @@
       "isArchived": false,
       "ingredients": [
         {
-          "lineId": "2d681d2d-9d16-49fb-97be-5d12c4ebe504",
-          "ingredientId": "59d2c0c1-4f68-49f7-aaba-5aba45f41d67",
+          "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
+          "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
           "ingredientName": "Bread flour",
           "categoryCode": "flour",
           "unitCode": "g",
@@ -93,8 +93,8 @@
           "isInherited": false
         },
         {
-          "lineId": "498401ef-2862-45f0-b659-fed13da7c951",
-          "ingredientId": "0c5a8fa2-d791-4f73-bb74-ea8082fd4914",
+          "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
+          "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
           "ingredientName": "Water",
           "categoryCode": "water",
           "unitCode": "g",
@@ -106,8 +106,8 @@
           "isInherited": false
         },
         {
-          "lineId": "fe6ba1ea-e544-4b77-87c6-a56388333875",
-          "ingredientId": "6857e997-618f-4098-99ce-d50ed969e675",
+          "lineId": "12b86e3b-2d2f-4065-b29f-39cf54b70666",
+          "ingredientId": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
           "ingredientName": "Sea salt",
           "categoryCode": "salt",
           "unitCode": "g",
@@ -119,8 +119,8 @@
           "isInherited": false
         },
         {
-          "lineId": "4ccf1e8f-bf25-4fd3-b11a-4e9f05e9a745",
-          "ingredientId": "1174d2a5-9203-4990-b7c9-5f967a76a7d6",
+          "lineId": "5ed149b2-a3c6-4556-92ca-de9143b4e269",
+          "ingredientId": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
           "ingredientName": "Rye starter",
           "categoryCode": "starter",
           "unitCode": "g",
@@ -134,7 +134,7 @@
       ],
       "stages": [
         {
-          "lineId": "3cf0efa3-7cbf-4aa9-832f-1f1ebbd281f9",
+          "lineId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
@@ -151,7 +151,7 @@
           "media": []
         },
         {
-          "lineId": "c28d6021-9689-44a7-92ab-eb80a91fcbdf",
+          "lineId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
@@ -168,7 +168,7 @@
           "media": []
         },
         {
-          "lineId": "2d13b3c8-e39b-412a-a70a-8e916670f26a",
+          "lineId": "a85c5b3e-fe4b-487c-8a45-35ce7cb567c4",
           "sortOrder": 3,
           "name": "Shape",
           "stageTypeCode": "shape",
@@ -185,7 +185,7 @@
           "media": []
         },
         {
-          "lineId": "4f3775f5-03bb-4fc8-ae4b-f9a68426e019",
+          "lineId": "6e401459-1179-4224-9359-0ec4323c17b4",
           "sortOrder": 4,
           "name": "Cold proof",
           "stageTypeCode": "proof",
@@ -202,7 +202,7 @@
           "media": []
         },
         {
-          "lineId": "0a04f8c8-feab-42a9-9a91-4284d78d2c49",
+          "lineId": "a784779a-3660-499d-83a2-60d1793fbc1f",
           "sortOrder": 5,
           "name": "Bake",
           "stageTypeCode": "bake",
@@ -219,15 +219,15 @@
           "media": []
         }
       ],
-      "createdAt": "2026-12-12T23:45:09.514772+00:00",
-      "updatedAt": "2026-12-12T23:45:09.740916+00:00",
+      "createdAt": "2026-12-12T23:49:13.602871+00:00",
+      "updatedAt": "2026-12-12T23:49:13.855586+00:00",
       "hasPhoto": false
     }
   },
   {
     "case": "variant (only differences are stored)",
     "method": "PUT",
-    "path": "/api/v1/recipes/3b07aa27-c198-42cb-880e-cb40b0313d52",
+    "path": "/api/v1/recipes/967bc063-9a9b-4c3f-984c-4e542490fc1f",
     "authenticated": true,
     "requestBody": {
       "title": "Country sourdough, longer bulk",
@@ -237,19 +237,19 @@
       "notes": null,
       "ingredients": [
         {
-          "ingredientId": "59d2c0c1-4f68-49f7-aaba-5aba45f41d67",
+          "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
           "quantity": 500
         },
         {
-          "ingredientId": "0c5a8fa2-d791-4f73-bb74-ea8082fd4914",
+          "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
           "quantity": 350
         },
         {
-          "ingredientId": "6857e997-618f-4098-99ce-d50ed969e675",
+          "ingredientId": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
           "quantity": 10
         },
         {
-          "ingredientId": "1174d2a5-9203-4990-b7c9-5f967a76a7d6",
+          "ingredientId": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
           "quantity": 100
         }
       ],
@@ -295,8 +295,8 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "3b07aa27-c198-42cb-880e-cb40b0313d52",
-      "parentRecipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
+      "id": "967bc063-9a9b-4c3f-984c-4e542490fc1f",
+      "parentRecipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
       "title": "Country sourdough, longer bulk",
       "description": "Open crumb, crisp crust.",
       "yieldLoaves": 1,
@@ -305,8 +305,8 @@
       "isArchived": false,
       "ingredients": [
         {
-          "lineId": "05b2aa47-cf33-4ba5-b8cc-31fd7ac041d1",
-          "ingredientId": "59d2c0c1-4f68-49f7-aaba-5aba45f41d67",
+          "lineId": "ee6b5669-5b9b-4ea5-b860-2488c5e3e2cd",
+          "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
           "ingredientName": "Bread flour",
           "categoryCode": "flour",
           "unitCode": "g",
@@ -318,8 +318,8 @@
           "isInherited": false
         },
         {
-          "lineId": "acb39045-0d5e-4d97-b328-d78dd5c60ece",
-          "ingredientId": "0c5a8fa2-d791-4f73-bb74-ea8082fd4914",
+          "lineId": "ae8d14ec-5308-485d-95a9-4bcf52f8622e",
+          "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
           "ingredientName": "Water",
           "categoryCode": "water",
           "unitCode": "g",
@@ -331,8 +331,8 @@
           "isInherited": false
         },
         {
-          "lineId": "8ae348d9-95f9-4518-99aa-9cdfd81b4554",
-          "ingredientId": "6857e997-618f-4098-99ce-d50ed969e675",
+          "lineId": "ebc62283-4805-42b6-850a-3afaf9c728ba",
+          "ingredientId": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
           "ingredientName": "Sea salt",
           "categoryCode": "salt",
           "unitCode": "g",
@@ -344,8 +344,8 @@
           "isInherited": false
         },
         {
-          "lineId": "19010564-0531-4115-bfde-16137a1b7dcd",
-          "ingredientId": "1174d2a5-9203-4990-b7c9-5f967a76a7d6",
+          "lineId": "a11c00ed-c43e-487c-a664-93b54332bb41",
+          "ingredientId": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
           "ingredientName": "Rye starter",
           "categoryCode": "starter",
           "unitCode": "g",
@@ -359,7 +359,7 @@
       ],
       "stages": [
         {
-          "lineId": "dae902d0-812d-475a-a774-a117b2e1b2ce",
+          "lineId": "f7eaf53e-d860-4b26-8e7d-537f1c684d7c",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
@@ -376,7 +376,7 @@
           "media": []
         },
         {
-          "lineId": "1dd05834-5ca1-4ff7-a81e-d80638859517",
+          "lineId": "81afcf83-d065-491d-988c-31274e64c79e",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
@@ -393,7 +393,7 @@
           "media": []
         },
         {
-          "lineId": "1ae42dd0-25b1-4b08-9056-6c34656ba48e",
+          "lineId": "8f4441ea-8b2c-4d45-b772-754f256739b8",
           "sortOrder": 3,
           "name": "Shape",
           "stageTypeCode": "shape",
@@ -410,7 +410,7 @@
           "media": []
         },
         {
-          "lineId": "9b87df6d-35bd-44b3-a8b2-181e00fc48dc",
+          "lineId": "2d542595-0be9-406f-91e2-c2ee40b5eddf",
           "sortOrder": 4,
           "name": "Cold proof",
           "stageTypeCode": "proof",
@@ -427,7 +427,7 @@
           "media": []
         },
         {
-          "lineId": "0d584dcb-0698-4d96-a11c-4a6ac632b355",
+          "lineId": "02ede892-0004-4ef6-a1af-568620b1e051",
           "sortOrder": 5,
           "name": "Bake",
           "stageTypeCode": "bake",
@@ -444,8 +444,8 @@
           "media": []
         }
       ],
-      "createdAt": "2026-12-12T23:45:09.772444+00:00",
-      "updatedAt": "2026-12-12T23:45:09.811516+00:00",
+      "createdAt": "2026-12-12T23:49:13.889214+00:00",
+      "updatedAt": "2026-12-12T23:49:13.92064+00:00",
       "hasPhoto": false
     }
   }

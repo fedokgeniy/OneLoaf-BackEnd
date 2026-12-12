@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PATCH",
-    "path": "/api/v1/batches/23838666-f9c2-4ac6-b9ca-19824a0d52f3/stages/97f6cd70-b81e-4561-b592-0129bf6f3413",
+    "path": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
     "authenticated": true,
     "requestBody": {
       "plannedMinMinutes": 270,
@@ -11,7 +11,7 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "23838666-f9c2-4ac6-b9ca-19824a0d52f3",
+      "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
       "name": "Weekday bake",
       "status": "planned",
       "source": "manual",
@@ -26,18 +26,18 @@
       "notes": null,
       "items": [
         {
-          "id": "57dbe5cb-2f70-4c24-8eab-c99bb1d8648b",
-          "recipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
+          "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
+          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "63ab1c8f-0299-4f66-976f-6af846fd67d5",
+          "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "66465c42-b04c-4859-b3f3-a144d1448b6d",
+              "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
@@ -54,7 +54,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "205c1f20-1e31-487f-840a-2497bd5bb731",
+              "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
@@ -64,10 +64,10 @@
               "instructions": null,
               "temperatureC": null,
               "media": [],
-              "recipeStageId": "3cf0efa3-7cbf-4aa9-832f-1f1ebbd281f9"
+              "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
             },
             {
-              "id": "97f6cd70-b81e-4561-b592-0129bf6f3413",
+              "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
@@ -94,10 +94,10 @@
               "instructions": null,
               "temperatureC": 24.0,
               "media": [],
-              "recipeStageId": "c28d6021-9689-44a7-92ab-eb80a91fcbdf"
+              "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
             },
             {
-              "id": "a52a3142-d9d1-499f-953f-561aa1956ef4",
+              "id": "65fa9fd3-180f-4af7-a616-d5fa85c53b60",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
@@ -124,10 +124,10 @@
               "instructions": null,
               "temperatureC": null,
               "media": [],
-              "recipeStageId": "2d13b3c8-e39b-412a-a70a-8e916670f26a"
+              "recipeStageId": "a85c5b3e-fe4b-487c-8a45-35ce7cb567c4"
             },
             {
-              "id": "fb052b8a-6e29-4e4f-9cb3-07e92cd9f022",
+              "id": "1a6c6780-1729-4b79-b02a-b51b68d15c7c",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
@@ -154,10 +154,10 @@
               "instructions": null,
               "temperatureC": 4.0,
               "media": [],
-              "recipeStageId": "4f3775f5-03bb-4fc8-ae4b-f9a68426e019"
+              "recipeStageId": "6e401459-1179-4224-9359-0ec4323c17b4"
             },
             {
-              "id": "a6123e67-c4f3-4ce5-b4c9-3e9cdb67671d",
+              "id": "7ead0974-1f0b-4008-9e68-8720c6d128e8",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
@@ -174,7 +174,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "f1922603-7f63-45a7-bae4-28661a16a003",
+              "equipmentId": "55f4e70c-c814-4625-8fa2-95363ca2bc09",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
@@ -184,7 +184,7 @@
               "instructions": null,
               "temperatureC": 240.0,
               "media": [],
-              "recipeStageId": "0a04f8c8-feab-42a9-9a91-4284d78d2c49"
+              "recipeStageId": "a784779a-3660-499d-83a2-60d1793fbc1f"
             }
           ]
         }
@@ -197,7 +197,7 @@
   {
     "case": "minimum longer than maximum",
     "method": "PATCH",
-    "path": "/api/v1/batches/23838666-f9c2-4ac6-b9ca-19824a0d52f3/stages/97f6cd70-b81e-4561-b592-0129bf6f3413",
+    "path": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
     "authenticated": true,
     "requestBody": {
       "plannedMinMinutes": 400,
@@ -209,14 +209,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/batches/23838666-f9c2-4ac6-b9ca-19824a0d52f3/stages/97f6cd70-b81e-4561-b592-0129bf6f3413",
+      "instance": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
       "errors": {
         "plannedMaxMinutes": [
           "'Planned Max Minutes' должно быть больше или равно '400'."
         ]
       },
-      "traceId": "00-5a4dac380e62074b3a4b620c8d1aa88a-f881271941ed0c3b-02",
-      "correlationId": "87af9862a4e249758e2aa13204ac2a37"
+      "traceId": "00-82671093942cbc31f4b4ecf3be172e9b-aabb01bed657209a-02",
+      "correlationId": "afca1e6f64af4af0848703dad6c7e6fe"
     }
   }
 ]

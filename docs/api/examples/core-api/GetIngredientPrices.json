@@ -2,13 +2,13 @@
   {
     "case": "history with change percent",
     "method": "GET",
-    "path": "/api/v1/ingredients/59d2c0c1-4f68-49f7-aaba-5aba45f41d67/prices",
+    "path": "/api/v1/ingredients/102716e2-23a8-443e-b9eb-578b4c5f54e7/prices",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "75601cdd-8de4-4325-bb41-734aab5827ae",
+        "id": "48c8935e-deab-410a-89fd-c4f714e86793",
         "price": 1.3500,
         "perQuantity": 1000.000,
         "unitPrice": 0.00135,
@@ -17,7 +17,7 @@
         "changePercent": 12.5
       },
       {
-        "id": "e1008f67-6ee0-413a-8c0a-67bb08a5d795",
+        "id": "98710c17-4392-4b06-a57f-30f13043eacb",
         "price": 1.2000,
         "perQuantity": 1000.000,
         "unitPrice": 0.0012,

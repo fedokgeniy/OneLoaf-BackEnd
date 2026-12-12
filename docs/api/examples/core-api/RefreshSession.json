@@ -11,8 +11,8 @@
       "title": "The session has ended. Sign in again.",
       "status": 401,
       "instance": "/api/v1/auth/refresh",
-      "traceId": "00-581cec5e2fcf9ee753d02bcd9d12bb6d-b8857049e48b6796-02",
-      "correlationId": "82810d05e39842c9bb3eeef281f311eb"
+      "traceId": "00-a7b12ca260a09f9be8eb27bdc1264556-25b8585aebc1c80f-02",
+      "correlationId": "98653203f40a44259f718d4cd553934d"
     }
   }
 ]

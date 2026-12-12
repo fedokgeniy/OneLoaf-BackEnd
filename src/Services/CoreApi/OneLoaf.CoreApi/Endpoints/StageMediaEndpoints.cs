@@ -55,7 +55,8 @@ public static class StageMediaEndpoints
                 return TypedResults.NoContent();
             })
             .RequireAuthorization().ProducesProblem(StatusCodes.Status401Unauthorized)
-            .WithName("DeleteStageMedia").WithSummary("Delete a photo or a video of a recipe stage");
+            .WithName("DeleteStageMedia").WithSummary("Delete a photo or a video of a recipe stage")
+            .WithDescription("Only the owner of the recipe. The file is deleted with the row.");
         return app;
     }
 

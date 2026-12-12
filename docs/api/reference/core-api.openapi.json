@@ -3679,6 +3679,7 @@
           "Recipes"
         ],
         "summary": "Delete a photo or a video of a recipe stage",
+        "description": "Only the owner of the recipe. The file is deleted with the row.",
         "operationId": "DeleteStageMedia",
         "parameters": [
           {

@@ -2,18 +2,18 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/batches/6e9d3018-fc73-4343-b2cc-7ed693614e74/complete",
+    "path": "/api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/complete",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "bakeRecordId": "306eb265-9216-494d-af03-97ef518cb363"
+      "bakeRecordId": "b8de7d03-2ad9-4135-b7f7-12808e5b1984"
     }
   },
   {
     "case": "already completed",
     "method": "POST",
-    "path": "/api/v1/batches/6e9d3018-fc73-4343-b2cc-7ed693614e74/complete",
+    "path": "/api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/complete",
     "authenticated": true,
     "status": 409,
     "responseContentType": "application/problem+json",
@@ -22,9 +22,9 @@
       "title": "The request conflicts with existing data.",
       "status": 409,
       "detail": "The batch is already finished.",
-      "instance": "/api/v1/batches/6e9d3018-fc73-4343-b2cc-7ed693614e74/complete",
-      "traceId": "00-fa8933b03608a0910dea8b00e2536886-9e2bba1733ed5240-02",
-      "correlationId": "aa349189048c4d65adc891750a23e52a"
+      "instance": "/api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/complete",
+      "traceId": "00-a91d1659db4dfbd43965c3f67aba2f80-d35a32526b92179a-02",
+      "correlationId": "d6910defc8f046c5aa80eb3869bb0375"
     }
   }
 ]

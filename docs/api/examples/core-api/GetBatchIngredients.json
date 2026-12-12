@@ -2,46 +2,46 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/batches/6e9d3018-fc73-4343-b2cc-7ed693614e74/ingredients",
+    "path": "/api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/ingredients",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "batchId": "6e9d3018-fc73-4343-b2cc-7ed693614e74",
+      "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
       "items": [
         {
-          "itemId": "5965296e-1791-4652-8ca7-86019c2ab710",
-          "recipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
+          "itemId": "f268e28b-75ad-4083-9d13-730b4c7129de",
+          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
           "ingredients": [
             {
-              "lineId": "2d681d2d-9d16-49fb-97be-5d12c4ebe504",
-              "ingredientId": "59d2c0c1-4f68-49f7-aaba-5aba45f41d67",
+              "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
+              "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
               "ingredientName": "Bread flour",
               "unitCode": "g",
               "quantity": 1500.000,
               "isOptional": false
             },
             {
-              "lineId": "498401ef-2862-45f0-b659-fed13da7c951",
-              "ingredientId": "0c5a8fa2-d791-4f73-bb74-ea8082fd4914",
+              "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
+              "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
               "ingredientName": "Water",
               "unitCode": "g",
               "quantity": 1050.000,
               "isOptional": false
             },
             {
-              "lineId": "fe6ba1ea-e544-4b77-87c6-a56388333875",
-              "ingredientId": "6857e997-618f-4098-99ce-d50ed969e675",
+              "lineId": "12b86e3b-2d2f-4065-b29f-39cf54b70666",
+              "ingredientId": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
               "ingredientName": "Sea salt",
               "unitCode": "g",
               "quantity": 30.000,
               "isOptional": false
             },
             {
-              "lineId": "4ccf1e8f-bf25-4fd3-b11a-4e9f05e9a745",
-              "ingredientId": "1174d2a5-9203-4990-b7c9-5f967a76a7d6",
+              "lineId": "5ed149b2-a3c6-4556-92ca-de9143b4e269",
+              "ingredientId": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
               "ingredientName": "Rye starter",
               "unitCode": "g",
               "quantity": 300.000,

@@ -2,14 +2,14 @@
   {
     "case": "untouched batch, ingredients returned to the stock",
     "method": "POST",
-    "path": "/api/v1/batches/ccd097c3-71bf-4760-ab96-9153a6220110/cancel?ingredientsUsed=false",
+    "path": "/api/v1/batches/11161ade-9453-457c-af04-6eb1bf84d29a/cancel?ingredientsUsed=false",
     "authenticated": true,
     "status": 204
   },
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/batches/23838666-f9c2-4ac6-b9ca-19824a0d52f3/cancel",
+    "path": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/cancel",
     "authenticated": true,
     "status": 204
   },
@@ -26,8 +26,8 @@
       "status": 404,
       "detail": "The batch was not found.",
       "instance": "/api/v1/batches/00000000-0000-4000-9999-000000000000/cancel",
-      "traceId": "00-86f0e0890e7eb5a5858bb547a6d57f25-df7f710b53b118ae-02",
-      "correlationId": "9a848010a5a14f33ad60c86f1e6eaba8"
+      "traceId": "00-ac79797b040485151aca97c3a98b6c71-c520439a6e926a4b-02",
+      "correlationId": "15c55f61e6694422ba9bc680de992ac8"
     }
   }
 ]
