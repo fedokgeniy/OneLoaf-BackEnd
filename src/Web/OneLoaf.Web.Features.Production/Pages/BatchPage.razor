@@ -104,18 +104,48 @@
                     <div class="batch__figures">
                         @foreach (var item in batch.Items)
                         {
-                            <div class="batch__figure" @key="item.Id">
-                                <div class="batch__figure-head">
-                                    <span class="batch__figure-title">@item.RecipeTitle · @DisplayFormat.Loaves(item.Loaves)</span>
-                                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Recipes" aria-label="@($"Ingredients of {item.RecipeTitle}")"
-                                              OnClick="() => OpenIngredients(batch, item)">Recipe</OlButton>
-                                </div>
-                                <span class="batch__figure-meta">
-                                    @(item.StarterAmountG is { } starter ? $"Starter {DisplayFormat.Grams(starter)}" : "No starter")
-                                    · @(item.KneadingCycles switch { null => "kneading cycles unknown", 1 => "1 kneading cycle", var n => $"{n} kneading cycles" })
-                                    @(item.StarterReminderMinutes is { } remind ? $" · feeding reminder {DisplayFormat.Duration(remind)} before kneading" : null)
-                                </span>
-                            </div>
+                            <details class="batch__figure" @key="item.Id" @ontoggle="() => LoadIngredients(batch)">
+                                <summary class="batch__figure-head">
+                                    <span class="batch__figure-text">
+                                        <span class="batch__figure-title">@item.RecipeTitle · @DisplayFormat.Loaves(item.Loaves)</span>
+                                        <span class="batch__figure-meta">
+                                            @(item.StarterAmountG is { } starter ? $"Starter {DisplayFormat.Grams(starter)}" : "No starter")
+                                            · @(item.KneadingCycles switch { null => "kneading cycles unknown", 1 => "1 kneading cycle", var n => $"{n} kneading cycles" })
+                                            @(item.StarterReminderMinutes is { } remind ? $" · feeding reminder {DisplayFormat.Duration(remind)} before kneading" : null)
+                                        </span>
+                                    </span>
+                                    <span class="batch__figure-mark"><OlIcon Name="IconName.ChevronDown" /></span>
+                                </summary>
+                                @switch (State.Value.Ingredients)
+                                {
+                                    case Loadable<BatchIngredientsDto>.Failed { Error: var ingredientsError }:
+                                        <OlAlert Kind="AlertKind.Danger" Title="The ingredients could not be loaded." CorrelationId="@ingredientsError.CorrelationId">
+                                            <p>@ingredientsError.Message</p>
+                                        </OlAlert>
+                                        break;
+                                    case { Value: { } all } when all.Items.FirstOrDefault(i => i.ItemId == item.Id) is { } lines:
+                                        @if (lines.Ingredients.Count == 0)
+                                        {
+                                            <p class="batch__hint">This recipe has no ingredients.</p>
+                                        }
+                                        else
+                                        {
+                                            <ul class="batch__ingredients" aria-label="@($"Ingredients of {item.RecipeTitle} for this batch")">
+                                                @foreach (var line in lines.Ingredients)
+                                                {
+                                                    <li @key="line.LineId">
+                                                        <span>@line.IngredientName@(line.IsOptional ? " (optional)" : null)</span>
+                                                        <span class="ol-num">@DisplayFormat.Quantity(line.Quantity, line.UnitCode)</span>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        }
+                                        break;
+                                    default:
+                                        <div aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Row" Count="3" /></div>
+                                        break;
+                                }
+                            </details>
                         }
                         @if (State.Value.Plan.Value is { TotalMergedCycles: { } merged, TotalSeparateCycles: { } separate } plan && merged < separate)
                         {
@@ -196,48 +226,6 @@
                 </section>
             </div>
         </div>
-
-        <OlDialog Open="_ingredientsOf is not null" Title="@($"{_ingredientsOf?.RecipeTitle} · {DisplayFormat.Loaves(_ingredientsOf?.Loaves ?? 0)}")"
-                  OnClose="() => _ingredientsOf = null">
-            <ChildContent>
-                @switch (State.Value.Ingredients)
-                {
-                    case Loadable<BatchIngredientsDto>.Failed { Error: var ingredientsError }:
-                        <OlAlert Kind="AlertKind.Danger" Title="The ingredients could not be loaded." CorrelationId="@ingredientsError.CorrelationId">
-                            <p>@ingredientsError.Message</p>
-                        </OlAlert>
-                        break;
-                    case { Value: { } all } when all.Items.FirstOrDefault(i => i.ItemId == _ingredientsOf?.Id) is { } lines:
-                        @if (lines.Ingredients.Count == 0)
-                        {
-                            <p class="batch__hint">This recipe has no ingredients.</p>
-                        }
-                        else
-                        {
-                            <ul class="batch__ingredients" aria-label="Ingredients for this batch">
-                                @foreach (var line in lines.Ingredients)
-                                {
-                                    <li @key="line.LineId">
-                                        <span>@line.IngredientName@(line.IsOptional ? " (optional)" : null)</span>
-                                        <span class="ol-num">@DisplayFormat.Quantity(line.Quantity, line.UnitCode)</span>
-                                    </li>
-                                }
-                            </ul>
-                            @if (batch.IngredientScale != 1m)
-                            {
-                                <p class="batch__hint">Quantities are reduced to what was in stock when the batch was planned.</p>
-                            }
-                        }
-                        break;
-                    default:
-                        <div aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Row" Count="5" /></div>
-                        break;
-                }
-            </ChildContent>
-            <Footer>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _ingredientsOf = null">Close</OlButton>
-            </Footer>
-        </OlDialog>
 
         <OlDialog Open="_confirmCancel" Title="Cancel this batch?" OnClose="() => _confirmCancel = false">
             <ChildContent>

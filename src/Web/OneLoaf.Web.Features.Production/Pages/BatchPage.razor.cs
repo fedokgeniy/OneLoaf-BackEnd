@@ -3,6 +3,7 @@ using Fluxor;
 using Microsoft.AspNetCore.Components;
 using OneLoaf.Web.Features.Production.State;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.State;
 using OneLoaf.Web.Shared.Ui;
 
 namespace OneLoaf.Web.Features.Production.Pages;
@@ -24,7 +25,6 @@ public sealed partial class BatchPage
 
     private readonly CancellationTokenSource _leaving = new();
     private StageView? _view;
-    private BatchItemDto? _ingredientsOf;
     private DateTimeOffset _now;
     private DateTimeOffset _refreshedAt;
     private bool _confirmCancel;
@@ -120,10 +120,12 @@ public sealed partial class BatchPage
     private static List<BatchStageDto> AllStages(BatchDto batch) =>
         [.. batch.Items.OrderBy(i => i.SortOrder).SelectMany(i => i.Stages.OrderBy(s => s.SortOrder))];
 
-    private void OpenIngredients(BatchDto batch, BatchItemDto item)
+    private void LoadIngredients(BatchDto batch)
     {
-        _ingredientsOf = item;
-        Dispatcher.Dispatch(new LoadBatchIngredients(batch.Id));
+        if (State.Value.Ingredients is Loadable<BatchIngredientsDto>.NotAsked or Loadable<BatchIngredientsDto>.Failed)
+        {
+            Dispatcher.Dispatch(new LoadBatchIngredients(batch.Id));
+        }
     }
 
     /// <summary>Number of every stage inside its recipe and the title of the recipe.</summary>
