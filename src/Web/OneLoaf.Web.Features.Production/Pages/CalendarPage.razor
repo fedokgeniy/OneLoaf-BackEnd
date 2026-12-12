@@ -70,12 +70,13 @@
                                     <span class="calendar__today">Today</span>
                                 }
                             </h3>
+                            <div class="calendar__items">
                             @foreach (var batch in batches)
                             {
                                 <a class="calendar__batch" href="@($"batches/{batch.Id}")" @key="batch.Id">
                                     <span class="calendar__batch-head">
                                         <span class="calendar__time ol-num">@DisplayFormat.Time(batch.PlannedStartAt)</span>
-                                        <span class="ol-badge @Badge(batch.Status)">@StatusText(batch.Status)</span>
+                                        <span class="ol-badge @Badge(batch.Status) calendar__status" title="@StatusText(batch.Status)"><span class="ol-visually-hidden">@StatusText(batch.Status)</span></span>
                                     </span>
                                     <span class="calendar__name">@batch.Name</span>
                                     <span class="calendar__meta">
@@ -87,13 +88,19 @@
                                     </span>
                                 </a>
                             }
-                            @foreach (var reminder in reminders)
+                            </div>
+                            @if (reminders.Count > 0)
                             {
-                                <div class="calendar__reminder" @key="reminder.Id">
-                                    <OlIcon Name="IconName.Bell" Size="IconSize.Sm" Label="Reminder" />
-                                    <span class="ol-num">@DisplayFormat.Time(reminder.DueAt)</span>
-                                    <span>@reminder.Message</span>
-                                </div>
+                                <ul class="calendar__reminders" aria-label="Reminders">
+                                    @foreach (var reminder in reminders)
+                                    {
+                                        <li class="calendar__reminder" @key="reminder.Id" title="@reminder.Message">
+                                            <OlIcon Name="IconName.Bell" Size="IconSize.Sm" Label="Reminder" />
+                                            <span class="calendar__reminder-time ol-num">@DisplayFormat.Time(reminder.DueAt)</span>
+                                            <span class="calendar__reminder-text">@reminder.Message</span>
+                                        </li>
+                                    }
+                                </ul>
                             }
                         </li>
                     }

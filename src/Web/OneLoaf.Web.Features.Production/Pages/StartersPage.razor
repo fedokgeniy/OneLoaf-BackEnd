@@ -1,6 +1,7 @@
 @page "/starters"
 @inherits FluxorComponent
 @using System.Globalization
+@using OneLoaf.Web.Features.Production.Components
 @using OneLoaf.Web.Features.Production.Models
 @using OneLoaf.Web.Features.Production.State
 @using OneLoaf.Web.Shared.Contracts.Core
@@ -34,88 +35,49 @@
             break;
         case { Value: { } starters }:
             <p class="starters__help">Active starters get a feeding reminder when push reminders are on in Settings.</p>
-            <div class="ol-cards starters__cards">
+            <ul class="starters__jars">
                 @foreach (var starter in starters)
                 {
-                    <article class="ol-card starters__card" @key="starter.Id" aria-labelledby="@($"starter-{starter.Id}")">
-                        <div class="ol-card__body">
-                            <div class="starters__head">
-                                <span class="ol-card__overline">@DisplayFormat.Number(starter.HydrationPercent, 0) % hydration · @ModeText(starter)</span>
-                                @if (starter.IsActive)
-                                {
-                                    @if (starter.NextFeedingAt is { } due && due < Time.GetUtcNow())
-                                    {
-                                        <span class="ol-badge ol-badge--overdue">Due</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="ol-badge ol-badge--done">Active</span>
-                                    }
-                                }
-                                else
-                                {
-                                    <span class="ol-badge ol-badge--neutral">Resting</span>
-                                }
-                            </div>
-                            <h2 class="ol-card__title" id="@($"starter-{starter.Id}")">@starter.Name</h2>
-                            <dl class="starters__times">
-                                <dt>Next feeding</dt>
-                                <dd class="ol-num">@(starter.NextFeedingAt is { } next ? When(next) : "—")</dd>
-                                <dt>Peak</dt>
-                                <dd class="ol-num">@(starter.ExpectedPeakAt is { } peak ? When(peak) : "—")</dd>
-                                <dt>Last fed</dt>
-                                <dd class="ol-num">@(starter.LastFedAt is { } fed ? When(fed) : "not yet")</dd>
-                                @if (starter.AmountG is { } amount)
-                                {
-                                    <dt>Amount after feeding</dt>
-                                    <dd class="ol-num">@DisplayFormat.Grams(amount)</dd>
-                                    <dt>Ready for dough</dt>
-                                    <dd class="ol-num">@ReadyText(starter)</dd>
-                                }
-                            </dl>
-                            <div class="starters__actions">
-                                <OlButton Icon="IconName.Plus" aria-label="Log feeding" OnClick="() => OpenFeeding(starter)">Log</OlButton>
-                                <OlButton Variant="ButtonVariant.Ghost" aria-expanded="@(State.Value.SelectedId == starter.Id ? "true" : "false")"
-                                          OnClick="() => Dispatcher.Dispatch(new SelectStarter(State.Value.SelectedId == starter.Id ? null : starter.Id))">
-                                    Feedings
-                                </OlButton>
-                                <span class="starters__edit">
-                                    <OlIconButton Icon="IconName.Edit" Label="@($"Edit {starter.Name}")"
-                                                  OnClick="@(() => Navigation.NavigateTo($"starters/{starter.Id}/edit"))" />
-                                </span>
-                            </div>
-                            @if (State.Value.SelectedId == starter.Id)
-                            {
-                                <div class="starters__log" aria-live="polite">
-                                    @switch (State.Value.Feedings)
-                                    {
-                                        case Loadable<IReadOnlyList<FeedingDto>>.Failed { Error: var feedingError }:
-                                            <OlAlert Kind="AlertKind.Danger" CorrelationId="@feedingError.CorrelationId">@feedingError.Message</OlAlert>
-                                            break;
-                                        case { Value: { } feedings } when feedings.Count == 0:
-                                            <p class="starters__help">No feedings logged yet.</p>
-                                            break;
-                                        case { Value: { } feedings }:
-                                            <ul class="starters__feedings">
-                                                @foreach (var feeding in feedings)
-                                                {
-                                                    <li @key="feeding.Id">
-                                                        <span class="ol-num">@When(feeding.FedAt)</span>
-                                                        <span>@DisplayFormat.Grams(feeding.FlourG) @(IngredientName(feeding.FlourIngredientId) ?? "flour") · @DisplayFormat.Grams(feeding.WaterG) @(IngredientName(feeding.WaterIngredientId) ?? "water")@(feeding.StarterKeptG is { } kept ? $" · kept {DisplayFormat.Grams(kept)}" : null)@(feeding.TemperatureC is { } t ? $" · {DisplayFormat.Number(t, 1)} °C" : null)</span>
-                                                    </li>
-                                                }
-                                            </ul>
-                                            break;
-                                        default:
-                                            <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
-                                            break;
-                                    }
-                                </div>
-                            }
-                        </div>
-                    </article>
+                    <li class="starters__place" @key="starter.Id">
+                        <StarterJar Id="starter.Id" Name="@starter.Name" Condition="Condition(starter)" Ready="@ReadyText(starter)" Facts="Facts(starter)"
+                                    FeedingsOpen="State.Value.SelectedId == starter.Id" OnLog="() => OpenFeeding(starter)"
+                                    OnFeedings="() => Dispatcher.Dispatch(new SelectStarter(State.Value.SelectedId == starter.Id ? null : starter.Id))"
+                                    OnEdit="@(() => Navigation.NavigateTo($"starters/{starter.Id}/edit"))" />
+                    </li>
                 }
-            </div>
+            </ul>
+            @if (starters.FirstOrDefault(s => s.Id == State.Value.SelectedId) is { } selected)
+            {
+                <section class="ol-card starters__log" aria-live="polite" aria-labelledby="starters-log">
+                    <div class="starters__log-head">
+                        <h2 class="h3 starters__log-title" id="starters-log">Feedings · @selected.Name</h2>
+                        <OlIconButton Icon="IconName.Close" Label="Close the feedings" OnClick="() => Dispatcher.Dispatch(new SelectStarter(null))" />
+                    </div>
+                    @switch (State.Value.Feedings)
+                    {
+                        case Loadable<IReadOnlyList<FeedingDto>>.Failed { Error: var feedingError }:
+                            <OlAlert Kind="AlertKind.Danger" CorrelationId="@feedingError.CorrelationId">@feedingError.Message</OlAlert>
+                            break;
+                        case { Value: { } feedings } when feedings.Count == 0:
+                            <p class="starters__help">No feedings logged yet.</p>
+                            break;
+                        case { Value: { } feedings }:
+                            <ul class="starters__feedings">
+                                @foreach (var feeding in feedings)
+                                {
+                                    <li @key="feeding.Id">
+                                        <span class="ol-num">@When(feeding.FedAt)</span>
+                                        <span>@DisplayFormat.Grams(feeding.FlourG) @(IngredientName(feeding.FlourIngredientId) ?? "flour") · @DisplayFormat.Grams(feeding.WaterG) @(IngredientName(feeding.WaterIngredientId) ?? "water")@(feeding.StarterKeptG is { } kept ? $" · kept {DisplayFormat.Grams(kept)}" : null)@(feeding.TemperatureC is { } t ? $" · {DisplayFormat.Number(t, 1)} °C" : null)</span>
+                                    </li>
+                                }
+                            </ul>
+                            break;
+                        default:
+                            <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
+                            break;
+                    }
+                </section>
+            }
             break;
         default:
             <div aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Card" Count="2" /></div>
@@ -195,6 +157,37 @@
         starter.ExpectedPeakAt is { } peak && peak > Time.GetUtcNow()
             ? $"ripening until {When(peak)}"
             : DisplayFormat.Grams(starter.UsableG ?? 0m);
+
+    private StarterCondition Condition(StarterDto starter)
+    {
+        var now = Time.GetUtcNow();
+        return starter switch
+        {
+            { IsActive: false } => StarterCondition.Resting,
+            { LastFedAt: null } => StarterCondition.NotFed,
+            { NextFeedingAt: { } next } when next < now => StarterCondition.Overdue,
+            { ExpectedPeakAt: { } peak } when peak > now => StarterCondition.Ripening,
+            _ => StarterCondition.AtPeak,
+        };
+    }
+
+    private List<StarterFact> Facts(StarterDto starter)
+    {
+        List<StarterFact> facts =
+        [
+            new("Next feeding", starter.NextFeedingAt is { } next ? When(next) : "—"),
+            new("Peak", starter.ExpectedPeakAt is { } peak ? When(peak) : "—"),
+            new("Last fed", starter.LastFedAt is { } fed ? When(fed) : "not yet"),
+        ];
+        if (starter.AmountG is { } amount)
+        {
+            facts.Add(new("After feeding", DisplayFormat.Grams(amount)));
+        }
+
+        facts.Add(new("Hydration", $"{DisplayFormat.Number(starter.HydrationPercent, 0)} %"));
+        facts.Add(new("Schedule", ModeText(starter)));
+        return facts;
+    }
 
     private IReadOnlyList<SelectOption> IngredientOptions(string category) =>
         State.Value.Ingredients.Where(i => i.CategoryCode == category).OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase)

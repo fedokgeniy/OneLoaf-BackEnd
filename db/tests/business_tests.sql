@@ -33,6 +33,8 @@ SELECT pg_temp.check_equal('US-15 price as of 15 Sep = 1.20', (SELECT price FROM
 SELECT pg_temp.check_equal('US-15 price as of 1 Oct = 1.35',  (SELECT price FROM fn_price_on_date(:flour, '2026-10-01')), 1.35::numeric);
 SELECT pg_temp.check_equal('US-12 old prices are kept (3 rows)', (SELECT count(*) FROM ingredient_prices WHERE ingredient_id = :flour), 3::bigint);
 SELECT pg_temp.check_equal('no price before the first one', (SELECT count(*) FROM fn_price_on_date(:flour, '2026-01-01')), 0::bigint);
+SELECT pg_temp.check_equal('today of a kitchen is the date in its time zone',
+    fn_kitchen_today(:anna), (now() AT TIME ZONE (SELECT time_zone FROM kitchen_settings WHERE user_id = :anna))::date);
 
 -- US-07: effective content of variants
 SELECT pg_temp.check_equal('US-07 variant R2 lines',
@@ -118,6 +120,69 @@ SELECT pg_temp.check_equal('US-29 reminder 60 min before kneading',
      FROM reminders r JOIN batch_items bi ON bi.id = r.batch_item_id
      JOIN batch_stages bs ON bs.batch_item_id = bi.id AND bs.stage_type_code = 'mix'
      WHERE bi.batch_id = :b1 AND r.kind = 'before_kneading'), true);
+
+-- US-13, US-17, US-19, US-20: loads on the equipment of the kitchen and one queue for all active batches
+INSERT INTO kitchen_equipment (id, owner_id, kind, name, sort_order, capacity_loaves, power_kw, preheat_minutes)
+VALUES ('00000000-0000-4000-e001-0000000000b1', :anna, 'oven', 'Small oven', 2, 2, 1.50, 30);
+SELECT pg_temp.check_equal('10 loaves on ovens for 4 and 2 -> loads of 4, 2 and 4',
+    (SELECT string_agg(amount::int::text, ',' ORDER BY load_no) FROM fn_equipment_loads(:anna, 'oven', 10)), '4,2,4');
+SELECT pg_temp.check_equal('no mixer in the kitchen -> no loads',
+    (SELECT count(*) FROM fn_equipment_loads(:boris, 'mixer', 5000)), 0::bigint);
+
+INSERT INTO batches (id, owner_id, name, status, source, planned_start_at, price_date, currency) VALUES
+ ('00000000-0000-4000-6001-0000000000e1', :anna, 'Queue X', 'planned', 'manual', '2020-03-01 06:00+00', '2026-11-15', 'EUR'),
+ ('00000000-0000-4000-6001-0000000000e2', :anna, 'Queue Y', 'planned', 'manual', '2020-03-01 06:05+00', '2026-11-15', 'EUR');
+INSERT INTO batch_items (id, batch_id, recipe_id, loaves, sort_order) VALUES
+ ('00000000-0000-4000-b001-0000000000e1', '00000000-0000-4000-6001-0000000000e1', :r1, 10, 1),
+ ('00000000-0000-4000-b001-0000000000e2', '00000000-0000-4000-6001-0000000000e2', :r1, 4, 1);
+CALL sp_build_batch_plan('00000000-0000-4000-6001-0000000000e1');
+
+SELECT pg_temp.check_equal('plan of 10 loaves: 3 kneads, 3 single stages, 3 oven loads',
+    (SELECT count(*) || ' / ' || count(*) FILTER (WHERE dough_weight_g IS NOT NULL) || ' / ' || count(*) FILTER (WHERE loaves IS NOT NULL)
+     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1'), '9 / 3 / 3');
+SELECT pg_temp.check_equal('kneads follow each other in the one mixer',
+    (SELECT string_agg(to_char(planned_start_at AT TIME ZONE 'UTC', 'HH24:MI'), ',' ORDER BY load_no)
+     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND dough_weight_g IS NOT NULL), '06:00,06:15,06:30');
+SELECT pg_temp.check_equal('two ovens bake together, the third load waits for the big oven',
+    (SELECT string_agg(to_char(planned_start_at AT TIME ZONE 'UTC', 'HH24:MI') || ' ' || loaves, ',' ORDER BY load_no)
+     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND loaves IS NOT NULL), '19:50 4,19:50 2,20:30 4');
+SELECT pg_temp.check_equal('ready window ends with the last oven load',
+    (SELECT to_char(planned_ready_from AT TIME ZONE 'UTC', 'HH24:MI') || '-' || to_char(planned_ready_to AT TIME ZONE 'UTC', 'HH24:MI')
+     FROM batches WHERE id = '00000000-0000-4000-6001-0000000000e1'), '21:10-23:10');
+SELECT pg_temp.check_equal('the oven with a heat-up time is switched on 30 min before its first load, with a reminder',
+    (SELECT to_char(bs.preheat_start_at AT TIME ZONE 'UTC', 'HH24:MI') || ' / ' || (r.due_at = bs.preheat_start_at)
+     FROM batch_stages bs JOIN reminders r ON r.batch_stage_id = bs.id AND r.kind = 'oven_preheat' AND r.status = 'scheduled'
+     WHERE bs.batch_item_id = '00000000-0000-4000-b001-0000000000e1'), '19:20 / true');
+SELECT pg_temp.check_equal('electricity counts every load on its oven and the heating up',
+    (SELECT quantity FROM fn_recipe_cost(:r1, 10, '2026-11-15') WHERE line_type = 'electricity'),
+    round(2.5 * 50 / 60.0 * 2 + 1.5 * 50 / 60.0 + 1.5 * 30 / 60.0, 3));
+
+CALL sp_build_batch_plan('00000000-0000-4000-6001-0000000000e2');
+SELECT pg_temp.check_equal('another batch waits for the mixer and for the ovens',
+    (SELECT string_agg(to_char(planned_start_at AT TIME ZONE 'UTC', 'HH24:MI'), ',' ORDER BY sort_order)
+     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e2' AND num_nonnulls(loaves, dough_weight_g) = 1), '06:45,21:10');
+
+DO $$
+DECLARE
+    v_first uuid;
+BEGIN
+    SELECT id INTO v_first FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND sort_order = 1;
+    CALL sp_start_batch_stage(v_first, '2020-03-01 06:00+00');
+    CALL sp_start_batch('00000000-0000-4000-6001-0000000000e1', '2020-03-01 06:00+00');
+    PERFORM pg_temp.check_equal('only one knead runs in the one mixer',
+        (SELECT string_agg(status::text, ',' ORDER BY sort_order) FROM batch_stages
+         WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND sort_order <= 4), 'running,pending,pending,pending');
+    CALL sp_complete_batch_stage(v_first, '2020-03-01 06:10+00');
+    PERFORM pg_temp.check_equal('the next knead starts when the mixer is free, the next stage waits for all kneads',
+        (SELECT string_agg(status::text, ',' ORDER BY sort_order) FROM batch_stages
+         WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND sort_order <= 4), 'done,running,pending,pending');
+    PERFORM pg_temp.check_equal('the plan follows the earlier end of the knead',
+        (SELECT to_char(planned_ready_from AT TIME ZONE 'UTC', 'HH24:MI') FROM batches WHERE id = '00000000-0000-4000-6001-0000000000e1'), '21:05');
+END;
+$$;
+DELETE FROM batches WHERE id IN ('00000000-0000-4000-6001-0000000000e1', '00000000-0000-4000-6001-0000000000e2');
+DELETE FROM kitchen_equipment WHERE id = '00000000-0000-4000-e001-0000000000b1';
+CALL sp_schedule_equipment(:anna);
 
 -- US-24: extending a stage shifts the following ones
 SELECT pg_temp.check_equal('US-24 extended bulk stage of B2 (+30)',

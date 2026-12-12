@@ -125,24 +125,76 @@
     color: var(--primary-strong);
 }
 
-.calendar__reminder {
+.calendar__status {
+    padding: var(--space-1);
+    gap: 0;
+}
+
+.calendar__items,
+.calendar__reminders {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.calendar__items:empty {
+    display: none;
+}
+
+.calendar__reminder {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: start;
     gap: var(--space-2);
     font-size: 0.8125rem;
     color: var(--ink-muted);
 }
 
+.calendar__reminder-time {
+    font-weight: 600;
+    color: var(--ink);
+}
+
 /* Phones: empty days are left out of the list. */
-@media (max-width: 63.99em) {
+@media (max-width: 37.49em) {
     .calendar__day--empty {
         display: none;
     }
 }
 
-/* Desktop: the week as seven columns (Calendar-Desktop). */
-@media (min-width: 64em) {
+/* Tablets: the day name beside its batches, the reminders as one-line rows. */
+@media (min-width: 37.5em) and (max-width: 89.99em) {
+    .calendar__day {
+        display: grid;
+        grid-template-columns: 7rem minmax(0, 1fr);
+        gap: var(--space-2) var(--space-4);
+    }
+
+    .calendar__day-name {
+        grid-row: 1 / span 2;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+        gap: var(--space-1);
+    }
+
+    .calendar__items,
+    .calendar__reminders {
+        grid-column: 2;
+    }
+
+    .calendar__items {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    }
+}
+
+/* Wide desktop: the week as seven columns (Calendar-Desktop). */
+@media (min-width: 90em) {
     .calendar__days {
         display: grid;
         grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -153,6 +205,20 @@
         min-height: 12rem;
     }
 
+    .calendar__reminder {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .calendar__reminder-text {
+        grid-column: 1 / -1;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+}
+
+@media (min-width: 64em) {
     .calendar__bar ::deep .calendar__new {
         display: none;
     }

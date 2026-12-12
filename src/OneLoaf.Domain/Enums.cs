@@ -17,7 +17,9 @@ public enum StageStatus { Pending, Running, Done, Skipped }
 
 public enum FeedingMode { Regular, Weekly, Fridge }
 
-public enum ReminderKind { StarterFeeding, BeforeKneading, StageStart }
+public enum ReminderKind { StarterFeeding, BeforeKneading, StageStart, OvenPreheat }
+
+public enum EquipmentKind { Oven, Mixer }
 
 public enum ReminderChannel { Push, Email }
 

@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/stock-adjustments",
+    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -11,10 +11,10 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "7a239cf1-4ede-405f-8cd0-a7a6369fb4c0",
+      "id": "05ce7316-13b4-4108-aaf7-ad5c345566c0",
       "type": "adjustment",
       "quantity": -70.000,
-      "occurredOn": "2026-12-09",
+      "occurredOn": "2026-12-12",
       "batchId": null,
       "batchName": null,
       "packCount": null,
@@ -22,13 +22,13 @@
       "totalCost": null,
       "currency": null,
       "note": "Counted the shelf",
-      "createdAt": "2026-12-09T12:07:44.13075+00:00"
+      "createdAt": "2026-12-12T00:30:36.86625+00:00"
     }
   },
   {
     "case": "stock already equals the quantity",
     "method": "POST",
-    "path": "/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/stock-adjustments",
+    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -40,14 +40,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/ingredients/e8e9d180-f5a1-42cb-bb80-5e335bfabfee/stock-adjustments",
+      "instance": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/stock-adjustments",
       "errors": {
         "actualQuantity": [
           "The stock already equals this quantity."
         ]
       },
-      "traceId": "00-42c9309a5e02b2f72197d99185d616f8-0c8b6c7736600e7c-02",
-      "correlationId": "af15bd1cb25d4ab69b0a4cabe5c62ecc"
+      "traceId": "00-4a49e69d2ef23b5b60db86bfc72ef9e7-e2e45f8669e45929-02",
+      "correlationId": "ba801db7401b409fbe12bcf5c7ceeb3a"
     }
   }
 ]

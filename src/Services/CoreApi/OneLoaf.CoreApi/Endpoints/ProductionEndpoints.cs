@@ -87,6 +87,12 @@ public static class ProductionEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .WithName("GetKneadingPlan").WithSummary("Merged kneads of the same dough").WithDescription("US-22.");
 
+        batches.MapGet("/{id:guid}/ingredients", async (Guid id, BatchService s, CancellationToken ct) =>
+                TypedResults.Ok(await s.GetIngredientsAsync(id, ct)))
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .WithName("GetBatchIngredients").WithSummary("Ingredients of every recipe in the quantities of the batch")
+            .WithDescription("US-06, US-23. The recipe scaled to the loaves of the item and the ingredient scale of the batch.");
+
         var stages = batches.MapGroup("/{id:guid}/stages/{stageId:guid}")
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
         stages.MapPost("/start", async (Guid id, Guid stageId, StageActionRequest request, BatchService s, CancellationToken ct) =>

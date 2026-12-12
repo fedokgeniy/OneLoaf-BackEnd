@@ -4,6 +4,7 @@ using FluentValidation;
 using OneLoaf.CoreApi.Application.Catalog;
 using OneLoaf.CoreApi.Application.Common;
 using OneLoaf.CoreApi.Application.History;
+using OneLoaf.CoreApi.Application.Kitchen;
 using OneLoaf.CoreApi.Application.Recipes;
 using OneLoaf.Domain;
 using OneLoaf.SharedKernel.Exceptions;
@@ -22,6 +23,7 @@ public sealed class LibraryService(
     RecipeService recipeService,
     IPhotoStorage photoStorage,
     IWorkspaceTransaction transaction,
+    KitchenSettingsService kitchen,
     TimeProvider timeProvider,
     ICurrentUser currentUser)
 {
@@ -213,7 +215,7 @@ public sealed class LibraryService(
                 if (choices.TryGetValue(line.Name, out var choice) && choice.StockQuantity is > 0)
                 {
                     await ingredients.AddAdjustmentAsync(created, choice.StockQuantity.Value,
-                        DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime), CopyStockNote, ct);
+                        await kitchen.GetTodayAsync(timeProvider, ct), CopyStockNote, ct);
                 }
             }
 

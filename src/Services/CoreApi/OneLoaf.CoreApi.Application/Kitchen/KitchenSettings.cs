@@ -5,10 +5,37 @@ using OneLoaf.SharedKernel.Security;
 
 namespace OneLoaf.CoreApi.Application.Kitchen;
 
+/// <summary>An oven of the kitchen as sent by the client.</summary>
+/// <param name="Id">Id of an existing oven; null adds a new one.</param>
+/// <param name="Name">Name shown in the plan of a batch.</param>
+/// <param name="CapacityLoaves">Loaves per load; null = not limited.</param>
+/// <param name="PowerKw">Power, kW; null = electricity is not calculated.</param>
+/// <param name="PreheatMinutes">Time the oven needs to reach its working temperature, minutes.</param>
+public sealed record OvenRequest(Guid? Id, string Name, int? CapacityLoaves, decimal? PowerKw, int? PreheatMinutes);
+
+/// <summary>A dough mixer of the kitchen as sent by the client.</summary>
+/// <param name="Id">Id of an existing mixer; null adds a new one.</param>
+/// <param name="Name">Name shown in the plan of a batch.</param>
+/// <param name="BowlCapacityKg">Dough per knead, kg.</param>
+public sealed record MixerRequest(Guid? Id, string Name, decimal BowlCapacityKg);
+
+/// <summary>An oven of the kitchen.</summary>
+/// <param name="Id">Oven id.</param>
+/// <param name="Name">Name.</param>
+/// <param name="CapacityLoaves">Loaves per load; null = not limited.</param>
+/// <param name="PowerKw">Power, kW.</param>
+/// <param name="PreheatMinutes">Time to reach the working temperature, minutes.</param>
+public sealed record OvenDto(Guid Id, string Name, int? CapacityLoaves, decimal? PowerKw, int? PreheatMinutes);
+
+/// <summary>A dough mixer of the kitchen.</summary>
+/// <param name="Id">Mixer id.</param>
+/// <param name="Name">Name.</param>
+/// <param name="BowlCapacityKg">Dough per knead, kg.</param>
+public sealed record MixerDto(Guid Id, string Name, decimal BowlCapacityKg);
+
 /// <summary>Equipment and cost parameters of the current user (US-13, US-47 - US-49).</summary>
-/// <param name="OvenPowerKw">Oven power, kW.</param>
-/// <param name="OvenCapacityLoaves">Loaves per oven load.</param>
-/// <param name="MixerBowlCapacityKg">Mixer bowl capacity, kg.</param>
+/// <param name="Ovens">Ovens in the order they are shown; an oven that is not listed is removed.</param>
+/// <param name="Mixers">Dough mixers in the order they are shown; a mixer that is not listed is removed.</param>
 /// <param name="ElectricityTariffPerKwh">Price of one kWh.</param>
 /// <param name="PackagingCostPerLoaf">Packaging cost per loaf.</param>
 /// <param name="LossRatePercent">Loss rate, 0-100.</param>
@@ -16,9 +43,8 @@ namespace OneLoaf.CoreApi.Application.Kitchen;
 /// <param name="Currency">Currency code.</param>
 /// <param name="TimeZone">IANA time zone.</param>
 public sealed record KitchenSettingsRequest(
-    decimal? OvenPowerKw,
-    int? OvenCapacityLoaves,
-    decimal? MixerBowlCapacityKg,
+    IReadOnlyList<OvenRequest>? Ovens,
+    IReadOnlyList<MixerRequest>? Mixers,
     decimal? ElectricityTariffPerKwh,
     decimal PackagingCostPerLoaf,
     decimal LossRatePercent,
@@ -27,9 +53,8 @@ public sealed record KitchenSettingsRequest(
     string TimeZone);
 
 /// <summary>Kitchen settings as stored.</summary>
-/// <param name="OvenPowerKw">Oven power, kW.</param>
-/// <param name="OvenCapacityLoaves">Loaves per oven load.</param>
-/// <param name="MixerBowlCapacityKg">Mixer bowl capacity, kg.</param>
+/// <param name="Ovens">Ovens in order.</param>
+/// <param name="Mixers">Dough mixers in order.</param>
 /// <param name="ElectricityTariffPerKwh">Price of one kWh.</param>
 /// <param name="PackagingCostPerLoaf">Packaging cost per loaf.</param>
 /// <param name="LossRatePercent">Loss rate, 0-100.</param>
@@ -38,9 +63,8 @@ public sealed record KitchenSettingsRequest(
 /// <param name="TimeZone">IANA time zone.</param>
 /// <param name="UpdatedAt">Time of the last change.</param>
 public sealed record KitchenSettingsDto(
-    decimal? OvenPowerKw,
-    int? OvenCapacityLoaves,
-    decimal? MixerBowlCapacityKg,
+    IReadOnlyList<OvenDto> Ovens,
+    IReadOnlyList<MixerDto> Mixers,
     decimal? ElectricityTariffPerKwh,
     decimal PackagingCostPerLoaf,
     decimal LossRatePercent,
@@ -55,19 +79,38 @@ public interface IKitchenSettingsRepository
     /// <summary>Settings of the user, or null.</summary>
     Task<KitchenSettingsDto?> GetAsync(Guid ownerId, CancellationToken cancellationToken);
 
-    /// <summary>Replaces the settings; false when the user has no settings row.</summary>
+    /// <summary>
+    /// Replaces the settings and the equipment and re-plans the planned batches on the new equipment
+    /// (<c>sp_replan_planned_batches</c>); false when the user has no settings row.
+    /// </summary>
     Task<bool> UpdateAsync(Guid ownerId, KitchenSettingsRequest settings, CancellationToken cancellationToken);
 }
 
 /// <summary>Validates <see cref="KitchenSettingsRequest"/> with the ranges of the database columns.</summary>
 public sealed class KitchenSettingsRequestValidator : AbstractValidator<KitchenSettingsRequest>
 {
+    /// <summary>Most ovens and most mixers of one kitchen.</summary>
+    public const int MaxEquipment = 10;
+
     /// <summary>Creates the rules.</summary>
     public KitchenSettingsRequestValidator()
     {
-        RuleFor(x => x.OvenPowerKw).GreaterThan(0).LessThan(10_000);
-        RuleFor(x => x.OvenCapacityLoaves).GreaterThan(0).LessThanOrEqualTo(10_000);
-        RuleFor(x => x.MixerBowlCapacityKg).GreaterThan(0).LessThan(10_000);
+        RuleFor(x => x.Ovens).Must(o => o is null || o.Count <= MaxEquipment)
+            .WithMessage($"A kitchen can have at most {MaxEquipment} ovens.");
+        RuleFor(x => x.Mixers).Must(m => m is null || m.Count <= MaxEquipment)
+            .WithMessage($"A kitchen can have at most {MaxEquipment} mixers.");
+        RuleForEach(x => x.Ovens).ChildRules(oven =>
+        {
+            oven.RuleFor(o => o.Name).NotEmpty().MaximumLength(100);
+            oven.RuleFor(o => o.CapacityLoaves).GreaterThan(0).LessThanOrEqualTo(10_000);
+            oven.RuleFor(o => o.PowerKw).GreaterThan(0).LessThan(10_000);
+            oven.RuleFor(o => o.PreheatMinutes).InclusiveBetween(0, 600);
+        });
+        RuleForEach(x => x.Mixers).ChildRules(mixer =>
+        {
+            mixer.RuleFor(m => m.Name).NotEmpty().MaximumLength(100);
+            mixer.RuleFor(m => m.BowlCapacityKg).GreaterThan(0).LessThan(10_000);
+        });
         RuleFor(x => x.ElectricityTariffPerKwh).GreaterThanOrEqualTo(0).LessThan(10_000);
         RuleFor(x => x.PackagingCostPerLoaf).GreaterThanOrEqualTo(0).LessThan(1_000_000);
         RuleFor(x => x.LossRatePercent).InclusiveBetween(0, 100);
@@ -116,5 +159,13 @@ public sealed class KitchenSettingsService(
         return current is not null && TimeZoneInfo.TryFindSystemTimeZoneById(current.TimeZone, out var zone)
             ? zone
             : TimeZoneInfo.Utc;
+    }
+
+    /// <summary>Current date in the time zone of the current user's kitchen.</summary>
+    public async Task<DateOnly> GetTodayAsync(TimeProvider timeProvider, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(timeProvider);
+        var zone = await GetTimeZoneAsync(cancellationToken);
+        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone).DateTime);
     }
 }

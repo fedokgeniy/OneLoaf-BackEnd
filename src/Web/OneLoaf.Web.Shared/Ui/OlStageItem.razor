@@ -18,13 +18,32 @@
         }
     </span>
     <div class="ol-stage__head">
-        <h3 class="ol-stage__name" id="@($"stage-{Stage.Id}")">@Stage.Name</h3>
+        @if (Recipe is not null)
+        {
+            <span class="ol-card__overline stage-recipe">@Recipe</span>
+        }
+        <h3 class="ol-stage__name" id="@($"stage-{Stage.Id}")">@Stage.Name@(Stage is { LoadNo: { } load, LoadCount: > 1 } ? $" · load {load} of {Stage.LoadCount}" : null)</h3>
         <span class="ol-badge @BadgeClass">@StatusText</span>
     </div>
+    @if (ShowsTimes || LoadText is not null)
+    {
     <dl class="ol-stage__times">
+        @if (ShowsTimes)
+        {
         <dt>Planned</dt>
         <dd>@DisplayFormat.Time(Stage.PlannedStartAt)–@DisplayFormat.Time(Stage.PlannedEndMaxAt) · @DisplayFormat.DurationRange(Stage.PlannedMinMinutes, Stage.PlannedMaxMinutes)@(Stage.IsOverridden ? " · adjusted" : null)</dd>
-        @if (Stage.ActualStartAt is { } started)
+        }
+        @if (LoadText is { } loadText)
+        {
+            <dt>@(Stage.Loaves is null ? "Mixer" : "Oven")</dt>
+            <dd>@loadText</dd>
+        }
+        @if (Stage is { PreheatStartAt: { } preheat, Status: StageStatuses.Pending })
+        {
+            <dt>Heat the oven</dt>
+            <dd>from @DisplayFormat.Time(preheat)</dd>
+        }
+        @if (ShowsTimes && Stage.ActualStartAt is { } started)
         {
             <dt>Actual</dt>
             <dd>
@@ -36,6 +55,27 @@
             </dd>
         }
     </dl>
+    }
+    @if (Stage.Instructions is { Length: > 0 } instructions)
+    {
+        @if (Actionable)
+        {
+            <div class="stage-how">
+                @if (Stage.TemperatureC is { } atC)
+                {
+                    <span class="stage-how__temperature ol-num">@DisplayFormat.Number(atC, 0) °C</span>
+                }
+                <p class="stage-how__text">@instructions</p>
+            </div>
+        }
+        else
+        {
+            <details class="stage-how stage-how--folded">
+                <summary>How to@(Stage.TemperatureC is { } foldedC ? $" · {DisplayFormat.Number(foldedC, 0)} °C" : null)</summary>
+                <p class="stage-how__text">@instructions</p>
+            </details>
+        }
+    }
     @if (Stage.Status is StageStatuses.Pending or StageStatuses.Running && Actionable)
     {
         var running = Stage.Status == StageStatuses.Running;
@@ -109,8 +149,20 @@
 @code {
     private bool _helpOpen;
 
+    private bool ShowsTimes => !(Actionable && Stage.Status == StageStatuses.Running);
+
+    private string? LoadText => Stage switch
+    {
+        { Loaves: { } loaves } => Stage.EquipmentName is null ? DisplayFormat.Loaves(loaves) : $"{Stage.EquipmentName} · {DisplayFormat.Loaves(loaves)}",
+        { DoughWeightG: { } dough } => Stage.EquipmentName is null ? $"{DisplayFormat.Grams(dough)} of dough" : $"{Stage.EquipmentName} · {DisplayFormat.Grams(dough)} of dough",
+        _ => null,
+    };
+
     /// <summary>The stage.</summary>
     [Parameter, EditorRequired] public BatchStageDto Stage { get; set; } = default!;
+
+    /// <summary>Recipe the stage belongs to; shown above the name when the batch has several recipes.</summary>
+    [Parameter] public string? Recipe { get; set; }
 
     /// <summary>Position shown in the marker.</summary>
     [Parameter] public int Number { get; set; }

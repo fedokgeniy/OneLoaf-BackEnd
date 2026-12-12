@@ -14,9 +14,17 @@ SELECT ('00000000-0000-4000-c000-' || lpad(to_hex(g), 12, '0'))::uuid,
        'Load Baker ' || g, 'user'
 FROM generate_series(1, 300) g;
 
-INSERT INTO kitchen_settings (user_id, oven_power_kw, oven_capacity_loaves, mixer_bowl_capacity_kg, electricity_tariff_per_kwh,
+INSERT INTO kitchen_settings (user_id, electricity_tariff_per_kwh,
                               packaging_cost_per_loaf, loss_rate_percent, labor_rate_per_hour, currency, time_zone)
-SELECT id, 2 + random() * 3, 2 + (random() * 6)::int, 3 + random() * 5, 0.15 + random() * 0.15, 0.10, 5 + random() * 10, NULL, 'EUR', 'Europe/Vilnius'
+SELECT id, 0.15 + random() * 0.15, 0.10, 5 + random() * 10, NULL, 'EUR', 'Europe/Vilnius'
+FROM users WHERE email LIKE 'load.baker%';
+
+INSERT INTO kitchen_equipment (owner_id, kind, name, sort_order, capacity_loaves, power_kw)
+SELECT id, 'oven', 'Oven', 1, 2 + (random() * 6)::int, 2 + random() * 3
+FROM users WHERE email LIKE 'load.baker%';
+
+INSERT INTO kitchen_equipment (owner_id, kind, name, sort_order, bowl_capacity_kg)
+SELECT id, 'mixer', 'Mixer', 1, 3 + random() * 5
 FROM users WHERE email LIKE 'load.baker%';
 
 -- 6 ingredients per baker

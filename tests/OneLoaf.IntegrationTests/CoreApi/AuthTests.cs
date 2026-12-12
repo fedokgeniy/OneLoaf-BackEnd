@@ -33,7 +33,7 @@ public sealed class AuthTests(ApiFixture fixture)
         await using var command = db.CreateCommand();
         command.CommandText = """
             SELECT u.email, u.normalized_email, u.role, k.currency, k.time_zone, k.packaging_cost_per_loaf,
-                   k.loss_rate_percent, k.oven_power_kw IS NULL
+                   k.loss_rate_percent, NOT EXISTS (SELECT 1 FROM kitchen_equipment e WHERE e.owner_id = u.id)
             FROM users u JOIN kitchen_settings k ON k.user_id = u.id
             WHERE u.id = @id
             """;

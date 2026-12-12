@@ -58,7 +58,7 @@ SELECT pg_temp.expect_reject('unknown stage type',
 SELECT pg_temp.expect_reject('loss rate over 100 %',
   $q$UPDATE kitchen_settings SET loss_rate_percent = 150$q$);
 SELECT pg_temp.expect_reject('oven power 0',
-  $q$UPDATE kitchen_settings SET oven_power_kw = 0 WHERE oven_power_kw IS NOT NULL$q$);
+  $q$UPDATE kitchen_equipment SET power_kw = 0 WHERE kind = 'oven'$q$);
 SELECT pg_temp.expect_reject('two prices of one ingredient on the same date',
   $q$INSERT INTO ingredient_prices (ingredient_id, price, per_quantity, currency, effective_from)
      VALUES ('00000000-0000-4000-1001-000000000001', 9.99, 1000, 'EUR', '2026-10-01')$q$);

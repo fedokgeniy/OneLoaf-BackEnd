@@ -72,9 +72,6 @@ public sealed class CalculationService(
         }
     }
 
-    private async Task<DateOnly> TodayInKitchenAsync(CancellationToken cancellationToken)
-    {
-        var zone = await kitchen.GetTimeZoneAsync(cancellationToken);
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone).DateTime);
-    }
+    private Task<DateOnly> TodayInKitchenAsync(CancellationToken cancellationToken) =>
+        kitchen.GetTodayAsync(timeProvider, cancellationToken);
 }

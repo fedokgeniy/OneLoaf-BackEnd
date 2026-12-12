@@ -75,7 +75,15 @@ public class BatchStage
     public bool IsOverridden { get; set; }
     public decimal? ActualTemperatureC { get; set; }
     public string? Note { get; set; }
+    public int StepNo { get; set; }
+    public Guid? EquipmentId { get; set; }
+    public int? LoadNo { get; set; }
+    public int? LoadCount { get; set; }
+    public int? Loaves { get; set; }
+    public decimal? DoughWeightG { get; set; }
+    public DateTime? PreheatStartAt { get; set; }
 
     public BatchItem BatchItem { get; set; } = null!;
     public RecipeStage? RecipeStage { get; set; }
+    public KitchenEquipment? Equipment { get; set; }
 }

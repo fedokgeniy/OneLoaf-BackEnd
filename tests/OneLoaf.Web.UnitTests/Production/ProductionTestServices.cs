@@ -58,6 +58,8 @@ internal class ProductionApiStub : IProductionApi
 
     public virtual Task<ApiResult<KneadingPlanDto>> GetKneadingPlanAsync(Guid id, CancellationToken ct = default) => Ok(new KneadingPlanDto(id, [], null, null));
 
+    public virtual Task<ApiResult<BatchIngredientsDto>> GetBatchIngredientsAsync(Guid id, CancellationToken ct = default) => Ok(new BatchIngredientsDto(id, []));
+
     public virtual Task<ApiResult<BatchDto>> StageActionAsync(Guid batchId, Guid stageId, string action, StageActionRequest request, CancellationToken ct = default) => throw new NotSupportedException();
 
     public virtual Task<ApiResult<BatchDto>> ExtendStageAsync(Guid batchId, Guid stageId, int minutes, CancellationToken ct = default) => throw new NotSupportedException();

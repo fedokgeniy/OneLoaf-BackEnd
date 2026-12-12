@@ -1,0 +1,12 @@
+.kitchen__hint { margin: 0; color: var(--ink-muted); }
+
+::deep .kitchen__fields { align-items: start; }
+
+@media (min-width: 37.5em) {
+  ::deep .kitchen__fields { grid-template-columns: minmax(0, 2fr) minmax(8rem, 1fr); }
+  ::deep .kitchen__fields--oven { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 64em) {
+  ::deep .kitchen__fields--oven { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(7rem, 1fr)); }
+}

@@ -33,13 +33,26 @@ public sealed class WorkspaceTests(ApiFixture fixture)
 
         var defaults = await (await client.GetAsync("/api/v1/kitchen-settings", Ct)).ReadAsync<KitchenSettingsDto>();
         Assert.Equal("EUR", defaults.Currency);
-        Assert.Null(defaults.OvenPowerKw);
+        Assert.Empty(defaults.Ovens);
 
-        var request = new KitchenSettingsRequest(2.5m, 4, 4m, 0.25m, 0.15m, 10m, 12m, "EUR", "Europe/Vilnius");
+        var request = new KitchenSettingsRequest(
+            [new OvenRequest(null, "Deck oven", 4, 2.5m, 30), new OvenRequest(null, "Small oven", 2, 1.5m, null)],
+            [new MixerRequest(null, "Spiral mixer", 4m)], 0.25m, 0.15m, 10m, 12m, "EUR", "Europe/Vilnius");
         var updated = await (await client.PutAsJsonAsync("/api/v1/kitchen-settings", request, CoreApiFactory.Json, Ct))
             .ReadAsync<KitchenSettingsDto>();
 
-        Assert.Equal(2.5m, updated.OvenPowerKw);
+        Assert.Equal(["Deck oven", "Small oven"], updated.Ovens.Select(o => o.Name));
+        Assert.Equal(30, updated.Ovens[0].PreheatMinutes);
+        Assert.Equal(4m, Assert.Single(updated.Mixers).BowlCapacityKg);
+
+        var kept = request with { Ovens = [new OvenRequest(updated.Ovens[1].Id, "Small oven", 3, 1.5m, 20)], Mixers = [] };
+        var replaced = await (await client.PutAsJsonAsync("/api/v1/kitchen-settings", kept, CoreApiFactory.Json, Ct))
+            .ReadAsync<KitchenSettingsDto>();
+
+        var oven = Assert.Single(replaced.Ovens);
+        Assert.Equal(updated.Ovens[1].Id, oven.Id);
+        Assert.Equal(3, oven.CapacityLoaves);
+        Assert.Empty(replaced.Mixers);
         Assert.Equal(10m, updated.LossRatePercent);
     }
 
@@ -51,7 +64,7 @@ public sealed class WorkspaceTests(ApiFixture fixture)
         using var client = await NewWorkspaceAsync();
 
         using var response = await client.PutAsJsonAsync("/api/v1/kitchen-settings",
-            new KitchenSettingsRequest(null, null, null, null, 0, 0, null, currency, timeZone), CoreApiFactory.Json, Ct);
+            new KitchenSettingsRequest(null, null, null, 0, 0, null, currency, timeZone), CoreApiFactory.Json, Ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains($"\"{field}\"", await response.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);

@@ -63,8 +63,8 @@
                     <span class="preview__item-title">@item.RecipeTitle · @DisplayFormat.Loaves(item.Loaves)</span>
                     <span class="preview__item-meta">
                         @(item.StarterAmountG is { } starter ? $"Starter {DisplayFormat.Grams(starter)}" : "No starter")
-                        · @(item.KneadingCycles switch { null => "kneading: set the mixer bowl", 1 => "1 kneading cycle", var n => $"{n} kneading cycles" })
-                        · @(item.Stages.Count == 1 ? "1 stage" : $"{item.Stages.Count} stages")
+                        · @(item.KneadingCycles switch { null => "kneading: add a mixer in My kitchen", 1 => "1 knead", var n => $"{n} kneads" })
+                        · @(item.Stages.Where(s => s.Loaves is not null).Select(s => s.LoadCount ?? 1).DefaultIfEmpty(0).Max() switch { 0 => "oven loads: add an oven in My kitchen", 1 => "1 oven load", var n => $"{n} oven loads" })
                     </span>
                 </li>
             }

@@ -18,7 +18,7 @@ public sealed class BatchPageTests : BunitContext
     public void Start_CurrentStage_CallsTheApiAndCountsDownToTheEndOfTheStage()
     {
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => Assert.Contains("Stage 1 of 2", cut.Find(".batch__summary").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("0 of 2 stages finished", cut.Find(".batch__summary").TextContent));
 
         cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").Click();
 
@@ -59,6 +59,19 @@ public sealed class BatchPageTests : BunitContext
         cut.WaitForAssertion(() => Assert.True(_api.Loads > loadsBefore));
     }
 
+    [Fact]
+    public void TwoRecipes_ByTime_ListsTheStagesOfBothRecipesInTheOrderOfTheirStart()
+    {
+        _api.AddSecondRecipe();
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForAssertion(() => Assert.Equal(["1", "2", "1"], cut.FindAll(".batch__stages .ol-stage__marker").Select(m => m.TextContent.Trim())));
+
+        cut.FindAll(".batch__stages .ol-segmented__opt").First(b => b.TextContent.Contains("By time", StringComparison.Ordinal)).Click();
+
+        Assert.Equal(["Mix", "Knead", "Bake"], cut.FindAll(".batch__stages .ol-stage__name").Select(n => n.TextContent.Trim()));
+        Assert.Equal(["Country sourdough", "Rye loaf", "Country sourdough"], cut.FindAll(".batch__stages .stage-recipe").Select(n => n.TextContent.Trim()));
+    }
+
     private sealed class Api : ProductionApiStub
     {
         private BatchDto _batch;
@@ -77,6 +90,20 @@ public sealed class BatchPageTests : BunitContext
         }
 
         public List<BatchStageDto> Stages { get; }
+
+        public void AddSecondRecipe()
+        {
+            var start = _batch.PlannedStartAt.AddMinutes(20);
+            var knead = new BatchStageDto(Guid.NewGuid(), 1, "Knead", "mix", 10, 10, start, start.AddMinutes(10), start.AddMinutes(10), null, null, StageStatuses.Pending, 0, false, null, null);
+            _batch = _batch with
+            {
+                Items =
+                [
+                    _batch.Items[0] with { Stages = [Stages[0], Stages[1] with { PlannedStartAt = start.AddMinutes(10) }] },
+                    new BatchItemDto(Guid.NewGuid(), Guid.NewGuid(), "Rye loaf", 2, null, null, 1, null, 2, [knead]),
+                ],
+            };
+        }
 
         public bool Conflict { get; set; }
 

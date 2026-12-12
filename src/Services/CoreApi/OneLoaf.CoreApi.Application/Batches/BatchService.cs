@@ -255,7 +255,7 @@ public sealed partial class BatchService(
     {
         var stage = await GetActiveStageAsync(batchId, stageId, cancellationToken);
         EnsureStage(stage.Status == StageStatus.Pending);
-        await batches.SkipStageAsync(stageId, action, cancellationToken);
+        await batches.SkipStageAsync(stageId, timeProvider.GetUtcNow(), action, cancellationToken);
         return await GetAsync(batchId, cancellationToken);
     }
 
@@ -311,6 +311,22 @@ public sealed partial class BatchService(
         return KneadingPlanner.Plan(batchId, items, figures);
     }
 
+    /// <summary>What goes into every recipe of the batch: the recipe scaled to the loaves and the ingredient scale of the batch.</summary>
+    public async Task<BatchIngredientsDto> GetIngredientsAsync(Guid batchId, CancellationToken cancellationToken)
+    {
+        var batch = await GetAsync(batchId, cancellationToken);
+        var items = new List<BatchItemIngredientsDto>(batch.Items.Count);
+        foreach (var item in batch.Items)
+        {
+            var recipe = await recipes.GetEffectiveAsync(currentUser.Id, item.RecipeId, cancellationToken)
+                ?? throw new NotFoundException(NotFoundMessage);
+            items.Add(new BatchItemIngredientsDto(item.Id, item.RecipeId, item.RecipeTitle, item.Loaves,
+                RecipeViews.Scale(recipe, item.Loaves, batch.IngredientScale).Ingredients));
+        }
+
+        return new BatchIngredientsDto(batch.Id, items);
+    }
+
     private async Task<NewBatch> PrepareAsync(BatchRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -346,11 +362,8 @@ public sealed partial class BatchService(
             string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(), items, request.IngredientScale ?? 1m);
     }
 
-    private async Task<DateOnly> TodayInKitchenAsync(CancellationToken cancellationToken)
-    {
-        var zone = await kitchen.GetTimeZoneAsync(cancellationToken);
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(timeProvider.GetUtcNow(), zone).DateTime);
-    }
+    private Task<DateOnly> TodayInKitchenAsync(CancellationToken cancellationToken) =>
+        kitchen.GetTodayAsync(timeProvider, cancellationToken);
 
     private async Task<StageState> GetActiveStageAsync(Guid batchId, Guid stageId, CancellationToken cancellationToken)
     {

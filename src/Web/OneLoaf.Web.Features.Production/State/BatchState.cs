@@ -37,7 +37,16 @@ public sealed record BatchState(Guid? BatchId, Loadable<BatchDto> Batch, Loadabl
         : this(null, Loadable<BatchDto>.Idle, Loadable<KneadingPlanDto>.Idle, null, false)
     {
     }
+
+    /// <summary>Ingredients of the recipes in the quantities of the batch; loaded when the baker asks for them.</summary>
+    public Loadable<BatchIngredientsDto> Ingredients { get; init; } = Loadable<BatchIngredientsDto>.Idle;
 }
+
+/// <summary>Intent: load the ingredients of the batch.</summary>
+public sealed record LoadBatchIngredients(Guid Id);
+
+/// <summary>Result: ingredients of the batch loaded.</summary>
+public sealed record BatchIngredientsLoaded(Guid Id, Loadable<BatchIngredientsDto> Ingredients);
 
 /// <summary>Intent: open a batch.</summary>
 public sealed record OpenBatch(Guid Id);
@@ -93,6 +102,16 @@ public static class BatchReducers
     [ReducerMethod]
     public static BatchState OnLoaded(BatchState state, BatchLoaded action) =>
         action.Id == state.BatchId ? state with { Batch = action.Batch, Plan = action.Plan } : state;
+
+    /// <summary>Loading the ingredients; the ones already shown stay while they reload.</summary>
+    [ReducerMethod]
+    public static BatchState OnLoadIngredients(BatchState state, LoadBatchIngredients action) =>
+        action.Id == state.BatchId ? state with { Ingredients = state.Ingredients.Reload() } : state;
+
+    /// <summary>Ingredients loaded.</summary>
+    [ReducerMethod]
+    public static BatchState OnIngredientsLoaded(BatchState state, BatchIngredientsLoaded action) =>
+        action.Id == state.BatchId ? state with { Ingredients = action.Ingredients } : state;
 
     /// <summary>The stage is busy until the API answers (no double clicks).</summary>
     [ReducerMethod]
@@ -161,6 +180,15 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
         {
             AnnounceIfCompleted(current, dispatcher);
         }
+    }
+
+    /// <summary>Loads the ingredients of the batch.</summary>
+    [EffectMethod]
+    public async Task HandleLoadIngredients(LoadBatchIngredients action, IDispatcher dispatcher)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        dispatcher.Dispatch(new BatchIngredientsLoaded(action.Id, (await api.GetBatchIngredientsAsync(action.Id)).ToLoadable()));
     }
 
     /// <summary>Runs the stage command; a 409 (stage already running, wrong state) reloads the batch.</summary>

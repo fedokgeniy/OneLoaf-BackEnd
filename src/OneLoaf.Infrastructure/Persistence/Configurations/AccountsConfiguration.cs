@@ -33,18 +33,13 @@ public class KitchenSettingsConfiguration : IEntityTypeConfiguration<KitchenSett
     {
         b.ToTable("kitchen_settings", t =>
         {
-            t.HasComment("E3, US-13, US-47-49. Equipment and cost parameters, one row per user.");
-            t.HasCheckConstraint("ck_kitchen_settings_oven_power_kw", "oven_power_kw > 0");
-            t.HasCheckConstraint("ck_kitchen_settings_oven_capacity_loaves", "oven_capacity_loaves > 0");
-            t.HasCheckConstraint("ck_kitchen_settings_mixer_bowl_capacity_kg", "mixer_bowl_capacity_kg > 0");
+            t.HasComment("E3, US-47-49. Cost parameters, currency and time zone, one row per user.");
             t.HasCheckConstraint("ck_kitchen_settings_electricity_tariff_per_kwh", "electricity_tariff_per_kwh >= 0");
             t.HasCheckConstraint("ck_kitchen_settings_packaging_cost_per_loaf", "packaging_cost_per_loaf >= 0");
             t.HasCheckConstraint("ck_kitchen_settings_loss_rate_percent", "loss_rate_percent BETWEEN 0 AND 100");
             t.HasCheckConstraint("ck_kitchen_settings_labor_rate_per_hour", "labor_rate_per_hour >= 0");
         });
         b.HasKey(x => x.UserId);
-        b.Property(x => x.OvenPowerKw).HasPrecision(6, 2);
-        b.Property(x => x.MixerBowlCapacityKg).HasPrecision(6, 2);
         b.Property(x => x.ElectricityTariffPerKwh).HasPrecision(8, 4);
         b.Property(x => x.PackagingCostPerLoaf).HasPrecision(10, 4);
         b.Property(x => x.LossRatePercent).HasPrecision(5, 2);
@@ -86,5 +81,29 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
         b.HasIndex(x => x.UserId);
         b.HasIndex(x => x.FamilyId);
         b.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class KitchenEquipmentConfiguration : IEntityTypeConfiguration<KitchenEquipment>
+{
+    public void Configure(EntityTypeBuilder<KitchenEquipment> b)
+    {
+        b.ToTable("kitchen_equipment", t =>
+        {
+            t.HasComment("E3, US-13. Ovens and dough mixers of a kitchen; the plan of a batch queues its loads on them.");
+            t.HasCheckConstraint("ck_kitchen_equipment_oven", "kind <> 'oven' OR bowl_capacity_kg IS NULL");
+            t.HasCheckConstraint("ck_kitchen_equipment_mixer",
+                "kind <> 'mixer' OR (bowl_capacity_kg IS NOT NULL AND capacity_loaves IS NULL AND power_kw IS NULL AND preheat_minutes IS NULL)");
+            t.HasCheckConstraint("ck_kitchen_equipment_capacity_loaves", "capacity_loaves > 0");
+            t.HasCheckConstraint("ck_kitchen_equipment_power_kw", "power_kw > 0");
+            t.HasCheckConstraint("ck_kitchen_equipment_preheat_minutes", "preheat_minutes BETWEEN 0 AND 600");
+            t.HasCheckConstraint("ck_kitchen_equipment_bowl_capacity_kg", "bowl_capacity_kg > 0");
+        });
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Name).HasMaxLength(100).IsRequired();
+        b.Property(x => x.PowerKw).HasPrecision(6, 2);
+        b.Property(x => x.BowlCapacityKg).HasPrecision(6, 2);
+        b.HasIndex(x => new { x.OwnerId, x.Kind, x.SortOrder });
+        b.HasOne(x => x.Owner).WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
     }
 }

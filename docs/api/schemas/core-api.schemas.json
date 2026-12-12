@@ -468,6 +468,28 @@
     },
     "description": "A production batch with its plan (US-20) and progress (US-23)."
   },
+  "BatchIngredientsDto": {
+    "required": [
+      "batchId",
+      "items"
+    ],
+    "type": "object",
+    "properties": {
+      "batchId": {
+        "type": "string",
+        "description": "Batch.",
+        "format": "uuid"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/BatchItemIngredientsDto"
+        },
+        "description": "One entry per recipe of the batch."
+      }
+    },
+    "description": "Ingredients of the recipes of a batch in the quantities of the batch."
+  },
   "BatchItemDto": {
     "required": [
       "id",
@@ -548,6 +570,45 @@
       }
     },
     "description": "Item of a batch with the figures computed by the plan."
+  },
+  "BatchItemIngredientsDto": {
+    "required": [
+      "itemId",
+      "recipeId",
+      "recipeTitle",
+      "loaves",
+      "ingredients"
+    ],
+    "type": "object",
+    "properties": {
+      "itemId": {
+        "type": "string",
+        "description": "Batch item.",
+        "format": "uuid"
+      },
+      "recipeId": {
+        "type": "string",
+        "description": "Recipe.",
+        "format": "uuid"
+      },
+      "recipeTitle": {
+        "type": "string",
+        "description": "Recipe title."
+      },
+      "loaves": {
+        "type": "integer",
+        "description": "Loaves of the item.",
+        "format": "int32"
+      },
+      "ingredients": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ScaledIngredientDto"
+        },
+        "description": "Quantities for the loaves of the item with the ingredient scale of the batch."
+      }
+    },
+    "description": "Ingredients of one recipe of a batch."
   },
   "BatchItemRequest": {
     "required": [
@@ -748,6 +809,82 @@
           "string"
         ],
         "description": "Note of the baker."
+      },
+      "stepNo": {
+        "type": "integer",
+        "description": "Number of the recipe stage in the item; the loads of one stage share it.",
+        "format": "int32",
+        "default": 0
+      },
+      "equipmentId": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "Oven or mixer of a load.",
+        "format": "uuid"
+      },
+      "equipmentName": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "Name of the oven or mixer."
+      },
+      "loadNo": {
+        "type": [
+          "null",
+          "integer"
+        ],
+        "description": "Number of the load of an oven or mixer stage, from 1; null for a stage without loads.",
+        "format": "int32"
+      },
+      "loadCount": {
+        "type": [
+          "null",
+          "integer"
+        ],
+        "description": "Loads of the stage.",
+        "format": "int32"
+      },
+      "loaves": {
+        "type": [
+          "null",
+          "integer"
+        ],
+        "description": "Loaves in an oven load.",
+        "format": "int32"
+      },
+      "doughWeightG": {
+        "type": [
+          "null",
+          "number"
+        ],
+        "description": "Dough in a mixer load, g.",
+        "format": "double"
+      },
+      "preheatStartAt": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "When to switch the oven on so that it is hot for this load; null when it is already hot.",
+        "format": "date-time"
+      },
+      "instructions": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "What to do at this stage, from the recipe as it is now."
+      },
+      "temperatureC": {
+        "type": [
+          "null",
+          "number"
+        ],
+        "description": "Temperature of the stage in the recipe.",
+        "format": "double"
       }
     },
     "description": "Planned and actual data of a batch stage."
@@ -1881,9 +2018,8 @@
   },
   "KitchenSettingsDto": {
     "required": [
-      "ovenPowerKw",
-      "ovenCapacityLoaves",
-      "mixerBowlCapacityKg",
+      "ovens",
+      "mixers",
       "electricityTariffPerKwh",
       "packagingCostPerLoaf",
       "lossRatePercent",
@@ -1894,29 +2030,19 @@
     ],
     "type": "object",
     "properties": {
-      "ovenPowerKw": {
-        "type": [
-          "null",
-          "number"
-        ],
-        "description": "Oven power, kW.",
-        "format": "double"
+      "ovens": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/OvenDto"
+        },
+        "description": "Ovens in order."
       },
-      "ovenCapacityLoaves": {
-        "type": [
-          "null",
-          "integer"
-        ],
-        "description": "Loaves per oven load.",
-        "format": "int32"
-      },
-      "mixerBowlCapacityKg": {
-        "type": [
-          "null",
-          "number"
-        ],
-        "description": "Mixer bowl capacity, kg.",
-        "format": "double"
+      "mixers": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/MixerDto"
+        },
+        "description": "Dough mixers in order."
       },
       "electricityTariffPerKwh": {
         "type": [
@@ -1962,9 +2088,8 @@
   },
   "KitchenSettingsRequest": {
     "required": [
-      "ovenPowerKw",
-      "ovenCapacityLoaves",
-      "mixerBowlCapacityKg",
+      "ovens",
+      "mixers",
       "electricityTariffPerKwh",
       "packagingCostPerLoaf",
       "lossRatePercent",
@@ -1974,29 +2099,25 @@
     ],
     "type": "object",
     "properties": {
-      "ovenPowerKw": {
+      "ovens": {
         "type": [
           "null",
-          "number"
+          "array"
         ],
-        "description": "Oven power, kW.",
-        "format": "double"
+        "items": {
+          "$ref": "#/components/schemas/OvenRequest"
+        },
+        "description": "Ovens in the order they are shown; an oven that is not listed is removed."
       },
-      "ovenCapacityLoaves": {
+      "mixers": {
         "type": [
           "null",
-          "integer"
+          "array"
         ],
-        "description": "Loaves per oven load.",
-        "format": "int32"
-      },
-      "mixerBowlCapacityKg": {
-        "type": [
-          "null",
-          "number"
-        ],
-        "description": "Mixer bowl capacity, kg.",
-        "format": "double"
+        "items": {
+          "$ref": "#/components/schemas/MixerRequest"
+        },
+        "description": "Dough mixers in the order they are shown; a mixer that is not listed is removed."
       },
       "electricityTariffPerKwh": {
         "type": [
@@ -2274,12 +2395,111 @@
     },
     "description": "Ingredient without a usable price on the date (UC-01 alternative flow A4)."
   },
+  "MixerDto": {
+    "required": [
+      "id",
+      "name",
+      "bowlCapacityKg"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Mixer id.",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name."
+      },
+      "bowlCapacityKg": {
+        "type": "number",
+        "description": "Dough per knead, kg.",
+        "format": "double"
+      }
+    },
+    "description": "A dough mixer of the kitchen."
+  },
+  "MixerRequest": {
+    "required": [
+      "id",
+      "name",
+      "bowlCapacityKg"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "Id of an existing mixer; null adds a new one.",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name shown in the plan of a batch."
+      },
+      "bowlCapacityKg": {
+        "type": "number",
+        "description": "Dough per knead, kg.",
+        "format": "double"
+      }
+    },
+    "description": "A dough mixer of the kitchen as sent by the client."
+  },
   "ModerationAction": {
     "enum": [
       "remove",
       "reject"
     ],
     "description": "remove or reject."
+  },
+  "OvenDto": {
+    "required": [
+      "id",
+      "name",
+      "capacityLoaves",
+      "powerKw",
+      "preheatMinutes"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Oven id.",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name."
+      },
+      "capacityLoaves": {
+        "type": [
+          "null",
+          "integer"
+        ],
+        "description": "Loaves per load; null = not limited.",
+        "format": "int32"
+      },
+      "powerKw": {
+        "type": [
+          "null",
+          "number"
+        ],
+        "description": "Power, kW.",
+        "format": "double"
+      },
+      "preheatMinutes": {
+        "type": [
+          "null",
+          "integer"
+        ],
+        "description": "Time to reach the working temperature, minutes.",
+        "format": "int32"
+      }
+    },
+    "description": "An oven of the kitchen."
   },
   "OvenLoadingItem": {
     "required": [
@@ -2312,7 +2532,7 @@
     "properties": {
       "ovenCapacityLoaves": {
         "type": "integer",
-        "description": "Capacity from the kitchen settings.",
+        "description": "Loaves that fit into all ovens of the kitchen at once.",
         "format": "int32"
       },
       "totalLoaves": {
@@ -2350,6 +2570,55 @@
       }
     },
     "description": "Body of POST /calculations/oven-loading."
+  },
+  "OvenRequest": {
+    "required": [
+      "id",
+      "name",
+      "capacityLoaves",
+      "powerKw",
+      "preheatMinutes"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "Id of an existing oven; null adds a new one.",
+        "format": "uuid"
+      },
+      "name": {
+        "type": "string",
+        "description": "Name shown in the plan of a batch."
+      },
+      "capacityLoaves": {
+        "type": [
+          "null",
+          "integer"
+        ],
+        "description": "Loaves per load; null = not limited.",
+        "format": "int32"
+      },
+      "powerKw": {
+        "type": [
+          "null",
+          "number"
+        ],
+        "description": "Power, kW; null = electricity is not calculated.",
+        "format": "double"
+      },
+      "preheatMinutes": {
+        "type": [
+          "null",
+          "integer"
+        ],
+        "description": "Time the oven needs to reach its working temperature, minutes.",
+        "format": "int32"
+      }
+    },
+    "description": "An oven of the kitchen as sent by the client."
   },
   "OvenRoundDto": {
     "required": [

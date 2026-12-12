@@ -54,6 +54,7 @@ namespace OneLoaf.Web.Shared.Api;
 [JsonSerializable(typeof(SaveAsVariantRequest))]
 [JsonSerializable(typeof(SaveAsVariantResponse))]
 [JsonSerializable(typeof(KneadingPlanDto))]
+[JsonSerializable(typeof(BatchIngredientsDto))]
 [JsonSerializable(typeof(StageActionRequest))]
 [JsonSerializable(typeof(ExtendStageRequest))]
 [JsonSerializable(typeof(StageDurationRequest))]

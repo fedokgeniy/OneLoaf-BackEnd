@@ -17,7 +17,7 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -422,6 +422,15 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("batch_item_id");
 
+                    b.Property<decimal?>("DoughWeightG")
+                        .HasPrecision(10, 1)
+                        .HasColumnType("numeric(10,1)")
+                        .HasColumnName("dough_weight_g");
+
+                    b.Property<Guid?>("EquipmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("equipment_id");
+
                     b.Property<int>("ExtendedMinutes")
                         .HasColumnType("integer")
                         .HasColumnName("extended_minutes");
@@ -429,6 +438,18 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsOverridden")
                         .HasColumnType("boolean")
                         .HasColumnName("is_overridden");
+
+                    b.Property<int?>("LoadCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("load_count");
+
+                    b.Property<int?>("LoadNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("load_no");
+
+                    b.Property<int?>("Loaves")
+                        .HasColumnType("integer")
+                        .HasColumnName("loaves");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -461,6 +482,10 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("planned_start_at");
 
+                    b.Property<DateTime?>("PreheatStartAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("preheat_start_at");
+
                     b.Property<Guid?>("RecipeStageId")
                         .HasColumnType("uuid")
                         .HasColumnName("recipe_stage_id");
@@ -480,8 +505,15 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("status");
 
+                    b.Property<int>("StepNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("step_no");
+
                     b.HasKey("Id")
                         .HasName("pk_batch_stages");
+
+                    b.HasIndex("EquipmentId")
+                        .HasDatabaseName("ix_batch_stages_equipment_id");
 
                     b.HasIndex("PlannedEndMaxAt")
                         .HasDatabaseName("ix_batch_stages_planned_end_max_at")
@@ -507,6 +539,10 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_batch_stages_end_needs_start", "actual_end_at IS NULL OR actual_start_at IS NOT NULL");
 
                             t.HasCheckConstraint("ck_batch_stages_extended_minutes", "extended_minutes >= 0");
+
+                            t.HasCheckConstraint("ck_batch_stages_load", "num_nonnulls(load_no, load_count) IN (0, 2) AND load_no BETWEEN 1 AND load_count");
+
+                            t.HasCheckConstraint("ck_batch_stages_load_amount", "num_nonnulls(loaves, dough_weight_g) <= 1 AND loaves > 0 AND dough_weight_g > 0");
 
                             t.HasCheckConstraint("ck_batch_stages_planned_minutes", "planned_min_minutes >= 0 AND planned_max_minutes >= planned_min_minutes");
 
@@ -1192,6 +1228,78 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OneLoaf.Domain.Entities.KitchenEquipment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<decimal?>("BowlCapacityKg")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("bowl_capacity_kg");
+
+                    b.Property<int?>("CapacityLoaves")
+                        .HasColumnType("integer")
+                        .HasColumnName("capacity_loaves");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("OwnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_id");
+
+                    b.Property<decimal?>("PowerKw")
+                        .HasPrecision(6, 2)
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("power_kw");
+
+                    b.Property<int?>("PreheatMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("preheat_minutes");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Id")
+                        .HasName("pk_kitchen_equipment");
+
+                    b.HasIndex("OwnerId", "Kind", "SortOrder")
+                        .HasDatabaseName("ix_kitchen_equipment_owner_id_kind_sort_order");
+
+                    b.ToTable("kitchen_equipment", null, t =>
+                        {
+                            t.HasComment("E3, US-13. Ovens and dough mixers of a kitchen; the plan of a batch queues its loads on them.");
+
+                            t.HasCheckConstraint("ck_kitchen_equipment_bowl_capacity_kg", "bowl_capacity_kg > 0");
+
+                            t.HasCheckConstraint("ck_kitchen_equipment_capacity_loaves", "capacity_loaves > 0");
+
+                            t.HasCheckConstraint("ck_kitchen_equipment_kind", "kind IN ('oven', 'mixer')");
+
+                            t.HasCheckConstraint("ck_kitchen_equipment_mixer", "kind <> 'mixer' OR (bowl_capacity_kg IS NOT NULL AND capacity_loaves IS NULL AND power_kw IS NULL AND preheat_minutes IS NULL)");
+
+                            t.HasCheckConstraint("ck_kitchen_equipment_oven", "kind <> 'oven' OR bowl_capacity_kg IS NULL");
+
+                            t.HasCheckConstraint("ck_kitchen_equipment_power_kw", "power_kw > 0");
+
+                            t.HasCheckConstraint("ck_kitchen_equipment_preheat_minutes", "preheat_minutes BETWEEN 0 AND 600");
+                        });
+                });
+
             modelBuilder.Entity("OneLoaf.Domain.Entities.KitchenSettings", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1220,20 +1328,6 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(5,2)")
                         .HasColumnName("loss_rate_percent");
 
-                    b.Property<decimal?>("MixerBowlCapacityKg")
-                        .HasPrecision(6, 2)
-                        .HasColumnType("numeric(6,2)")
-                        .HasColumnName("mixer_bowl_capacity_kg");
-
-                    b.Property<int?>("OvenCapacityLoaves")
-                        .HasColumnType("integer")
-                        .HasColumnName("oven_capacity_loaves");
-
-                    b.Property<decimal?>("OvenPowerKw")
-                        .HasPrecision(6, 2)
-                        .HasColumnType("numeric(6,2)")
-                        .HasColumnName("oven_power_kw");
-
                     b.Property<decimal>("PackagingCostPerLoaf")
                         .HasPrecision(10, 4)
                         .HasColumnType("numeric(10,4)")
@@ -1259,19 +1353,13 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
 
                     b.ToTable("kitchen_settings", null, t =>
                         {
-                            t.HasComment("E3, US-13, US-47-49. Equipment and cost parameters, one row per user.");
+                            t.HasComment("E3, US-47-49. Cost parameters, currency and time zone, one row per user.");
 
                             t.HasCheckConstraint("ck_kitchen_settings_electricity_tariff_per_kwh", "electricity_tariff_per_kwh >= 0");
 
                             t.HasCheckConstraint("ck_kitchen_settings_labor_rate_per_hour", "labor_rate_per_hour >= 0");
 
                             t.HasCheckConstraint("ck_kitchen_settings_loss_rate_percent", "loss_rate_percent BETWEEN 0 AND 100");
-
-                            t.HasCheckConstraint("ck_kitchen_settings_mixer_bowl_capacity_kg", "mixer_bowl_capacity_kg > 0");
-
-                            t.HasCheckConstraint("ck_kitchen_settings_oven_capacity_loaves", "oven_capacity_loaves > 0");
-
-                            t.HasCheckConstraint("ck_kitchen_settings_oven_power_kw", "oven_power_kw > 0");
 
                             t.HasCheckConstraint("ck_kitchen_settings_packaging_cost_per_loaf", "packaging_cost_per_loaf >= 0");
                         });
@@ -1950,7 +2038,7 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_reminders_has_target", "num_nonnulls(starter_id, batch_item_id, batch_stage_id) >= 1");
 
-                            t.HasCheckConstraint("ck_reminders_kind", "kind IN ('starter_feeding', 'before_kneading', 'stage_start')");
+                            t.HasCheckConstraint("ck_reminders_kind", "kind IN ('starter_feeding', 'before_kneading', 'stage_start', 'oven_preheat')");
 
                             t.HasCheckConstraint("ck_reminders_sent_has_time", "status <> 'sent' OR sent_at IS NOT NULL");
 
@@ -2678,6 +2766,12 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_batch_stages_batch_items_batch_item_id");
 
+                    b.HasOne("OneLoaf.Domain.Entities.KitchenEquipment", "Equipment")
+                        .WithMany()
+                        .HasForeignKey("EquipmentId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_batch_stages_kitchen_equipment_equipment_id");
+
                     b.HasOne("OneLoaf.Domain.Entities.RecipeStage", "RecipeStage")
                         .WithMany()
                         .HasForeignKey("RecipeStageId")
@@ -2692,6 +2786,8 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_batch_stages_stage_types_stage_type_code");
 
                     b.Navigation("BatchItem");
+
+                    b.Navigation("Equipment");
 
                     b.Navigation("RecipeStage");
                 });
@@ -2826,6 +2922,18 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_ingredient_prices_ingredients_ingredient_id");
 
                     b.Navigation("Ingredient");
+                });
+
+            modelBuilder.Entity("OneLoaf.Domain.Entities.KitchenEquipment", b =>
+                {
+                    b.HasOne("OneLoaf.Domain.Entities.User", "Owner")
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_kitchen_equipment_users_owner_id");
+
+                    b.Navigation("Owner");
                 });
 
             modelBuilder.Entity("OneLoaf.Domain.Entities.KitchenSettings", b =>

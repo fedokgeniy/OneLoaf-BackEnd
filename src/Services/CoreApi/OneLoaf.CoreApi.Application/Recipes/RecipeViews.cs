@@ -6,7 +6,7 @@ public static class RecipeViews
     private const int QuantityDigits = 3;
 
     /// <summary>Ingredient quantities for <paramref name="loaves"/> loaves: quantity × loaves / yield.</summary>
-    public static ScaledRecipeDto Scale(RecipeDto recipe, int loaves)
+    public static ScaledRecipeDto Scale(RecipeDto recipe, int loaves, decimal ingredientScale = 1m)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(loaves);
@@ -14,7 +14,7 @@ public static class RecipeViews
         var lines = recipe.Ingredients
             .OrderBy(l => l.SortOrder)
             .Select(l => new ScaledIngredientDto(l.LineId, l.IngredientId, l.IngredientName, l.UnitCode,
-                Math.Round(l.Quantity * loaves / recipe.YieldLoaves, QuantityDigits, MidpointRounding.AwayFromZero),
+                Math.Round(l.Quantity * loaves / recipe.YieldLoaves * ingredientScale, QuantityDigits, MidpointRounding.AwayFromZero),
                 l.IsOptional))
             .ToList();
         return new ScaledRecipeDto(recipe.Id, recipe.YieldLoaves, loaves, lines);

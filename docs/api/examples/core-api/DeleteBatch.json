@@ -2,14 +2,14 @@
   {
     "case": "cancelled batch",
     "method": "DELETE",
-    "path": "/api/v1/batches/d1a126c8-39c9-4d94-a47f-201bfbd09d3e?ingredientsUsed=false",
+    "path": "/api/v1/batches/8ac1a82c-5756-45e4-ab61-77f6871b9858?ingredientsUsed=false",
     "authenticated": true,
     "status": 204
   },
   {
     "case": "running batch",
     "method": "DELETE",
-    "path": "/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262",
+    "path": "/api/v1/batches/78c16e8d-80d1-4329-a73a-38ba2d2d1fa3",
     "authenticated": true,
     "status": 409,
     "responseContentType": "application/problem+json",
@@ -18,9 +18,9 @@
       "title": "The request conflicts with existing data.",
       "status": 409,
       "detail": "Complete or cancel the running batch before deleting it.",
-      "instance": "/api/v1/batches/a29a684a-7e8f-455e-9fa9-0a7b8d13c262",
-      "traceId": "00-1e13178d5492594d070552a0c466b7e2-a7bd77a508b2c952-02",
-      "correlationId": "9d7ba288c6fa45baa81e9e40f3aeac59"
+      "instance": "/api/v1/batches/78c16e8d-80d1-4329-a73a-38ba2d2d1fa3",
+      "traceId": "00-e043f34bc6c8e5c75ce687daba543f06-bdd47599e80bba45-02",
+      "correlationId": "6b6e5e8c374548ae8f52340555fa279d"
     }
   }
 ]

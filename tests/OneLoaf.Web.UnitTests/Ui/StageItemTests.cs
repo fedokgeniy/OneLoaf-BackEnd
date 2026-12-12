@@ -59,8 +59,7 @@ public sealed class StageItemTests : BunitContext
 
         Assert.Contains("is-running", cut.Find(".ol-stage").ClassList);
         Assert.Equal("Running", cut.Find(".ol-badge").TextContent);
-        Assert.Contains("since", cut.Find(".ol-stage__times").TextContent);
-        Assert.Contains("+30 min", cut.Find(".ol-stage__deviation").TextContent);
+        Assert.Empty(cut.FindAll(".ol-stage__times"));
     }
 
     [Theory]

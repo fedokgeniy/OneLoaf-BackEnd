@@ -9,14 +9,14 @@
     "responseBody": {
       "items": [
         {
-          "id": "4571735e-8bca-4ec6-b059-4f23ae08b854",
+          "id": "414b08e6-471f-4c66-8115-a42ea5e46fe6",
           "name": "Bread flour T550",
           "flourTypeCode": "wheat",
           "proteinPercent": 12.5,
           "grind": "fine",
           "notes": null,
-          "createdAt": "2026-12-09T12:07:43.512691+00:00",
-          "updatedAt": "2026-12-09T12:07:43.512691+00:00"
+          "createdAt": "2026-12-12T00:30:36.556073+00:00",
+          "updatedAt": "2026-12-12T00:30:36.556073+00:00"
         }
       ],
       "page": 1,

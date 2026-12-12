@@ -39,11 +39,17 @@ INSERT INTO users (id, email, normalized_email, password_hash, display_name, rol
 
 -- Anna: 2.5 kW oven for 4 loaves, 4 kg bowl, tariff 0.25, packaging 0.15, loss 10 %, labor 12/h (US-13, US-47-49)
 -- Boris: no oven data (electricity cannot be calculated); Clara: big oven, labor rate, loss 5 %
-INSERT INTO kitchen_settings (user_id, oven_power_kw, oven_capacity_loaves, mixer_bowl_capacity_kg, electricity_tariff_per_kwh,
+INSERT INTO kitchen_settings (user_id, electricity_tariff_per_kwh,
                               packaging_cost_per_loaf, loss_rate_percent, labor_rate_per_hour, currency, time_zone) VALUES
- ('00000000-0000-4000-a001-0000000000a1', 2.50, 4,  4.00, 0.2500, 0.15, 10.00, 12.00, 'EUR', 'Europe/Vilnius'),
- ('00000000-0000-4000-a001-0000000000a2', NULL, NULL, NULL, NULL,   0.00,  0.00, NULL,  'EUR', 'Europe/Vilnius'),
- ('00000000-0000-4000-a001-0000000000a3', 6.00, 12, 20.00, 0.2200, 0.25,  5.00, 15.00, 'EUR', 'Europe/Vilnius');
+ ('00000000-0000-4000-a001-0000000000a1', 0.2500, 0.15, 10.00, 12.00, 'EUR', 'Europe/Vilnius'),
+ ('00000000-0000-4000-a001-0000000000a2', NULL,   0.00,  0.00, NULL,  'EUR', 'Europe/Vilnius'),
+ ('00000000-0000-4000-a001-0000000000a3', 0.2200, 0.25,  5.00, 15.00, 'EUR', 'Europe/Vilnius');
+
+INSERT INTO kitchen_equipment (id, owner_id, kind, name, sort_order, capacity_loaves, power_kw, preheat_minutes, bowl_capacity_kg) VALUES
+ ('00000000-0000-4000-e001-0000000000a1', '00000000-0000-4000-a001-0000000000a1', 'oven',  'Oven',  1, 4,    2.50, NULL, NULL),
+ ('00000000-0000-4000-e002-0000000000a1', '00000000-0000-4000-a001-0000000000a1', 'mixer', 'Mixer', 1, NULL, NULL, NULL, 4.00),
+ ('00000000-0000-4000-e001-0000000000a3', '00000000-0000-4000-a001-0000000000a3', 'oven',  'Oven',  1, 12,   6.00, NULL, NULL),
+ ('00000000-0000-4000-e002-0000000000a3', '00000000-0000-4000-a001-0000000000a3', 'mixer', 'Mixer', 1, NULL, NULL, NULL, 20.00);
 
 ------------------------------------------------------------------------------------------------
 -- Catalog: flours, ingredients, price history

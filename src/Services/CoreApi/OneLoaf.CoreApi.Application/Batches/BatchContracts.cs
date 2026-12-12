@@ -1,4 +1,5 @@
 using OneLoaf.CoreApi.Application.Common;
+using OneLoaf.CoreApi.Application.Recipes;
 using OneLoaf.Domain;
 
 namespace OneLoaf.CoreApi.Application.Batches;
@@ -76,11 +77,37 @@ public sealed record BatchStockRow(Guid IngredientId, string Name, string UnitCo
 /// <param name="IsOverridden">Durations changed for this batch only.</param>
 /// <param name="ActualTemperatureC">Measured temperature.</param>
 /// <param name="Note">Note of the baker.</param>
+/// <param name="StepNo">Number of the recipe stage in the item; the loads of one stage share it.</param>
+/// <param name="EquipmentId">Oven or mixer of a load.</param>
+/// <param name="EquipmentName">Name of the oven or mixer.</param>
+/// <param name="LoadNo">Number of the load of an oven or mixer stage, from 1; null for a stage without loads.</param>
+/// <param name="LoadCount">Loads of the stage.</param>
+/// <param name="Loaves">Loaves in an oven load.</param>
+/// <param name="DoughWeightG">Dough in a mixer load, g.</param>
+/// <param name="PreheatStartAt">When to switch the oven on so that it is hot for this load; null when it is already hot.</param>
+/// <param name="Instructions">What to do at this stage, from the recipe as it is now.</param>
+/// <param name="TemperatureC">Temperature of the stage in the recipe.</param>
 public sealed record BatchStageDto(
     Guid Id, int SortOrder, string Name, string StageTypeCode, int PlannedMinMinutes, int PlannedMaxMinutes,
     DateTimeOffset PlannedStartAt, DateTimeOffset PlannedEndMinAt, DateTimeOffset PlannedEndMaxAt,
     DateTimeOffset? ActualStartAt, DateTimeOffset? ActualEndAt, StageStatus Status, int ExtendedMinutes, bool IsOverridden,
-    decimal? ActualTemperatureC, string? Note);
+    decimal? ActualTemperatureC, string? Note, int StepNo = 0, Guid? EquipmentId = null, string? EquipmentName = null,
+    int? LoadNo = null, int? LoadCount = null, int? Loaves = null, decimal? DoughWeightG = null,
+    DateTimeOffset? PreheatStartAt = null, string? Instructions = null, decimal? TemperatureC = null);
+
+/// <summary>Ingredients of the recipes of a batch in the quantities of the batch.</summary>
+/// <param name="BatchId">Batch.</param>
+/// <param name="Items">One entry per recipe of the batch.</param>
+public sealed record BatchIngredientsDto(Guid BatchId, IReadOnlyList<BatchItemIngredientsDto> Items);
+
+/// <summary>Ingredients of one recipe of a batch.</summary>
+/// <param name="ItemId">Batch item.</param>
+/// <param name="RecipeId">Recipe.</param>
+/// <param name="RecipeTitle">Recipe title.</param>
+/// <param name="Loaves">Loaves of the item.</param>
+/// <param name="Ingredients">Quantities for the loaves of the item with the ingredient scale of the batch.</param>
+public sealed record BatchItemIngredientsDto(
+    Guid ItemId, Guid RecipeId, string RecipeTitle, int Loaves, IReadOnlyList<ScaledIngredientDto> Ingredients);
 
 /// <summary>Item of a batch with the figures computed by the plan.</summary>
 /// <param name="Id">Item id.</param>
@@ -282,7 +309,7 @@ public interface IBatchRepository
     Task<IReadOnlyList<CompletedBatch>> AdvanceAsync(DateTimeOffset now, CancellationToken cancellationToken);
 
     /// <summary>Marks the stage as skipped.</summary>
-    Task SkipStageAsync(Guid stageId, StageActionRequest action, CancellationToken cancellationToken);
+    Task SkipStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken);
 
     /// <summary>Runs <c>sp_extend_batch_stage</c>.</summary>
     Task ExtendStageAsync(Guid stageId, int minutes, CancellationToken cancellationToken);

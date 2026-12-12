@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/recipes/2c86c631-a555-4339-a23f-c524f1fad12b/archive",
+    "path": "/api/v1/recipes/a058749d-88b1-45c6-816c-f3ab8f8339b1/archive",
     "authenticated": true,
     "status": 204
   }

@@ -37,6 +37,9 @@ public interface IProductionApi
     /// <summary><c>GET batches/{id}/kneading-plan</c> (US-22).</summary>
     Task<ApiResult<KneadingPlanDto>> GetKneadingPlanAsync(Guid id, CancellationToken ct = default);
 
+    /// <summary><c>GET batches/{id}/ingredients</c>.</summary>
+    Task<ApiResult<BatchIngredientsDto>> GetBatchIngredientsAsync(Guid id, CancellationToken ct = default);
+
     /// <summary><c>POST batches/{id}/stages/{stageId}/{action}</c> for start, complete, skip (US-23).</summary>
     Task<ApiResult<BatchDto>> StageActionAsync(Guid batchId, Guid stageId, string action, StageActionRequest request, CancellationToken ct = default);
 
@@ -124,6 +127,10 @@ public sealed class ProductionApi(ApiClientFactory api) : IProductionApi
     /// <inheritdoc />
     public Task<ApiResult<KneadingPlanDto>> GetKneadingPlanAsync(Guid id, CancellationToken ct = default) =>
         api.Core.GetAsync<KneadingPlanDto>($"api/v1/batches/{id}/kneading-plan", ct);
+
+    /// <inheritdoc />
+    public Task<ApiResult<BatchIngredientsDto>> GetBatchIngredientsAsync(Guid id, CancellationToken ct = default) =>
+        api.Core.GetAsync<BatchIngredientsDto>($"api/v1/batches/{id}/ingredients", ct);
 
     /// <inheritdoc />
     public Task<ApiResult<BatchDto>> StageActionAsync(Guid batchId, Guid stageId, string action, StageActionRequest request, CancellationToken ct = default) =>

@@ -17,6 +17,7 @@ public class OneLoafDbContext : DbContext
     // E1 Accounts
     public DbSet<User> Users => Set<User>();
     public DbSet<KitchenSettings> KitchenSettings => Set<KitchenSettings>();
+    public DbSet<KitchenEquipment> KitchenEquipment => Set<KitchenEquipment>();
     public DbSet<PushSubscription> PushSubscriptions => Set<PushSubscription>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 

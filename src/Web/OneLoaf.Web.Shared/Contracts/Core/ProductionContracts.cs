@@ -90,7 +90,10 @@ public sealed record BatchItemDto(
     int SortOrder,
     IReadOnlyList<BatchStageDto> Stages);
 
-/// <summary>A planned and actual stage of a batch item.</summary>
+/// <summary>
+/// A planned and actual stage of a batch item. A stage that uses an oven or a mixer comes once per load, with the
+/// equipment, the loaves or the dough of the load and, for a cold oven, the time to switch it on.
+/// </summary>
 public sealed record BatchStageDto(
     Guid Id,
     int SortOrder,
@@ -107,7 +110,24 @@ public sealed record BatchStageDto(
     int ExtendedMinutes,
     bool IsOverridden,
     decimal? ActualTemperatureC,
-    string? Note);
+    string? Note,
+    int StepNo = 0,
+    Guid? EquipmentId = null,
+    string? EquipmentName = null,
+    int? LoadNo = null,
+    int? LoadCount = null,
+    int? Loaves = null,
+    decimal? DoughWeightG = null,
+    DateTimeOffset? PreheatStartAt = null,
+    string? Instructions = null,
+    decimal? TemperatureC = null);
+
+/// <summary><c>GET /batches/{id}/ingredients</c>: the ingredients of every recipe in the quantities of the batch.</summary>
+public sealed record BatchIngredientsDto(Guid BatchId, IReadOnlyList<BatchItemIngredientsDto> Items);
+
+/// <summary>Ingredients of one recipe of a batch.</summary>
+public sealed record BatchItemIngredientsDto(
+    Guid ItemId, Guid RecipeId, string RecipeTitle, int Loaves, IReadOnlyList<ScaledIngredientDto> Ingredients);
 
 /// <summary><c>POST /batches/{id}/complete</c> response (US-31): the bake record created for the history.</summary>
 public sealed record CompleteBatchResponse(Guid? BakeRecordId);

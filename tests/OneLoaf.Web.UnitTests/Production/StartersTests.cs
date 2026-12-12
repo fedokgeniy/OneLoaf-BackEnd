@@ -16,10 +16,10 @@ public sealed class StartersTests : BunitContext
     public void LogFeeding_ValidForm_SendsGramsAndReloadsTheStarter()
     {
         var cut = Render<StartersPage>();
-        cut.WaitForAssertion(() => Assert.Contains("Mother rye", cut.Find(".starters__card").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("Mother rye", cut.Find(".jar").TextContent));
         var loadsBefore = _api.StarterLoads;
 
-        cut.FindAll(".starters__actions button")[0].Click();
+        cut.Find(".jar__actions button").Click();
         cut.WaitForAssertion(() => cut.Find("form#feeding-form"));
         cut.FindAll("form#feeding-form input[inputmode=decimal]")[0].Change("50");
         cut.FindAll("form#feeding-form input[inputmode=decimal]")[1].Change("50");
