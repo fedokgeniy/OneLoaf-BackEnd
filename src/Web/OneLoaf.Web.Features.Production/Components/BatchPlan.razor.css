@@ -114,11 +114,14 @@
 
 .lane--top-lead::before,
 .lane--bottom-lead::after,
-.lane--top-planned::before,
-.lane--bottom-planned::after,
 .lane--top-skipped::before,
 .lane--bottom-skipped::after {
     background: var(--border-control);
+}
+
+.lane--top-planned::before,
+.lane--bottom-planned::after {
+    background: var(--info);
 }
 
 .lane--top-done::before,
@@ -128,8 +131,6 @@
 
 .lane--top-running::before,
 .lane--bottom-running::after {
-    width: 0.25rem;
-    margin-left: -0.125rem;
     background: var(--warning);
 }
 
@@ -149,16 +150,16 @@
     width: 1.25rem;
     height: 1.25rem;
     margin: -0.625rem 0 0 -0.625rem;
-    border: 0.09375rem solid var(--border-control);
+    border: 0.125rem solid var(--border-control);
     background: var(--surface-raised);
     font: 600 0.8125rem/1 var(--font-sans);
 }
 
 .lane__dot {
     top: var(--node);
-    width: 0.625rem;
-    height: 0.625rem;
-    margin: -0.3125rem 0 0 -0.3125rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: -0.375rem 0 0 -0.375rem;
     border: 0.125rem solid var(--info);
     background: var(--surface);
 }
@@ -173,10 +174,7 @@
 }
 
 .lane__dot--running {
-    width: 0.875rem;
-    height: 0.875rem;
-    margin: -0.4375rem 0 0 -0.4375rem;
-    border: 0.1875rem solid var(--warning);
+    border-color: var(--warning);
     background: var(--warning-tint);
 }
 

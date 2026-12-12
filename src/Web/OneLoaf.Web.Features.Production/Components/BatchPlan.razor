@@ -22,9 +22,9 @@
                 var index = i;
                 <li class="plan__legend-row" @key="index">
                     <span class="plan__lanes" aria-hidden="true">
-                        @for (var lane = 0; lane < Legend.Count; lane++)
+                        @for (var lane = 0; lane <= index; lane++)
                         {
-                            <span class="lane @(lane < index ? "lane--top-lead lane--bottom-lead" : lane == index ? "lane--bottom-lead" : null)">
+                            <span class="lane @(lane < index ? "lane--top-lead lane--bottom-lead" : "lane--bottom-lead")">
                                 @if (lane == index)
                                 {
                                     <span class="lane__disc">@(index + 1)</span>

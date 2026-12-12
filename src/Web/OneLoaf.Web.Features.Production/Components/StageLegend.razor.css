@@ -20,17 +20,15 @@
 .stage-key__dot {
     flex: none;
     box-sizing: border-box;
-    width: 0.625rem;
-    height: 0.625rem;
+    width: 0.75rem;
+    height: 0.75rem;
     border: 0.125rem solid var(--info);
     border-radius: 50%;
     background: transparent;
 }
 
 .stage-key__dot--running {
-    width: 0.875rem;
-    height: 0.875rem;
-    border: 0.1875rem solid var(--warning);
+    border-color: var(--warning);
     background: var(--warning-tint);
 }
 
