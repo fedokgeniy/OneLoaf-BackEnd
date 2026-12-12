@@ -1,4 +1,3 @@
-using OneLoaf.Web.Shared.State.Media;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
 using OneLoaf.Web.Features.Recipes.Services;
@@ -6,6 +5,7 @@ using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts;
 using OneLoaf.Web.Shared.Contracts.Core;
 using OneLoaf.Web.Shared.Reference;
+using OneLoaf.Web.Shared.State.Media;
 using OneLoaf.Web.Shared.State.Notifications;
 
 namespace OneLoaf.Web.Features.Recipes.State;
