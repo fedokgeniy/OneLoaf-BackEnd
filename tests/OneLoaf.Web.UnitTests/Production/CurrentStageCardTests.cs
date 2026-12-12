@@ -81,6 +81,23 @@ public sealed class CurrentStageCardTests : BunitContext
         Assert.Equal("true", cut.Find("[aria-label='Photo']").GetAttribute("aria-pressed"));
     }
 
+    [Fact]
+    public void Viewer_MediaThatFailedToLoad_OffersToTryAgain()
+    {
+        var video = new StageMediaDto(Guid.NewGuid(), "video", "video/mp4", "How to fold", "/v", DateTimeOffset.UnixEpoch);
+        StageMediaDto? retried = null;
+
+        var cut = Render<StageMediaViewer>(p => p.Add(v => v.Stage, Stage(StageStatuses.Running) with { Media = [video] })
+            .Add(v => v.Selected, video)
+            .Add(v => v.Photos, new OneLoaf.Web.Shared.State.Photos.PhotosState(System.Collections.Immutable.ImmutableDictionary<string, string>.Empty))
+            .Add(v => v.Failed, true)
+            .Add(v => v.OnRetry, (StageMediaDto m) => retried = m));
+        cut.Find("[role=alert] button").Click();
+
+        Assert.Same(video, retried);
+        Assert.Empty(cut.FindAll("video"));
+    }
+
     private static BatchStageDto Stage(string status) =>
         new(Guid.NewGuid(), 2, "Bulk fermentation", "bulk", 240, 300, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddHours(4),
             DateTimeOffset.UnixEpoch.AddHours(5), null, null, status, 0, false, null, null)

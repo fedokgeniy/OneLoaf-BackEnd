@@ -74,9 +74,9 @@ public static class StageMediaEndpoints
     }
 
     private static async Task<FileStreamHttpResult> StreamAsync(
-        Guid id, long expires, string? signature, StageMediaService media, CancellationToken ct)
+        Guid id, long? expires, string? signature, StageMediaService media, CancellationToken ct)
     {
-        var file = await media.OpenByLinkAsync(id, expires, signature, ct);
+        var file = await media.OpenByLinkAsync(id, expires ?? 0, signature, ct);
         return TypedResults.Stream(file.Content, file.ContentType, enableRangeProcessing: true);
     }
 }

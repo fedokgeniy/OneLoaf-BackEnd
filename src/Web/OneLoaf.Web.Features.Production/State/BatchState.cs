@@ -115,18 +115,21 @@ public static class BatchReducers
         WithMedia(state, action.StageId, media => [.. media.Where(m => m.Id != action.MediaId)]);
 
     private static BatchState WithMedia(BatchState state, Guid recipeStageId, Func<IReadOnlyList<StageMediaDto>, IReadOnlyList<StageMediaDto>> change) =>
-        state.Batch is not Loadable<BatchDto>.Loaded { Data: var batch }
-            ? state
-            : state with
+        state.Batch switch
+        {
+            Loadable<BatchDto>.Loaded { Data: var batch } => state with { Batch = new Loadable<BatchDto>.Loaded(WithMedia(batch, recipeStageId, change)) },
+            Loadable<BatchDto>.Loading { Previous: { } batch } => state with { Batch = new Loadable<BatchDto>.Loading(WithMedia(batch, recipeStageId, change)) },
+            _ => state,
+        };
+
+    private static BatchDto WithMedia(BatchDto batch, Guid recipeStageId, Func<IReadOnlyList<StageMediaDto>, IReadOnlyList<StageMediaDto>> change) =>
+        batch with
+        {
+            Items = [.. batch.Items.Select(item => item with
             {
-                Batch = new Loadable<BatchDto>.Loaded(batch with
-                {
-                    Items = [.. batch.Items.Select(item => item with
-                    {
-                        Stages = [.. item.Stages.Select(stage => stage.RecipeStageId == recipeStageId ? stage with { Media = change(stage.Media) } : stage)],
-                    })],
-                }),
-            };
+                Stages = [.. item.Stages.Select(stage => stage.RecipeStageId == recipeStageId ? stage with { Media = change(stage.Media) } : stage)],
+            })],
+        };
 
     /// <summary>Loading the ingredients; the ones already shown stay while they reload.</summary>
     [ReducerMethod]

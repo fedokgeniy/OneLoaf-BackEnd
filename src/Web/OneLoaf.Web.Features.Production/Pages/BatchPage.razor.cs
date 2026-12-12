@@ -1,4 +1,3 @@
-using System.Globalization;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
 using OneLoaf.Web.Features.Production.Components;
@@ -34,6 +33,10 @@ public sealed partial class BatchPage
     private bool _focusSide;
     private Guid? _mediaStageId;
     private Guid? _mediaId;
+    private Guid? _shownVideoId;
+    private Guid? _linkAskedFor;
+    private DateTimeOffset _linkAskedAt;
+    private Guid _shownBatchId;
     private ElementReference _side;
     private bool _confirmCancel;
     private bool _confirmDelete;
@@ -100,12 +103,17 @@ public sealed partial class BatchPage
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Time);
             while (await timer.WaitForNextTickAsync(leaving))
             {
+                _now = Time.GetUtcNow();
                 if (State.Value.Batch.Value is not { Status: BatchStatuses.InProgress } batch || batch.Id != Id)
                 {
+                    if (_shownVideoId is not null)
+                    {
+                        await InvokeAsync(StateHasChanged);
+                    }
+
                     continue;
                 }
 
-                _now = Time.GetUtcNow();
                 var overdue = AllStages(batch).Any(s => s.Status == StageStatuses.Running && s.PlannedEndMaxAt <= _now);
                 if (overdue && State.Value.BusyStageId is null && _now - _refreshedAt >= RefreshEvery)
                 {
@@ -124,6 +132,16 @@ public sealed partial class BatchPage
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        if (_shownBatchId != Id)
+        {
+            _shownBatchId = Id;
+            _view = null;
+            _showMedia = false;
+            _mediaStageId = null;
+            _mediaId = null;
+            _refreshedAt = default;
+        }
+
         if (State.Value.BatchId != Id || State.Value.Batch is Shared.State.Loadable<BatchDto>.NotAsked)
         {
             Dispatcher.Dispatch(new OpenBatch(Id));
@@ -161,23 +179,50 @@ public sealed partial class BatchPage
         }
     }
 
-    /// <summary>Shows a photo or video in the right column; a video first needs a link its player can open.</summary>
+    /// <summary>Shows a photo or video in the right column.</summary>
     private void OpenMedia(BatchStageDto? stage, StageMediaDto? item)
     {
+        _focusSide = !_showMedia;
         _showMedia = true;
-        _focusSide = true;
         _mediaStageId = stage?.Id;
         _mediaId = item?.Id;
-        if (item is { IsVideo: true })
+    }
+
+    private void RetryMedia(StageMediaDto item)
+    {
+        if (item.IsVideo)
         {
             Dispatcher.Dispatch(new OpenStageVideo(item.Id));
         }
+        else
+        {
+            Dispatcher.Dispatch(new LoadStagePhotos([item]));
+        }
+    }
+
+    /// <summary>
+    /// The player of the video on screen needs a link: it is asked for when the video is shown, whether the baker chose
+    /// it or the viewer moved on to it, and again when the link has expired. A failed request waits for "Try again".
+    /// </summary>
+    private void AskForVideoLink()
+    {
+        var now = Time.GetUtcNow();
+        if (_shownVideoId is not { } id || Media.Value.LinkFor(id, now) is not null || Media.Value.Failed.Contains(id)
+            || (_linkAskedFor == id && now - _linkAskedAt < RefreshEvery))
+        {
+            return;
+        }
+
+        _linkAskedFor = id;
+        _linkAskedAt = now;
+        Dispatcher.Dispatch(new OpenStageVideo(id));
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await base.OnAfterRenderAsync(firstRender);
+        AskForVideoLink();
         if (_focusSide)
         {
             // On a phone the viewer is below the cards: focus brings it into view.

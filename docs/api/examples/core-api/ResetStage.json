@@ -2,12 +2,12 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/batches/1f8f1ffb-eb62-41ad-ba6f-564751b096da/stages/30024911-683d-49d7-b32c-d03b0c6ae40f/reset",
+    "path": "/api/v1/batches/23838666-f9c2-4ac6-b9ca-19824a0d52f3/stages/97f6cd70-b81e-4561-b592-0129bf6f3413/reset",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "1f8f1ffb-eb62-41ad-ba6f-564751b096da",
+      "id": "23838666-f9c2-4ac6-b9ca-19824a0d52f3",
       "name": "Weekday bake",
       "status": "planned",
       "source": "manual",
@@ -16,24 +16,24 @@
       "plannedReadyTo": "2026-12-18T00:20:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
-      "priceDate": "2026-12-12",
+      "priceDate": "2026-12-13",
       "totalCost": 9.30,
       "currency": "EUR",
       "notes": null,
       "items": [
         {
-          "id": "eb0d0052-43c3-4a0e-a09d-7424cf95d1a2",
-          "recipeId": "18d9fb3c-e131-452d-942f-cf584e162cad",
+          "id": "57dbe5cb-2f70-4c24-8eab-c99bb1d8648b",
+          "recipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "0c69d0a4-c819-462a-87cb-99bc0d5f854b",
+          "starterId": "63ab1c8f-0299-4f66-976f-6af846fd67d5",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "a269c72f-75fb-4c92-adf0-59676642aeb5",
+              "id": "66465c42-b04c-4859-b3f3-a144d1448b6d",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
@@ -50,7 +50,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "5e4faf3b-bef2-4505-8122-6160c1b6c7e6",
+              "equipmentId": "205c1f20-1e31-487f-840a-2497bd5bb731",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
@@ -60,10 +60,10 @@
               "instructions": null,
               "temperatureC": null,
               "media": [],
-              "recipeStageId": "655ca6e9-b062-42b6-a0c6-7cce83e67388"
+              "recipeStageId": "3cf0efa3-7cbf-4aa9-832f-1f1ebbd281f9"
             },
             {
-              "id": "30024911-683d-49d7-b32c-d03b0c6ae40f",
+              "id": "97f6cd70-b81e-4561-b592-0129bf6f3413",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
@@ -90,10 +90,10 @@
               "instructions": null,
               "temperatureC": 24.0,
               "media": [],
-              "recipeStageId": "10fdcfe3-531f-429b-bbac-d349c91eaa69"
+              "recipeStageId": "c28d6021-9689-44a7-92ab-eb80a91fcbdf"
             },
             {
-              "id": "831ad174-1e54-4f22-a975-23b399f1538f",
+              "id": "a52a3142-d9d1-499f-953f-561aa1956ef4",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
@@ -120,10 +120,10 @@
               "instructions": null,
               "temperatureC": null,
               "media": [],
-              "recipeStageId": "ceb6c30a-4c42-41b1-a2e2-74670332ac4f"
+              "recipeStageId": "2d13b3c8-e39b-412a-a70a-8e916670f26a"
             },
             {
-              "id": "87ee9c1c-63bd-42c9-a2b9-26030d84b1fa",
+              "id": "fb052b8a-6e29-4e4f-9cb3-07e92cd9f022",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
@@ -150,10 +150,10 @@
               "instructions": null,
               "temperatureC": 4.0,
               "media": [],
-              "recipeStageId": "d41a3f02-213d-4a73-85fd-bd48231e24d7"
+              "recipeStageId": "4f3775f5-03bb-4fc8-ae4b-f9a68426e019"
             },
             {
-              "id": "747a5746-ff84-465c-9a28-7af607e48a2b",
+              "id": "a6123e67-c4f3-4ce5-b4c9-3e9cdb67671d",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
@@ -170,7 +170,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "148d97ee-cf52-4851-8af9-5c15d064585e",
+              "equipmentId": "f1922603-7f63-45a7-bae4-28661a16a003",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
@@ -180,7 +180,7 @@
               "instructions": null,
               "temperatureC": 240.0,
               "media": [],
-              "recipeStageId": "a1882aa3-a7ee-47cf-8858-469d3c0d56a2"
+              "recipeStageId": "0a04f8c8-feab-42a9-9a91-4284d78d2c49"
             }
           ]
         }
@@ -193,7 +193,7 @@
   {
     "case": "stage already running",
     "method": "POST",
-    "path": "/api/v1/batches/1f8f1ffb-eb62-41ad-ba6f-564751b096da/stages/a269c72f-75fb-4c92-adf0-59676642aeb5/reset",
+    "path": "/api/v1/batches/23838666-f9c2-4ac6-b9ca-19824a0d52f3/stages/66465c42-b04c-4859-b3f3-a144d1448b6d/reset",
     "authenticated": true,
     "status": 409,
     "responseContentType": "application/problem+json",
@@ -202,9 +202,9 @@
       "title": "The request conflicts with existing data.",
       "status": 409,
       "detail": "The action is not allowed for the stage in its current state.",
-      "instance": "/api/v1/batches/1f8f1ffb-eb62-41ad-ba6f-564751b096da/stages/a269c72f-75fb-4c92-adf0-59676642aeb5/reset",
-      "traceId": "00-46397713367f9091f86681a898ea5ab3-b9bfb1c2e427f08f-02",
-      "correlationId": "a3a0d07a2a864ebcad7a481b5903e143"
+      "instance": "/api/v1/batches/23838666-f9c2-4ac6-b9ca-19824a0d52f3/stages/66465c42-b04c-4859-b3f3-a144d1448b6d/reset",
+      "traceId": "00-6d7b1c0118ea5410234455060b03fde8-26889b9e263ff23b-02",
+      "correlationId": "33b21d84ed6841af964c6818987cbe1e"
     }
   }
 ]

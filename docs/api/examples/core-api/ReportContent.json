@@ -2,16 +2,16 @@
   {
     "case": "a comment",
     "method": "POST",
-    "path": "/api/v1/library/c2c4bfd2-2910-4492-9525-297478191879/reports",
+    "path": "/api/v1/library/15724e71-0fd0-46f8-b53f-0429d550893b/reports",
     "authenticated": true,
     "requestBody": {
       "reason": "Off-topic advertising link",
-      "commentId": "c195b346-af8d-4551-bb33-4ffaa581ad43"
+      "commentId": "ed0f764c-b309-4881-a0c4-6cec9250bf6f"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "reportId": "50f19adb-7497-4c16-890c-820441dd78c7"
+      "reportId": "3f965c49-bf41-437c-b17b-c566930b585d"
     }
   }
 ]

@@ -9,7 +9,7 @@
         <label class="ol-btn ol-btn--secondary" for="@_inputId" aria-disabled="@(Busy ? "true" : null)">
             <OlIcon Name="IconName.Plus" /> @(Busy ? "Uploading…" : "Add a photo or video")
         </label>
-        <InputFile id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+        <InputFile @key="_picked" id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
                    OnChange="Choose" disabled="@Busy" />
     </div>
     <p class="ol-field__help">JPEG, PNG or WebP up to 5 MB; MP4 or WebM up to 50 MB. At most @MaxPerStage per stage.</p>
@@ -35,9 +35,17 @@
     /// <summary>Raised with the chosen file and its caption.</summary>
     [Parameter] public EventCallback<StageMediaUpload> OnSelected { get; set; }
 
+    private int _picked;
+
     private async Task Choose(InputFileChangeEventArgs e)
     {
+        if (e.FileCount == 0)
+        {
+            return;
+        }
+
         _error = null;
+        _picked++;
         var file = e.File;
         var isVideo = file.ContentType.StartsWith("video/", StringComparison.Ordinal);
         var limit = isVideo ? MaxVideoBytes : OlPhotoPicker.MaxBytes;

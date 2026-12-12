@@ -15,7 +15,7 @@ public sealed record PlanLane(string Top, string Bottom, string? Node);
 /// <param name="Lanes">One lane per recipe shown beside the row.</param>
 public sealed record PlanRow(BatchStageDto? Stage, string Recipe, int Finished, IReadOnlyList<PlanLane> Lanes);
 
-/// <summary>A stage in the plan with its number and the recipe it belongs to.</summary>
+/// <summary>A stage in the plan with the recipe it belongs to.</summary>
 /// <param name="Stage">The stage.</param>
 /// <param name="ItemId">Batch item of the stage.</param>
 /// <param name="Recipe">Title of the recipe.</param>
@@ -51,9 +51,8 @@ public static class PlanRows
         var result = new List<PlanRow>(rows.Count);
         for (var i = 0; i < rows.Count; i++)
         {
-            var index = i;
             var row = rows[i];
-            var rowLanes = lanes.Select(lane => Lane(rows, index, lane)).ToList();
+            var rowLanes = lanes.Select(lane => Lane(rows, i, lane)).ToList();
             result.Add(row is null
                 ? new PlanRow(null, string.Empty, finished, rowLanes)
                 : new PlanRow(row.Stage, row.Recipe, 0, rowLanes));

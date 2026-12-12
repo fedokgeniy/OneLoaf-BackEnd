@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/stage-media/e4b092c7-9d02-4d7f-a09e-ef0fda227980",
+    "path": "/api/v1/stage-media/1a1a8a11-7dd5-443b-bd2e-22a0058f2e51",
     "authenticated": true,
     "status": 200,
     "responseContentType": "video/mp4",

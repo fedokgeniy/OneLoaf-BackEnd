@@ -40,7 +40,8 @@
         var mediaStage = MediaStage(stages, currentStages);
         var mediaItem = mediaStage?.Media.FirstOrDefault(m => m.Id == _mediaId) ?? mediaStage?.Media.FirstOrDefault();
         var showMedia = _showMedia;
-        var mediaRecipeId = batch.Items.FirstOrDefault(i => i.Stages.Any(s => s.Id == (mediaStage ?? currentStages.FirstOrDefault())?.Id))?.RecipeId ?? batch.Items.FirstOrDefault()?.RecipeId;
+        _shownVideoId = showMedia && mediaItem is { IsVideo: true } ? mediaItem.Id : null;
+        var mediaRecipeId = batch.Items.FirstOrDefault(i => i.Stages.Any(s => s.Id == mediaStage?.Id))?.RecipeId ?? batch.Items.FirstOrDefault()?.RecipeId;
         RenderFragment tabs = @<div class="batch__tabs" role="tablist" aria-label="Plan or media">
             <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "false" : "true")" @onclick="() => _showMedia = false">Plan</button>
             <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "true" : "false")" @onclick="() => OpenMedia(mediaStage, mediaItem)">Media</button>
@@ -210,7 +211,8 @@
                         <StageMediaViewer Stage="mediaStage" Recipe="@(several && mediaStage is not null ? recipes[mediaStage.Id] : null)"
                                           Selected="mediaItem" Photos="Photos.Value" Tabs="tabs"
                                           RecipeHref="@(mediaRecipeId is { } recipeId ? $"recipes/{recipeId}/edit" : null)"
-                                          VideoSrc="@(mediaItem is { IsVideo: true } ? Media.Value.LinkFor(mediaItem.Id) : null)"
+                                          VideoSrc="@(mediaItem is { IsVideo: true } ? Media.Value.LinkFor(mediaItem.Id, Time.GetUtcNow()) : null)"
+                                          Failed="@(mediaItem is not null && Media.Value.Failed.Contains(mediaItem.Id))" OnRetry="RetryMedia"
                                           Busy="@(mediaStage?.RecipeStageId is { } busyId && Media.Value.BusyStageId == busyId)"
                                           OnUpload="upload => UploadMedia(mediaStage, upload)" OnSelect="m => OpenMedia(mediaStage, m)" />
                     }

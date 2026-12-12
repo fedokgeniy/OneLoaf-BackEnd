@@ -10,6 +10,7 @@
 }
 
 .ol-popover__panel {
+    right: 0;
     position: absolute;
     z-index: calc(var(--z-overlay) + 1);
     box-sizing: border-box;
@@ -32,14 +33,6 @@
 
 .ol-popover__panel--above {
     bottom: calc(100% + var(--space-1));
-}
-
-.ol-popover__panel--end {
-    right: 0;
-}
-
-.ol-popover__panel--start {
-    left: 0;
 }
 
 .ol-popover__panel--menu {

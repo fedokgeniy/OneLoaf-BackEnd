@@ -1,6 +1,7 @@
 using OneLoaf.CoreApi.Application.Calculations;
 using OneLoaf.CoreApi.Application.Catalog;
 using OneLoaf.CoreApi.Application.Common;
+using OneLoaf.CoreApi.Application.History;
 using OneLoaf.CoreApi.Application.Kitchen;
 using OneLoaf.CoreApi.Application.Recipes;
 using OneLoaf.CoreApi.Application.Reference;
@@ -325,4 +326,40 @@ internal sealed class FakeCalculations : IRecipeCalculations
 internal sealed class ImmediateTransaction : OneLoaf.CoreApi.Application.Common.IWorkspaceTransaction
 {
     public Task<T> ExecuteAsync<T>(Func<CancellationToken, Task<T>> work, CancellationToken cancellationToken) => work(cancellationToken);
+}
+
+internal sealed class FakeStageMedia : IStageMediaRepository, IPhotoStorage
+{
+    public Dictionary<Guid, List<string>> Keys { get; } = [];
+
+    public List<string> Deleted { get; } = [];
+
+    public Task<int?> CountAsync(Guid ownerId, Guid recipeStageId, CancellationToken cancellationToken) => Task.FromResult<int?>(null);
+
+    public Task<IReadOnlyList<StageMediaRow>> ListAsync(Guid ownerId, Guid recipeStageId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<StageMediaRow>>([]);
+
+    public Task<StageMediaRow?> GetAsync(Guid ownerId, Guid mediaId, CancellationToken cancellationToken) => Task.FromResult<StageMediaRow?>(null);
+
+    public Task<StageMediaRow?> FindAsync(Guid mediaId, CancellationToken cancellationToken) => Task.FromResult<StageMediaRow?>(null);
+
+    public Task<StageMediaRow> AddAsync(Guid recipeStageId, Guid mediaId, string storageKey, string contentType, string? caption, CancellationToken cancellationToken) =>
+        Task.FromResult(new StageMediaRow(mediaId, storageKey, contentType, caption, DateTimeOffset.UnixEpoch));
+
+    public Task DeleteAsync(Guid mediaId, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task<IReadOnlyList<string>> StorageKeysAsync(Guid ownerId, Guid recipeId, IReadOnlyCollection<Guid>? keptStageIds, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<string>>(Keys.GetValueOrDefault(recipeId, []));
+
+    public Task SaveAsync(string key, Stream content, CancellationToken cancellationToken) => Task.CompletedTask;
+
+    public Task<Stream?> OpenReadAsync(string key, CancellationToken cancellationToken) => Task.FromResult<Stream?>(null);
+
+    public Task<Uri?> GetTemporaryUrlAsync(string key, TimeSpan lifetime, CancellationToken cancellationToken) => Task.FromResult<Uri?>(null);
+
+    public Task DeleteAsync(string key, CancellationToken cancellationToken)
+    {
+        Deleted.Add(key);
+        return Task.CompletedTask;
+    }
 }

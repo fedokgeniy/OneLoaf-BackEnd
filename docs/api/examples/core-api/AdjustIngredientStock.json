@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/ingredients/1aa7248d-c027-4198-ad83-07b98d5b8af7/stock-adjustments",
+    "path": "/api/v1/ingredients/eea9f862-cb5e-46e6-b6b0-15e9693baeae/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -11,10 +11,10 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "5ce1e4aa-6683-4342-a4af-c0a4cafbb82e",
+      "id": "e6011aba-50f1-4347-a231-0d429d2fec85",
       "type": "adjustment",
       "quantity": -70.000,
-      "occurredOn": "2026-12-12",
+      "occurredOn": "2026-12-13",
       "batchId": null,
       "batchName": null,
       "packCount": null,
@@ -22,13 +22,13 @@
       "totalCost": null,
       "currency": null,
       "note": "Counted the shelf",
-      "createdAt": "2026-12-12T21:20:08.397549+00:00"
+      "createdAt": "2026-12-12T23:45:09.437225+00:00"
     }
   },
   {
     "case": "stock already equals the quantity",
     "method": "POST",
-    "path": "/api/v1/ingredients/1aa7248d-c027-4198-ad83-07b98d5b8af7/stock-adjustments",
+    "path": "/api/v1/ingredients/eea9f862-cb5e-46e6-b6b0-15e9693baeae/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -40,14 +40,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/ingredients/1aa7248d-c027-4198-ad83-07b98d5b8af7/stock-adjustments",
+      "instance": "/api/v1/ingredients/eea9f862-cb5e-46e6-b6b0-15e9693baeae/stock-adjustments",
       "errors": {
         "actualQuantity": [
           "The stock already equals this quantity."
         ]
       },
-      "traceId": "00-d43ade847a743853736f8edce0e470ae-6a004ab4fe58c045-02",
-      "correlationId": "528acef4d6494226a863708a833adfec"
+      "traceId": "00-8b040f42a4bb4b58af3d2e0a141f9f8b-c648f5f50bb1af99-02",
+      "correlationId": "5720fe9a3406465a94a63f5389f74512"
     }
   }
 ]

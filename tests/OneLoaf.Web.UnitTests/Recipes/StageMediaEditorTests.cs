@@ -20,7 +20,7 @@ public sealed class StageMediaEditorTests : BunitContext
             .Add(e => e.OnRemovePending, (StageMediaUpload u) => dropped = u));
 
         Assert.Contains("uploads when you save the recipe", cut.Find(".stage-media__item").TextContent);
-        Assert.NotNull(cut.Find("input[type=file]"));
+        Assert.Single(cut.FindAll("input[type=file]"));
         cut.Find("[aria-label='Remove the video How to fold of Bulk']").Click();
         Assert.Same(waiting, dropped);
     }

@@ -9,12 +9,12 @@
     "responseBody": {
       "items": [
         {
-          "id": "18d9fb3c-e131-452d-942f-cf584e162cad",
+          "id": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
           "title": "Country sourdough",
           "parentRecipeId": null,
           "yieldLoaves": 1,
           "isArchived": false,
-          "updatedAt": "2026-12-12T21:20:08.456763+00:00",
+          "updatedAt": "2026-12-12T23:45:09.514772+00:00",
           "hasPhoto": false
         }
       ],
@@ -33,12 +33,12 @@
     "responseBody": {
       "items": [
         {
-          "id": "18d9fb3c-e131-452d-942f-cf584e162cad",
+          "id": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
           "title": "Country sourdough",
           "parentRecipeId": null,
           "yieldLoaves": 1,
           "isArchived": false,
-          "updatedAt": "2026-12-12T21:20:08.456763+00:00",
+          "updatedAt": "2026-12-12T23:45:09.514772+00:00",
           "hasPhoto": false
         }
       ],

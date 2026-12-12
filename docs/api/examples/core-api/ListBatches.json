@@ -9,7 +9,7 @@
     "responseBody": {
       "items": [
         {
-          "id": "06435d1d-63bf-483e-9f27-f23aaa028729",
+          "id": "6e9d3018-fc73-4343-b2cc-7ed693614e74",
           "name": "Weekend bake",
           "status": "planned",
           "plannedStartAt": "2026-12-14T06:00:00+00:00",
@@ -40,8 +40,8 @@
           "status must be one of: planned, in_progress, done, cancelled."
         ]
       },
-      "traceId": "00-bb5e6472e1b5d7b40dba197a4ea29732-932f25ca7e9c02c6-02",
-      "correlationId": "1f16390654814e50879645feb512e945"
+      "traceId": "00-2a5874b9e62d50694f40984c3fbd9da1-70757afce61267b3-02",
+      "correlationId": "4e363698fdff4dee866d4b8e28f0e95c"
     }
   },
   {
@@ -54,7 +54,7 @@
     "responseBody": {
       "items": [
         {
-          "id": "06435d1d-63bf-483e-9f27-f23aaa028729",
+          "id": "6e9d3018-fc73-4343-b2cc-7ed693614e74",
           "name": "Weekend bake",
           "status": "planned",
           "plannedStartAt": "2026-12-14T06:00:00+00:00",

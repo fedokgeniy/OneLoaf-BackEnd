@@ -67,7 +67,7 @@ public sealed class ApiClient(HttpClient http, ILogger<ApiClient> log)
 }
 ```
 
-- A `<video>` element cannot send the bearer token, so a video of a stage is played through a link: `POST /stage-media/{id}/link` returns an address that is signed and works for 30 minutes (a pre-signed URL of the object storage, or the stream endpoint of the Core API). `StageMediaApi` makes a relative address absolute against the Core API base URL; `StageMediaState` keeps the link and asks for a new one shortly before it expires. Photos are downloaded with the token as every other photo and kept in `PhotosState`.
+- A `<video>` element cannot send the bearer token, so a video of a stage is played through a link: `POST /stage-media/{id}/link` returns an address that is signed and works for 30 minutes (a pre-signed URL of the object storage, or the stream endpoint of the Core API). `StageMediaApi` makes a relative address absolute against the Core API base URL; `StageMediaState` keeps the link; the batch page asks for one whenever the video on screen has none, also after the link has expired, and a failed request is shown in the viewer with *Try again*. Photos are downloaded with the token as every other photo and kept in `PhotosState`.
 - JSON: `System.Text.Json` with `JsonSerializerDefaults.Web` + `JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)`
   where the API uses snake-case codes (check the examples: `"status": "planned"`, `"kind": "create_batch"`). Use a
   **source-generated** `JsonSerializerContext` per service (trimming-safe, faster).

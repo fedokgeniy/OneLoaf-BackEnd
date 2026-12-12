@@ -203,15 +203,12 @@
     align-items: stretch;
 }
 
-.plan-row--current .plan-row__body,
-.plan-row--running .plan-row__body {
-    border-radius: var(--radius-md);
-    outline: 0.125rem solid var(--info);
-    outline-offset: -0.125rem;
+.plan-row--running {
+    background: var(--warning-tint);
 }
 
-.plan-row--running .plan-row__body {
-    outline-color: var(--warning);
+.plan-row--current:not(.plan-row--running) {
+    background: var(--primary-tint);
 }
 
 .plan-row__body,

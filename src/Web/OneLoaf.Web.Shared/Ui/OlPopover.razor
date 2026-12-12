@@ -37,14 +37,11 @@
     /// <summary>The panel opens above the button.</summary>
     [Parameter] public bool Above { get; set; }
 
-    /// <summary>The panel is aligned with the start edge of the button; with the end edge by default.</summary>
-    [Parameter] public bool Start { get; set; }
-
     /// <summary>Disabled.</summary>
     [Parameter] public bool Disabled { get; set; }
 
     private string PanelClass =>
-        (Above ? "ol-popover__panel--above" : "ol-popover__panel--below") + (Start ? " ol-popover__panel--start" : " ol-popover__panel--end")
+        (Above ? "ol-popover__panel--above" : "ol-popover__panel--below")
         + (Menu ? " ol-popover__panel--menu" : string.Empty);
 
     /// <summary>Closes the panel.</summary>

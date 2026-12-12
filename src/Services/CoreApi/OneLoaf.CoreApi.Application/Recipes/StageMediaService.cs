@@ -46,8 +46,15 @@ public sealed class StageMediaService(
         var key = $"{currentUser.Id:N}/stages/{recipeStageId:N}/{mediaId:N}.{format.Extension}";
         content.Position = 0;
         await storage.SaveAsync(key, content, cancellationToken);
-        var row = await media.AddAsync(recipeStageId, mediaId, key, format.ContentType, text, cancellationToken);
-        return ToDto(row);
+        try
+        {
+            return ToDto(await media.AddAsync(recipeStageId, mediaId, key, format.ContentType, text, cancellationToken));
+        }
+        catch
+        {
+            await storage.DeleteAsync(key, CancellationToken.None);
+            throw;
+        }
     }
 
     /// <summary>Media of a stage of an own recipe.</summary>

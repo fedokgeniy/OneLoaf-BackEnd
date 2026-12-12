@@ -9,16 +9,16 @@
     "responseBody": {
       "items": [
         {
-          "id": "0f763d4d-8731-4029-bff0-9ed02010207a",
+          "id": "59d2c0c1-4f68-49f7-aaba-5aba45f41d67",
           "name": "Bread flour",
           "categoryCode": "flour",
           "unitCode": "g",
-          "flourId": "0b72e1c6-c510-4906-a4df-6a5718f3d1e9",
+          "flourId": "4559cd8b-ae28-41fd-8f02-c68d82ca8b64",
           "flourName": "Bread flour T550",
           "proteinPercent": 12.8,
           "currentPrice": null,
-          "createdAt": "2026-12-12T21:20:08.168706+00:00",
-          "updatedAt": "2026-12-12T21:20:08.168706+00:00",
+          "createdAt": "2026-12-12T23:45:09.204725+00:00",
+          "updatedAt": "2026-12-12T23:45:09.204725+00:00",
           "trackStock": false,
           "stock": null,
           "reorderLevel": null,

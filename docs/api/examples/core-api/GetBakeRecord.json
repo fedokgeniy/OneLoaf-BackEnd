@@ -2,13 +2,13 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/bake-records/3f22dc24-6bc0-40ae-ac96-859fa802655b",
+    "path": "/api/v1/bake-records/306eb265-9216-494d-af03-97ef518cb363",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "3f22dc24-6bc0-40ae-ac96-859fa802655b",
-      "batchId": "06435d1d-63bf-483e-9f27-f23aaa028729",
+      "id": "306eb265-9216-494d-af03-97ef518cb363",
+      "batchId": "6e9d3018-fc73-4343-b2cc-7ed693614e74",
       "bakedOn": "2026-12-12",
       "totalLoaves": 3,
       "totalCost": 9.30,
@@ -19,28 +19,28 @@
       "analysisAt": null,
       "items": [
         {
-          "id": "9e44b780-1243-4a7f-90db-3d9b2529f9af",
-          "recipeId": "18d9fb3c-e131-452d-942f-cf584e162cad",
+          "id": "b4e9694d-e41c-4507-ad07-6677b9db4ef9",
+          "recipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
           "cost": 9.30
         }
       ],
-      "createdAt": "2026-12-12T21:20:09.348471+00:00",
-      "updatedAt": "2026-12-12T21:20:09.348471+00:00",
+      "createdAt": "2026-12-12T23:45:10.421339+00:00",
+      "updatedAt": "2026-12-12T23:45:10.421339+00:00",
       "photos": []
     }
   },
   {
     "case": "with a photo",
     "method": "GET",
-    "path": "/api/v1/bake-records/3f22dc24-6bc0-40ae-ac96-859fa802655b",
+    "path": "/api/v1/bake-records/306eb265-9216-494d-af03-97ef518cb363",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "3f22dc24-6bc0-40ae-ac96-859fa802655b",
-      "batchId": "06435d1d-63bf-483e-9f27-f23aaa028729",
+      "id": "306eb265-9216-494d-af03-97ef518cb363",
+      "batchId": "6e9d3018-fc73-4343-b2cc-7ed693614e74",
       "bakedOn": "2026-12-12",
       "totalLoaves": 3,
       "totalCost": 9.30,
@@ -48,24 +48,24 @@
       "rating": 4,
       "comment": "Good oven spring, crumb a bit tight.",
       "assistantAnalysis": "Bulk fermentation ended early; give the dough more time next bake.",
-      "analysisAt": "2026-12-12T21:20:09.701486+00:00",
+      "analysisAt": "2026-12-12T23:45:10.78671+00:00",
       "items": [
         {
-          "id": "9e44b780-1243-4a7f-90db-3d9b2529f9af",
-          "recipeId": "18d9fb3c-e131-452d-942f-cf584e162cad",
+          "id": "b4e9694d-e41c-4507-ad07-6677b9db4ef9",
+          "recipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
           "cost": 9.30
         }
       ],
-      "createdAt": "2026-12-12T21:20:09.348471+00:00",
-      "updatedAt": "2026-12-12T21:20:09.702511+00:00",
+      "createdAt": "2026-12-12T23:45:10.421339+00:00",
+      "updatedAt": "2026-12-12T23:45:10.787675+00:00",
       "photos": [
         {
-          "id": "b19853c4-64d8-4588-a08c-28da998b240f",
+          "id": "642e6989-0ed1-42d6-80ec-1fe6b4401c64",
           "contentType": "image/png",
-          "url": "/api/v1/bake-records/3f22dc24-6bc0-40ae-ac96-859fa802655b/photos/b19853c4-64d8-4588-a08c-28da998b240f",
-          "createdAt": "2026-12-12T21:20:09.726285+00:00"
+          "url": "/api/v1/bake-records/306eb265-9216-494d-af03-97ef518cb363/photos/642e6989-0ed1-42d6-80ec-1fe6b4401c64",
+          "createdAt": "2026-12-12T23:45:10.812048+00:00"
         }
       ]
     }

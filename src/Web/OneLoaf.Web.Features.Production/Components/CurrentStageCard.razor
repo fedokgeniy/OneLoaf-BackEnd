@@ -110,7 +110,7 @@
 
     @if (Stage.Instructions is { Length: > 0 } instructions)
     {
-        <p class="now-card__how @(_showAll ? null : "now-card__how--clamped")" id="@HowId">@instructions</p>
+        <p class="now-card__how @(IsLong(instructions) && !_showAll ? "now-card__how--clamped" : null)" id="@HowId">@instructions</p>
         @if (IsLong(instructions))
         {
             <button type="button" class="now-card__more-text" aria-expanded="@(_showAll ? "true" : "false")" aria-controls="@HowId"
@@ -278,7 +278,7 @@
     private static string Percent(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
 
     /// <summary>Instructions that do not fit four lines of the card are folded.</summary>
-    private static bool IsLong(string instructions) => instructions.Length > 200 || instructions.Count(c => c == '\n') > 3;
+    private static bool IsLong(string instructions) => instructions.Length > 140 || instructions.Count(c => c == '\n') > 3;
 
     /// <summary>
     /// A stage that has not started can be planned shorter or longer. A running stage only gets more time: to end it
@@ -343,8 +343,10 @@
             return;
         }
 
+        var minutes = _minutes;
+        _minutes = Running ? RunningDefault : 0;
         _adjust?.Close();
-        await OnAdjust.InvokeAsync(new StageAdjustment(Stage, _minutes));
+        await OnAdjust.InvokeAsync(new StageAdjustment(Stage, minutes));
     }
 
     private async Task Reset()

@@ -58,6 +58,12 @@ public interface IStageMediaRepository
 
     /// <summary>Deletes the row.</summary>
     Task DeleteAsync(Guid mediaId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Storage keys of the media of an own recipe; with <paramref name="keptStageIds"/> only of the stages that are not
+    /// among them, which is what a save of the recipe is about to remove.
+    /// </summary>
+    Task<IReadOnlyList<string>> StorageKeysAsync(Guid ownerId, Guid recipeId, IReadOnlyCollection<Guid>? keptStageIds, CancellationToken cancellationToken);
 }
 
 /// <summary>Limits of stage media.</summary>
@@ -87,7 +93,7 @@ public static class StageMediaFormats
             return photo;
         }
 
-        if (header.Length >= 8 && header[4..8].SequenceEqual("ftyp"u8))
+        if (header.Length >= 12 && header[4..8].SequenceEqual("ftyp"u8) && IsMp4Brand(header[8..12]))
         {
             return ("video/mp4", "mp4");
         }
@@ -99,4 +105,11 @@ public static class StageMediaFormats
 
         return null;
     }
+
+    /// <summary>
+    /// The container is shared with HEIC and AVIF images, audio and QuickTime: only the brands of MP4 video pass.
+    /// </summary>
+    private static bool IsMp4Brand(ReadOnlySpan<byte> brand) =>
+        brand[..3].SequenceEqual("iso"u8) || brand[..3].SequenceEqual("mp4"u8) || brand.SequenceEqual("avc1"u8)
+        || brand.SequenceEqual("M4V "u8) || brand.SequenceEqual("mmp4"u8) || brand.SequenceEqual("dash"u8);
 }

@@ -61,6 +61,19 @@ public sealed class StageMediaRepository(OneLoafDbContext db) : IStageMediaRepos
     public Task DeleteAsync(Guid mediaId, CancellationToken cancellationToken) =>
         db.RecipeStageMedia.Where(m => m.Id == mediaId).ExecuteDeleteAsync(cancellationToken);
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<string>> StorageKeysAsync(
+        Guid ownerId, Guid recipeId, IReadOnlyCollection<Guid>? keptStageIds, CancellationToken cancellationToken)
+    {
+        var rows = Owned(ownerId).Where(m => m.RecipeStage.RecipeId == recipeId);
+        if (keptStageIds is not null)
+        {
+            rows = rows.Where(m => !keptStageIds.Contains(m.RecipeStageId));
+        }
+
+        return await rows.Select(m => m.StorageKey).ToListAsync(cancellationToken);
+    }
+
     private IQueryable<RecipeStageMedia> Owned(Guid ownerId) =>
         db.RecipeStageMedia.AsNoTracking().Where(m => m.RecipeStage.Recipe.OwnerId == ownerId);
 

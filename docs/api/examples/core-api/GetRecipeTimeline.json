@@ -2,16 +2,16 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipes/18d9fb3c-e131-452d-942f-cf584e162cad/timeline?start=2026-12-14T08%3A00%3A00%2B02%3A00",
+    "path": "/api/v1/recipes/f5a76947-bd47-4793-a755-ab8aff4b97ad/timeline?start=2026-12-14T08%3A00%3A00%2B02%3A00",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "recipeId": "18d9fb3c-e131-452d-942f-cf584e162cad",
+      "recipeId": "f5a76947-bd47-4793-a755-ab8aff4b97ad",
       "start": "2026-12-14T08:00:00+02:00",
       "stages": [
         {
-          "lineId": "655ca6e9-b062-42b6-a0c6-7cce83e67388",
+          "lineId": "3cf0efa3-7cbf-4aa9-832f-1f1ebbd281f9",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
@@ -22,7 +22,7 @@
           "plannedEndMaxAt": "2026-12-14T08:20:00+02:00"
         },
         {
-          "lineId": "10fdcfe3-531f-429b-bbac-d349c91eaa69",
+          "lineId": "c28d6021-9689-44a7-92ab-eb80a91fcbdf",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
@@ -33,7 +33,7 @@
           "plannedEndMaxAt": "2026-12-14T13:20:00+02:00"
         },
         {
-          "lineId": "ceb6c30a-4c42-41b1-a2e2-74670332ac4f",
+          "lineId": "2d13b3c8-e39b-412a-a70a-8e916670f26a",
           "sortOrder": 3,
           "name": "Shape",
           "stageTypeCode": "shape",
@@ -44,7 +44,7 @@
           "plannedEndMaxAt": "2026-12-14T13:35:00+02:00"
         },
         {
-          "lineId": "d41a3f02-213d-4a73-85fd-bd48231e24d7",
+          "lineId": "4f3775f5-03bb-4fc8-ae4b-f9a68426e019",
           "sortOrder": 4,
           "name": "Cold proof",
           "stageTypeCode": "proof",
@@ -55,7 +55,7 @@
           "plannedEndMaxAt": "2026-12-15T01:35:00+02:00"
         },
         {
-          "lineId": "a1882aa3-a7ee-47cf-8858-469d3c0d56a2",
+          "lineId": "0a04f8c8-feab-42a9-9a91-4284d78d2c49",
           "sortOrder": 5,
           "name": "Bake",
           "stageTypeCode": "bake",

@@ -16,18 +16,20 @@ namespace OneLoaf.Web.Shared.State.Media;
 public sealed record StageMediaState(
     ImmutableDictionary<Guid, ImmutableList<StageMediaDto>> ByStage,
     ImmutableDictionary<Guid, StageMediaLinkDto> Links,
+    ImmutableHashSet<Guid> Failed,
     Guid? BusyStageId)
 {
     private StageMediaState()
-        : this(ImmutableDictionary<Guid, ImmutableList<StageMediaDto>>.Empty, ImmutableDictionary<Guid, StageMediaLinkDto>.Empty, null)
+        : this(ImmutableDictionary<Guid, ImmutableList<StageMediaDto>>.Empty, ImmutableDictionary<Guid, StageMediaLinkDto>.Empty, [], null)
     {
     }
 
     /// <summary>Media of a stage as the editor last saw it.</summary>
     public IReadOnlyList<StageMediaDto> For(Guid stageId) => ByStage.GetValueOrDefault(stageId, []);
 
-    /// <summary>The address a player opens for a video; null until the link has arrived.</summary>
-    public string? LinkFor(Guid mediaId) => Links.GetValueOrDefault(mediaId)?.Url;
+    /// <summary>The address a player opens for a video; null until the link has arrived and after it has expired.</summary>
+    public string? LinkFor(Guid mediaId, DateTimeOffset now) =>
+        Links.GetValueOrDefault(mediaId) is { } link && link.ExpiresAt > now ? link.Url : null;
 }
 
 /// <summary>A file chosen for a stage with its caption.</summary>
@@ -44,6 +46,9 @@ public sealed record OpenStageVideo(Guid MediaId);
 
 /// <summary>Result: the link of a video arrived.</summary>
 public sealed record StageVideoLinkLoaded(Guid MediaId, StageMediaLinkDto Link);
+
+/// <summary>Result: a photo or the link of a video could not be loaded.</summary>
+public sealed record StageMediaLoadFailed(Guid MediaId);
 
 /// <summary>Intent: upload a photo or a video to a stage.</summary>
 public sealed record UploadStageMedia(Guid StageId, StageMediaUpload Upload);
@@ -67,6 +72,21 @@ public static class StageMediaReducers
     [ReducerMethod]
     public static StageMediaState OnKnown(StageMediaState state, StageMediaKnown action) =>
         state with { ByStage = state.ByStage.SetItem(action.StageId, [.. action.Media]) };
+
+    /// <summary>Photos are asked for again: their failures are forgotten.</summary>
+    [ReducerMethod]
+    public static StageMediaState OnLoadPhotos(StageMediaState state, LoadStagePhotos action) =>
+        state with { Failed = state.Failed.Except(action.Media.Select(m => m.Id)) };
+
+    /// <summary>A link is asked for again: its failure is forgotten.</summary>
+    [ReducerMethod]
+    public static StageMediaState OnOpenVideo(StageMediaState state, OpenStageVideo action) =>
+        state with { Failed = state.Failed.Remove(action.MediaId) };
+
+    /// <summary>A photo or a link did not arrive.</summary>
+    [ReducerMethod]
+    public static StageMediaState OnLoadFailed(StageMediaState state, StageMediaLoadFailed action) =>
+        state with { Failed = state.Failed.Add(action.MediaId) };
 
     /// <summary>A link arrived.</summary>
     [ReducerMethod]
@@ -109,7 +129,7 @@ public sealed class StageMediaEffects(IStageMediaApi api, IState<PhotosState> ph
     private static readonly TimeSpan LinkMargin = TimeSpan.FromMinutes(5);
     private readonly HashSet<Guid> _loading = [];
 
-    /// <summary>Downloads each photo once; a failed photo keeps its placeholder.</summary>
+    /// <summary>Downloads each photo once; a failed photo is marked so the viewer can offer to try again.</summary>
     [EffectMethod]
     public async Task HandleLoadPhotos(LoadStagePhotos action, IDispatcher dispatcher)
     {
@@ -125,6 +145,10 @@ public sealed class StageMediaEffects(IStageMediaApi api, IState<PhotosState> ph
             if (await api.DownloadAsync(item.Id) is ApiResult<FileDownload>.Success { Value: var file })
             {
                 dispatcher.Dispatch(new PhotoCached(PhotoKeys.StageMedia(item.Id), file.ToDataUrl()));
+            }
+            else
+            {
+                dispatcher.Dispatch(new StageMediaLoadFailed(item.Id));
             }
 
             _loading.Remove(item.Id);
@@ -147,8 +171,8 @@ public sealed class StageMediaEffects(IStageMediaApi api, IState<PhotosState> ph
             case ApiResult<StageMediaLinkDto>.Success { Value: var link }:
                 dispatcher.Dispatch(new StageVideoLinkLoaded(action.MediaId, link));
                 break;
-            case ApiResult<StageMediaLinkDto>.Failure { Error: var error }:
-                dispatcher.Dispatch(new ShowToast(Toast.Error(error)));
+            case ApiResult<StageMediaLinkDto>.Failure:
+                dispatcher.Dispatch(new StageMediaLoadFailed(action.MediaId));
                 break;
         }
     }
