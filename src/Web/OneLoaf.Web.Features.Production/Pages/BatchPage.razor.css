@@ -244,17 +244,13 @@
     .batch__side ::deep .media {
         flex: 1;
         min-height: 0;
+    }
+
+    .batch__side ::deep .plan__body,
+    .batch__side ::deep .media__body {
         overflow-y: auto;
         overscroll-behavior: contain;
         scrollbar-width: thin;
-    }
-
-    .batch__side ::deep .plan__head,
-    .batch__side ::deep .media__head {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        background: var(--surface);
     }
 }
 

@@ -14,7 +14,10 @@
         {
             @Tabs
         }
-        <span class="plan__count">@(Count == 1 ? "1 stage" : $"{Count} stages")</span>
+        @if (Items.Count == 1)
+        {
+            <span class="plan__count">@Stages(Items[0].Stages.Count)</span>
+        }
         <span class="plan__key"><StageLegend Skipped="@Items.Any(i => i.Stages.Any(s => s.Status == StageStatuses.Skipped))" /></span>
         @if (Switch is not null)
         {
@@ -39,16 +42,18 @@
                             </span>
                         }
                     </span>
-                    <span class="plan__legend-name"><span class="ol-visually-hidden">Recipe @(index + 1): </span>@Legend[index]</span>
+                    <span class="plan__legend-name"><span class="ol-visually-hidden">Recipe @(index + 1): </span>@Legend[index].Title</span>
+                    <span class="plan__count">@Stages(Legend[index].Count)</span>
                 </li>
             }
         </ul>
     }
+    <div class="plan__body">
     @foreach (var group in Groups)
     {
         @if (group.Title is not null)
         {
-            <h3 class="plan__group">@group.Title</h3>
+            <h3 class="plan__group"><span>@group.Title</span><span class="plan__count">@Stages(group.Count)</span></h3>
         }
         <ol class="plan__list">
             @foreach (var row in group.Rows)
@@ -120,6 +125,7 @@
             <span class="plan-row__show">Hide finished stages</span>
         </button>
     }
+    </div>
 </section>
 
 @code {
@@ -143,15 +149,15 @@
     /// <summary>The switch of the order, shown in the head of the plan.</summary>
     [Parameter] public RenderFragment? Switch { get; set; }
 
-    private int Count => Items.Sum(i => i.Stages.Count);
-
-    private IReadOnlyList<string> Legend => ByTime
-        ? [.. Ordered.Select(i => $"{i.RecipeTitle} · {DisplayFormat.Loaves(i.Loaves)}")]
+    private IReadOnlyList<(string Title, int Count)> Legend => ByTime
+        ? [.. Ordered.Select(i => ($"{i.RecipeTitle} · {DisplayFormat.Loaves(i.Loaves)}", i.Stages.Count))]
         : [];
+
+    private static string Stages(int count) => count == 1 ? "1 stage" : $"{count} stages";
 
     private IEnumerable<BatchItemDto> Ordered => Items.OrderBy(i => i.SortOrder);
 
-    private IEnumerable<(string? Title, IReadOnlyList<PlanRow> Rows)> Groups
+    private IEnumerable<(string? Title, int Count, IReadOnlyList<PlanRow> Rows)> Groups
     {
         get
         {
@@ -164,7 +170,7 @@
                     .OrderBy(p => p.stage.Stage.PlannedStartAt).ThenBy(p => p.index)
                     .Select(p => p.stage)
                     .ToList();
-                yield return (null, PlanRows.Build(stages, [.. Ordered.Select(i => i.Id)], fold));
+                yield return (null, stages.Count, PlanRows.Build(stages, [.. Ordered.Select(i => i.Id)], fold));
                 yield break;
             }
 
@@ -173,7 +179,7 @@
                 var stages = item.Stages.OrderBy(s => s.SortOrder)
                     .Select(s => new PlanStage(s, item.Id, item.RecipeTitle))
                     .ToList();
-                yield return (Items.Count > 1 ? $"{item.RecipeTitle} · {DisplayFormat.Loaves(item.Loaves)}" : null, PlanRows.Build(stages, [item.Id], fold));
+                yield return (Items.Count > 1 ? $"{item.RecipeTitle} · {DisplayFormat.Loaves(item.Loaves)}" : null, stages.Count, PlanRows.Build(stages, [item.Id], fold));
             }
         }
     }

@@ -8,6 +8,12 @@
     border-radius: var(--radius-lg);
     background: var(--surface);
     box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.plan__body {
+    flex: 1;
+    min-height: 0;
 }
 
 .plan__head {
@@ -53,6 +59,12 @@
     min-height: 1.75rem;
 }
 
+.plan__legend-row .plan__count {
+    flex: none;
+    align-self: center;
+    padding-right: var(--space-4);
+}
+
 .plan__legend-name {
     flex: 1;
     min-width: 0;
@@ -65,6 +77,10 @@
 }
 
 .plan__group {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
     margin: 0;
     padding: var(--space-3) var(--space-4) var(--space-2);
     border-bottom: 1px solid var(--border-hairline);
@@ -183,11 +199,11 @@
     align-items: stretch;
 }
 
-.plan-row--running {
+.plan-row--running .plan-row__body {
     background: var(--warning-tint);
 }
 
-.plan-row--current:not(.plan-row--running) {
+.plan-row--current:not(.plan-row--running) .plan-row__body {
     background: var(--primary-tint);
 }
 
@@ -198,7 +214,7 @@
     border-bottom: 1px solid var(--border-hairline);
 }
 
-.plan__list:last-of-type .plan-row:last-child .plan-row__body {
+.plan__body > .plan__list:last-of-type .plan-row:last-child .plan-row__body {
     border-bottom: 0;
 }
 
