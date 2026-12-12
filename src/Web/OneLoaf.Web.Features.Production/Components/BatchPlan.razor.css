@@ -22,7 +22,7 @@
     align-items: center;
     gap: var(--space-1) var(--space-3);
     min-height: 3.5rem;
-    padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+    padding: 0 var(--space-2) 0 var(--space-4);
     border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -38,7 +38,7 @@
 }
 
 .plan__switch {
-    margin-left: auto;
+    margin: var(--space-1) 0 var(--space-1) auto;
 }
 
 .plan__legend,
@@ -50,7 +50,6 @@
 
 .plan__legend {
     border-bottom: 1px solid var(--border-hairline);
-    background: var(--surface-sunken);
 }
 
 .plan__legend-row {
@@ -82,7 +81,6 @@
     min-height: 2.25rem;
     margin: 0;
     border-bottom: 1px solid var(--border-hairline);
-    background: var(--surface-sunken);
     font: inherit;
 }
 
@@ -109,9 +107,9 @@
     content: "";
     position: absolute;
     left: 50%;
-    width: 0.125rem;
+    width: 0;
     margin-left: -0.0625rem;
-    background: transparent;
+    border-left: 0.125rem solid transparent;
 }
 
 .lane::before {
@@ -138,22 +136,22 @@
 .lane--bottom-lead::after,
 .lane--top-skipped::before,
 .lane--bottom-skipped::after {
-    background: var(--border-control);
+    border-left-color: var(--border-control);
 }
 
 .lane--top-planned::before,
 .lane--bottom-planned::after {
-    background: var(--info);
+    border-left-color: var(--info);
 }
 
 .lane--top-done::before,
 .lane--bottom-done::after {
-    background: var(--success);
+    border-left-color: var(--success);
 }
 
 .lane--top-running::before,
 .lane--bottom-running::after {
-    background: var(--warning);
+    border-left-color: var(--warning);
 }
 
 .lane__disc,
@@ -205,12 +203,15 @@
     align-items: stretch;
 }
 
+.plan-row--current .plan-row__body,
 .plan-row--running .plan-row__body {
-    background: var(--warning-tint);
+    border-radius: var(--radius-md);
+    outline: 0.125rem solid var(--info);
+    outline-offset: -0.125rem;
 }
 
-.plan-row--current:not(.plan-row--running) .plan-row__body {
-    background: var(--primary-tint);
+.plan-row--running .plan-row__body {
+    outline-color: var(--warning);
 }
 
 .plan-row__body,

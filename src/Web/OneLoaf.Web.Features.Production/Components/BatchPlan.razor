@@ -14,17 +14,13 @@
         {
             @Tabs
         }
-        @if (Items.Count == 1)
-        {
-            <span class="plan__count">@Stages(Items[0].Stages.Count)</span>
-        }
         <span class="plan__key"><StageLegend Skipped="@Items.Any(i => i.Stages.Any(s => s.Status == StageStatuses.Skipped))" /></span>
         @if (Switch is not null)
         {
             <span class="plan__switch">@Switch</span>
         }
     </header>
-    @if (Legend.Count > 1)
+    @if (Legend.Count > 0)
     {
         <ul class="plan__legend" aria-label="Recipes">
             @for (var i = 0; i < Legend.Count; i++)
@@ -87,7 +83,7 @@
                             <div class="plan-row__more">
                                 <p class="plan-row__facts">
                                     <span>Planned <b class="ol-num">@StageText.Planned(stage)</b> · @DisplayFormat.DurationRange(stage.PlannedMinMinutes, stage.PlannedMaxMinutes)@(stage.IsOverridden ? " · adjusted" : null)</span>
-                                    @if (Legend.Count > 1)
+                                    @if (ByTime && Items.Count > 1)
                                     {
                                         <span>@row.Recipe</span>
                                     }
@@ -153,7 +149,7 @@
     /// <summary>The switch of the order, shown in the head of the plan.</summary>
     [Parameter] public RenderFragment? Switch { get; set; }
 
-    private IReadOnlyList<(string Title, int Count)> Legend => ByTime
+    private IReadOnlyList<(string Title, int Count)> Legend => ByTime || Items.Count == 1
         ? [.. Ordered.Select(i => ($"{i.RecipeTitle} · {DisplayFormat.Loaves(i.Loaves)}", i.Stages.Count))]
         : [];
 
