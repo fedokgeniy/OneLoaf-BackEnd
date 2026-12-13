@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/photo",
+    "path": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo",
     "authenticated": true,
     "status": 200,
     "responseContentType": "image/png",
@@ -11,7 +11,7 @@
   {
     "case": "no photo",
     "method": "GET",
-    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/photo",
+    "path": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -20,9 +20,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The photo was not found.",
-      "instance": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/photo",
-      "traceId": "00-7b230c2b26ae4c6ba57f0c4f463e48ed-2b349d64919e2ef9-02",
-      "correlationId": "94b508656f5a4c058719dcbd25b592bc"
+      "instance": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo",
+      "traceId": "00-eb7b7c0d46ebbca6d99862685e8bf67c-7f5894b31f093ff0-02",
+      "correlationId": "1a423ccefe284e9bb039f7141232e09b"
     }
   }
 ]

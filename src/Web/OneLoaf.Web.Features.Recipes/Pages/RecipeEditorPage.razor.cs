@@ -5,6 +5,8 @@ using OneLoaf.Web.Features.Recipes.State;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Forms;
 using OneLoaf.Web.Shared.State;
+using OneLoaf.Web.Shared.State.Media;
+using OneLoaf.Web.Shared.State.Photos;
 using OneLoaf.Web.Shared.Ui;
 
 namespace OneLoaf.Web.Features.Recipes.Pages;
@@ -32,6 +34,12 @@ public sealed partial class RecipeEditorPage
 
     [Inject]
     private IState<RecipePhotoState> Photo { get; set; } = default!;
+
+    [Inject]
+    private IState<StageMediaState> Media { get; set; } = default!;
+
+    [Inject]
+    private IState<PhotosState> Photos { get; set; } = default!;
 
     [Inject]
     private IState<RecipeEditorState> State { get; set; } = default!;
@@ -128,6 +136,26 @@ public sealed partial class RecipeEditorPage
         }
     }
 
+    private void UploadMedia(StageLineForm stage, StageMediaUpload upload)
+    {
+        if (stage.LineId is { } stageId)
+        {
+            Dispatcher.Dispatch(new UploadStageMedia(stageId, upload));
+        }
+        else
+        {
+            stage.PendingMedia.Add(upload);
+        }
+    }
+
+    private void RemoveMedia(StageLineForm stage, Guid mediaId)
+    {
+        if (stage.LineId is { } stageId)
+        {
+            Dispatcher.Dispatch(new RemoveStageMedia(stageId, mediaId));
+        }
+    }
+
     /// <summary>Builds the form once, when the data for this route has arrived.</summary>
     protected override void OnAfterRender(bool firstRender)
     {
@@ -140,6 +168,12 @@ public sealed partial class RecipeEditorPage
         if (data.Recipe is { } loaded)
         {
             Dispatcher.Dispatch(new LoadRecipePhoto(loaded.Id, loaded.HasPhoto));
+            foreach (var stage in loaded.Stages)
+            {
+                Dispatcher.Dispatch(new StageMediaKnown(stage.LineId, stage.Media));
+            }
+
+            Dispatcher.Dispatch(new LoadStagePhotos([.. loaded.Stages.SelectMany(s => s.Media)]));
         }
 
         // Lines whose ingredient is not on the loaded catalog page (e.g. beyond the first 100) stay selectable.
@@ -174,7 +208,10 @@ public sealed partial class RecipeEditorPage
 
         _summary = null;
         _summaryReference = null;
-        Dispatcher.Dispatch(new SaveRecipe(Id, _form.ToRequest()));
+        Dispatcher.Dispatch(new SaveRecipe(Id, _form.ToRequest())
+        {
+            Media = [.. _form.Stages.SelectMany((stage, i) => stage.PendingMedia.Select(upload => new PendingStageMedia(i + 1, upload)))],
+        });
     }
 
     private void ShowSummary() =>

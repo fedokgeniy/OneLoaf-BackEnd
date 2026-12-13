@@ -1,5 +1,6 @@
 using OneLoaf.CoreApi.Application.Catalog;
 using OneLoaf.CoreApi.Application.Common;
+using OneLoaf.CoreApi.Application.History;
 using OneLoaf.CoreApi.Application.Reference;
 using OneLoaf.SharedKernel.Exceptions;
 using OneLoaf.SharedKernel.Security;
@@ -10,6 +11,8 @@ namespace OneLoaf.CoreApi.Application.Recipes;
 public sealed class RecipeService(
     IRecipeRepository recipes,
     IIngredientRepository ingredients,
+    IStageMediaRepository media,
+    IPhotoStorage storage,
     ReferenceGuard reference,
     IWorkspaceTransaction transaction,
     ICurrentUser currentUser)
@@ -108,11 +111,14 @@ public sealed class RecipeService(
             changes = RecipePlanner.PlanBase(request, state, stageTypes);
         }
 
+        var keptStages = changes.Stages.Select(s => s.Id).OfType<Guid>().ToList();
+        var staleMedia = await media.StorageKeysAsync(currentUser.Id, id, keptStages, cancellationToken);
         if (!await recipes.SaveAsync(currentUser.Id, id, changes, cancellationToken))
         {
             throw new NotFoundException(NotFoundMessage);
         }
 
+        await DeleteFilesAsync(staleMedia, cancellationToken);
         return await GetAsync(id, cancellationToken);
     }
 
@@ -148,9 +154,20 @@ public sealed class RecipeService(
             throw new ConflictException(InUseMessage);
         }
 
+        var mediaKeys = await media.StorageKeysAsync(currentUser.Id, id, null, cancellationToken);
         if (!await recipes.DeleteAsync(currentUser.Id, id, cancellationToken))
         {
             throw new NotFoundException(NotFoundMessage);
+        }
+
+        await DeleteFilesAsync(mediaKeys, cancellationToken);
+    }
+
+    private async Task DeleteFilesAsync(IReadOnlyList<string> keys, CancellationToken cancellationToken)
+    {
+        foreach (var key in keys)
+        {
+            await storage.DeleteAsync(key, cancellationToken);
         }
     }
 

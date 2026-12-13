@@ -43,6 +43,7 @@
             </div>
             <OlTextArea Label="Instructions" Rows="2" @bind-Value="Line.Instructions" />
         </div>
+        @Media
     </div>
 </li>
 
@@ -70,6 +71,9 @@
 
     /// <summary>Options built once by the page.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<SelectOption> Options { get; set; } = [];
+
+    /// <summary>Photos and videos of the stage, shown under the stage whether its details are open or not.</summary>
+    [Parameter] public RenderFragment? Media { get; set; }
 
     /// <summary>Move up.</summary>
     [Parameter] public EventCallback OnMoveUp { get; set; }

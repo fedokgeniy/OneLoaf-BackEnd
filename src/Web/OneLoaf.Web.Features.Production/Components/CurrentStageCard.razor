@@ -1,0 +1,357 @@
+@* The stage the baker works on now. A running stage counts down to its latest planned end, where the API ends it
+   and starts the next one; the baker can end it earlier (Ready) or give it more time (Add time). A stage that has
+   not started shows its planned time and offers Start, Adjust and Skip. The instructions of the recipe are always
+   open. Callbacks carry the stage; the page talks to the API and supplies the current time. *@
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.Formatting
+@using OneLoaf.Web.Shared.State.Photos
+
+<article class="now-card @(Running ? "now-card--running" : "now-card--planned") @(Over ? "now-card--over" : null)" aria-labelledby="@TitleId">
+    <header class="now-card__head">
+        @if (RecipeNo is { } recipeNo)
+        {
+            <span class="now-card__disc" role="img" aria-label="@($"Recipe {recipeNo}: {Recipe}")">@recipeNo</span>
+        }
+        <h3 class="now-card__name" id="@TitleId">@Stage.Name@if (Stage is { LoadNo: { } loadNo, LoadCount: > 1 })
+            {
+                <span class="now-card__load"> · load @loadNo of @Stage.LoadCount</span>
+            }</h3>
+        <OlPopover Label="Stage times and how the stages run" ButtonClass="ol-icon-btn now-card__help">
+            <Trigger><OlIcon Name="IconName.Help" /></Trigger>
+            <ChildContent>
+                <p class="now-card__ref-title">Stage times</p>
+                <dl class="now-card__ref">
+                    <dt>Planned</dt>
+                    <dd><b class="ol-num">@StageText.Planned(Stage)</b> · @DisplayFormat.DurationRange(Stage.PlannedMinMinutes, Stage.PlannedMaxMinutes)@(Stage.IsOverridden ? " · adjusted" : null)</dd>
+                    @if (Stage.ActualStartAt is { } started)
+                    {
+                        <dt>Actual</dt>
+                        <dd>from <b class="ol-num">@DisplayFormat.Time(started)</b></dd>
+                        <dt>Added</dt>
+                        <dd>@(Stage.ExtendedMinutes > 0 ? $"+{DisplayFormat.Duration(Stage.ExtendedMinutes)}" : "none")</dd>
+                    }
+                </dl>
+                <p class="now-card__ref-title">How the stages run</p>
+                @if (Running)
+                {
+                    <p class="now-card__tip">The stage ends by itself when the time is over, and the next one starts. Ready ends it now; Add time moves the following stages and the ready time.</p>
+                }
+                else
+                {
+                    <p class="now-card__tip">Start begins the batch. After that every stage counts down and the next one starts by itself; you only step in to finish a stage early or to give it more time.</p>
+                }
+            </ChildContent>
+        </OlPopover>
+    </header>
+
+    @if (Running)
+    {
+        @if (Left is { } left)
+        {
+            <div class="now-card__time">
+                <div class="now-card__timer">
+                    <span class="now-card__label">
+                        @if (Over)
+                        {
+                            <OlIcon Name="IconName.Alert" Size="IconSize.Sm" />
+                        }
+                        else
+                        {
+                            <span class="now-card__dot" aria-hidden="true"></span>
+                        }
+                        @(Over ? "Time is over" : "Ends in")
+                    </span>
+                    <span class="now-card__count ol-num" role="timer" aria-label="Time left">@DisplayFormat.Countdown(left)</span>
+                    <span class="now-card__until">
+                        <span>until <b class="ol-num">@DisplayFormat.Time(Stage.PlannedEndMaxAt)</b></span>
+                        @if (Stage.ExtendedMinutes > 0)
+                        {
+                            <span class="now-card__added">+@DisplayFormat.Duration(Stage.ExtendedMinutes) added</span>
+                        }
+                    </span>
+                </div>
+                <div class="now-card__bar" aria-hidden="true">
+                    <span class="now-card__bar-lead"></span>
+                    @* Widths and the place of the mark show where the clock stands between the two ends the API sent:
+                       computed values that cannot be classes. *@
+                    <span class="now-card__bar-window"><span class="now-card__bar-fill" style="width: @Percent(WindowShare * 100)"></span></span>
+                    <span class="now-card__bar-pos" style="width: @Percent(MarkAt)"><span class="now-card__bar-now @(Over ? "now-card__bar-now--end" : null)"></span></span>
+                    @if (HasWindow)
+                    {
+                        <span class="now-card__bar-from">from <b class="ol-num">@DisplayFormat.Time(Stage.PlannedEndMinAt)</b></span>
+                    }
+                </div>
+                <span class="ol-visually-hidden">@TimerHint(left)</span>
+            </div>
+        }
+    }
+    else
+    {
+        <p class="now-card__window"><span class="ol-visually-hidden">Planned </span><span class="ol-num">@StageText.Planned(Stage)</span></p>
+        @if (Stage.PreheatStartAt is { } preheat)
+        {
+            <p class="now-card__preheat" role="note"><OlIcon Name="IconName.Flame" /><span>Heat the oven from <b class="ol-num">@DisplayFormat.Time(preheat)</b></span></p>
+        }
+    }
+
+    @if (StageText.Equipment(Stage) is not null || StageText.Temperature(Stage) is not null)
+    {
+        <ul class="now-card__chips">
+            @if (StageText.Equipment(Stage) is { } equipment)
+            {
+                <li class="now-card__chip"><OlIcon Name="@(Stage.Loaves is not null ? IconName.Oven : IconName.Mixer)" /><span><b>@equipment</b>@(StageText.Amount(Stage) is { } amount ? $" · {amount}" : null)</span></li>
+            }
+            @if (StageText.Temperature(Stage) is { } temperature)
+            {
+                <li class="now-card__chip"><OlIcon Name="IconName.Thermometer" /><span><b>@temperature</b></span></li>
+            }
+        </ul>
+    }
+
+    @if (Stage.Instructions is { Length: > 0 } instructions)
+    {
+        <p class="now-card__how @(IsLong(instructions) && !_showAll ? "now-card__how--clamped" : null)" id="@HowId">@instructions</p>
+        @if (IsLong(instructions))
+        {
+            <button type="button" class="now-card__more-text" aria-expanded="@(_showAll ? "true" : "false")" aria-controls="@HowId"
+                    @onclick="() => _showAll = !_showAll">@(_showAll ? "Show less" : "Show more")</button>
+        }
+    }
+
+    @if (Stage.Media.Count > 0)
+    {
+        <div class="now-card__media">
+            @foreach (var item in Stage.Media)
+            {
+                <button type="button" class="now-card__thumb @(item.Id == SelectedMediaId ? "is-selected" : null)" @key="item.Id"
+                        aria-pressed="@(item.Id == SelectedMediaId ? "true" : "false")" aria-label="@StageText.MediaLabel(item)"
+                        @onclick="() => OnOpenMedia.InvokeAsync(item)">
+                    @if (item.IsVideo)
+                    {
+                        <OlIcon Name="IconName.Play" />
+                    }
+                    else if (Photos?.For(PhotoKeys.StageMedia(item.Id)) is { } src)
+                    {
+                        <img src="@src" alt="" />
+                    }
+                    else
+                    {
+                        <span class="ol-skeleton now-card__thumb-wait" aria-hidden="true"></span>
+                    }
+                </button>
+            }
+            <span class="now-card__media-note">@StageText.MediaNote(Stage.Media)</span>
+        </div>
+    }
+
+    <div class="now-card__actions">
+        @if (Running)
+        {
+            <OlButton Large="true" Loading="Busy" Icon="IconName.Check" class="now-card__main" OnClick="() => OnComplete.InvokeAsync(Stage)">Ready</OlButton>
+        }
+        else
+        {
+            <OlButton Large="true" Loading="Busy" Icon="IconName.Play" class="now-card__main" OnClick="() => OnStart.InvokeAsync(Stage)">Start</OlButton>
+        }
+        <OlPopover @ref="_adjust" ButtonClass="ol-btn ol-btn--secondary ol-btn--lg" Above="true" Disabled="Busy" PanelLabel="@(Running ? "Add time" : "Adjust the time")">
+            <Trigger><OlIcon Name="IconName.TimerPlus" /> @(Running ? "Add time" : "Adjust")</Trigger>
+            <ChildContent>
+                <div class="stage-adjust">
+                    <label class="stage-adjust__label" for="@SliderId">@(Running ? "Add" : "Change the time by") <output class="stage-adjust__value" for="@SliderId">@DeltaText</output></label>
+                    @* A line and a circle drawn by the stylesheet; the range control on top keeps the keyboard, touch and
+                       screen-reader behaviour and shows only its circle. *@
+                    <div class="stage-adjust__control">
+                        @* Width is where the circle stands on the line: a computed value that cannot be a class. *@
+                        <span class="stage-adjust__fill" aria-hidden="true" style="width: @FillWidth"></span>
+                        <input id="@SliderId" class="stage-adjust__slider" type="range" min="@MinMinutes" max="@MaxMinutes" step="@StepMinutes"
+                               value="@_minutes" disabled="@Busy" aria-valuetext="@DeltaText" @oninput="OnSlide" />
+                    </div>
+                    <div class="stage-adjust__scale @(MinMinutes < 0 ? "stage-adjust__scale--five" : "stage-adjust__scale--four")" aria-hidden="true">
+                        @if (MinMinutes < 0)
+                        {
+                            <span>−1 h</span>
+                        }
+                        <span>0</span><span>+1 h</span><span>+2 h</span><span>+3 h</span>
+                    </div>
+                    <p class="now-card__tip">The following stages and the ready time move with it.</p>
+                    <div class="stage-adjust__buttons">
+                        <OlButton Disabled="@(Busy || _minutes == 0)" class="stage-adjust__apply" OnClick="Adjust">@(Running ? $"Add {DeltaText.TrimStart('+')}" : "Apply")</OlButton>
+                        @if (Stage.IsOverridden)
+                        {
+                            <OlButton Variant="ButtonVariant.Ghost" Disabled="Busy" OnClick="Reset">Reset to recipe</OlButton>
+                        }
+                    </div>
+                </div>
+            </ChildContent>
+        </OlPopover>
+        @if (!Running)
+        {
+            <OlPopover Label="@($"More actions for {Stage.Name}")" ButtonClass="ol-icon-btn now-card__more" Menu="true" Above="true" Disabled="Busy">
+                <Trigger><span class="now-card__dots" aria-hidden="true">⋯</span></Trigger>
+                <ChildContent>
+                    <button type="button" role="menuitem" @onclick="() => OnSkip.InvokeAsync(Stage)">Skip this stage</button>
+                </ChildContent>
+            </OlPopover>
+        }
+    </div>
+</article>
+
+@code {
+    private const double LeadPercent = 22;
+    private const int MaxMinutes = 180;
+    private const int StepMinutes = 5;
+
+    /// <summary>A running stage usually needs more time: the slider starts at the half hour bakers add most often.</summary>
+    private const int RunningDefault = 30;
+
+    private string SliderId => $"adjust-{Stage.Id}";
+    private OlPopover? _adjust;
+    private Guid _stageId;
+    private string? _status;
+    private int _minutes;
+    private bool _showAll;
+
+    /// <summary>The stage.</summary>
+    [Parameter, EditorRequired] public BatchStageDto Stage { get; set; } = default!;
+
+    /// <summary>Recipe the stage belongs to; named by its number when the batch has several recipes.</summary>
+    [Parameter] public string? Recipe { get; set; }
+
+    /// <summary>Number of the recipe on the lanes of the plan; shown in a disc before the name of the stage.</summary>
+    [Parameter] public int? RecipeNo { get; set; }
+
+    /// <summary>A request for this stage runs.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>
+    /// The current time, supplied by the page every second; without it a running stage shows no countdown. The time
+    /// left is only what the clock shows until the planned end the API sent: nothing is planned here.
+    /// </summary>
+    [Parameter] public DateTimeOffset? Now { get; set; }
+
+    /// <summary>Loaded images, for the previews of the photos of the stage.</summary>
+    [Parameter] public PhotosState? Photos { get; set; }
+
+    /// <summary>The photo or video open in the viewer; its preview is highlighted.</summary>
+    [Parameter] public Guid? SelectedMediaId { get; set; }
+
+    /// <summary>A preview pressed: the photo or video to open.</summary>
+    [Parameter] public EventCallback<StageMediaDto> OnOpenMedia { get; set; }
+
+    /// <summary>Start pressed.</summary>
+    [Parameter] public EventCallback<BatchStageDto> OnStart { get; set; }
+
+    /// <summary>Ready pressed: the running stage ends now.</summary>
+    [Parameter] public EventCallback<BatchStageDto> OnComplete { get; set; }
+
+    /// <summary>Skip chosen.</summary>
+    [Parameter] public EventCallback<BatchStageDto> OnSkip { get; set; }
+
+    /// <summary>The time change applied: the stage and the minutes chosen with the slider.</summary>
+    [Parameter] public EventCallback<StageAdjustment> OnAdjust { get; set; }
+
+    /// <summary>"Reset to recipe" pressed (offered when the durations were changed for this batch).</summary>
+    [Parameter] public EventCallback<BatchStageDto> OnReset { get; set; }
+
+    private bool Running => Stage.Status == StageStatuses.Running;
+
+    private string TitleId => $"stage-{Stage.Id}";
+
+    private string HowId => $"stage-how-{Stage.Id}";
+
+    private bool Over => Running && Left == TimeSpan.Zero;
+
+    /// <summary>The stage has an earliest and a latest end; a stage with one duration has only its end.</summary>
+    private bool HasWindow => Stage.PlannedEndMinAt < Stage.PlannedEndMaxAt;
+
+    /// <summary>How much of the window between the earliest and the latest end has passed, from 0 to 1.</summary>
+    private double WindowShare => Now is not { } now || now <= Stage.PlannedEndMinAt ? 0
+        : now >= Stage.PlannedEndMaxAt || !HasWindow ? 1
+        : (now - Stage.PlannedEndMinAt) / (Stage.PlannedEndMaxAt - Stage.PlannedEndMinAt);
+
+    /// <summary>
+    /// Where the mark of the current time stands on the bar, in percent. The part before the window is not to scale:
+    /// it only says "too early", so the mark waits in the middle of it.
+    /// </summary>
+    private double MarkAt => Over ? 100 : Now >= Stage.PlannedEndMinAt && HasWindow ? LeadPercent + (WindowShare * (100 - LeadPercent)) : LeadPercent * 0.64;
+
+    private static string Percent(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    /// <summary>Instructions that do not fit four lines of the card are folded.</summary>
+    private static bool IsLong(string instructions) => instructions.Length > 140 || instructions.Count(c => c == '\n') > 3;
+
+    /// <summary>
+    /// A stage that has not started can be planned shorter or longer. A running stage only gets more time: to end it
+    /// earlier the baker completes it.
+    /// </summary>
+    private int MinMinutes => Running ? 0 : -60;
+
+    /// <summary>
+    /// Width of the filled part of the line: it ends under the centre of the circle, which travels the line less its
+    /// own width (1.5rem, as in the stylesheet).
+    /// </summary>
+    private string FillWidth
+    {
+        get
+        {
+            var share = ((_minutes - MinMinutes) / (double)(MaxMinutes - MinMinutes)).ToString("0.####", System.Globalization.CultureInfo.InvariantCulture);
+            return $"calc({share} * (100% - 1.5rem) + 0.75rem)";
+        }
+    }
+
+    /// <summary>Time until the stage ends by itself; never below zero.</summary>
+    private TimeSpan? Left => Now is { } now
+        ? Stage.PlannedEndMaxAt > now ? Stage.PlannedEndMaxAt - now : TimeSpan.Zero
+        : null;
+
+    /// <summary>A stage with one duration has no earliest end to wait for: only its end is named.</summary>
+    private string TimerHint(TimeSpan left) =>
+        left <= TimeSpan.Zero ? "The next stage starts in a moment."
+        : Stage.PlannedEndMinAt >= Stage.PlannedEndMaxAt ? $"Until {DisplayFormat.Time(Stage.PlannedEndMaxAt)}."
+        : Now >= Stage.PlannedEndMinAt ? $"Until {DisplayFormat.Time(Stage.PlannedEndMaxAt)} at the latest. You can finish the stage now."
+        : $"Until {DisplayFormat.Time(Stage.PlannedEndMaxAt)} at the latest. You can finish it from {DisplayFormat.Time(Stage.PlannedEndMinAt)}.";
+
+    private string DeltaText => _minutes switch
+    {
+        0 => "no change",
+        > 0 => $"+{DisplayFormat.Duration(_minutes)}",
+        _ => $"−{DisplayFormat.Duration(-_minutes)}",
+    };
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        // Another stage, or the same stage in another state: the slider starts from its default again.
+        if (Stage.Id != _stageId || Stage.Status != _status)
+        {
+            _stageId = Stage.Id;
+            _status = Stage.Status;
+            _minutes = Running ? RunningDefault : 0;
+            _showAll = false;
+        }
+    }
+
+    private void OnSlide(ChangeEventArgs e) =>
+        _minutes = int.TryParse(e.Value?.ToString(), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var minutes)
+            ? Math.Clamp(minutes, MinMinutes, MaxMinutes)
+            : _minutes;
+
+    private async Task Adjust()
+    {
+        if (_minutes == 0)
+        {
+            return;
+        }
+
+        var minutes = _minutes;
+        _minutes = Running ? RunningDefault : 0;
+        _adjust?.Close();
+        await OnAdjust.InvokeAsync(new StageAdjustment(Stage, minutes));
+    }
+
+    private async Task Reset()
+    {
+        _adjust?.Close();
+        await OnReset.InvokeAsync(Stage);
+    }
+}

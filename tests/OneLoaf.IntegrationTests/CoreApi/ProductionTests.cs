@@ -74,6 +74,39 @@ public sealed class ProductionTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task StageMedia_OfARecipeStage_IsShownInTheBatchAndPlayedThroughASignedLink()
+    {
+        using var anna = fixture.CreateClientAs(Seed.Anna);
+        using var visitor = fixture.Api.CreateClient();
+        var recipe = await (await anna.GetAsync(new Uri($"/api/v1/recipes/{Seed.R1}", UriKind.Relative), Ct)).ReadAsync<RecipeDto>();
+        var stage = recipe.Stages[0];
+        byte[] clip = [0, 0, 0, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x70, 0x34, 0x32, 0, 0, 0, 0, 0x6D, 0x70, 0x34, 0x32, 0x69, 0x73, 0x6F, 0x6D];
+        using var form = new MultipartFormDataContent();
+        var file = new ByteArrayContent(clip);
+        file.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("video/mp4");
+        form.Add(file, "file", "fold.mp4");
+        form.Add(new StringContent("How to fold"), "caption");
+
+        using var uploaded = await anna.PostAsync(new Uri($"/api/v1/recipe-stages/{stage.LineId}/media", UriKind.Relative), form, Ct);
+        Assert.True(uploaded.StatusCode == HttpStatusCode.Created, await uploaded.Content.ReadAsStringAsync(Ct));
+        var media = await uploaded.ReadAsync<StageMediaDto>();
+        var batch = await (await anna.PostAsJsonAsync(Batches, AnnaBatch("Media check"), CoreApiFactory.Json, Ct)).ReadAsync<BatchDto>();
+        var link = await (await anna.PostAsync(new Uri($"{media.Url}/link", UriKind.Relative), null, Ct)).ReadAsync<StageMediaLinkDto>();
+        using var range = new HttpRequestMessage(HttpMethod.Get, new Uri(link.Url, UriKind.Relative));
+        range.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 7);
+        using var played = await visitor.SendAsync(range, Ct);
+        using var forged = await visitor.GetAsync(new Uri($"{media.Url}/stream?expires=9999999999&signature=00", UriKind.Relative), Ct);
+        using var deleted = await anna.DeleteAsync(new Uri(media.Url, UriKind.Relative), Ct);
+
+        Assert.Equal((StageMediaDto.Video, "How to fold"), (media.Kind, media.Caption));
+        Assert.Contains(batch.Items[0].Stages, s => s.Media is [{ Id: var id }] && id == media.Id);
+        Assert.Equal(HttpStatusCode.PartialContent, played.StatusCode);
+        Assert.Equal("video/mp4", played.Content.Headers.ContentType!.MediaType);
+        Assert.Equal(HttpStatusCode.NotFound, forged.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+    }
+
+    [Fact]
     public async Task US20_CreateBatch_PlanFromTheDatabase()
     {
         using var anna = fixture.CreateClientAs(Seed.Anna);

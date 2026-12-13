@@ -3,6 +3,7 @@ using OneLoaf.Web.Features.Production.Services;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
 using OneLoaf.Web.Shared.State;
+using OneLoaf.Web.Shared.State.Media;
 using OneLoaf.Web.Shared.State.Notifications;
 
 namespace OneLoaf.Web.Features.Production.State;
@@ -102,6 +103,33 @@ public static class BatchReducers
     [ReducerMethod]
     public static BatchState OnLoaded(BatchState state, BatchLoaded action) =>
         action.Id == state.BatchId ? state with { Batch = action.Batch, Plan = action.Plan } : state;
+
+    /// <summary>A photo or video added to a stage of the recipe joins every stage of the batch that was planned from it.</summary>
+    [ReducerMethod]
+    public static BatchState OnMediaUploaded(BatchState state, StageMediaUploaded action) =>
+        WithMedia(state, action.StageId, media => [.. media, action.Media]);
+
+    /// <summary>A removed photo or video leaves the stages of the batch.</summary>
+    [ReducerMethod]
+    public static BatchState OnMediaRemoved(BatchState state, StageMediaRemoved action) =>
+        WithMedia(state, action.StageId, media => [.. media.Where(m => m.Id != action.MediaId)]);
+
+    private static BatchState WithMedia(BatchState state, Guid recipeStageId, Func<IReadOnlyList<StageMediaDto>, IReadOnlyList<StageMediaDto>> change) =>
+        state.Batch switch
+        {
+            Loadable<BatchDto>.Loaded { Data: var batch } => state with { Batch = new Loadable<BatchDto>.Loaded(WithMedia(batch, recipeStageId, change)) },
+            Loadable<BatchDto>.Loading { Previous: { } batch } => state with { Batch = new Loadable<BatchDto>.Loading(WithMedia(batch, recipeStageId, change)) },
+            _ => state,
+        };
+
+    private static BatchDto WithMedia(BatchDto batch, Guid recipeStageId, Func<IReadOnlyList<StageMediaDto>, IReadOnlyList<StageMediaDto>> change) =>
+        batch with
+        {
+            Items = [.. batch.Items.Select(item => item with
+            {
+                Stages = [.. item.Stages.Select(stage => stage.RecipeStageId == recipeStageId ? stage with { Media = change(stage.Media) } : stage)],
+            })],
+        };
 
     /// <summary>Loading the ingredients; the ones already shown stay while they reload.</summary>
     [ReducerMethod]

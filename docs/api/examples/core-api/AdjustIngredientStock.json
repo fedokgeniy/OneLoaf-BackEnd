@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/stock-adjustments",
+    "path": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -11,10 +11,10 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "05ce7316-13b4-4108-aaf7-ad5c345566c0",
+      "id": "34101e84-059b-4df1-80ed-f477abb5b6c2",
       "type": "adjustment",
       "quantity": -70.000,
-      "occurredOn": "2026-12-12",
+      "occurredOn": "2026-12-13",
       "batchId": null,
       "batchName": null,
       "packCount": null,
@@ -22,13 +22,13 @@
       "totalCost": null,
       "currency": null,
       "note": "Counted the shelf",
-      "createdAt": "2026-12-12T00:30:36.86625+00:00"
+      "createdAt": "2026-12-12T23:49:13.535421+00:00"
     }
   },
   {
     "case": "stock already equals the quantity",
     "method": "POST",
-    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/stock-adjustments",
+    "path": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -40,14 +40,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/stock-adjustments",
+      "instance": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/stock-adjustments",
       "errors": {
         "actualQuantity": [
           "The stock already equals this quantity."
         ]
       },
-      "traceId": "00-4a49e69d2ef23b5b60db86bfc72ef9e7-e2e45f8669e45929-02",
-      "correlationId": "ba801db7401b409fbe12bcf5c7ceeb3a"
+      "traceId": "00-83e1489601e7909ab0fc16332972f098-4673152003d0f60b-02",
+      "correlationId": "643b42b55bdc4176b0a2a56db587c822"
     }
   }
 ]

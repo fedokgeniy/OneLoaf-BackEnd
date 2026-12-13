@@ -32,6 +32,7 @@ TABLES = [
     ("recipes", "E2 Recipes", "Recipes and their variants; a variant stores only its differences from the parent (US-05 - US-09)."),
     ("recipe_ingredients", "E2 Recipes", "Ingredient lines of a recipe; in a variant a line replaces, removes or adds a line of the parent (US-05, US-07)."),
     ("recipe_stages", "E2 Recipes", "Ordered stages of a recipe with a duration range, proofing mode and temperature (US-05, US-09, US-16)."),
+    ("recipe_stage_media", "E2 Recipes", "Photos and videos that show how to do a recipe stage: the file is in object storage, the database keeps the key."),
     ("batches", "E5 Production", "Production batches: plan, status, cost snapshot (US-20, US-26)."),
     ("batch_items", "E5 Production", "Recipe and number of loaves in a batch; starter, kneading cycles, reminder (US-17, US-18, US-29)."),
     ("batch_stages", "E5 Production", "Stage log of a batch: plan and actual times of every stage (US-21, US-23, US-24, KPI-1)."),
@@ -289,6 +290,12 @@ DESCRIPTIONS = {
         "loaves": "Number of loaves.",
         "cost": "Cost of the item on the bake date; NULL if prices were missing.",
     },
+    "recipe_stage_media": {
+        "recipe_stage_id": "Recipe stage the photo or video belongs to.",
+        "storage_key": "Key of the file in object storage.",
+        "content_type": "MIME type: image/* for a photo, video/* for a video.",
+        "caption": "What the photo or video shows.",
+    },
     "bake_record_photos": {
         "bake_record_id": "History record.",
         "storage_key": "Key of the file in object storage.",
@@ -392,6 +399,7 @@ QUALITY = {
     "bake_records": ["[C] One record per batch; rating 1-5; amounts >= 0.",
                      "[C] Created by a trigger when the batch is finished; amounts are a snapshot on the bake date."],
     "bake_record_items": ["[C] Loaves > 0; cost >= 0; recipe of the same user."],
+    "recipe_stage_media": ["[C] File key and MIME type are required; the MIME type is an image or a video."],
     "bake_record_photos": ["[C] File key and MIME type are required."],
     "chat_conversations": ["[C] Belongs to one user; deleted together with the account (LR-06)."],
     "chat_messages": ["[C] A tool message has tool_name; tool_payload is a JSON object and only together with tool_name; tokens >= 0."],

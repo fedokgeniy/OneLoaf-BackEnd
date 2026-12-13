@@ -19,6 +19,7 @@ public sealed class GlobalStateTests : BunitContext
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddSingleton<TimeProvider>(_time);
         Services.AddScoped<DeviceContext>();
+        Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly));
         Render<Fluxor.Blazor.Web.StoreInitializer>();
     }

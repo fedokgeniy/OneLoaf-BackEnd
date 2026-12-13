@@ -55,7 +55,11 @@ public sealed record RecipeStageDto(
     bool UsesMixer,
     bool IsOptional,
     string? Instructions,
-    bool IsInherited);
+    bool IsInherited)
+{
+    /// <summary>Photos and videos of the stage.</summary>
+    public IReadOnlyList<StageMediaDto> Media { get; init; } = [];
+}
 
 /// <summary>Ingredient quantities for a number of loaves (<c>GET /recipes/{id}/scaled</c>, US-06).</summary>
 public sealed record ScaledRecipeDto(Guid RecipeId, int YieldLoaves, int Loaves, IReadOnlyList<ScaledIngredientDto> Ingredients);

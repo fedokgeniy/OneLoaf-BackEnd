@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PATCH",
-    "path": "/api/v1/batches/78c16e8d-80d1-4329-a73a-38ba2d2d1fa3/stages/fe82532e-2dad-4421-beb1-dbe78dd2d4f9",
+    "path": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
     "authenticated": true,
     "requestBody": {
       "plannedMinMinutes": 270,
@@ -11,7 +11,7 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "78c16e8d-80d1-4329-a73a-38ba2d2d1fa3",
+      "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
       "name": "Weekday bake",
       "status": "planned",
       "source": "manual",
@@ -20,24 +20,24 @@
       "plannedReadyTo": "2026-12-18T00:50:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
-      "priceDate": "2026-12-12",
+      "priceDate": "2026-12-13",
       "totalCost": 9.30,
       "currency": "EUR",
       "notes": null,
       "items": [
         {
-          "id": "482b272f-3675-449a-8c9b-a94a1aea5b35",
-          "recipeId": "470b9921-e600-4945-9e54-c42f40ff7962",
+          "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
+          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "d371c8bb-1525-44cb-afc2-e6883423d0de",
+          "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "b3570519-2112-40b9-861b-0d62c5eb8cf8",
+              "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
@@ -54,7 +54,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "d3c1e786-40da-444a-bed2-f1f2513c4be4",
+              "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
@@ -62,10 +62,12 @@
               "doughWeightG": 2880.0,
               "preheatStartAt": null,
               "instructions": null,
-              "temperatureC": null
+              "temperatureC": null,
+              "media": [],
+              "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
             },
             {
-              "id": "fe82532e-2dad-4421-beb1-dbe78dd2d4f9",
+              "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
@@ -90,10 +92,12 @@
               "doughWeightG": null,
               "preheatStartAt": null,
               "instructions": null,
-              "temperatureC": 24.0
+              "temperatureC": 24.0,
+              "media": [],
+              "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
             },
             {
-              "id": "e20a5bea-bccc-4dd6-8a23-d638f2701a37",
+              "id": "65fa9fd3-180f-4af7-a616-d5fa85c53b60",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
@@ -118,10 +122,12 @@
               "doughWeightG": null,
               "preheatStartAt": null,
               "instructions": null,
-              "temperatureC": null
+              "temperatureC": null,
+              "media": [],
+              "recipeStageId": "a85c5b3e-fe4b-487c-8a45-35ce7cb567c4"
             },
             {
-              "id": "34b37f41-9bae-43c4-a825-9853fee00604",
+              "id": "1a6c6780-1729-4b79-b02a-b51b68d15c7c",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
@@ -146,10 +152,12 @@
               "doughWeightG": null,
               "preheatStartAt": null,
               "instructions": null,
-              "temperatureC": 4.0
+              "temperatureC": 4.0,
+              "media": [],
+              "recipeStageId": "6e401459-1179-4224-9359-0ec4323c17b4"
             },
             {
-              "id": "65394361-4550-4c81-ba3a-41d5ae8a9ee4",
+              "id": "7ead0974-1f0b-4008-9e68-8720c6d128e8",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
@@ -166,7 +174,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "a8e64006-a13e-4096-bbac-9a367c0cb77f",
+              "equipmentId": "55f4e70c-c814-4625-8fa2-95363ca2bc09",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
@@ -174,7 +182,9 @@
               "doughWeightG": null,
               "preheatStartAt": "2026-12-17T20:25:00+00:00",
               "instructions": null,
-              "temperatureC": 240.0
+              "temperatureC": 240.0,
+              "media": [],
+              "recipeStageId": "a784779a-3660-499d-83a2-60d1793fbc1f"
             }
           ]
         }
@@ -187,7 +197,7 @@
   {
     "case": "minimum longer than maximum",
     "method": "PATCH",
-    "path": "/api/v1/batches/78c16e8d-80d1-4329-a73a-38ba2d2d1fa3/stages/fe82532e-2dad-4421-beb1-dbe78dd2d4f9",
+    "path": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
     "authenticated": true,
     "requestBody": {
       "plannedMinMinutes": 400,
@@ -199,14 +209,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/batches/78c16e8d-80d1-4329-a73a-38ba2d2d1fa3/stages/fe82532e-2dad-4421-beb1-dbe78dd2d4f9",
+      "instance": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
       "errors": {
         "plannedMaxMinutes": [
           "'Planned Max Minutes' должно быть больше или равно '400'."
         ]
       },
-      "traceId": "00-a5b7dbf9e52cc753c60c1535b9927719-9a922abce02a2bf7-02",
-      "correlationId": "d55c2af2fcc44067b8d9ba196e85f929"
+      "traceId": "00-82671093942cbc31f4b4ecf3be172e9b-aabb01bed657209a-02",
+      "correlationId": "afca1e6f64af4af0848703dad6c7e6fe"
     }
   }
 ]

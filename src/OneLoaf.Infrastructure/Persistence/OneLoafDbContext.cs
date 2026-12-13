@@ -31,6 +31,7 @@ public class OneLoafDbContext : DbContext
     public DbSet<Recipe> Recipes => Set<Recipe>();
     public DbSet<RecipeIngredient> RecipeIngredients => Set<RecipeIngredient>();
     public DbSet<RecipeStage> RecipeStages => Set<RecipeStage>();
+    public DbSet<RecipeStageMedia> RecipeStageMedia => Set<RecipeStageMedia>();
 
     // E5 Production
     public DbSet<Batch> Batches => Set<Batch>();

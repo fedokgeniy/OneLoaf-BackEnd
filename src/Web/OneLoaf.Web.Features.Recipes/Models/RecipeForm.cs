@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.State.Media;
 
 namespace OneLoaf.Web.Features.Recipes.Models;
 
@@ -189,6 +190,9 @@ public sealed class StageLineForm : IValidatableObject
 
     /// <summary>Inherited from the parent of a variant.</summary>
     public bool IsInherited { get; set; }
+
+    /// <summary>Photos and videos chosen for a stage that is not stored yet; they are uploaded after the recipe is saved.</summary>
+    public List<StageMediaUpload> PendingMedia { get; } = [];
 
     /// <summary>The extra fields are shown.</summary>
     public bool Expanded { get; set; }

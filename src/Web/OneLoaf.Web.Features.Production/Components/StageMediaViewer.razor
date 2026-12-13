@@ -1,0 +1,139 @@
+@* The photos and videos of a stage beside the current stage cards: a large player or photo, its caption, and all the
+   materials of the stage to switch between. The page supplies the loaded images and the link the player opens. *@
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.State.Media
+@using OneLoaf.Web.Shared.State.Photos
+
+<section class="media" aria-label="Stage media">
+    <header class="media__head">
+        @Tabs
+        @if (Stage is not null)
+        {
+            <span class="media__stage">@(Recipe is null ? StageText.Name(Stage) : $"{Recipe} · {StageText.Name(Stage)}")</span>
+        }
+    </header>
+    <div class="media__body" role="@(Tabs is null ? null : "tabpanel")">
+        @if (Stage is null || Selected is null)
+        {
+            <div class="media__empty">
+                <p>No photos or video for @(Stage is null ? "this batch" : "this stage") yet.</p>
+                @if (OnUpload.HasDelegate && Stage?.RecipeStageId is not null)
+                {
+                    <p>Add one here: it is kept with the stage of the recipe and shown in every batch of it.</p>
+                }
+                else if (RecipeHref is not null)
+                {
+                    <p>Add them to a stage in the recipe editor; they appear here and on the card of the stage.</p>
+                    <a class="ol-btn ol-btn--secondary" href="@RecipeHref"><OlIcon Name="IconName.Edit" /> Open the recipe editor</a>
+                }
+            </div>
+        }
+        else
+        {
+            <figure class="media__figure">
+                <div class="media__player">
+                    @if (Failed)
+                    {
+                        <div class="media__content media__failed" role="alert">
+                            <p>The @(Selected.IsVideo ? "video" : "photo") could not be loaded.</p>
+                            <OlButton Variant="ButtonVariant.Secondary" OnClick="() => OnRetry.InvokeAsync(Selected)">Try again</OlButton>
+                        </div>
+                    }
+                    else if (Selected.IsVideo)
+                    {
+                        @if (VideoSrc is not null)
+                        {
+                            <video @key="Selected.Id" class="media__content" controls playsinline preload="metadata" src="@VideoSrc"
+                                   aria-label="@StageText.MediaLabel(Selected)"></video>
+                        }
+                        else
+                        {
+                            <span class="ol-skeleton media__content" role="status" aria-label="Loading the video"></span>
+                        }
+                    }
+                    else if (Photos.For(PhotoKeys.StageMedia(Selected.Id)) is { } src)
+                    {
+                        <img class="media__content" src="@src" alt="@(Selected.Caption ?? $"Photo of {Stage.Name}")" />
+                    }
+                    else
+                    {
+                        <span class="ol-skeleton media__content" role="status" aria-label="Loading the photo"></span>
+                    }
+                </div>
+                <figcaption class="media__caption">
+                    <span class="media__kind">@(Selected.IsVideo ? "Video" : "Photo")</span>
+                    <b>@(Selected.Caption ?? StageText.Name(Stage))</b>
+                </figcaption>
+            </figure>
+            @if (Stage.Media.Count > 1)
+            {
+                <ul class="media__all" aria-label="All photos and videos of the stage">
+                    @foreach (var item in Stage.Media)
+                    {
+                        <li @key="item.Id">
+                            <button type="button" class="media__thumb @(item.Id == Selected.Id ? "is-selected" : null)"
+                                    aria-pressed="@(item.Id == Selected.Id ? "true" : "false")" aria-label="@StageText.MediaLabel(item)"
+                                    @onclick="() => OnSelect.InvokeAsync(item)">
+                                @if (item.IsVideo)
+                                {
+                                    <OlIcon Name="IconName.Play" />
+                                }
+                                else if (Photos.For(PhotoKeys.StageMedia(item.Id)) is { } thumb)
+                                {
+                                    <img src="@thumb" alt="" />
+                                }
+                                else
+                                {
+                                    <span class="ol-skeleton media__wait" aria-hidden="true"></span>
+                                }
+                            </button>
+                            <span class="media__thumb-text" aria-hidden="true">@(item.Caption ?? (item.IsVideo ? "Video" : "Photo"))</span>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+        @if (OnUpload.HasDelegate && Stage is { RecipeStageId: not null } && Stage.Media.Count < OlMediaPicker.MaxPerStage)
+        {
+            <OlMediaPicker Busy="Busy" OnSelected="OnUpload" />
+        }
+    </div>
+</section>
+
+@code {
+    /// <summary>The stage whose media is shown; null when the batch has none.</summary>
+    [Parameter] public BatchStageDto? Stage { get; set; }
+
+    /// <summary>Recipe of the stage; shown in a batch with several recipes.</summary>
+    [Parameter] public string? Recipe { get; set; }
+
+    /// <summary>The photo or video in the large view.</summary>
+    [Parameter] public StageMediaDto? Selected { get; set; }
+
+    /// <summary>Loaded images.</summary>
+    [Parameter, EditorRequired] public PhotosState Photos { get; set; } = default!;
+
+    /// <summary>Address the player opens for the selected video; null until the link has arrived.</summary>
+    [Parameter] public string? VideoSrc { get; set; }
+
+    /// <summary>The selected photo or the link of the selected video could not be loaded.</summary>
+    [Parameter] public bool Failed { get; set; }
+
+    /// <summary>"Try again" pressed for the selected photo or video.</summary>
+    [Parameter] public EventCallback<StageMediaDto> OnRetry { get; set; }
+
+    /// <summary>Address of the recipe editor, offered while there is nothing to show.</summary>
+    [Parameter] public string? RecipeHref { get; set; }
+
+    /// <summary>The tabs of the panel, shown in its head.</summary>
+    [Parameter] public RenderFragment? Tabs { get; set; }
+
+    /// <summary>An upload for the stage runs.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Raised with a file to add to the stage of the recipe.</summary>
+    [Parameter] public EventCallback<StageMediaUpload> OnUpload { get; set; }
+
+    /// <summary>Another photo or video chosen.</summary>
+    [Parameter] public EventCallback<StageMediaDto> OnSelect { get; set; }
+}

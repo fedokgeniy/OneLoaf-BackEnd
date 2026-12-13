@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/ingredients/1cb845ef-b107-498e-8192-90f5f139d4f0/prices",
+    "path": "/api/v1/ingredients/102716e2-23a8-443e-b9eb-578b4c5f54e7/prices",
     "authenticated": true,
     "requestBody": {
       "price": 1.20,
@@ -13,7 +13,7 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "cce0ee57-5453-4d97-bc16-b3242ac77118",
+      "id": "98710c17-4392-4b06-a57f-30f13043eacb",
       "price": 1.2000,
       "perQuantity": 1000.000,
       "unitPrice": 0.0012,
@@ -25,7 +25,7 @@
   {
     "case": "price change",
     "method": "POST",
-    "path": "/api/v1/ingredients/1cb845ef-b107-498e-8192-90f5f139d4f0/prices",
+    "path": "/api/v1/ingredients/102716e2-23a8-443e-b9eb-578b4c5f54e7/prices",
     "authenticated": true,
     "requestBody": {
       "price": 1.35,
@@ -36,7 +36,7 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "c17cf66b-6bd9-48f6-998f-67bf7609b036",
+      "id": "48c8935e-deab-410a-89fd-c4f714e86793",
       "price": 1.3500,
       "perQuantity": 1000.000,
       "unitPrice": 0.00135,
@@ -48,7 +48,7 @@
   {
     "case": "other ingredient",
     "method": "POST",
-    "path": "/api/v1/ingredients/ab528ae4-c1d7-4f9f-994f-19c107052b36/prices",
+    "path": "/api/v1/ingredients/1ff0acc2-085f-438a-b391-8d0682f535b0/prices",
     "authenticated": true,
     "requestBody": {
       "price": 0.01,
@@ -59,7 +59,7 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "a731483a-cec3-4c2c-b647-da49e0c2c07f",
+      "id": "54ead1d4-d537-46bd-9f3d-76ed000b6a5e",
       "price": 0.0100,
       "perQuantity": 1000.000,
       "unitPrice": 0.00001,
@@ -71,7 +71,7 @@
   {
     "case": "other ingredient",
     "method": "POST",
-    "path": "/api/v1/ingredients/e455cc62-8091-475a-8400-cd02469bcbaa/prices",
+    "path": "/api/v1/ingredients/93555eab-c29a-49a4-a9d2-bf5b4bf43de7/prices",
     "authenticated": true,
     "requestBody": {
       "price": 0.80,
@@ -82,7 +82,7 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "7d41c9ea-ae1d-405e-9897-3953652a0987",
+      "id": "e4493a8c-8ae4-4d79-9293-10da8762613c",
       "price": 0.8000,
       "perQuantity": 1000.000,
       "unitPrice": 0.0008,
@@ -94,7 +94,7 @@
   {
     "case": "other ingredient",
     "method": "POST",
-    "path": "/api/v1/ingredients/6e115b8e-5654-4c93-a033-402fcbe65642/prices",
+    "path": "/api/v1/ingredients/8ee6c756-ee70-470b-af4a-a9c6a3ec8224/prices",
     "authenticated": true,
     "requestBody": {
       "price": 0.50,
@@ -105,7 +105,7 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "c3d92446-79f3-4209-8b00-69809fe371dd",
+      "id": "1d61dfe4-563a-4390-b9e4-7ea6f2120be6",
       "price": 0.5000,
       "perQuantity": 1000.000,
       "unitPrice": 0.0005,
@@ -117,7 +117,7 @@
   {
     "case": "price entered by mistake",
     "method": "POST",
-    "path": "/api/v1/ingredients/330c7413-1994-4c24-bec4-a99f4fa490cd/prices",
+    "path": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/prices",
     "authenticated": true,
     "requestBody": {
       "price": 45,
@@ -128,7 +128,7 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "44af2cfb-24da-4780-9360-8bfec240d83f",
+      "id": "69895cde-332f-462a-997d-10b61b737627",
       "price": 45.0000,
       "perQuantity": 1000.000,
       "unitPrice": 0.045,

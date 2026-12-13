@@ -34,6 +34,7 @@ app.MapMeEndpoints();
 app.MapWorkspaceEndpoints();
 app.MapCatalogEndpoints();
 app.MapRecipeEndpoints();
+app.MapStageMediaEndpoints();
 app.MapProductionEndpoints();
 app.MapLibraryEndpoints();
 app.MapToolsEndpoints();

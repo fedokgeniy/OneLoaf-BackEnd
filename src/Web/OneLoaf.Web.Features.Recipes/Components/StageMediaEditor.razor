@@ -1,0 +1,86 @@
+@* Photos and videos of one stage in the recipe editor: what is attached, with a button to remove each, and a form to
+   add another with a caption. Files of a stage that is not stored yet wait for the recipe to be saved. The page uploads
+   and removes; this component only shows and collects. *@
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.State.Media
+@using OneLoaf.Web.Shared.State.Photos
+
+<div class="stage-media" role="group" aria-label="@($"Photos and video of {Name}")">
+    @if (Items.Count + Pending.Count > 0)
+    {
+        <ul class="stage-media__list">
+            @foreach (var item in Items)
+            {
+                <li class="stage-media__item" @key="item.Id">
+                    <span class="stage-media__thumb">
+                        @if (item.IsVideo)
+                        {
+                            <OlIcon Name="IconName.Play" />
+                        }
+                        else if (Photos.For(PhotoKeys.StageMedia(item.Id)) is { } src)
+                        {
+                            <img src="@src" alt="" />
+                        }
+                        else
+                        {
+                            <span class="ol-skeleton stage-media__wait" aria-hidden="true"></span>
+                        }
+                    </span>
+                    <span class="stage-media__text">
+                        <b>@(item.IsVideo ? "Video" : "Photo")</b>
+                        <span>@(item.Caption ?? "No caption")</span>
+                    </span>
+                    <OlIconButton Icon="IconName.Trash" Danger="true" Disabled="Busy" OnClick="() => OnRemove.InvokeAsync(item.Id)"
+                                  Label="@($"Remove the {(item.IsVideo ? "video" : "photo")}{(item.Caption is null ? null : $" {item.Caption}")} of {Name}")" />
+                </li>
+            }
+            @foreach (var upload in Pending)
+            {
+                var video = IsVideo(upload.File.ContentType);
+                <li class="stage-media__item" @key="upload">
+                    <span class="stage-media__thumb"><OlIcon Name="@(video ? IconName.Play : IconName.Plus)" /></span>
+                    <span class="stage-media__text">
+                        <b>@(video ? "Video" : "Photo") · uploads when you save the recipe</b>
+                        <span>@(upload.Caption ?? upload.File.FileName)</span>
+                    </span>
+                    <OlIconButton Icon="IconName.Trash" Danger="true" OnClick="() => OnRemovePending.InvokeAsync(upload)"
+                                  Label="@($"Remove the {(video ? "video" : "photo")} {upload.Caption ?? upload.File.FileName} of {Name}")" />
+                </li>
+            }
+        </ul>
+    }
+    @if (Items.Count + Pending.Count < OlMediaPicker.MaxPerStage)
+    {
+        <OlMediaPicker Busy="Busy" OnSelected="OnUpload" />
+    }
+</div>
+
+@code {
+    /// <summary>Name of the stage, for the labels.</summary>
+    [Parameter] public string? StageName { get; set; }
+
+    /// <summary>Files chosen for a stage that is not stored yet.</summary>
+    [Parameter] public IReadOnlyList<StageMediaUpload> Pending { get; set; } = [];
+
+    /// <summary>Raised with a chosen file to drop before it is uploaded.</summary>
+    [Parameter] public EventCallback<StageMediaUpload> OnRemovePending { get; set; }
+
+    /// <summary>Photos and videos of the stage.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<StageMediaDto> Items { get; set; } = [];
+
+    /// <summary>Loaded images.</summary>
+    [Parameter, EditorRequired] public PhotosState Photos { get; set; } = default!;
+
+    /// <summary>An upload or a removal for this stage runs.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>Raised with the chosen file and its caption.</summary>
+    [Parameter] public EventCallback<StageMediaUpload> OnUpload { get; set; }
+
+    /// <summary>Raised with the item to remove.</summary>
+    [Parameter] public EventCallback<Guid> OnRemove { get; set; }
+
+    private string Name => string.IsNullOrWhiteSpace(StageName) ? "this stage" : StageName;
+
+    private static bool IsVideo(string contentType) => contentType.StartsWith("video/", StringComparison.Ordinal);
+}

@@ -25,6 +25,7 @@ public sealed class LazyFeatureRegistryTests : BunitContext
         Services.AddSingleton(NullLogger<ApiClient>.Instance);
         Services.AddScoped<ApiClientFactory>();
         Services.AddScoped<LazyFeatureRegistry>();
+        Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly));
         Services.AddScoped(typeof(IState<>), typeof(LazyState<>));
         Render<Fluxor.Blazor.Web.StoreInitializer>();

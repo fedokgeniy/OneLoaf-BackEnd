@@ -2,6 +2,7 @@ using Microsoft.Extensions.Time.Testing;
 using OneLoaf.Web.Features.Production.Pages;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.UnitTests.Api;
 
 namespace OneLoaf.Web.UnitTests.Production;
 
@@ -20,29 +21,28 @@ public sealed class BatchPageTests : BunitContext
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
         cut.WaitForAssertion(() => Assert.Contains("0 of 2 stages finished", cut.Find(".batch__summary").TextContent));
 
-        cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").Click();
+        cut.Find(".now-card__actions .ol-btn--primary").Click();
 
-        cut.WaitForAssertion(() => Assert.Equal("Running", cut.Find(".batch__current .ol-badge").TextContent));
+        cut.WaitForAssertion(() => cut.Find(".now-card--running"));
         Assert.Equal(("start", _api.Stages[0].Id), _api.LastAction);
-        Assert.Equal("0", cut.Find("[role=progressbar]").GetAttribute("aria-valuenow"));
 
         Assert.Equal("15:00", cut.Find("[role=timer]").TextContent);
         _time.Advance(TimeSpan.FromSeconds(1));
         cut.WaitForAssertion(() => Assert.Equal("14:59", cut.Find("[role=timer]").TextContent));
-        Assert.Equal("Ready", cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").TextContent.Trim());
+        Assert.Equal("Ready", cut.Find(".now-card__actions .ol-btn--primary").TextContent.Trim());
     }
 
     [Fact]
     public void TimeOfTheStageIsOver_AsksTheApiAgainAndShowsTheBatchItCompleted()
     {
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").Click());
+        cut.WaitForAssertion(() => cut.Find(".now-card__actions .ol-btn--primary").Click());
         cut.WaitForAssertion(() => cut.Find("[role=timer]"));
         _api.FinishByTheClock();
 
         _time.Advance(TimeSpan.FromMinutes(20));
 
-        cut.WaitForAssertion(() => Assert.Contains("Batch completed", cut.Find(".batch__current").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("Batch completed", cut.Find(".batch__now").TextContent));
         Assert.Empty(cut.FindAll("[role=timer]"));
     }
 
@@ -51,10 +51,10 @@ public sealed class BatchPageTests : BunitContext
     {
         _api.Conflict = true;
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => cut.Find(".batch__current .ol-stage__actions .ol-btn--primary"));
+        cut.WaitForAssertion(() => cut.Find(".now-card__actions .ol-btn--primary"));
         var loadsBefore = _api.Loads;
 
-        cut.Find(".batch__current .ol-stage__actions .ol-btn--primary").Click();
+        cut.Find(".now-card__actions .ol-btn--primary").Click();
 
         cut.WaitForAssertion(() => Assert.True(_api.Loads > loadsBefore));
     }
@@ -64,12 +64,59 @@ public sealed class BatchPageTests : BunitContext
     {
         _api.AddSecondRecipe();
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => Assert.Equal(["1", "2", "1"], cut.FindAll(".batch__stages .ol-stage__marker").Select(m => m.TextContent.Trim())));
+        cut.WaitForAssertion(() => Assert.Equal(["Mix", "Bake", "Knead"], cut.FindAll(".plan-row__name b").Select(n => n.TextContent.Trim())));
 
-        cut.FindAll(".batch__stages .ol-segmented__opt").First(b => b.TextContent.Contains("By time", StringComparison.Ordinal)).Click();
+        cut.FindAll(".plan .ol-segmented__opt").First(b => b.TextContent.Contains("By time", StringComparison.Ordinal)).Click();
 
-        Assert.Equal(["Mix", "Knead", "Bake"], cut.FindAll(".batch__stages .ol-stage__name").Select(n => n.TextContent.Trim()));
-        Assert.Equal(["Country sourdough", "Rye loaf", "Country sourdough"], cut.FindAll(".batch__stages .stage-recipe").Select(n => n.TextContent.Trim()));
+        Assert.Equal(["Mix", "Knead", "Bake"], cut.FindAll(".plan-row__name b").Select(n => n.TextContent.Trim()));
+        Assert.Equal(2, cut.FindAll(".plan__legend-row").Count);
+        Assert.All(cut.FindAll(".plan-row__head .ol-visually-hidden"), status => Assert.Equal("Planned", status.TextContent));
+    }
+
+    [Fact]
+    public void StageWithAVideo_PreviewPressed_ShowsThePlayerInTheMediaTabAndPlanReturnsThePlan()
+    {
+        _api.AddVideoToTheFirstStage();
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForElement(".now-card__thumb").Click();
+
+        cut.WaitForAssertion(() => Assert.Equal(StageMediaApiStub.LinkUrl, cut.Find(".media video").GetAttribute("src")));
+        Assert.Equal("true", cut.Find("[role=tab]:nth-child(2)").GetAttribute("aria-selected"));
+        Assert.Contains("How to mix", cut.Find(".media__caption").TextContent);
+        Assert.Empty(cut.FindAll(".plan"));
+
+        cut.Find(".now-card__actions .ol-btn--primary").Click();
+        cut.WaitForElement(".now-card--running .now-card__actions .ol-btn--primary").Click();
+        cut.WaitForAssertion(() => Assert.Contains("No photos or video", cut.Find(".media__empty").TextContent));
+
+        cut.Find("[role=tab]").Click();
+        Assert.NotEmpty(cut.FindAll(".plan-row"));
+        Assert.Empty(cut.FindAll(".media"));
+    }
+
+    [Fact]
+    public void BatchWithoutMedia_MediaTab_OffersTheRecipeEditor()
+    {
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForElement("[role=tab]:nth-child(2)").Click();
+
+        Assert.Contains("No photos or video", cut.Find(".media__empty").TextContent);
+        Assert.EndsWith("/edit", cut.Find(".media__empty a").GetAttribute("href"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MediaTab_FileChosenForTheCurrentStage_IsUploadedToItsRecipeStageAndShownOnTheCard()
+    {
+        _api.Stages[0] = _api.Stages[0] with { RecipeStageId = Guid.NewGuid() };
+        _api.AddVideoToTheFirstStage();
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForElement("[role=tab]:nth-child(2)").Click();
+
+        cut.FindComponent<Microsoft.AspNetCore.Components.Forms.InputFile>()
+            .UploadFiles(InputFileContent.CreateFromBinary([1, 2, 3], "crumb.png", contentType: "image/png"));
+
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".now-card__thumb").Count));
+        Assert.Equal("1 video · 1 photo", cut.Find(".now-card__media-note").TextContent);
     }
 
     private sealed class Api : ProductionApiStub
@@ -90,6 +137,12 @@ public sealed class BatchPageTests : BunitContext
         }
 
         public List<BatchStageDto> Stages { get; }
+
+        public void AddVideoToTheFirstStage()
+        {
+            Stages[0] = Stages[0] with { Media = [new StageMediaDto(Guid.NewGuid(), "video", "video/mp4", "How to mix", "/v", DateTimeOffset.UnixEpoch)] };
+            _batch = _batch with { Items = [_batch.Items[0] with { Stages = [.. Stages] }] };
+        }
 
         public void AddSecondRecipe()
         {
@@ -133,7 +186,9 @@ public sealed class BatchPageTests : BunitContext
                 return Task.FromResult(ApiResult<BatchDto>.Fail(ApiError.FromStatus(409)));
             }
 
-            var running = Stages[0] with { Status = StageStatuses.Running, ActualStartAt = DateTimeOffset.UnixEpoch };
+            var running = action == "complete"
+                ? Stages[0] with { Status = StageStatuses.Done, ActualStartAt = DateTimeOffset.UnixEpoch, ActualEndAt = DateTimeOffset.UnixEpoch }
+                : Stages[0] with { Status = StageStatuses.Running, ActualStartAt = DateTimeOffset.UnixEpoch };
             _batch = _batch with
             {
                 Status = BatchStatuses.InProgress,

@@ -1,0 +1,91 @@
+using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
+
+namespace OneLoaf.Web.Features.Production.Components;
+
+/// <summary>Texts of a batch stage shared by the current stage card and the plan.</summary>
+public static class StageText
+{
+    /// <summary>Name of the stage with its load, e.g. "Baking · load 1 of 2".</summary>
+    public static string Name(BatchStageDto stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return stage is { LoadNo: { } load, LoadCount: > 1 } ? $"{stage.Name} · load {load} of {stage.LoadCount}" : stage.Name;
+    }
+
+    /// <summary>The oven or mixer with what it holds, e.g. "Oven 2 · 4 loaves"; null for a stage without equipment.</summary>
+    public static string? Load(BatchStageDto stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return stage switch
+        {
+            { Loaves: { } loaves } => stage.EquipmentName is null ? DisplayFormat.Loaves(loaves) : $"{stage.EquipmentName} · {DisplayFormat.Loaves(loaves)}",
+            { DoughWeightG: { } dough } => stage.EquipmentName is null ? $"{DisplayFormat.Grams(dough)} of dough" : $"{stage.EquipmentName} · {DisplayFormat.Grams(dough)} of dough",
+            _ => null,
+        };
+    }
+
+    /// <summary>What the oven or mixer holds, e.g. "4 loaves" or "994 g of dough".</summary>
+    public static string? Amount(BatchStageDto stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return stage switch
+        {
+            { Loaves: { } loaves } => DisplayFormat.Loaves(loaves),
+            { DoughWeightG: { } dough } => $"{DisplayFormat.Grams(dough)} of dough",
+            _ => null,
+        };
+    }
+
+    /// <summary>The oven or mixer alone, e.g. "Oven 2".</summary>
+    public static string? Equipment(BatchStageDto stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return stage.EquipmentName ?? (stage.Loaves is not null ? "Oven" : stage.DoughWeightG is not null ? "Mixer" : null);
+    }
+
+    /// <summary>Planned start and latest end with the duration.</summary>
+    public static string Planned(BatchStageDto stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return $"{DisplayFormat.Time(stage.PlannedStartAt)}–{DisplayFormat.Time(stage.PlannedEndMaxAt)}";
+    }
+
+    /// <summary>Temperature of the stage in the recipe.</summary>
+    public static string? Temperature(BatchStageDto stage)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        return stage.TemperatureC is { } c ? $"{DisplayFormat.Number(c, 0)} °C" : null;
+    }
+
+    /// <summary>What a photo or video is, for its button: "Video: how to fold".</summary>
+    public static string MediaLabel(StageMediaDto item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var kind = item.IsVideo ? "Video" : "Photo";
+        return item.Caption is null ? kind : $"{kind}: {item.Caption}";
+    }
+
+    /// <summary>How many videos and photos a stage has, e.g. "1 video · 2 photos".</summary>
+    public static string MediaNote(IReadOnlyList<StageMediaDto> media)
+    {
+        ArgumentNullException.ThrowIfNull(media);
+        var videos = media.Count(m => m.IsVideo);
+        var photos = media.Count - videos;
+        string?[] parts =
+        [
+            videos switch { 0 => null, 1 => "1 video", _ => $"{videos} videos" },
+            photos switch { 0 => null, 1 => "1 photo", _ => $"{photos} photos" },
+        ];
+        return string.Join(" · ", parts.Where(p => p is not null));
+    }
+
+    /// <summary>Status word.</summary>
+    public static string Status(string status) => status switch
+    {
+        StageStatuses.Running => "Running",
+        StageStatuses.Done => "Done",
+        StageStatuses.Skipped => "Skipped",
+        _ => "Planned",
+    };
+}

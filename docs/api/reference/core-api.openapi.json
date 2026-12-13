@@ -3436,6 +3436,433 @@
         ]
       }
     },
+    "/api/v1/recipe-stages/{stageId}/media": {
+      "get": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Photos and videos of a recipe stage",
+        "description": "Oldest first.",
+        "operationId": "ListStageMedia",
+        "parameters": [
+          {
+            "name": "stageId",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StageMediaDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Upload a photo or a video of a recipe stage",
+        "description": "multipart/form-data with the file in the field 'file' and an optional 'caption' (up to 200 characters). JPEG, PNG or WebP up to 5 MB, MP4 or WebM up to 50 MB (checked by content); at most 6 files per stage. A variant shares the media of the stages it inherits.",
+        "operationId": "UploadStageMedia",
+        "parameters": [
+          {
+            "name": "stageId",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "file"
+                ],
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "file": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "caption": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageMediaDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/stage-media/{id}": {
+      "get": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "The file of a photo or a video",
+        "description": "Only the owner of the recipe.",
+        "operationId": "GetStageMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "video/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "video/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "Delete a photo or a video of a recipe stage",
+        "description": "Only the owner of the recipe. The file is deleted with the row.",
+        "operationId": "DeleteStageMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/stage-media/{id}/link": {
+      "post": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "A link for a player",
+        "description": "A video element cannot send the bearer token: it plays the file through this link, which works for 30 minutes. The URL is absolute (the storage) or relative to the API (see GetStageMediaStream).",
+        "operationId": "CreateStageMediaLink",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageMediaLinkDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/stage-media/{id}/stream": {
+      "get": {
+        "tags": [
+          "Recipes"
+        ],
+        "summary": "The file behind a link for a player",
+        "description": "No bearer token: the link is signed and expires. Supports Range requests, so a player can seek. 404 for a wrong or expired signature.",
+        "operationId": "GetStageMediaStream",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "expires",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "signature",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "video/webm": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/batches": {
       "get": {
         "tags": [
@@ -7963,6 +8390,24 @@
             ],
             "description": "Temperature of the stage in the recipe.",
             "format": "double"
+          },
+          "media": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StageMediaDto"
+            },
+            "description": "Photos and videos of the stage, from the recipe as it is now."
+          },
+          "recipeStageId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Stage of the recipe the plan was built from; photos and videos are added to it.",
+            "format": "uuid"
           }
         },
         "description": "Planned and actual data of a batch stage."
@@ -10968,6 +11413,16 @@
           "isInherited": {
             "type": "boolean",
             "description": "Comes from a parent recipe."
+          },
+          "media": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StageMediaDto"
+            },
+            "description": "Photos and videos of the stage."
           }
         },
         "description": "Effective stage."
@@ -11681,6 +12136,68 @@
           }
         },
         "description": "Planned vs actual times of a stage (v_batch_stage_log, US-36)."
+      },
+      "StageMediaDto": {
+        "required": [
+          "id",
+          "kind",
+          "contentType",
+          "caption",
+          "url",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Media item.",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "photo or video."
+          },
+          "contentType": {
+            "type": "string",
+            "description": "image/jpeg, image/png, image/webp, video/mp4 or video/webm."
+          },
+          "caption": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "What it shows; null without a caption."
+          },
+          "url": {
+            "type": "string",
+            "description": "Relative URL of the file (needs the bearer token). A video is played through a link, see StageMediaLinkDto."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Upload time.",
+            "format": "date-time"
+          }
+        },
+        "description": "A photo or a video that shows how to do a recipe stage."
+      },
+      "StageMediaLinkDto": {
+        "required": [
+          "url",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Absolute URL of the storage, or a URL relative to the API."
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "When the link stops working.",
+            "format": "date-time"
+          }
+        },
+        "description": "A link a player can open without the bearer token; valid for a short time."
       },
       "StageStatus": {
         "enum": [

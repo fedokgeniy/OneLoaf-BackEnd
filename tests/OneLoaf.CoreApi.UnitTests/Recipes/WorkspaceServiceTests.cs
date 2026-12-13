@@ -1,6 +1,7 @@
 using FluentValidation;
 using OneLoaf.CoreApi.Application.Calculations;
 using OneLoaf.CoreApi.Application.Catalog;
+using OneLoaf.CoreApi.Application.History;
 using OneLoaf.CoreApi.Application.Kitchen;
 using OneLoaf.CoreApi.Application.Recipes;
 using OneLoaf.CoreApi.Application.Reference;
@@ -19,6 +20,7 @@ public sealed class WorkspaceServiceTests
     private readonly FakeFlourRepository _flours = new();
     private readonly FakeIngredientRepository _ingredients = new();
     private readonly FakeRecipeRepository _recipes = new();
+    private readonly FakeStageMedia _media = new();
     private readonly FakeKitchenRepository _kitchen = new();
     private readonly ReferenceGuard _reference = new(new FakeReferenceReader());
     private readonly FakeCurrentUser _user = new(Me);
@@ -329,10 +331,24 @@ public sealed class WorkspaceServiceTests
 
         _recipes.Referenced.Add(baseId);
         await Assert.ThrowsAsync<ConflictException>(() => service.DeleteAsync(baseId, Ct));
+        _media.Keys[variant.Id] = ["stages/fold.mp4"];
         await service.DeleteAsync(variant.Id, Ct);
+        Assert.Equal(["stages/fold.mp4"], _media.Deleted);
         await Assert.ThrowsAsync<NotFoundException>(() => service.DeleteAsync(variant.Id, Ct));
         await Assert.ThrowsAsync<NotFoundException>(() => service.SetArchivedAsync(variant.Id, false, Ct));
         await Assert.ThrowsAsync<NotFoundException>(() => service.GetComparisonAsync(variant.Id, Ct));
+    }
+
+    [Theory]
+    [InlineData("isom", "video/mp4")]
+    [InlineData("mp42", "video/mp4")]
+    [InlineData("heic", null)]
+    [InlineData("M4A ", null)]
+    public void StageMediaFormats_FileOfTheMp4Container_IsAVideoOnlyWithAVideoBrand(string brand, string? expected)
+    {
+        byte[] header = [0, 0, 0, 24, .. "ftyp"u8, .. System.Text.Encoding.ASCII.GetBytes(brand)];
+
+        Assert.Equal(expected, StageMediaFormats.Detect(header)?.ContentType);
     }
 
     // ---- Calculations ----
@@ -424,7 +440,7 @@ public sealed class WorkspaceServiceTests
 
     private IngredientService Ingredients(FakeCurrentUser user) => new(_ingredients, _flours, _reference, user);
 
-    private RecipeService Recipes() => new(_recipes, _ingredients, _reference, new ImmediateTransaction(), _user);
+    private RecipeService Recipes() => new(_recipes, _ingredients, _media, _media, _reference, new ImmediateTransaction(), _user);
 
     private StockService Stock() =>
         new(_ingredients, _reference, new KitchenSettingsService(_kitchen, _reference, _user),

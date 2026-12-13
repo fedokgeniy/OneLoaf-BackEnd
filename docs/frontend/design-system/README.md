@@ -78,9 +78,9 @@ below 1rem; line length is capped at `--reading-max` (42rem).
 
 ## Iconography
 
-- 31 line icons on a 24px grid, 1.75px stroke, round caps and joins (group **Icons**): navigation (home, recipes,
+- 40 line icons on a 24px grid, 1.75px stroke, round caps and joins (group **Icons**): navigation (home, recipes,
   calculator, batches, starter, history, assistant, library, settings), actions (plus, edit, trash, check, close,
-  chevrons, play, check-circle, timer-plus, send, search, logout, menu), status (alert, info, bell) and display settings
+  chevrons, play, check-circle, timer-plus, send, search, logout, menu), status (alert, info, bell), kitchen (mixer, oven, thermometer, flame) and display settings
   (sun, moon, monitor, text-size, user).
 - In the app, icons are inline SVG with `stroke="currentColor"` and class `.ol-icon` (`--icon-md` 1.25rem; `--icon-sm`,
   `--icon-lg`), so they take the text colour and the theme. The files in Icons are drawn in `--ink` #2c1d0e for preview.

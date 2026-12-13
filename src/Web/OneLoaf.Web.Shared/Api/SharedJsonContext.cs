@@ -74,6 +74,8 @@ namespace OneLoaf.Web.Shared.Api;
 [JsonSerializable(typeof(BakeRecordDto))]
 [JsonSerializable(typeof(UpdateBakeRecordRequest))]
 [JsonSerializable(typeof(IReadOnlyList<StageLogEntryDto>))]
+[JsonSerializable(typeof(StageMediaDto))]
+[JsonSerializable(typeof(StageMediaLinkDto))]
 [JsonSerializable(typeof(BakeRecordPhotoDto))]
 [JsonSerializable(typeof(IReadOnlyList<BakeRecordPhotoDto>))]
 [JsonSerializable(typeof(AnalysisDto))]

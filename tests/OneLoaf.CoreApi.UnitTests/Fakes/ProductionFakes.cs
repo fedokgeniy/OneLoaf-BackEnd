@@ -244,6 +244,8 @@ internal sealed class FakePhotoStorage : IPhotoStorage
 
     public Task<Stream?> OpenReadAsync(string key, CancellationToken cancellationToken) => Task.FromResult<Stream?>(null);
 
+    public Task<Uri?> GetTemporaryUrlAsync(string key, TimeSpan lifetime, CancellationToken cancellationToken) => Task.FromResult<Uri?>(null);
+
     public Task DeleteAsync(string key, CancellationToken cancellationToken)
     {
         Deleted.Add(key);

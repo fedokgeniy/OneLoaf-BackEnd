@@ -5709,3 +5709,39 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261212200510_StageMedia') THEN
+    CREATE TABLE recipe_stage_media (
+        id uuid NOT NULL DEFAULT (gen_random_uuid()),
+        recipe_stage_id uuid NOT NULL,
+        storage_key character varying(500) NOT NULL,
+        content_type character varying(100) NOT NULL,
+        caption character varying(200),
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        CONSTRAINT pk_recipe_stage_media PRIMARY KEY (id),
+        CONSTRAINT ck_recipe_stage_media_content_type CHECK (content_type LIKE 'image/%' OR content_type LIKE 'video/%'),
+        CONSTRAINT fk_recipe_stage_media_recipe_stages_recipe_stage_id FOREIGN KEY (recipe_stage_id) REFERENCES recipe_stages (id) ON DELETE CASCADE
+    );
+    COMMENT ON TABLE recipe_stage_media IS 'E2. Photos and videos of a recipe stage; files live in object storage, the row keeps the key.';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261212200510_StageMedia') THEN
+    CREATE INDEX ix_recipe_stage_media_recipe_stage_id ON recipe_stage_media (recipe_stage_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20261212200510_StageMedia') THEN
+    INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261212200510_StageMedia', '10.0.16');
+    END IF;
+END $EF$;
+COMMIT;
+

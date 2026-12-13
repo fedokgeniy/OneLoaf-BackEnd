@@ -1,9 +1,11 @@
-using System.Globalization;
 using Fluxor;
 using Microsoft.AspNetCore.Components;
+using OneLoaf.Web.Features.Production.Components;
 using OneLoaf.Web.Features.Production.State;
 using OneLoaf.Web.Shared.Contracts.Core;
 using OneLoaf.Web.Shared.State;
+using OneLoaf.Web.Shared.State.Media;
+using OneLoaf.Web.Shared.State.Photos;
 using OneLoaf.Web.Shared.Ui;
 
 namespace OneLoaf.Web.Features.Production.Pages;
@@ -27,6 +29,15 @@ public sealed partial class BatchPage
     private StageView? _view;
     private DateTimeOffset _now;
     private DateTimeOffset _refreshedAt;
+    private bool _showMedia;
+    private bool _focusSide;
+    private Guid? _mediaStageId;
+    private Guid? _mediaId;
+    private Guid? _shownVideoId;
+    private Guid? _linkAskedFor;
+    private DateTimeOffset _linkAskedAt;
+    private Guid _shownBatchId;
+    private ElementReference _side;
     private bool _confirmCancel;
     private bool _confirmDelete;
     private bool _ingredientsUsed;
@@ -37,6 +48,12 @@ public sealed partial class BatchPage
 
     [Inject]
     private IDispatcher Dispatcher { get; set; } = default!;
+
+    [Inject]
+    private IState<StageMediaState> Media { get; set; } = default!;
+
+    [Inject]
+    private IState<PhotosState> Photos { get; set; } = default!;
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
@@ -86,12 +103,17 @@ public sealed partial class BatchPage
             using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Time);
             while (await timer.WaitForNextTickAsync(leaving))
             {
+                _now = Time.GetUtcNow();
                 if (State.Value.Batch.Value is not { Status: BatchStatuses.InProgress } batch || batch.Id != Id)
                 {
+                    if (_shownVideoId is not null)
+                    {
+                        await InvokeAsync(StateHasChanged);
+                    }
+
                     continue;
                 }
 
-                _now = Time.GetUtcNow();
                 var overdue = AllStages(batch).Any(s => s.Status == StageStatuses.Running && s.PlannedEndMaxAt <= _now);
                 if (overdue && State.Value.BusyStageId is null && _now - _refreshedAt >= RefreshEvery)
                 {
@@ -110,6 +132,16 @@ public sealed partial class BatchPage
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        if (_shownBatchId != Id)
+        {
+            _shownBatchId = Id;
+            _view = null;
+            _showMedia = false;
+            _mediaStageId = null;
+            _mediaId = null;
+            _refreshedAt = default;
+        }
+
         if (State.Value.BatchId != Id || State.Value.Batch is Shared.State.Loadable<BatchDto>.NotAsked)
         {
             Dispatcher.Dispatch(new OpenBatch(Id));
@@ -128,14 +160,76 @@ public sealed partial class BatchPage
         }
     }
 
-    /// <summary>Number of every stage inside its recipe and the title of the recipe.</summary>
-    private static Dictionary<Guid, (int Number, string Recipe)> Places(BatchDto batch) =>
-        batch.Items.SelectMany(i => i.Stages.OrderBy(s => s.SortOrder).Select((s, index) => (s.Id, Place: (index + 1, i.RecipeTitle))))
-            .ToDictionary(p => p.Id, p => p.Place);
+    /// <summary>
+    /// The stage whose media the viewer shows. While stages are current it is one of them: the chosen one, else the first
+    /// with media, else the first, so a finished stage gives way to the next. A batch without current stages shows the
+    /// first stage with media.
+    /// </summary>
+    private BatchStageDto? MediaStage(List<BatchStageDto> stages, List<BatchStageDto> current) =>
+        current.FirstOrDefault(s => s.Id == _mediaStageId)
+        ?? current.FirstOrDefault(s => s.Media.Count > 0)
+        ?? current.FirstOrDefault()
+        ?? stages.FirstOrDefault(s => s.Media.Count > 0);
 
-    /// <summary>Stages of all recipes in the order of their planned start.</summary>
-    private static IEnumerable<BatchStageDto> ByTime(List<BatchStageDto> stages) =>
-        stages.Select((stage, index) => (stage, index)).OrderBy(p => p.stage.PlannedStartAt).ThenBy(p => p.index).Select(p => p.stage);
+    private void UploadMedia(BatchStageDto? stage, StageMediaUpload upload)
+    {
+        if (stage?.RecipeStageId is { } recipeStageId)
+        {
+            Dispatcher.Dispatch(new UploadStageMedia(recipeStageId, upload));
+        }
+    }
+
+    /// <summary>Shows a photo or video in the right column.</summary>
+    private void OpenMedia(BatchStageDto? stage, StageMediaDto? item)
+    {
+        _focusSide = !_showMedia;
+        _showMedia = true;
+        _mediaStageId = stage?.Id;
+        _mediaId = item?.Id;
+    }
+
+    private void RetryMedia(StageMediaDto item)
+    {
+        if (item.IsVideo)
+        {
+            Dispatcher.Dispatch(new OpenStageVideo(item.Id));
+        }
+        else
+        {
+            Dispatcher.Dispatch(new LoadStagePhotos([item]));
+        }
+    }
+
+    /// <summary>
+    /// The player of the video on screen needs a link: it is asked for when the video is shown, whether the baker chose
+    /// it or the viewer moved on to it, and again when the link has expired. A failed request waits for "Try again".
+    /// </summary>
+    private void AskForVideoLink()
+    {
+        var now = Time.GetUtcNow();
+        if (_shownVideoId is not { } id || Media.Value.LinkFor(id, now) is not null || Media.Value.Failed.Contains(id)
+            || (_linkAskedFor == id && now - _linkAskedAt < RefreshEvery))
+        {
+            return;
+        }
+
+        _linkAskedFor = id;
+        _linkAskedAt = now;
+        Dispatcher.Dispatch(new OpenStageVideo(id));
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        AskForVideoLink();
+        if (_focusSide)
+        {
+            // On a phone the viewer is below the cards: focus brings it into view.
+            _focusSide = false;
+            await _side.FocusAsync();
+        }
+    }
 
     /// <summary>The running stages (one per recipe of the batch), else the first pending one, else none.</summary>
     private static List<BatchStageDto> CurrentStages(List<BatchStageDto> stages)
@@ -146,9 +240,6 @@ public sealed partial class BatchPage
 
     private static int Finished(List<BatchStageDto> stages) =>
         stages.Count(s => s.Status is StageStatuses.Done or StageStatuses.Skipped);
-
-    private static string ProgressWidth(List<BatchStageDto> stages) =>
-        stages.Count == 0 ? "0%" : string.Create(CultureInfo.InvariantCulture, $"{Finished(stages) * 100 / stages.Count}%");
 
     private static string StatusBadge(string status) => status switch
     {

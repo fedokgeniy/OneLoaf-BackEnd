@@ -15,7 +15,7 @@ The overview shows every table with its key columns; all columns are in the per-
 | Reference data | `units`, `currencies`, `stage_types`, `ingredient_categories`, `flour_types` | Fixed data: units, currencies, stage types, ingredient categories, flour types. Inserted by a migration; the services only read them. |
 | E1 Accounts and kitchen | `users`, `kitchen_settings`, `kitchen_equipment`, `push_subscriptions`, `refresh_tokens` | The user is the root of a workspace. All data of a baker references the user through owner_id and is deleted with the account. |
 | E3 Catalog, prices and stock | `flours`, `ingredients`, `ingredient_prices`, `stock_movements` | Flours, ingredients and price history - the basis of the cost on any date - and the stock ledger of purchases and consumption. |
-| E2 Recipes and variants | `recipes`, `recipe_ingredients`, `recipe_stages` | Recipe knowledge base. A variant references its parent and stores only the differences: replacing lines and variant_overrides. |
+| E2 Recipes and variants | `recipes`, `recipe_ingredients`, `recipe_stages`, `recipe_stage_media` | Recipe knowledge base. A variant references its parent and stores only the differences: replacing lines and variant_overrides. |
 | E5 Production | `batches`, `batch_items`, `batch_stages` | Batch - items (recipe x loaves) - stage log with plan and actual times. |
 | E6 Starters and reminders | `starters`, `starter_feedings`, `reminders` | Starters, feeding log and the reminder queue of the Notification service. |
 | E7 Baking history | `bake_records`, `bake_record_items`, `bake_record_photos` | A record is created by a trigger when a batch is finished and keeps a snapshot on the bake date. |
@@ -225,6 +225,14 @@ erDiagram
         uuid replaces_item_id FK
         bool is_removed
     }
+    recipe_stage_media {
+        uuid id PK
+        uuid recipe_stage_id FK
+        varchar storage_key
+        varchar content_type
+        varchar caption
+        timestamptz created_at
+    }
     recipe_stages {
         uuid id PK
         uuid recipe_id FK
@@ -301,6 +309,7 @@ erDiagram
     ingredients ||--o{ recipe_ingredients : "ingredient_id"
     recipes ||--o{ recipe_ingredients : "recipe_id"
     recipe_ingredients |o--o{ recipe_ingredients : "replaces_item_id"
+    recipe_stages ||--o{ recipe_stage_media : "recipe_stage_id"
     recipes ||--o{ recipe_stages : "recipe_id"
     recipe_stages |o--o{ recipe_stages : "replaces_stage_id"
     published_recipes |o--o{ recipes : "copied_from_published_recipe_id"

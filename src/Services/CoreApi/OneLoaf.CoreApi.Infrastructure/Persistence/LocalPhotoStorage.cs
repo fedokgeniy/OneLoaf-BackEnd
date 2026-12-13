@@ -76,6 +76,9 @@ public sealed class LocalPhotoStorage(IOptions<PhotoStorageOptions> options) : I
     }
 
     /// <inheritdoc />
+    public Task<Uri?> GetTemporaryUrlAsync(string key, TimeSpan lifetime, CancellationToken cancellationToken) => Task.FromResult<Uri?>(null);
+
+    /// <inheritdoc />
     public Task DeleteAsync(string key, CancellationToken cancellationToken)
     {
         var path = PathOf(key);

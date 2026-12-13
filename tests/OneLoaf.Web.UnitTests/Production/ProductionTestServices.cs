@@ -20,6 +20,7 @@ internal static class ProductionTestServices
         context.Services.AddSingleton(time ?? TimeProvider.System);
         context.Services.AddScoped<DeviceContext>();
         context.Services.AddSingleton(api);
+        context.Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         context.Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly, typeof(ProductionFeature).Assembly));
         context.Render<Fluxor.Blazor.Web.StoreInitializer>();
     }

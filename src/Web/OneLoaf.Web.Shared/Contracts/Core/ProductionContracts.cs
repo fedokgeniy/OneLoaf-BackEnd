@@ -120,7 +120,14 @@ public sealed record BatchStageDto(
     decimal? DoughWeightG = null,
     DateTimeOffset? PreheatStartAt = null,
     string? Instructions = null,
-    decimal? TemperatureC = null);
+    decimal? TemperatureC = null)
+{
+    /// <summary>Photos and videos of the stage, from the recipe as it is now.</summary>
+    public IReadOnlyList<StageMediaDto> Media { get; init; } = [];
+
+    /// <summary>The stage of the recipe the plan was built from; photos and videos are added to it.</summary>
+    public Guid? RecipeStageId { get; init; }
+}
 
 /// <summary><c>GET /batches/{id}/ingredients</c>: the ingredients of every recipe in the quantities of the batch.</summary>
 public sealed record BatchIngredientsDto(Guid BatchId, IReadOnlyList<BatchItemIngredientsDto> Items);

@@ -61,6 +61,7 @@ public static class DependencyInjection
         services.AddScoped<ILibraryRepository, LibraryRepository>();
         services.AddScoped<IBakeRecordPhotoRepository, BakeRecordPhotoRepository>();
         services.AddScoped<IPhotoSlotRepository, PhotoSlotRepository>();
+        services.AddScoped<IStageMediaRepository, StageMediaRepository>();
         services.AddValidatedOptions<PhotoStorageOptions>(PhotoStorageOptions.SectionName);
         AddPhotoStorage(services, configuration);
         services.AddScoped<Application.Export.IExportReader, ExportReader>();

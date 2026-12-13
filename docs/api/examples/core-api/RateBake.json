@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PATCH",
-    "path": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3",
+    "path": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984",
     "authenticated": true,
     "requestBody": {
       "rating": 4,
@@ -11,8 +11,8 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "07e7d3e7-2187-4d6d-b641-d556d94689e3",
-      "batchId": "e0995352-326b-4f53-9bcc-4a7f36de55f7",
+      "id": "b8de7d03-2ad9-4135-b7f7-12808e5b1984",
+      "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
       "bakedOn": "2026-12-12",
       "totalLoaves": 3,
       "totalCost": 9.30,
@@ -23,22 +23,22 @@
       "analysisAt": null,
       "items": [
         {
-          "id": "05a19af3-b773-4d55-9d1a-8c151004e356",
-          "recipeId": "470b9921-e600-4945-9e54-c42f40ff7962",
+          "id": "5cf00d58-eb5b-4cde-9ee1-88563fd3a673",
+          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
           "cost": 9.30
         }
       ],
-      "createdAt": "2026-12-12T00:30:37.866291+00:00",
-      "updatedAt": "2026-12-12T00:30:38.258438+00:00",
+      "createdAt": "2026-12-12T23:49:14.526219+00:00",
+      "updatedAt": "2026-12-12T23:49:14.908614+00:00",
       "photos": []
     }
   },
   {
     "case": "rating out of range",
     "method": "PATCH",
-    "path": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3",
+    "path": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984",
     "authenticated": true,
     "requestBody": {
       "rating": 9,
@@ -50,14 +50,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/bake-records/07e7d3e7-2187-4d6d-b641-d556d94689e3",
+      "instance": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984",
       "errors": {
         "rating": [
           "'Rating' должно быть в диапазоне от 1 до 5. Введенное значение: 9."
         ]
       },
-      "traceId": "00-907d76b56ec12e9e65937c7b0bd866fa-e4fe4da6e6df24c8-02",
-      "correlationId": "37af6a852f3f4ba8b4cbaf37bb0ded02"
+      "traceId": "00-303d41e3ad3d99970b8485570b01a389-932edef5bcb19b0a-02",
+      "correlationId": "f134068ce6334bc48b3da33e00a74df0"
     }
   }
 ]

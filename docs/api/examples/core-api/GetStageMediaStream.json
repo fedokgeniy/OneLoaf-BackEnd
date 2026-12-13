@@ -1,0 +1,28 @@
+[
+  {
+    "case": "typical",
+    "method": "GET",
+    "path": "/api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355/stream?expires=1797121155&signature=0e901d5dbc0256c2fd2fb229f2cc4c2f5fb098b432b150f154e8f8c1d4134495",
+    "authenticated": true,
+    "status": 200,
+    "responseContentType": "video/mp4",
+    "responseBody": "\u0000\u0000\u0000\u0018ftypmp42\u0000\u0000\u0000\u0000mp42isom"
+  },
+  {
+    "case": "wrong or expired signature",
+    "method": "GET",
+    "path": "/api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355/stream?expires=0&signature=0",
+    "authenticated": true,
+    "status": 404,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/not-found",
+      "title": "The requested resource was not found.",
+      "status": 404,
+      "detail": "The photo or video was not found.",
+      "instance": "/api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355/stream",
+      "traceId": "00-3c75ade204ca85f275e3e1958bfea8ab-0779dc174e8ca3fe-02",
+      "correlationId": "576baa14bc9d499e8b06af6cc52fba88"
+    }
+  }
+]
