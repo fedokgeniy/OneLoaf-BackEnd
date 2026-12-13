@@ -52,7 +52,7 @@ public sealed class ProductionScreensTests(WebAppFixture app) : IClassFixture<We
         await Accessibility.AssertNoSeriousViolationsAsync(page, "new-batch");
 
         await page.GotoAsync($"/batches/{batchId}");
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "All stages" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".plan-row").First).ToBeVisibleAsync();
         await Shot(page, "batch", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "batch");
 
