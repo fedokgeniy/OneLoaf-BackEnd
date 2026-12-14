@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using OneLoaf.Web.Features.Recipes.Models;
 using OneLoaf.Web.Features.Recipes.Pages;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts;
@@ -17,6 +18,22 @@ public sealed class RecipeEditorPageTests : BunitContext
     public RecipeEditorPageTests()
     {
         this.AddRecipesFakes(_api, new EditorCatalog());
+    }
+
+    [Fact]
+    public void NewForm_StageTypesOfTheApi_StartsWithTheUsualStagesAmongThem()
+    {
+        StageTypeDto[] types =
+        [
+            new("bake", "Baking", false, true, false), new("mix", "Mixing", false, false, true), new("other", "Other", false, false, false),
+        ];
+
+        var form = RecipeForm.New(types);
+
+        Assert.Equal(["Mixing", "Baking"], form.Stages.Select(s => s.Name));
+        Assert.True(form.Stages[0].UsesMixer);
+        Assert.Equal((40, 45, true), (form.Stages[1].MinDurationMinutes, form.Stages[1].MaxDurationMinutes, form.Stages[1].UsesOven));
+        Assert.Null(Assert.Single(RecipeForm.New([]).Stages).Name);
     }
 
     [Fact]
@@ -95,7 +112,8 @@ public sealed class RecipeEditorPageTests : BunitContext
         var errors = cut.FindAll(".ol-field__error").Select(e => e.TextContent).ToList();
         Assert.Contains(errors, e => e.Contains("Enter a title.", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("Choose an ingredient.", StringComparison.Ordinal));
-        Assert.Contains(errors, e => e.Contains("Enter a stage name.", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Contains("Enter a stage name.", StringComparison.Ordinal));
+        Assert.Single(cut.FindAll("li.line--stage"));
         Assert.Null(_api.LastRequest);
         Assert.Contains("Some fields need attention.", cut.Find(".ol-alert").TextContent);
     }

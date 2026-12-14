@@ -164,7 +164,7 @@ public sealed partial class RecipeEditorPage
             return;
         }
 
-        _form = data.Recipe is { } recipe ? RecipeForm.From(recipe) : RecipeForm.New();
+        _form = data.Recipe is { } recipe ? RecipeForm.From(recipe) : RecipeForm.New(data.StageTypes);
         if (data.Recipe is { } loaded)
         {
             Dispatcher.Dispatch(new LoadRecipePhoto(loaded.Id, loaded.HasPhoto));
