@@ -1,4 +1,122 @@
-.ingredients__note {
+.ing {
+    min-width: 0;
+    padding-bottom: var(--space-1);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+}
+
+.ing__pad {
+    padding: var(--space-3);
+}
+
+.ing__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.ing__table th,
+.ing__table td {
+    padding: 0.625rem var(--space-3);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    text-align: left;
+    vertical-align: top;
+}
+
+.ing__table thead th {
+    padding: var(--space-3) var(--space-3) var(--space-2);
+    font-size: 0.8125rem;
+    font-weight: 600;
     color: var(--ink-muted);
-    font-size: 0.875rem;
+    vertical-align: bottom;
+}
+
+.ing__table tbody td {
+    border-top: 1px solid var(--border-hairline);
+    overflow-wrap: anywhere;
+}
+
+.ing__table .ing__num {
+    padding-left: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ing__table .ing__amount {
+    font-weight: 600;
+}
+
+.ing__table .ing__money {
+    padding-left: var(--space-4);
+    color: var(--ink-muted);
+}
+
+.ing__note {
+    color: var(--ink-muted);
+}
+
+.ing__table .ing__gap {
+    height: var(--space-3);
+    padding: 0;
+}
+
+.ing__sum th,
+.ing__sum td {
+    padding-block: 0.875rem;
+    background: var(--primary-tint);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.ing__table .ing__sum td {
+    border-top: 0;
+}
+
+.ing__table .ing__group {
+    padding: 1.75rem var(--space-3) 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+}
+
+.ing__warn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--warning);
+    font-size: 0.8125rem;
+    white-space: normal;
+}
+
+.ing__wait {
+    display: inline-block;
+    width: 3rem;
+    height: 1rem;
+    vertical-align: middle;
+}
+
+.ing__add {
+    min-height: var(--target-min);
+    margin: -0.625rem 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    font: 600 0.9375rem/1.3 var(--font-sans);
+    cursor: pointer;
+}
+
+.ing__add:hover {
+    color: var(--primary-strong);
+    text-decoration: underline;
+}
+
+[data-theme="dark"] .ing__sum th,
+[data-theme="dark"] .ing__sum td {
+    background: var(--surface-raised);
 }

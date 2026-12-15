@@ -76,7 +76,7 @@ Every feature library has the same inner structure:
 ```text
 OneLoaf.Web.Features.Recipes/
 ├── Pages/          routable containers (@page), one folder per screen when it has sub-components
-├── Components/     feature components (RecipeCard, CostTable, StageEditorRow, VariantDiffRow, …)
+├── Components/     feature components (RecipeCard, RecipeIngredients, RecipeStages, StageLineEditor, VariantDiffRow, …)
 ├── State/          Fluxor: RecipesState, Actions, Reducers, Effects, Selectors
 ├── Services/       RecipesApi, IngredientsApi, CalculatorApi, KitchenApi (typed, over ApiClient)
 ├── Models/         form models (RecipeForm, IngredientPriceForm) + view models + mapping from contracts
@@ -117,11 +117,11 @@ flowchart TB
       page[RecipeDetailPage.razor] -->|Dispatch LoadRecipe, ChangeLoaves| disp[IDispatcher]
     end
     page --> hdr[PageHeader]
-    page --> tabs[OlTabs]
-    page --> calc[CalculatorPanel — feature component]
-    calc --> stat[OlStatTile ×5]
-    calc --> cost[CostTable — feature component]
-    cost --> badge[OlStatusBadge]
+    page --> media[RecipeMediaGrid — feature component]
+    page --> plan[Plan block: OlNumberStepper, start dialog]
+    page --> ing[RecipeIngredients — feature component]
+    page --> stages[RecipeStages — feature component]
+    media --> viewer[RecipeMediaDialog]
     page --> sk[OlSkeleton while loading]
     page --> alert[OlAlert on error]
 ```
@@ -130,7 +130,7 @@ flowchart TB
 |---|---|---|
 | **Design-system component** (`Shared/Ui`) | Only its parameters and `EventCallback`s; renders `ol-*` classes; owns its ARIA | `OlButton`, `OlTextField`, `OlPopover`, `OlSkeleton`, `OlDialog` |
 | **Layout component** | Navigation, device class, session | `MainLayout`, `AppShell`, `BottomBar`, `NavRail`, `Sidebar`, `PageHeader`, `TwoPane` |
-| **Feature component** | Feature view models; may dispatch feature actions through a callback from the page | `CostTable`, `StageEditorRow`, `PlanCard`, `FeedingForm` |
+| **Feature component** | Feature view models; may dispatch feature actions through a callback from the page | `RecipeIngredients`, `StageLineEditor`, `PlanCard`, `FeedingForm` |
 | **Page (container)** | Route parameters, `IState<>`, `IDispatcher`, `NavigationManager` | `RecipesPage`, `BatchPage`, `AssistantPage` |
 
 ## 4. State management

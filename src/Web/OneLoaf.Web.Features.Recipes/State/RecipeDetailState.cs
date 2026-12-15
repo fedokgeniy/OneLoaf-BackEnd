@@ -24,6 +24,9 @@ public sealed record RecipeDetailState(
     DateTimeOffset? TimelineStart,
     Loadable<TimelineDto> Timeline)
 {
+    /// <summary>The start that makes the bread ready by a chosen time, while it is asked for or after it failed.</summary>
+    public Loadable<StartWindowDto> StartWindow { get; init; } = Loadable<StartWindowDto>.Idle;
+
     /// <summary>Loaves the cost endpoint accepts.</summary>
     public const int MinLoaves = 1;
 
@@ -43,8 +46,8 @@ public sealed record RecipeDetailState(
     public CalculatorInput? Input => RecipeId is { } id ? new CalculatorInput(id, Loaves, AsOf) : null;
 }
 
-/// <summary>Intent: show a recipe; the timeline starts at <paramref name="TimelineStart"/>.</summary>
-public sealed record OpenRecipe(Guid Id, DateTimeOffset TimelineStart);
+/// <summary>Intent: show a recipe; the start time is not set until the baker chooses one.</summary>
+public sealed record OpenRecipe(Guid Id, DateTimeOffset? TimelineStart = null);
 
 /// <summary>Result: the recipe arrived.</summary>
 public sealed record RecipeLoaded(RecipeDto Recipe);
@@ -60,6 +63,12 @@ public sealed record ChangeAsOf(DateOnly? AsOf);
 
 /// <summary>Intent: plan the timeline from another start.</summary>
 public sealed record ChangeTimelineStart(DateTimeOffset Start);
+
+/// <summary>Intent: find the start that makes the bread ready by <paramref name="ReadyAt"/> (US-52).</summary>
+public sealed record PlanReadyBy(DateTimeOffset ReadyAt);
+
+/// <summary>Result: the start window, or its error.</summary>
+public sealed record StartWindowLoaded(Guid RecipeId, DateTimeOffset ReadyAt, Loadable<StartWindowDto> Window);
 
 /// <summary>Intent: (re)load the calculator figures; <paramref name="CostOnly"/> when only the price date changed.</summary>
 public sealed record LoadCalculation(CalculatorInput Input, bool CostOnly);
@@ -133,7 +142,26 @@ public static class RecipeDetailReducers
     /// <summary>New timeline start.</summary>
     [ReducerMethod]
     public static RecipeDetailState OnChangeTimelineStart(RecipeDetailState state, ChangeTimelineStart action) =>
-        state with { TimelineStart = action.Start, Timeline = state.Timeline.Reload() };
+        state with { TimelineStart = action.Start, Timeline = state.Timeline.Reload(), StartWindow = Loadable<StartWindowDto>.Idle };
+
+    /// <summary>The start window is asked for.</summary>
+    [ReducerMethod(typeof(PlanReadyBy))]
+    public static RecipeDetailState OnPlanReadyBy(RecipeDetailState state) =>
+        state with { StartWindow = new Loadable<StartWindowDto>.Loading(null) };
+
+    /// <summary>The earliest start of the window becomes the start: the bread is then ready by the chosen time.</summary>
+    [ReducerMethod]
+    public static RecipeDetailState OnStartWindowLoaded(RecipeDetailState state, StartWindowLoaded action)
+    {
+        if (action.RecipeId != state.RecipeId)
+        {
+            return state;
+        }
+
+        return action.Window is Loadable<StartWindowDto>.Loaded { Data: var window }
+            ? state with { StartWindow = Loadable<StartWindowDto>.Idle, TimelineStart = window.StartFrom, Timeline = state.Timeline.Reload() }
+            : state with { StartWindow = action.Window };
+    }
 
     /// <summary>Request starts.</summary>
     [ReducerMethod]

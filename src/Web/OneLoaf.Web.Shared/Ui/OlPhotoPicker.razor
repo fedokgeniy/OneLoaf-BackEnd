@@ -2,7 +2,7 @@
    replace and remove it. The page loads the image and saves the chosen file; this component only shows and collects. *@
 @using Microsoft.AspNetCore.Components.Forms
 
-<div class="ol-photo">
+<div class="@(Cover ? "ol-photo ol-photo--cover" : "ol-photo")">
     @if (Src is not null)
     {
         <img class="ol-photo__img" src="@Src" alt="@Alt" />
@@ -20,7 +20,11 @@
             <OlIcon Name="IconName.Plus" /> @(Busy ? L.T("Uploading…") : Src is null && !Loading ? AddLabel : L.T("Replace photo"))
         </label>
         <InputFile id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp" OnChange="Choose" disabled="@Busy" />
-        @if (Src is not null)
+        @if (Src is not null && Cover)
+        {
+            <OlIconButton Icon="IconName.Trash" Label="@L.T("Remove photo")" Disabled="Busy" OnClick="OnRemove" class="ol-photo__remove" />
+        }
+        else if (Src is not null)
         {
             <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Trash" Disabled="Busy" OnClick="OnRemove">@L.T("Remove photo")</OlButton>
         }
@@ -47,6 +51,9 @@
 
     /// <summary>Label of the button while there is no photo.</summary>
     [Parameter] public string AddLabel { get; set; } = L.T("Add photo");
+
+    /// <summary>The photo fills the box it stands in and the actions lie over it.</summary>
+    [Parameter] public bool Cover { get; set; }
 
     /// <summary>The image is being loaded.</summary>
     [Parameter] public bool Loading { get; set; }

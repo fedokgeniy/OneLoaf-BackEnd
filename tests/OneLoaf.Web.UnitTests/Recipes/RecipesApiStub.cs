@@ -20,6 +20,8 @@ internal class RecipesApiStub : IRecipesApi
 
     public virtual Task<ApiResult<TimelineDto>> GetTimelineAsync(Guid id, DateTimeOffset start, CancellationToken ct = default) => Fail<TimelineDto>();
 
+    public virtual Task<ApiResult<StartWindowDto>> GetStartWindowAsync(Guid id, DateTimeOffset readyAt, CancellationToken ct = default) => Fail<StartWindowDto>();
+
     public virtual Task<ApiResult<RecipeDto>> CreateAsync(RecipeRequest request, CancellationToken ct = default) => Fail<RecipeDto>();
 
     public virtual Task<ApiResult<RecipeDto>> UpdateAsync(Guid id, RecipeRequest request, CancellationToken ct = default) => Fail<RecipeDto>();

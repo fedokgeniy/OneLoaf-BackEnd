@@ -47,8 +47,8 @@ public sealed class RecipeEditorPageTests : BunitContext
 
         cut.Find("form#recipe-editor").Submit();
 
-        cut.WaitForAssertion(() => Assert.Contains("Must be at least 240.", cut.FindAll("li.line--stage")[1].TextContent));
-        Assert.DoesNotContain("Must be at least 240.", cut.FindAll("li.line--stage")[0].TextContent);
+        cut.WaitForAssertion(() => Assert.Contains("Must be at least 240.", cut.FindAll("li.rstage")[1].TextContent));
+        Assert.DoesNotContain("Must be at least 240.", cut.FindAll("li.rstage")[0].TextContent);
         Assert.NotNull(_api.LastRequest);
     }
 
@@ -58,7 +58,8 @@ public sealed class RecipeEditorPageTests : BunitContext
         var cut = Render<RecipeEditorPage>(p => p.Add(page => page.Id, Id));
         cut.WaitForAssertion(() => cut.Find("form#recipe-editor"));
 
-        cut.Find("button[aria-label='Move Bread flour down']").Click();
+        cut.Find("button[aria-label='More for Bread flour: optional, move, remove']").Click();
+        cut.FindAll("[role=menu] button").Single(b => b.TextContent.Contains("Move down", StringComparison.Ordinal)).Click();
         cut.Find("form#recipe-editor").Submit();
 
         cut.WaitForAssertion(() => Assert.NotNull(_api.LastRequest));
@@ -95,10 +96,10 @@ public sealed class RecipeEditorPageTests : BunitContext
         cut.Find("#editor-ingredient-form select").Change("water");
         cut.Find("#editor-ingredient-form").Submit();
 
-        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("li.line:not(.line--stage)").Count));
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("li.rline").Count));
         Assert.Equal("Sea salt", EditorCatalog.Created?.Name);
         Assert.Empty(cut.FindAll("#editor-ingredient-form"));
-        Assert.Equal(EditorCatalog.CreatedId.ToString(), cut.FindAll("li.line:not(.line--stage)")[2].QuerySelector("select")!.GetAttribute("value"));
+        Assert.Equal(EditorCatalog.CreatedId.ToString(), cut.FindAll("li.rline")[2].QuerySelector("select")!.GetAttribute("value"));
     }
 
     [Fact]
@@ -113,9 +114,9 @@ public sealed class RecipeEditorPageTests : BunitContext
         Assert.Contains(errors, e => e.Contains("Enter a title.", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("Choose an ingredient.", StringComparison.Ordinal));
         Assert.DoesNotContain(errors, e => e.Contains("Enter a stage name.", StringComparison.Ordinal));
-        Assert.Single(cut.FindAll("li.line--stage"));
+        Assert.Single(cut.FindAll("li.rstage"));
         Assert.Null(_api.LastRequest);
-        Assert.Contains("Some fields need attention.", cut.Find(".ol-alert").TextContent);
+        Assert.Contains("Title: Enter a title.", cut.Find(".ol-alert").TextContent);
     }
 
     private static IngredientDto Ingredient(string name) =>

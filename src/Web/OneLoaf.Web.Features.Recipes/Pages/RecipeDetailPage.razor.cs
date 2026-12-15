@@ -7,31 +7,34 @@ using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
 using OneLoaf.Web.Shared.Formatting;
 using OneLoaf.Web.Shared.State;
+using OneLoaf.Web.Shared.State.Media;
+using OneLoaf.Web.Shared.State.Photos;
 using OneLoaf.Web.Shared.Ui;
 
 namespace OneLoaf.Web.Features.Recipes.Pages;
 
 /// <summary>
-/// <c>/recipes/{id}</c> (US-06, US-11, US-14–18, US-47–49): the recipe with the calculator. Phones and tablets show one
-/// section per tab (Calculator-Phone, Calculator-Tablet); desktops show recipe and calculator side by side
-/// (Calculator-Desktop). Every figure is an API response.
+/// <c>/recipes/{id}</c> (US-06, US-09, US-11, US-14–18, US-47–49, US-52): the photos and videos of the recipe, the plan
+/// block (loaves, start, ready window, cost), the ingredients with their cost and the stages with their times. Every
+/// figure is an API response.
 /// </summary>
 public sealed partial class RecipeDetailPage
 {
-    private static readonly IReadOnlyList<TabItem> Tabs =
+    private static readonly IReadOnlyList<SegmentOption<bool>> StartModes =
     [
-        new("ingredients", L.T("Ingredients")),
-        new("stages", L.T("Stages")),
-        new("cost", L.T("Cost")),
-        new("timeline", L.T("Timeline")),
+        new(false, L.T("Start at")),
+        new(true, L.T("Ready by")),
     ];
 
-    private string _tab = "cost";
     private VariantForm? _variantForm;
     private ApiError? _variantError;
     private CostLineDto? _recordFor;
     private IngredientRecordForm _recordForm = new();
     private ApiError? _recordError;
+    private int? _viewer;
+    private bool _startOpen;
+    private bool _byReady;
+    private string? _startValue;
 
     [Inject]
     private IState<CatalogState> Catalog { get; set; } = default!;
@@ -48,40 +51,25 @@ public sealed partial class RecipeDetailPage
     [Inject]
     private IState<RecipeEditorState> Editor { get; set; } = default!;
 
+    [Inject]
+    private IState<RecipePhotoState> Photo { get; set; } = default!;
+
+    [Inject]
+    private IState<PhotosState> Photos { get; set; } = default!;
+
+    [Inject]
+    private IState<StageMediaState> Media { get; set; } = default!;
+
+    [Inject]
+    private NavigationManager Navigation { get; set; } = default!;
+
     /// <summary>Recipe id from the route.</summary>
     [Parameter]
     public Guid Id { get; set; }
 
-    private ProductionFiguresDto? Figures => State.Value.Figures.Value;
-
-    private TimelineDto? Timeline => State.Value.Timeline.Value;
-
-    private bool IsCalculating =>
-        State.Value.Cost is Loadable<CostBreakdownDto>.Loading || State.Value.Figures is Loadable<ProductionFiguresDto>.Loading;
-
-    private string? TotalText => State.Value.Cost.Value switch
-    {
-        { Total: { } total, Currency: var currency } => DisplayFormat.Money(total, currency),
-        { } => L.T("incomplete"),
-        null => null,
-    };
-
-    private string? KneadingText => Figures switch
-    {
-        { KneadingCycles: { } cycles } => L.N(cycles, "{0} cycle", "{0} cycles"),
-        { } => "—",
-        null => null,
-    };
-
-    private string? ReadyText => Timeline is { } t ? DisplayFormat.TimeWindow(t.ReadyFrom, t.ReadyTo, t.Start) : null;
-
-    private string AsOfValue => State.Value.AsOf?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
-
-    private string StartValue =>
-        State.Value.TimelineStart?.ToLocalTime().ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture) ?? string.Empty;
-
-    [Inject]
-    private IState<RecipePhotoState> Photo { get; set; } = default!;
+    private IReadOnlyList<SelectOption> RecordCurrencies =>
+        Catalog.Value.Reference.Value?.Currencies.Select(c => new SelectOption(c.Code, c.Code)).ToList()
+        ?? [new SelectOption(_recordForm.Currency ?? "EUR", _recordForm.Currency ?? "EUR")];
 
     /// <inheritdoc />
     protected override void OnInitialized()
@@ -104,7 +92,14 @@ public sealed partial class RecipeDetailPage
                 _recordError = failed.Error;
             }
         });
-        SubscribeToAction<RecipeLoaded>(loaded => Dispatcher.Dispatch(new LoadRecipePhoto(loaded.Recipe.Id, loaded.Recipe.HasPhoto)));
+        SubscribeToAction<RecipeLoaded>(loaded => LoadPictures(loaded.Recipe));
+        SubscribeToAction<StartWindowLoaded>(loaded =>
+        {
+            if (loaded.Window is Loadable<StartWindowDto>.Loaded)
+            {
+                _startOpen = false;
+            }
+        });
     }
 
     /// <inheritdoc />
@@ -112,16 +107,14 @@ public sealed partial class RecipeDetailPage
     {
         if (State.Value.RecipeId != Id || State.Value.Recipe is Loadable<RecipeDto>.NotAsked)
         {
-            Dispatcher.Dispatch(new OpenRecipe(Id, NextFullHour()));
+            _viewer = null;
+            Dispatcher.Dispatch(new OpenRecipe(Id));
         }
         else if (State.Value.Recipe.Value is { } recipe)
         {
-            Dispatcher.Dispatch(new LoadRecipePhoto(recipe.Id, recipe.HasPhoto));
+            LoadPictures(recipe);
         }
     }
-
-    private static IEnumerable<RecipeIngredientDto> Flours(RecipeDto recipe) =>
-        recipe.Ingredients.Where(i => i.ProteinPercent is not null);
 
     private static string MissingText(CostBreakdownDto cost) => cost.MissingPrices.Count switch
     {
@@ -129,18 +122,109 @@ public sealed partial class RecipeDetailPage
         var n => L.N(n, "{0} price missing", "{0} prices missing"),
     };
 
-    private static string? ErrorOf<T>(Loadable<T> value) =>
-        value is Loadable<T>.Failed { Error: var error } ? ShortError(error) : null;
-
-    private static string ShortError(ApiError error) => error.Kind switch
+    private void LoadPictures(RecipeDto recipe)
     {
-        ApiErrorKind.BusinessRule => error.Message,
-        ApiErrorKind.Network => L.T("offline"),
-        _ => L.T("not available"),
-    };
+        Dispatcher.Dispatch(new LoadRecipePhoto(recipe.Id, recipe.HasPhoto));
+        if (recipe.Stages.SelectMany(s => s.Media).ToList() is { Count: > 0 } media)
+        {
+            Dispatcher.Dispatch(new LoadStagePhotos(media));
+        }
+    }
 
-    /// <summary>Panels outside the selected tab are hidden on phones and tablets only (CSS shows all on desktop).</summary>
-    private string PanelClass(string tab) => tab == _tab ? "recipe__panel" : "recipe__panel recipe__panel--inactive";
+    private List<RecipeMediaItem> MediaItems(RecipeDto recipe)
+    {
+        var items = new List<RecipeMediaItem>();
+        if (Photo.Value.RecipeId == recipe.Id && (Photo.Value.Src is not null || Photo.Value.Loading))
+        {
+            items.Add(new RecipeMediaItem(null, false, L.T("Photo of {0}", recipe.Title), Photo.Value.Src));
+        }
+
+        foreach (var stage in recipe.Stages.OrderBy(s => s.SortOrder))
+        {
+            foreach (var item in stage.Media)
+            {
+                var label = item.IsVideo ? L.T("Video: {0}", item.Caption ?? stage.Name) : L.T("Photo: {0}", item.Caption ?? stage.Name);
+                items.Add(new RecipeMediaItem(item.Id, item.IsVideo, label, item.IsVideo ? null : Photos.Value.For(PhotoKeys.StageMedia(item.Id))));
+            }
+        }
+
+        return items;
+    }
+
+    private void OpenViewer(int index)
+    {
+        if (State.Value.Recipe.Value is { } recipe)
+        {
+            ShowMedia(MediaItems(recipe), index);
+        }
+    }
+
+    private void ShowMedia(List<RecipeMediaItem> media, int index)
+    {
+        if (index < 0 || index >= media.Count)
+        {
+            return;
+        }
+
+        _viewer = index;
+        var item = media[index];
+        if (item.MediaId is not { } id)
+        {
+            return;
+        }
+
+        if (item.IsVideo)
+        {
+            if (Media.Value.LinkFor(id, Time.GetUtcNow()) is null)
+            {
+                Dispatcher.Dispatch(new OpenStageVideo(id));
+            }
+        }
+        else if (item.Src is null && State.Value.Recipe.Value?.Stages.SelectMany(s => s.Media).FirstOrDefault(m => m.Id == id) is { } photo)
+        {
+            Dispatcher.Dispatch(new LoadStagePhotos([photo]));
+        }
+    }
+
+    private string? ViewerVideo(List<RecipeMediaItem> media) =>
+        _viewer is { } i && i < media.Count && media[i] is { IsVideo: true, MediaId: { } id } ? Media.Value.LinkFor(id, Time.GetUtcNow()) : null;
+
+    private bool ViewerFailed(List<RecipeMediaItem> media) =>
+        _viewer is { } i && i < media.Count && media[i].MediaId is { } id && Media.Value.Failed.Contains(id);
+
+    private void OpenStartDialog()
+    {
+        _byReady = false;
+        _startValue = (State.Value.TimelineStart ?? NextFullHour()).ToLocalTime().ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture);
+        _startOpen = true;
+    }
+
+    private void ApplyStart()
+    {
+        if (!BrowserInput.TryParseLocalDateTime(_startValue, out var local))
+        {
+            return;
+        }
+
+        var chosen = new DateTimeOffset(local, TimeZoneInfo.Local.GetUtcOffset(local));
+        if (_byReady)
+        {
+            Dispatcher.Dispatch(new PlanReadyBy(chosen));
+        }
+        else
+        {
+            Dispatcher.Dispatch(new ChangeTimelineStart(chosen));
+            _startOpen = false;
+        }
+    }
+
+    private void RetryTimeline()
+    {
+        if (State.Value.TimelineStart is { } start)
+        {
+            Dispatcher.Dispatch(new ChangeTimelineStart(start));
+        }
+    }
 
     private void OpenVariantDialog(RecipeDto recipe)
     {
@@ -159,11 +243,7 @@ public sealed partial class RecipeDetailPage
         Dispatcher.Dispatch(new CreateVariant(recipe.Id, title));
     }
 
-    private IReadOnlyList<SelectOption> RecordCurrencies =>
-        Catalog.Value.Reference.Value?.Currencies.Select(c => new SelectOption(c.Code, c.Code)).ToList()
-        ?? [new SelectOption(_recordForm.Currency ?? "EUR", _recordForm.Currency ?? "EUR")];
-
-    private void OpenRecord(CostLineDto line, string currency)
+    private void OpenRecord(CostLineDto line, string? currency)
     {
         _recordError = null;
         _recordForm = new IngredientRecordForm
@@ -187,32 +267,11 @@ public sealed partial class RecipeDetailPage
         }
     }
 
-    private void Reload() => Dispatcher.Dispatch(new OpenRecipe(Id, State.Value.TimelineStart ?? NextFullHour()));
+    private void Reload() => Dispatcher.Dispatch(new OpenRecipe(Id, State.Value.TimelineStart));
 
-    private void OnAsOfChanged(ChangeEventArgs e) =>
-        Dispatcher.Dispatch(new ChangeAsOf(
-            DateOnly.TryParseExact(e.Value as string, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-                ? date
-                : null));
-
-    private void OnStartChanged(ChangeEventArgs e)
-    {
-        if (BrowserInput.TryParseLocalDateTime(e.Value as string, out var local))
-        {
-            Dispatcher.Dispatch(new ChangeTimelineStart(new DateTimeOffset(local, TimeZoneInfo.Local.GetUtcOffset(local))));
-        }
-    }
-
-    /// <summary>Default start of the timeline: the next full hour in the user's time zone.</summary>
     private DateTimeOffset NextFullHour()
     {
         var now = Time.GetLocalNow();
-        var hour = new DateTimeOffset(now.Year, now.Month, now.Day, now.Hour, 0, 0, now.Offset);
-        return hour.AddHours(1);
+        return new DateTimeOffset(now.Year, now.Month, now.Day, now.Hour, 0, 0, now.Offset).AddHours(1);
     }
-
-    // Cost lines with an amount, largest first; the total line is the table's last row, not a bar.
-    private static IReadOnlyList<BarDatum> CostBars(CostBreakdownDto cost) =>
-        [.. cost.Lines.Where(l => l.Type != CostLineTypes.Total && l.Amount is > 0).OrderByDescending(l => l.Amount)
-            .Select(l => new BarDatum(L.T(l.Description), l.Amount!.Value, DisplayFormat.Money(l.Amount.Value, cost.Currency)))];
 }

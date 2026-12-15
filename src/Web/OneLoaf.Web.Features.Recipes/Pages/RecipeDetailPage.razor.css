@@ -1,100 +1,256 @@
 .recipe {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
-    padding-block: var(--space-5);
-}
-
-.recipe__badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-.recipe__parent {
-    text-decoration: none;
-}
-
-.recipe__description {
-    margin: 0;
-    color: var(--ink-muted);
-    max-width: var(--reading-max);
-}
-
-.recipe__layout,
-.recipe__column {
-    display: flex;
-    flex-direction: column;
     gap: var(--space-5);
+    padding-block: var(--space-4) var(--space-7);
 }
 
-.recipe__panel {
+.recipe__title {
+    margin: 0;
+    font: 600 2rem/1.15 var(--font-display);
+    overflow-wrap: anywhere;
+}
+
+.recipe__top,
+.recipe__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.recipe__wait {
+    display: block;
+    border-radius: var(--radius-lg);
+}
+
+.recipe__wait--top {
+    height: 18.125rem;
+}
+
+.recipe__wait--body {
+    height: 28rem;
+}
+
+.plan {
+    min-width: 0;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+}
+
+.plan__cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 4rem;
+    padding: var(--space-2) var(--space-4);
+    border-bottom: 1px solid var(--border-hairline);
+}
+
+.plan__label,
+.plan__cell ::deep .ol-field__label {
+    font: 600 0.8125rem/1.3 var(--font-sans);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-muted);
+}
+
+.plan__cell ::deep .ol-field {
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.plan__cell ::deep .ol-stepper {
+    gap: 0;
+    width: 12.5rem;
+    border: 1.5px solid var(--border-control);
+    border-radius: var(--radius-md);
+}
+
+.plan__cell ::deep .ol-stepper__btn {
+    border: 0;
+}
+
+.plan__cell ::deep .ol-stepper__input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    min-height: calc(var(--target-comfortable) - 0.1875rem);
+    padding-inline: 0;
+    border: 0;
+    background: transparent;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.plan__start {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 12.5rem;
+    min-height: var(--target-comfortable);
+    padding: 0 var(--space-3);
+    border: 1.5px solid var(--border-control);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--ink);
+    font: 600 0.9375rem/1.3 var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+}
+
+.plan__start:hover {
+    border-color: var(--ink-muted);
+}
+
+.plan__value {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.125rem;
+    min-width: 0;
+    text-align: right;
+}
+
+.plan__number {
+    font: 600 1.25rem/1.25 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+}
+
+.plan__hint {
+    font-size: 0.9375rem;
+    color: var(--ink-muted);
+}
+
+.plan__warn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--warning);
+}
+
+.plan__wait {
+    display: block;
+    width: 8rem;
+    height: 1.75rem;
+}
+
+.plan__retry {
+    min-height: var(--target-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--primary);
+    font: 600 0.9375rem/1.3 var(--font-sans);
+    cursor: pointer;
+}
+
+.plan__footer {
+    padding: var(--space-4);
+}
+
+.recipe__start-form {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    min-width: 0;
+    min-width: min(22rem, 100%);
 }
 
-.recipe__heading {
-    margin: 0;
-}
-
-.recipe__inputs {
+::deep .recipe__variant-form {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
+    flex-direction: column;
     gap: var(--space-4);
-}
-
-.recipe__start {
-    max-width: 18rem;
-}
-
-/* Phones and tablets: one section per tab; the tab names the section, so its heading is for screen readers. */
-@media (max-width: 63.99em) {
-    .recipe__panel--inactive {
-        display: none;
-    }
-
-    .recipe__heading {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        overflow: hidden;
-        clip: rect(0 0 0 0);
-        white-space: nowrap;
-    }
-}
-
-/* Desktop: recipe on the left, calculator and timeline on the right; no tabs (Calculator-Desktop). */
-@media (min-width: 64em) {
-    ::deep .recipe__tabs {
-        display: none;
-    }
-
-    .recipe__layout {
-        display: grid;
-        grid-template-columns: minmax(18rem, 2fr) 3fr;
-        align-items: start;
-    }
-}
-
-.recipe__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
 }
 
 .recipe__variant-help {
-    margin: 0 0 var(--space-4);
+    margin: 0;
     color: var(--ink-muted);
 }
 
-.recipe__photo {
-    display: block;
-    width: 100%;
-    max-width: 30rem;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    border-radius: var(--radius-md);
+@media (min-width: 37.5em) {
+    .recipe {
+        gap: var(--space-6);
+        padding-block: var(--space-5) var(--space-8);
+    }
+
+    .plan__grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .plan__cell {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: var(--space-2);
+        min-height: 6.75rem;
+        padding: var(--space-4) var(--space-5);
+    }
+
+    .plan__cell:nth-child(odd) {
+        border-right: 1px solid var(--border-hairline);
+    }
+
+    .plan__cell ::deep .ol-field {
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: var(--space-2);
+    }
+
+    .plan__cell ::deep .ol-stepper,
+    .plan__start {
+        width: 100%;
+    }
+
+    .plan__value {
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .plan__number {
+        font-size: 1.5rem;
+    }
+
+    .plan__footer {
+        padding: var(--space-4) var(--space-5);
+    }
+
+    .recipe__top--plain .plan__grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .recipe__top--plain .plan__cell {
+        border-right: 1px solid var(--border-hairline);
+    }
+
+    .recipe__top--plain .plan__cell:last-child {
+        border-right: 0;
+    }
+}
+
+@media (min-width: 80em) {
+    .recipe__top {
+        grid-template-columns: minmax(0, 1fr) 29rem;
+        gap: var(--space-7);
+        align-items: stretch;
+    }
+
+    .recipe__top--plain {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .recipe__body {
+        grid-template-columns: 26.25rem minmax(0, 1fr);
+        gap: var(--space-6);
+    }
 }

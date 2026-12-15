@@ -1,0 +1,63 @@
+@* Viewer of the recipe page: one photo or video at a time, with Previous and Next through all of them. *@
+@using OneLoaf.Web.Features.Recipes.Models
+
+<OlDialog Open="Current is not null" Title="@(Current?.Label ?? string.Empty)" OnClose="OnClose">
+    <ChildContent>
+        @if (Current is { } item)
+        {
+            <div class="viewer">
+                @if (Failed)
+                {
+                    <OlAlert Kind="AlertKind.Danger" Title="@(item.IsVideo ? L.T("The video could not be loaded.") : L.T("The photo could not be loaded."))">
+                        <OlButton Variant="ButtonVariant.Secondary" OnClick="OnRetry">@L.T("Try again")</OlButton>
+                    </OlAlert>
+                }
+                else if (item.IsVideo && VideoSrc is not null)
+                {
+                    <video @key="item.MediaId" class="viewer__media" controls playsinline preload="metadata" src="@VideoSrc" aria-label="@item.Label"></video>
+                }
+                else if (!item.IsVideo && item.Src is not null)
+                {
+                    <img class="viewer__media" src="@item.Src" alt="@item.Label" />
+                }
+                else
+                {
+                    <span class="ol-skeleton viewer__media viewer__wait" role="status" aria-label="@(item.IsVideo ? L.T("Loading the video") : L.T("Loading the photo"))"></span>
+                }
+            </div>
+        }
+    </ChildContent>
+    <Footer>
+        @if (Index is { } index && Items.Count > 1)
+        {
+            <OlIconButton Icon="IconName.ChevronLeft" Label="@L.T("Previous")" Disabled="@(index == 0)" OnClick="() => OnNavigate.InvokeAsync(index - 1)" />
+            <span class="ol-num" aria-live="polite">@(index + 1) / @Items.Count</span>
+            <OlIconButton Icon="IconName.ChevronRight" Label="@L.T("Next")" Disabled="@(index == Items.Count - 1)" OnClick="() => OnNavigate.InvokeAsync(index + 1)" />
+        }
+    </Footer>
+</OlDialog>
+
+@code {
+    /// <summary>All photos and videos of the recipe.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<RecipeMediaItem> Items { get; set; } = [];
+
+    /// <summary>Index of the item shown; null closes the viewer.</summary>
+    [Parameter] public int? Index { get; set; }
+
+    /// <summary>Address the player opens for the video shown; null until its link has arrived.</summary>
+    [Parameter] public string? VideoSrc { get; set; }
+
+    /// <summary>The item shown could not be loaded.</summary>
+    [Parameter] public bool Failed { get; set; }
+
+    /// <summary>Raised with the index to show next.</summary>
+    [Parameter] public EventCallback<int> OnNavigate { get; set; }
+
+    /// <summary>Raised to load the item again.</summary>
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    /// <summary>Raised when the viewer closes.</summary>
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private RecipeMediaItem? Current => Index is { } i && i >= 0 && i < Items.Count ? Items[i] : null;
+}

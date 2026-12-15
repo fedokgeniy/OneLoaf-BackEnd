@@ -48,6 +48,9 @@ public interface IRecipesApi
     /// <summary><c>GET recipes/{id}/timeline?start=</c> (US-16).</summary>
     Task<ApiResult<TimelineDto>> GetTimelineAsync(Guid id, DateTimeOffset start, CancellationToken ct = default);
 
+    /// <summary><c>GET /recipes/{id}/start-window</c>.</summary>
+    Task<ApiResult<StartWindowDto>> GetStartWindowAsync(Guid id, DateTimeOffset readyAt, CancellationToken ct = default);
+
     /// <summary><c>POST recipes</c> (US-05): 201 with the recipe, 400 field errors.</summary>
     Task<ApiResult<RecipeDto>> CreateAsync(RecipeRequest request, CancellationToken ct = default);
 
@@ -105,6 +108,10 @@ public sealed class RecipesApi(ApiClientFactory api) : IRecipesApi
     /// <inheritdoc />
     public Task<ApiResult<TimelineDto>> GetTimelineAsync(Guid id, DateTimeOffset start, CancellationToken ct = default) =>
         api.Core.GetAsync<TimelineDto>(Url.Build($"api/v1/recipes/{id}/timeline", ("start", start)), ct);
+
+    /// <inheritdoc />
+    public Task<ApiResult<StartWindowDto>> GetStartWindowAsync(Guid id, DateTimeOffset readyAt, CancellationToken ct = default) =>
+        api.Core.GetAsync<StartWindowDto>(Url.Build($"api/v1/recipes/{id}/start-window", ("readyAt", readyAt)), ct);
 
     /// <inheritdoc />
     public Task<ApiResult<RecipeDto>> CreateAsync(RecipeRequest request, CancellationToken ct = default) =>

@@ -1,54 +1,138 @@
-@* Ingredient list for the chosen number of loaves (GET /scaled, US-06); quantities as returned by the API. *@
+@* Ingredients of the recipe page: one table with the quantities for the chosen loaves (GET /scaled, US-06) and the
+   cost lines of the same request (GET /cost, US-14, US-47–49) beside them, then the kitchen costs. Every number is an
+   API answer; a line is matched to its cost by the ingredient id. *@
+@using OneLoaf.Web.Shared.Api
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.State
 
-@switch (Scaled)
-{
-    case Loadable<ScaledRecipeDto>.Failed { Error: var error }:
-        <OlAlert Kind="AlertKind.Danger" Title="@L.T("Quantities could not be calculated.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
-        break;
-    case { Value: { } scaled }:
-        @if (scaled.Ingredients.Count == 0)
-        {
+<section class="ing" aria-label="@L.T("Ingredients")">
+    @switch (Scaled)
+    {
+        case Loadable<ScaledRecipeDto>.Failed { Error: var error }:
+            <div class="ing__pad">
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("Quantities could not be calculated.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
+            </div>
+            break;
+        case { Value: { Ingredients.Count: 0 } }:
             <OlEmptyState Title="@L.T("No ingredients")" Icon="IconName.Recipes" Text="@L.T("Add ingredients in the recipe editor.")">
                 <Action><OlButton Href="@($"recipes/{Recipe.Id}/edit")" Variant="ButtonVariant.Secondary">@L.T("Edit recipe")</OlButton></Action>
             </OlEmptyState>
-        }
-        else
-        {
-            <div class="ol-table-wrap">
-                <table class="ol-table">
-                    <caption class="ol-visually-hidden">@L.T("Ingredients for {0}", DisplayFormat.Loaves(scaled.Loaves))</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">@L.T("Ingredient") · @DisplayFormat.Loaves(scaled.Loaves)</th>
-                            <th scope="col" class="ol-num">@L.T("Amount")</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var line in scaled.Ingredients)
+            break;
+        case { Value: { } scaled }:
+            var cost = Cost.Value;
+            var money = Cost is not Loadable<CostBreakdownDto>.Failed;
+            var columns = money ? 3 : 2;
+            <table class="ing__table" aria-busy="@(Waiting ? "true" : "false")">
+                <caption class="ol-visually-hidden">@L.T("Ingredients for {0}", DisplayFormat.Loaves(scaled.Loaves))</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@L.T("Ingredient")</th>
+                        <th scope="col" class="ing__num">@L.T("Amount")</th>
+                        @if (money)
                         {
-                            <tr @key="line.LineId">
-                                <td>
-                                    @line.IngredientName
-                                    @if (line.IsOptional)
+                            <th scope="col" class="ing__num ing__money">@(cost?.Currency ?? L.T("Cost"))</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var line in scaled.Ingredients)
+                    {
+                        <tr @key="line.LineId">
+                            <td>
+                                @line.IngredientName
+                                @if (line.IsOptional)
+                                {
+                                    <span class="ing__note"> (@L.T("optional"))</span>
+                                }
+                            </td>
+                            <td class="ing__num ing__amount">
+                                @if (Scaled is Loadable<ScaledRecipeDto>.Loading)
+                                {
+                                    <span class="ol-skeleton ing__wait" aria-hidden="true"></span>
+                                }
+                                else
+                                {
+                                    @DisplayFormat.Quantity(line.Quantity, line.UnitCode)
+                                }
+                            </td>
+                            @if (money)
+                            {
+                                <td class="ing__num ing__money">@Price(line)</td>
+                            }
+                        </tr>
+                    }
+                    <tr aria-hidden="true"><td class="ing__gap" colspan="@columns"></td></tr>
+                    <tr class="ing__sum">
+                        <th scope="row">@L.T("Dough")</th>
+                        <td class="ing__num">
+                            @switch (Figures)
+                            {
+                                case Loadable<ProductionFiguresDto>.Loaded { Data: var figures }:
+                                    @DisplayFormat.Grams(figures.DoughWeightG)
+                                    break;
+                                case Loadable<ProductionFiguresDto>.Failed:
+                                    <span>—</span>
+                                    break;
+                                default:
+                                    <span class="ol-skeleton ing__wait" aria-hidden="true"></span>
+                                    break;
+                            }
+                        </td>
+                        @if (money)
+                        {
+                            <td class="ing__num ing__money">
+                                @if (CostNow is { IsComplete: false } incomplete)
+                                {
+                                    <span class="ing__warn"><OlIcon Name="IconName.Alert" Size="IconSize.Sm" />@Missing(incomplete)</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                </tbody>
+                @if (money && cost is not null && Kitchen(cost).ToList() is { Count: > 0 } kitchen)
+                {
+                    <tbody>
+                        <tr><th scope="rowgroup" class="ing__group" colspan="@columns">@L.T("Kitchen costs")</th></tr>
+                        @foreach (var line in kitchen)
+                        {
+                            <tr @key="line.LineNo">
+                                <td>@L.T(line.Description)</td>
+                                <td class="ing__num ing__amount">@(line.Quantity is { } quantity ? DisplayFormat.Quantity(quantity, line.Unit) : null)</td>
+                                <td class="ing__num ing__money">
+                                    @if (CostNow is null)
                                     {
-                                        <span class="ingredients__note"> · @L.T("optional")</span>
+                                        <span class="ol-skeleton ing__wait" aria-hidden="true"></span>
+                                    }
+                                    else
+                                    {
+                                        @(line.Amount is { } amount ? DisplayFormat.Money(amount) : "—")
                                     }
                                 </td>
-                                <td class="ol-num">@DisplayFormat.Quantity(line.Quantity, line.UnitCode)</td>
                             </tr>
                         }
                     </tbody>
-                </table>
-            </div>
-        }
-        break;
-    default:
-        <OlSkeleton Variant="SkeletonVariant.Row" Count="@Math.Max(3, Recipe.Ingredients.Count)" />
-        break;
-}
+                }
+            </table>
+            @if (Cost is Loadable<CostBreakdownDto>.Failed { Error: var costError })
+            {
+                <div class="ing__pad">
+                    <OlAlert Kind="@(costError.Kind == ApiErrorKind.BusinessRule ? AlertKind.Warning : AlertKind.Danger)"
+                             Title="@L.T("The cost could not be calculated.")" CorrelationId="@costError.CorrelationId">
+                        <p>@costError.Message</p>
+                        @if (costError.Kind == ApiErrorKind.BusinessRule)
+                        {
+                            <OlLink Href="settings/kitchen">@L.T("Open My kitchen")</OlLink>
+                        }
+                    </OlAlert>
+                </div>
+            }
+            break;
+        default:
+            <div class="ing__pad"><OlSkeleton Variant="SkeletonVariant.Row" Count="@Math.Max(3, Recipe.Ingredients.Count)" /></div>
+            break;
+    }
+</section>
 
 @code {
     /// <summary>The recipe (for the edit link and the skeleton size).</summary>
@@ -57,6 +141,50 @@
     /// <summary>Scaled quantities.</summary>
     [Parameter, EditorRequired] public Loadable<ScaledRecipeDto> Scaled { get; set; } = Loadable<ScaledRecipeDto>.Idle;
 
-    /// <summary>Loaves currently chosen.</summary>
-    [Parameter] public int Loaves { get; set; }
+    /// <summary>Cost of the chosen loaves.</summary>
+    [Parameter, EditorRequired] public Loadable<CostBreakdownDto> Cost { get; set; } = Loadable<CostBreakdownDto>.Idle;
+
+    /// <summary>Production figures; the dough weight is shown.</summary>
+    [Parameter, EditorRequired] public Loadable<ProductionFiguresDto> Figures { get; set; } = Loadable<ProductionFiguresDto>.Idle;
+
+    /// <summary>"Add price" of an ingredient without a price pressed.</summary>
+    [Parameter] public EventCallback<CostLineDto> OnAddPrice { get; set; }
+
+    // Numbers of an older request are not shown while the new ones are on their way.
+    private CostBreakdownDto? CostNow => Cost is Loadable<CostBreakdownDto>.Loaded { Data: var cost } ? cost : null;
+
+    private bool Waiting => Scaled is Loadable<ScaledRecipeDto>.Loading || CostNow is null && Cost is not Loadable<CostBreakdownDto>.Failed;
+
+    private static IEnumerable<CostLineDto> Kitchen(CostBreakdownDto cost) =>
+        cost.Lines.Where(l => l.IngredientId is null && l.Type != CostLineTypes.Total);
+
+    private static string Missing(CostBreakdownDto cost) => cost.MissingPrices.Count switch
+    {
+        0 => L.T("Cost incomplete"),
+        var n => L.N(n, "{0} price missing", "{0} prices missing"),
+    };
+
+    private RenderFragment Price(ScaledIngredientDto line) => __builder =>
+    {
+        if (CostNow is not { } cost)
+        {
+            <span class="ol-skeleton ing__wait" aria-hidden="true"></span>
+            return;
+        }
+
+        var costLine = cost.Lines.FirstOrDefault(l => l.IngredientId == line.IngredientId);
+        if (costLine?.Amount is { } amount)
+        {
+            @DisplayFormat.Money(amount)
+        }
+        else if (costLine is { IsComplete: false } && OnAddPrice.HasDelegate)
+        {
+            <button type="button" class="ing__add" aria-label="@L.T("Add price for {0}", line.IngredientName)"
+                    @onclick="() => OnAddPrice.InvokeAsync(costLine)">@L.T("Add price")</button>
+        }
+        else
+        {
+            <span>—</span>
+        }
+    };
 }

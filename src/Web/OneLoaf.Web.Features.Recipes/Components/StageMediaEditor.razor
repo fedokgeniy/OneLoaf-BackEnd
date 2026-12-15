@@ -6,6 +6,7 @@
 @using OneLoaf.Web.Shared.State.Photos
 
 <div class="stage-media" role="group" aria-label="@L.T("Photos and video of {0}", Name)">
+    <span class="ol-field__label" aria-hidden="true">@L.T("Photos and videos")</span>
     @if (Items.Count + Pending.Count > 0)
     {
         <ul class="stage-media__list">
@@ -26,11 +27,8 @@
                             <span class="ol-skeleton stage-media__wait" aria-hidden="true"></span>
                         }
                     </span>
-                    <span class="stage-media__text">
-                        <b>@(item.IsVideo ? L.T("Video") : L.T("Photo"))</b>
-                        <span>@(item.Caption ?? L.T("No caption"))</span>
-                    </span>
-                    <OlIconButton Icon="IconName.Trash" Danger="true" Disabled="Busy" OnClick="() => OnRemove.InvokeAsync(item.Id)"
+                    <span class="stage-media__text">@(item.Caption ?? (item.IsVideo ? L.T("Video") : L.T("Photo")))</span>
+                    <OlIconButton Icon="IconName.Close" Disabled="Busy" OnClick="() => OnRemove.InvokeAsync(item.Id)" class="stage-media__remove"
                                   Label="@(item.Caption is null ? L.T(item.IsVideo ? "Remove the video of {0}" : "Remove the photo of {0}", Name) : L.T(item.IsVideo ? "Remove the video {0} of {1}" : "Remove the photo {0} of {1}", item.Caption, Name))" />
                 </li>
             }
@@ -38,12 +36,10 @@
             {
                 var video = IsVideo(upload.File.ContentType);
                 <li class="stage-media__item" @key="upload">
-                    <span class="stage-media__thumb"><OlIcon Name="@(video ? IconName.Play : IconName.Plus)" /></span>
-                    <span class="stage-media__text">
-                        <b>@(video ? L.T("Video · uploads when you save the recipe") : L.T("Photo · uploads when you save the recipe"))</b>
-                        <span>@(upload.Caption ?? upload.File.FileName)</span>
-                    </span>
-                    <OlIconButton Icon="IconName.Trash" Danger="true" OnClick="() => OnRemovePending.InvokeAsync(upload)"
+                    <span class="stage-media__thumb stage-media__thumb--pending"><OlIcon Name="@(video ? IconName.Play : IconName.Photo)" /></span>
+                    <span class="stage-media__text">@(upload.Caption ?? upload.File.FileName)</span>
+                    <span class="stage-media__note">@(video ? L.T("Video · uploads when you save the recipe") : L.T("Photo · uploads when you save the recipe"))</span>
+                    <OlIconButton Icon="IconName.Close" OnClick="() => OnRemovePending.InvokeAsync(upload)" class="stage-media__remove"
                                   Label="@L.T(video ? "Remove the video {0} of {1}" : "Remove the photo {0} of {1}", upload.Caption ?? upload.File.FileName, Name)" />
                 </li>
             }

@@ -32,131 +32,144 @@
     case { Value: null }:
         <ShellTitle Text="@L.T("Recipe")" BackHref="recipes" BackLabel="@L.T("Back to recipes")" />
         <div class="ol-container recipe" aria-busy="true">
-            <OlSkeleton Variant="SkeletonVariant.Stat" Count="4" />
-            <OlSkeleton Variant="SkeletonVariant.Row" Count="6" />
+            <span class="ol-visually-hidden" role="status">@L.T("Loading the recipe")</span>
+            <div class="recipe__top" aria-hidden="true">
+                <span class="ol-skeleton recipe__wait recipe__wait--top"></span>
+                <span class="ol-skeleton recipe__wait recipe__wait--top"></span>
+            </div>
+            <div class="recipe__body" aria-hidden="true">
+                <span class="ol-skeleton recipe__wait recipe__wait--body"></span>
+                <span class="ol-skeleton recipe__wait recipe__wait--body"></span>
+            </div>
         </div>
         break;
     case { Value: { } recipe }:
-        <ShellTitle Text="@recipe.Title" BackHref="recipes" BackLabel="@L.T("Back to recipes")">
+        var media = MediaItems(recipe);
+        <ShellTitle Text="@recipe.Title" Large="true" BackHref="recipes" BackLabel="@L.T("Back to recipes")">
             <Actions>
-                <OlButton Href="@($"batches/new?recipeId={recipe.Id}")" Icon="IconName.Batches" class="app-hide-compact">@L.T("Plan a batch")</OlButton>
-                <a class="ol-icon-btn" href="@($"recipes/{recipe.Id}/edit")" aria-label="@L.T("Edit recipe")"><OlIcon Name="IconName.Edit" /></a>
+                <a class="ol-icon-btn ol-icon-btn--outline" href="@($"recipes/{recipe.Id}/edit")" aria-label="@L.T("Edit recipe")"><OlIcon Name="IconName.Edit" /></a>
+                <OlPopover Menu="true" Label="@L.T("More recipe actions")" ButtonClass="ol-icon-btn ol-icon-btn--outline">
+                    <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                    <ChildContent>
+                        <button type="button" role="menuitem" @onclick="() => OpenVariantDialog(recipe)">@L.T("Create variant")</button>
+                        @if (recipe.ParentRecipeId is { } parent)
+                        {
+                            <button type="button" role="menuitem" @onclick="@(() => Navigation.NavigateTo($"recipes/{recipe.Id}/compare"))">@L.T("Compare with original")</button>
+                            <button type="button" role="menuitem" @onclick="@(() => Navigation.NavigateTo($"recipes/{parent}"))">@L.T("Open original")</button>
+                        }
+                        <button type="button" role="menuitem" @onclick="@(() => Navigation.NavigateTo($"recipes/{recipe.Id}/publish"))">@L.T("Publish to library")</button>
+                    </ChildContent>
+                </OlPopover>
             </Actions>
         </ShellTitle>
         <div class="ol-container recipe">
-            @if (Photo.Value.RecipeId == recipe.Id && Photo.Value.Src is { } photoSrc)
-            {
-                <img class="recipe__photo" src="@photoSrc" alt="@L.T("Photo of {0}", recipe.Title)" />
-            }
-            <div class="recipe__badges">
-                @if (recipe.ParentRecipeId is { } parent)
+            <p class="recipe__title app-show-compact" aria-hidden="true">@recipe.Title</p>
+            <div class="@(media.Count > 0 ? "recipe__top" : "recipe__top recipe__top--plain")">
+                @if (media.Count > 0)
                 {
-                    <a class="ol-badge ol-badge--neutral recipe__parent" href="@($"recipes/{parent}")">@L.T("Variant · open original")</a>
+                    <RecipeMediaGrid Items="media" OnOpen="OpenViewer" />
                 }
-                @foreach (var flour in Flours(recipe))
-                {
-                    <span class="ol-badge ol-badge--neutral">@flour.IngredientName · @L.T("{0} protein", DisplayFormat.Percent(flour.ProteinPercent!.Value))</span>
-                }
-                @switch (State.Value.Cost)
-                {
-                    case Loadable<CostBreakdownDto>.Loaded { Data.IsComplete: true }:
-                        <span class="ol-badge ol-badge--done">@L.T("Cost complete")</span>
-                        break;
-                    case Loadable<CostBreakdownDto>.Loaded { Data: var cost }:
-                        <span class="ol-badge ol-badge--running">@MissingText(cost)</span>
-                        break;
-                }
-                @if (recipe.IsArchived)
-                {
-                    <span class="ol-badge ol-badge--neutral">@L.T("Archived")</span>
-                }
-            </div>
-            @if (!string.IsNullOrWhiteSpace(recipe.Description))
-            {
-                <p class="recipe__description">@recipe.Description</p>
-            }
-            <div class="recipe__actions">
-                <OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Plus" OnClick="() => OpenVariantDialog(recipe)">@L.T("Create variant")</OlButton>
-                @if (recipe.ParentRecipeId is not null)
-                {
-                    <OlButton Variant="ButtonVariant.Ghost" Href="@($"recipes/{recipe.Id}/compare")">@L.T("Compare with original")</OlButton>
-                }
-                <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Library" Href="@($"recipes/{recipe.Id}/publish")">@L.T("Publish to library")</OlButton>
-            </div>
-
-            <OlTabs Label="@L.T("Recipe sections")" Tabs="Tabs" ActiveId="@_tab" ActiveIdChanged="t => _tab = t" IdPrefix="recipe" Class="recipe__tabs" />
-
-            <div class="recipe__layout">
-                <div class="recipe__column">
-                    <section class="@PanelClass("ingredients")" id="recipe-panel-ingredients" role="tabpanel" aria-labelledby="recipe-tab-ingredients">
-                        <h2 class="h3 recipe__heading">@L.T("Ingredients")</h2>
-                        <RecipeIngredients Recipe="recipe" Scaled="State.Value.Scaled" Loaves="State.Value.Loaves" />
-                    </section>
-                    <section class="@PanelClass("stages")" id="recipe-panel-stages" role="tabpanel" aria-labelledby="recipe-tab-stages">
-                        <h2 class="h3 recipe__heading">@L.T("Stages")</h2>
-                        <RecipeStages Stages="recipe.Stages" />
-                    </section>
-                </div>
-                <div class="recipe__column">
-                    <section class="@PanelClass("cost")" id="recipe-panel-cost" role="tabpanel" aria-labelledby="recipe-tab-cost">
-                        <h2 class="h3 recipe__heading">@L.T("Calculator")</h2>
-                        <div class="recipe__inputs">
+                <section class="plan" aria-label="@L.T("Plan this bake")">
+                    <div class="plan__grid">
+                        <div class="plan__cell">
                             <OlNumberStepper Label="@L.T("Loaves")" Value="State.Value.Loaves" Min="RecipeDetailState.MinLoaves" Max="RecipeDetailState.MaxLoaves"
-                                             DecreaseLabel="@L.T("Fewer loaves")" IncreaseLabel="@L.T("More loaves")"
+                                             DecreaseLabel="@L.T("One loaf fewer")" IncreaseLabel="@L.T("One loaf more")"
                                              ValueChanged="n => Dispatcher.Dispatch(new ChangeLoaves(n))" />
-                            <div class="ol-field">
-                                <label class="ol-field__label" for="recipe-as-of">@L.T("Prices as of")</label>
-                                <div class="ol-field__control">
-                                    <input id="recipe-as-of" class="ol-input" type="date" value="@AsOfValue" @onchange="OnAsOfChanged" />
-                                </div>
+                        </div>
+                        <div class="plan__cell">
+                            <span class="plan__label" aria-hidden="true">@L.T("Start")</span>
+                            <button type="button" class="plan__start" aria-haspopup="dialog" @onclick="OpenStartDialog"
+                                    aria-label="@(State.Value.TimelineStart is { } set ? L.T("Start time, {0}. Change it, or plan by ready time", DisplayFormat.DayTime(set)) : L.T("Choose the start time, or plan by ready time"))">
+                                <OlIcon Name="IconName.Calendar" Size="IconSize.Sm" />
+                                <span>@(State.Value.TimelineStart is { } start ? DisplayFormat.DayTime(start) : L.T("Choose start"))</span>
+                            </button>
+                        </div>
+                        <div class="plan__cell">
+                            <span class="plan__label">@L.T("Ready")</span>
+                            <div class="plan__value" aria-live="polite">
+                                @switch (State.Value.Timeline)
+                                {
+                                    case var _ when State.Value.TimelineStart is null:
+                                        <span class="plan__hint">@L.T("Choose a start first")</span>
+                                        break;
+                                    case Loadable<TimelineDto>.Loaded { Data: var timeline }:
+                                        <span class="plan__number">@DisplayFormat.DayWindow(timeline.ReadyFrom, timeline.ReadyTo)</span>
+                                        break;
+                                    case Loadable<TimelineDto>.Failed:
+                                        <span class="plan__hint">@L.T("Not available")</span>
+                                        <button type="button" class="plan__retry" @onclick="RetryTimeline">@L.T("Try again")</button>
+                                        break;
+                                    default:
+                                        <span class="ol-skeleton plan__wait" aria-hidden="true"></span>
+                                        break;
+                                }
                             </div>
                         </div>
-                        <div class="ol-stats" aria-live="polite" aria-busy="@(IsCalculating ? "true" : "false")">
-                            <OlStatTile Label="@L.T("Total cost")" Loading="@(State.Value.Cost.Value is null && State.Value.Cost is not Loadable<CostBreakdownDto>.Failed)"
-                                        Value="@TotalText" Hint="@DisplayFormat.Loaves(State.Value.Loaves)" Error="@ErrorOf(State.Value.Cost)" />
-                            <OlStatTile Label="@L.T("Dough")" Loading="@(State.Value.Figures.Value is null && State.Value.Figures is not Loadable<ProductionFiguresDto>.Failed)"
-                                        Value="@(Figures is { } f ? DisplayFormat.Grams(f.DoughWeightG) : null)" Error="@ErrorOf(State.Value.Figures)" />
-                            <OlStatTile Label="@L.T("Kneading")" Loading="@(State.Value.Figures.Value is null && State.Value.Figures is not Loadable<ProductionFiguresDto>.Failed)"
-                                        Value="@KneadingText" Hint="@(Figures is { KneadingCycles: null } ? L.T("set the mixer bowl in My kitchen") : null)" Error="@ErrorOf(State.Value.Figures)" />
-                            <OlStatTile Label="@L.T("Starter")" Loading="@(State.Value.Figures.Value is null && State.Value.Figures is not Loadable<ProductionFiguresDto>.Failed)"
-                                        Value="@(Figures is { } s ? DisplayFormat.Grams(s.StarterAmountG) : null)" Error="@ErrorOf(State.Value.Figures)" />
-                            <OlStatTile Label="@L.T("Ready")" Loading="@(State.Value.Timeline.Value is null && State.Value.Timeline is not Loadable<TimelineDto>.Failed)"
-                                        Value="@ReadyText" Hint="@(Timeline is { } t ? L.T("start {0}", DisplayFormat.Time(t.Start)) : null)" Error="@ErrorOf(State.Value.Timeline)" />
-                        </div>
-                        @switch (State.Value.Cost)
-                        {
-                            case Loadable<CostBreakdownDto>.Failed { Error: var costError }:
-                                <OlAlert Kind="@(costError.Kind == ApiErrorKind.BusinessRule ? AlertKind.Warning : AlertKind.Danger)"
-                                         Title="@L.T("The cost could not be calculated.")" CorrelationId="@costError.CorrelationId">
-                                    <p>@costError.Message</p>
-                                    @if (costError.Kind == ApiErrorKind.BusinessRule)
-                                    {
-                                        <OlLink Href="settings/kitchen">@L.T("Open My kitchen")</OlLink>
-                                    }
-                                </OlAlert>
-                                break;
-                            case { Value: { } cost }:
-                                <OlBarChart Caption="@L.T("Where the money goes")" Items="CostBars(cost)" />
-                                <CostTable Cost="cost" OnAddRecord="line => OpenRecord(line, cost.Currency)" />
-                                break;
-                            default:
-                                <OlSkeleton Variant="SkeletonVariant.Row" Count="5" />
-                                break;
-                        }
-                    </section>
-                    <section class="@PanelClass("timeline")" id="recipe-panel-timeline" role="tabpanel" aria-labelledby="recipe-tab-timeline">
-                        <h2 class="h3 recipe__heading">@L.T("Timeline")</h2>
-                        <div class="ol-field recipe__start">
-                            <label class="ol-field__label" for="recipe-start">@L.T("Start at")</label>
-                            <div class="ol-field__control">
-                                <input id="recipe-start" class="ol-input" type="datetime-local" value="@StartValue" @onchange="OnStartChanged" />
+                        <div class="plan__cell">
+                            <span class="plan__label">@L.T("Cost")</span>
+                            <div class="plan__value" aria-live="polite">
+                                @switch (State.Value.Cost)
+                                {
+                                    case Loadable<CostBreakdownDto>.Loaded { Data: var cost }:
+                                        @if (!cost.IsComplete)
+                                        {
+                                            <span class="plan__warn"><OlIcon Name="IconName.Alert" Size="IconSize.Sm" />@MissingText(cost)</span>
+                                        }
+                                        @if (cost.Total is { } total)
+                                        {
+                                            <span class="plan__number">@DisplayFormat.Money(total, cost.Currency)</span>
+                                        }
+                                        break;
+                                    case Loadable<CostBreakdownDto>.Failed:
+                                        <span class="plan__hint">@L.T("Not available")</span>
+                                        break;
+                                    default:
+                                        <span class="ol-skeleton plan__wait" aria-hidden="true"></span>
+                                        break;
+                                }
                             </div>
                         </div>
-                        <RecipeTimeline Timeline="State.Value.Timeline" />
-                    </section>
-                </div>
+                    </div>
+                    <div class="plan__footer">
+                        <OlButton Href="@($"batches/new?recipeId={recipe.Id}")" Icon="IconName.Calendar" Large="true" class="ol-btn--block">@L.T("Plan a batch")</OlButton>
+                    </div>
+                </section>
+            </div>
+            <div class="recipe__body">
+                <RecipeIngredients Recipe="recipe" Scaled="State.Value.Scaled" Cost="State.Value.Cost" Figures="State.Value.Figures"
+                                   OnAddPrice="line => OpenRecord(line, State.Value.Cost.Value?.Currency)" />
+                <RecipeStages Stages="recipe.Stages" Timeline="State.Value.Timeline" Figures="State.Value.Figures" Photos="Photos.Value"
+                              OnOpenMedia="id => OpenViewer(media.ToList().FindIndex(m => m.MediaId == id))" />
             </div>
         </div>
+        <RecipeMediaDialog Items="media" Index="_viewer" VideoSrc="@ViewerVideo(media)" Failed="ViewerFailed(media)"
+                           OnNavigate="i => ShowMedia(media, i)" OnRetry="() => ShowMedia(media, _viewer ?? 0)" OnClose="() => _viewer = null" />
+        <OlDialog Open="_startOpen" Title="@L.T("When to bake")" OnClose="() => _startOpen = false">
+            <ChildContent>
+                <div class="recipe__start-form">
+                    <OlSegmented TValue="bool" Label="@L.T("Plan by")" Options="StartModes" Value="_byReady" ValueChanged="v => _byReady = v" Fill="true" />
+                    <div class="ol-field">
+                        <label class="ol-field__label" for="recipe-start">@(_byReady ? L.T("Ready by") : L.T("Start at"))</label>
+                        <div class="ol-field__control">
+                            <input id="recipe-start" class="ol-input" type="datetime-local" value="@_startValue" @onchange="e => _startValue = e.Value as string" />
+                        </div>
+                        @if (_byReady)
+                        {
+                            <span class="ol-field__help">@L.T("The start is set so that the bread is ready by this time.")</span>
+                        }
+                    </div>
+                    @if (State.Value.StartWindow is Loadable<StartWindowDto>.Failed { Error: var windowError })
+                    {
+                        <OlAlert Kind="@(windowError.Kind == ApiErrorKind.BusinessRule ? AlertKind.Warning : AlertKind.Danger)"
+                                 Title="@L.T("The start could not be calculated.")" CorrelationId="@windowError.CorrelationId">@windowError.Message</OlAlert>
+                    }
+                </div>
+            </ChildContent>
+            <Footer>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _startOpen = false">@L.T("Cancel")</OlButton>
+                <OlButton Loading="@(State.Value.StartWindow is Loadable<StartWindowDto>.Loading)" OnClick="ApplyStart">@L.T("Apply")</OlButton>
+            </Footer>
+        </OlDialog>
         <OlDialog Open="_variantForm is not null" Title="@L.T("Create a variant")" OnClose="() => _variantForm = null">
             <ChildContent>
                 @if (_variantForm is not null)

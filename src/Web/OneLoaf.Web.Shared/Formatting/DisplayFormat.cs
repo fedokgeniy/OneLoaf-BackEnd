@@ -26,6 +26,23 @@ public static class DisplayFormat
     public static string Date(DateTimeOffset value) =>
         value.ToLocalTime().ToString("d MMM yyyy", L.Dates);
 
+    /// <summary>Day of the week and date, e.g. "Sun 13 Dec".</summary>
+    public static string Day(DateTimeOffset value) =>
+        value.ToLocalTime().ToString("ddd d MMM", L.Dates);
+
+    /// <summary>Day and clock time, e.g. "Sun 13 Dec, 20:00".</summary>
+    public static string DayTime(DateTimeOffset value) => $"{Day(value)}, {Time(value)}";
+
+    /// <summary>Time window with its day of the week, e.g. "Mon 08:40–11:50"; both days are named when it crosses midnight.</summary>
+    public static string DayWindow(DateTimeOffset from, DateTimeOffset to)
+    {
+        var (start, end) = (from.ToLocalTime(), to.ToLocalTime());
+        var day = start.ToString("ddd", L.Dates);
+        return start.Date == end.Date
+            ? $"{day} {Time(from)}–{Time(to)}"
+            : $"{day} {Time(from)}–{end.ToString("ddd", L.Dates)} {Time(to)}";
+    }
+
     /// <summary>Date, e.g. "23 Nov 2026".</summary>
     public static string Date(DateOnly value) => value.ToString("d MMM yyyy", L.Dates);
 

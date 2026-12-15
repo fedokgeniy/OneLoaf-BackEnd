@@ -1,0 +1,43 @@
+@* Photos and videos of the recipe page: the first one large, up to four beside it, the last tile opening the rest.
+   A swipeable strip on phones. *@
+@using OneLoaf.Web.Features.Recipes.Models
+
+<section class="media" aria-label="@L.T("Photos and videos")">
+    @for (var i = 0; i < Items.Count; i++)
+    {
+        var index = i;
+        var item = Items[index];
+        var rest = index == Shown - 1 && Items.Count > Shown ? Items.Count - Shown + 1 : 0;
+        <button type="button" class="@(index == 0 ? "media__tile media__tile--main" : "media__tile")"
+                aria-label="@(rest > 0 ? L.T("Show all {0} photos and videos", Items.Count) : L.T("Open {0}", item.Label))"
+                @onclick="() => OnOpen.InvokeAsync(index)">
+            @if (item.Src is not null)
+            {
+                <img class="media__img" src="@item.Src" alt="" />
+            }
+            else if (item.IsVideo)
+            {
+                <span class="media__play" aria-hidden="true"><OlIcon Name="IconName.Play" /></span>
+            }
+            else
+            {
+                <span class="ol-skeleton media__img" aria-hidden="true"></span>
+            }
+            @if (rest > 0)
+            {
+                <span class="media__rest" aria-hidden="true">+@rest</span>
+            }
+            <span class="media__count ol-num" aria-hidden="true">@(index + 1) / @Items.Count</span>
+        </button>
+    }
+</section>
+
+@code {
+    private const int Shown = 5;
+
+    /// <summary>Photo of the recipe first, then the photos and videos of the stages.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<RecipeMediaItem> Items { get; set; } = [];
+
+    /// <summary>Raised with the index of the item to open.</summary>
+    [Parameter] public EventCallback<int> OnOpen { get; set; }
+}

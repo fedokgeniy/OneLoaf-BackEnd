@@ -1,28 +1,50 @@
-@* One ingredient line of the recipe editor: ingredient, amount in its unit, optional flag, Move up / Move down / Remove
-   (keyboard and screen-reader friendly reordering, no drag-only interaction). *@
+@* One ingredient row of the recipe editor: a handle to drag the row, the ingredient, its amount, and a menu with
+   Optional, Move up, Move down and Remove, so that reordering never depends on dragging. *@
 @using OneLoaf.Web.Features.Recipes.Models
 @using OneLoaf.Web.Shared.Contracts.Core
 
-<li class="line">
-    <span class="line__no ol-num" aria-hidden="true">@(Index + 1)</span>
-    <div class="line__fields">
-        <OlSelect Label="@L.T("Ingredient {0}", Index + 1)" HideLabel="true" Options="Options" Placeholder="@L.T("Choose an ingredient")"
-                  @bind-Value="Line.IngredientId" />
-        <OlNumberField TValue="decimal?" Label="@L.T("Amount of {0}", Name)" HideLabel="true" Suffix="@Unit" @bind-Value="Line.Quantity" />
-        <OlCheckbox @bind-Value="Line.IsOptional">@L.T("Optional")</OlCheckbox>
+<li class="rline" tabindex="-1" @ref="_row" @ondragover:preventDefault="true" @ondrop="OnDrop">
+    <span class="rline__grip" draggable="true" aria-hidden="true" @ondragstart="OnDragStart"><OlIcon Name="IconName.Grip" Size="IconSize.Sm" /></span>
+    <div class="rline__name">
+        <OlSelect Label="@(Selected is null && SelectedOption is null ? L.T("Ingredient {0}", Index + 1) : L.T("Ingredient: {0}, change", Name))"
+                  HideLabel="true" Options="Options" Placeholder="@L.T("Choose an ingredient")" @bind-Value="Line.IngredientId" />
+        @if (Line.IsOptional)
+        {
+            <span class="rline__note">@L.T("optional")</span>
+        }
         @if (Line.IsInherited)
         {
-            <span class="ol-badge ol-badge--neutral line__inherited">@L.T("Inherited")</span>
+            <span class="ol-badge ol-badge--neutral">@L.T("Inherited")</span>
         }
     </div>
-    <div class="line__actions">
-        <OlIconButton Icon="IconName.ChevronUp" Label="@L.T("Move {0} up", Name)" Disabled="@(Index == 0)" OnClick="OnMoveUp" />
-        <OlIconButton Icon="IconName.ChevronDown" Label="@L.T("Move {0} down", Name)" Disabled="@(Index == Count - 1)" OnClick="OnMoveDown" />
-        <OlIconButton Icon="IconName.Trash" Label="@L.T("Remove {0}", Name)" Danger="true" OnClick="OnRemove" />
+    <div class="rline__amount">
+        <OlNumberField TValue="decimal?" Label="@L.T("Amount of {0}", Name)" HideLabel="true" Suffix="@Unit" @bind-Value="Line.Quantity" />
     </div>
+    <OlPopover Menu="true" Label="@L.T("More for {0}: optional, move, remove", Name)">
+        <Trigger><OlIcon Name="IconName.More" /></Trigger>
+        <ChildContent>
+            <button type="button" role="menuitemcheckbox" aria-checked="@(Line.IsOptional ? "true" : "false")" @onclick="ToggleOptional">
+                <span class="rline__check" aria-hidden="true">
+                    @if (Line.IsOptional)
+                    {
+                        <OlIcon Name="IconName.Check" Size="IconSize.Sm" />
+                    }
+                </span>
+                @L.T("Optional")
+            </button>
+            <button type="button" role="menuitem" disabled="@(Index == 0)" @onclick="OnMoveUp">@L.T("Move up")</button>
+            <button type="button" role="menuitem" disabled="@(Index == Count - 1)" @onclick="OnMoveDown">@L.T("Move down")</button>
+            <hr />
+            <button type="button" role="menuitem" class="is-danger" @onclick="OnRemove">@L.T("Remove")</button>
+        </ChildContent>
+    </OlPopover>
 </li>
 
 @code {
+    private ElementReference _row;
+
+    [CascadingParameter] private EditContext? EditContext { get; set; }
+
     /// <summary>The line being edited.</summary>
     [Parameter, EditorRequired] public IngredientLineForm Line { get; set; } = default!;
 
@@ -47,12 +69,27 @@
     /// <summary>Remove.</summary>
     [Parameter] public EventCallback OnRemove { get; set; }
 
+    /// <summary>The row starts being dragged.</summary>
+    [Parameter] public EventCallback OnDragStart { get; set; }
+
+    /// <summary>A dragged row is dropped on this one.</summary>
+    [Parameter] public EventCallback OnDrop { get; set; }
+
+    /// <summary>Name of the ingredient, or its position while none is chosen.</summary>
+    public string Name => Selected?.Name ?? SelectedOption?.Text.Split(" (")[0] ?? L.T("ingredient {0}", Index + 1);
+
+    /// <summary>Moves the keyboard focus to the row.</summary>
+    public ValueTask FocusAsync() => _row.FocusAsync();
+
     private IngredientDto? Selected => Ingredients.FirstOrDefault(i => i.Id.ToString() == Line.IngredientId);
 
-    /// <summary>Option text is "Name (unit)"; used when the ingredient is not on the loaded catalog page.</summary>
     private SelectOption? SelectedOption => Options.FirstOrDefault(o => o.Value == Line.IngredientId);
 
-    private string Name => Selected?.Name ?? SelectedOption?.Text.Split(" (")[0] ?? L.T("ingredient {0}", Index + 1);
-
     private string? Unit => Selected is { } selected ? L.Unit(selected.UnitCode) : SelectedOption?.Text.Split(" (").LastOrDefault()?.TrimEnd(')');
+
+    private void ToggleOptional()
+    {
+        Line.IsOptional = !Line.IsOptional;
+        EditContext?.NotifyFieldChanged(new FieldIdentifier(Line, nameof(IngredientLineForm.IsOptional)));
+    }
 }

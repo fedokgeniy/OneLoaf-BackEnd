@@ -52,8 +52,8 @@ public sealed class CatalogScreensTests(WebAppFixture app) : IClassFixture<WebAp
         await Accessibility.AssertNoSeriousViolationsAsync(page, "ingredients-stock");
 
         await page.GotoAsync($"/recipes/{(string)recipe["id"]!}/edit");
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stages" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByLabel("Title", new() { Exact = true })).ToHaveValueAsync((string)recipe["title"]!);
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stage", Exact = true })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByLabel("Title", new() { Exact = true }).Locator("visible=true")).ToHaveValueAsync((string)recipe["title"]!);
         await Shot(page, "recipe-editor", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "recipe-editor");
 
