@@ -57,7 +57,7 @@ public sealed class RecipeEditorEffects(
         {
             case ApiResult<IngredientDto>.Success { Value: var ingredient }:
                 dispatcher.Dispatch(new EditorIngredientCreated(ingredient));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Ingredient added")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Ingredient added"))));
                 break;
             case ApiResult<IngredientDto>.Failure { Error: var error }:
                 dispatcher.Dispatch(new EditorIngredientFailed(error));
@@ -110,7 +110,7 @@ public sealed class RecipeEditorEffects(
                 break;
             default:
                 dispatcher.Dispatch(new RecipeArchivedChanged(action.Id, action.Archived));
-                dispatcher.Dispatch(new ShowToast(Toast.Success(action.Archived ? "Recipe archived" : "Recipe restored")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(action.Archived ? L.T("Recipe archived") : L.T("Recipe restored"))));
                 navigation.NavigateTo($"recipes/{action.Id}");
                 break;
         }
@@ -129,7 +129,7 @@ public sealed class RecipeEditorEffects(
                 break;
             default:
                 dispatcher.Dispatch(new RecipeDeleted(action.Id));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Recipe deleted")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Recipe deleted"))));
                 navigation.NavigateTo("recipes");
                 break;
         }
@@ -147,7 +147,7 @@ public sealed class RecipeEditorEffects(
         {
             case ApiResult<RecipeDto>.Success { Value: var recipe }:
                 dispatcher.Dispatch(new RecipeSaved(recipe, created));
-                dispatcher.Dispatch(new ShowToast(Toast.Success(created ? "Recipe created" : "Recipe saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(created ? L.T("Recipe created") : L.T("Recipe saved"))));
                 navigation.NavigateTo($"recipes/{recipe.Id}");
                 break;
             case ApiResult<RecipeDto>.Failure { Error: var error }:

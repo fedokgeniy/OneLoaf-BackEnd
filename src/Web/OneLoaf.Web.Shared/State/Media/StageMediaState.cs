@@ -193,7 +193,7 @@ public sealed class StageMediaEffects(IStageMediaApi api, IState<PhotosState> ph
                 }
 
                 dispatcher.Dispatch(new StageMediaUploaded(action.StageId, media));
-                dispatcher.Dispatch(new ShowToast(Toast.Success(media.IsVideo ? "Video saved" : "Photo saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(media.IsVideo ? L.T("Video saved") : L.T("Photo saved"))));
                 break;
             case ApiResult<StageMediaDto>.Failure { Error: var error }:
                 dispatcher.Dispatch(new StageMediaFailed(action.StageId));
@@ -217,7 +217,7 @@ public sealed class StageMediaEffects(IStageMediaApi api, IState<PhotosState> ph
             default:
                 dispatcher.Dispatch(new PhotoCached(PhotoKeys.StageMedia(action.MediaId), null));
                 dispatcher.Dispatch(new StageMediaRemoved(action.StageId, action.MediaId));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Removed")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Removed"))));
                 break;
         }
     }

@@ -281,15 +281,15 @@ public sealed class AssistantEffects(IAssistantApi api, IState<AssistantState> s
                 dispatcher.Dispatch(new ProposalSettled(action.ActionId, ProposalStatus.Confirmed, confirmed.BatchId, confirmed.RecipeId));
                 if (confirmed.RecipeId is { } recipeId)
                 {
-                    var title = proposal?.Recipe?.Title ?? "Recipe";
+                    var title = proposal?.Recipe?.Title ?? L.T("Recipe");
                     dispatcher.Dispatch(new RecipesChanged());
-                    dispatcher.Dispatch(new ShowToast(Toast.Success($"{title} saved", "Open recipe", $"recipes/{recipeId}")));
+                    dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("{0} saved", title), L.T("Open recipe"), $"recipes/{recipeId}")));
                 }
                 else if (confirmed.BatchId is { } batchId)
                 {
-                    var name = proposal?.Batch?.Name ?? "Batch";
+                    var name = proposal?.Batch?.Name ?? L.T("Batch");
                     dispatcher.Dispatch(new BatchCreated(batchId, name));
-                    dispatcher.Dispatch(new ShowToast(Toast.Success($"{name} saved", "Open batch", $"batches/{batchId}")));
+                    dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("{0} saved", name), L.T("Open batch"), $"batches/{batchId}")));
                 }
 
                 break;
@@ -342,7 +342,7 @@ public sealed class AssistantEffects(IAssistantApi api, IState<AssistantState> s
                 break;
             default:
                 dispatcher.Dispatch(new ConversationDeleted(action.Id));
-                dispatcher.Dispatch(new ShowToast(Toast.Info("Conversation deleted")));
+                dispatcher.Dispatch(new ShowToast(Toast.Info(L.T("Conversation deleted"))));
                 break;
         }
     }

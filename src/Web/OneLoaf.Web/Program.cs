@@ -29,6 +29,7 @@ services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<JwtA
 services.AddScoped<SessionMonitor>();
 services.AddScoped<SessionRefresher>();
 services.AddScoped<DeviceContext>();
+services.AddScoped<LanguageService>();
 services.AddScoped<AccountApi>();
 services.AddScoped<ISettingsService, SettingsService>();
 
@@ -46,6 +47,8 @@ services.AddFluxor(options => options.ScanAssemblies(typeof(App).Assembly, [.. F
 services.AddScoped(typeof(IState<>), typeof(LazyState<>));
 
 var host = builder.Build();
+
+await host.Services.GetRequiredService<LanguageService>().InitializeAsync();
 
 // Restore the token of this tab before the first render, so AuthorizeRouteView sees the session at once.
 var tokenStore = host.Services.GetRequiredService<TokenStore>();

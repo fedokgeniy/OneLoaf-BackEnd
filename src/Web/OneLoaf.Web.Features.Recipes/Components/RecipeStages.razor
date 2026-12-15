@@ -4,7 +4,7 @@
 
 @if (Stages.Count == 0)
 {
-    <p class="stages__empty">No stages yet.</p>
+    <p class="stages__empty">@L.T("No stages yet.")</p>
 }
 else
 {
@@ -12,8 +12,8 @@ else
         <table class="ol-table">
             <thead>
                 <tr>
-                    <th scope="col">Stage</th>
-                    <th scope="col" class="ol-num">Duration</th>
+                    <th scope="col">@L.T("Stage")</th>
+                    <th scope="col" class="ol-num">@L.T("Duration")</th>
                 </tr>
             </thead>
             <tbody>
@@ -44,7 +44,7 @@ else
         var parts = new List<string>(3);
         if (stage.ProofMode is { } mode)
         {
-            parts.Add(mode == "cold" ? "cold" : "warm");
+            parts.Add(mode == "cold" ? L.T("cold") : L.T("warm"));
         }
 
         if (stage.TemperatureC is { } temperature)
@@ -54,7 +54,7 @@ else
 
         if (stage.IsOptional)
         {
-            parts.Add("optional");
+            parts.Add(L.T("optional"));
         }
 
         return string.Join(" · ", parts);

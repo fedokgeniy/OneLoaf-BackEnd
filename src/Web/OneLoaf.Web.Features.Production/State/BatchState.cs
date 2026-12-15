@@ -259,8 +259,8 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
             case ApiResult<CompleteBatchResponse>.Success { Value: var done }:
                 dispatcher.Dispatch(new BatchCompleted(action.Id, done.BakeRecordId));
                 dispatcher.Dispatch(new ShowToast(done.BakeRecordId is { } record
-                    ? Toast.Success("Batch completed — rate it in your history", "Rate the bake", $"history/{record}")
-                    : Toast.Success("Batch completed")));
+                    ? Toast.Success(L.T("Batch completed — rate it in your history"), L.T("Rate the bake"), $"history/{record}")
+                    : Toast.Success(L.T("Batch completed"))));
                 dispatcher.Dispatch(new BatchLoaded(action.Id, (await api.GetBatchAsync(action.Id)).ToLoadable(), state.Value.Plan));
                 break;
             case ApiResult<CompleteBatchResponse>.Failure { Error: var error }:
@@ -282,7 +282,7 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
                 break;
             default:
                 dispatcher.Dispatch(new BatchCancelled(action.Id));
-                dispatcher.Dispatch(new ShowToast(Toast.Info(action.IngredientsUsed ? "Batch cancelled" : "Batch cancelled, ingredients returned to the stock")));
+                dispatcher.Dispatch(new ShowToast(Toast.Info(action.IngredientsUsed ? L.T("Batch cancelled") : L.T("Batch cancelled, ingredients returned to the stock"))));
                 dispatcher.Dispatch(new OpenBatch(action.Id));
                 break;
         }
@@ -301,7 +301,7 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
                 break;
             default:
                 dispatcher.Dispatch(new BatchDeleted(action.Id));
-                dispatcher.Dispatch(new ShowToast(Toast.Info(action.IngredientsUsed ? "Batch deleted" : "Batch deleted, ingredients returned to the stock")));
+                dispatcher.Dispatch(new ShowToast(Toast.Info(action.IngredientsUsed ? L.T("Batch deleted") : L.T("Batch deleted, ingredients returned to the stock"))));
                 break;
         }
     }
@@ -316,7 +316,7 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
         {
             case ApiResult<SaveAsVariantResponse>.Success { Value: var response }:
                 dispatcher.Dispatch(new BatchSavedAsVariant(response));
-                dispatcher.Dispatch(new ShowToast(Toast.Success($"Variant “{response.Recipe.Title}” saved", "Open recipe", $"recipes/{response.Recipe.Id}")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Variant “{0}” saved", response.Recipe.Title), L.T("Open recipe"), $"recipes/{response.Recipe.Id}")));
                 break;
             case ApiResult<SaveAsVariantResponse>.Failure { Error: var error }:
                 Fail(error, dispatcher, reloadBatchId: null);
@@ -337,8 +337,8 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
 
         dispatcher.Dispatch(new BatchCompleted(batch.Id, batch.BakeRecordId));
         dispatcher.Dispatch(new ShowToast(batch.BakeRecordId is { } record
-            ? Toast.Success("Batch completed — rate it in your history", "Rate the bake", $"history/{record}")
-            : Toast.Success("Batch completed")));
+            ? Toast.Success(L.T("Batch completed — rate it in your history"), L.T("Rate the bake"), $"history/{record}")
+            : Toast.Success(L.T("Batch completed"))));
     }
 
     private static void Fail(ApiError error, IDispatcher dispatcher, Guid? reloadBatchId)

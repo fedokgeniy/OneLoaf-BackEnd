@@ -4,7 +4,7 @@
 @using OneLoaf.Web.Shared.State.Media
 @using OneLoaf.Web.Shared.State.Photos
 
-<section class="media" aria-label="Stage media">
+<section class="media" aria-label="@L.T("Stage media")">
     <header class="media__head">
         @Tabs
         @if (Stage is not null)
@@ -16,15 +16,15 @@
         @if (Stage is null || Selected is null)
         {
             <div class="media__empty">
-                <p>No photos or video for @(Stage is null ? "this batch" : "this stage") yet.</p>
+                <p>@(Stage is null ? L.T("No photos or video for this batch yet.") : L.T("No photos or video for this stage yet."))</p>
                 @if (OnUpload.HasDelegate && Stage?.RecipeStageId is not null)
                 {
-                    <p>Add one here: it is kept with the stage of the recipe and shown in every batch of it.</p>
+                    <p>@L.T("Add one here: it is kept with the stage of the recipe and shown in every batch of it.")</p>
                 }
                 else if (RecipeHref is not null)
                 {
-                    <p>Add them to a stage in the recipe editor; they appear here and on the card of the stage.</p>
-                    <a class="ol-btn ol-btn--secondary" href="@RecipeHref"><OlIcon Name="IconName.Edit" /> Open the recipe editor</a>
+                    <p>@L.T("Add them to a stage in the recipe editor; they appear here and on the card of the stage.")</p>
+                    <a class="ol-btn ol-btn--secondary" href="@RecipeHref"><OlIcon Name="IconName.Edit" /> @L.T("Open the recipe editor")</a>
                 }
             </div>
         }
@@ -35,8 +35,8 @@
                     @if (Failed)
                     {
                         <div class="media__content media__failed" role="alert">
-                            <p>The @(Selected.IsVideo ? "video" : "photo") could not be loaded.</p>
-                            <OlButton Variant="ButtonVariant.Secondary" OnClick="() => OnRetry.InvokeAsync(Selected)">Try again</OlButton>
+                            <p>@(Selected.IsVideo ? L.T("The video could not be loaded.") : L.T("The photo could not be loaded."))</p>
+                            <OlButton Variant="ButtonVariant.Secondary" OnClick="() => OnRetry.InvokeAsync(Selected)">@L.T("Try again")</OlButton>
                         </div>
                     }
                     else if (Selected.IsVideo)
@@ -48,26 +48,26 @@
                         }
                         else
                         {
-                            <span class="ol-skeleton media__content" role="status" aria-label="Loading the video"></span>
+                            <span class="ol-skeleton media__content" role="status" aria-label="@L.T("Loading the video")"></span>
                         }
                     }
                     else if (Photos.For(PhotoKeys.StageMedia(Selected.Id)) is { } src)
                     {
-                        <img class="media__content" src="@src" alt="@(Selected.Caption ?? $"Photo of {Stage.Name}")" />
+                        <img class="media__content" src="@src" alt="@(Selected.Caption ?? L.T("Photo of {0}", Stage.Name))" />
                     }
                     else
                     {
-                        <span class="ol-skeleton media__content" role="status" aria-label="Loading the photo"></span>
+                        <span class="ol-skeleton media__content" role="status" aria-label="@L.T("Loading the photo")"></span>
                     }
                 </div>
                 <figcaption class="media__caption">
-                    <span class="media__kind">@(Selected.IsVideo ? "Video" : "Photo")</span>
+                    <span class="media__kind">@(Selected.IsVideo ? L.T("Video") : L.T("Photo"))</span>
                     <b>@(Selected.Caption ?? StageText.Name(Stage))</b>
                 </figcaption>
             </figure>
             @if (Stage.Media.Count > 1)
             {
-                <ul class="media__all" aria-label="All photos and videos of the stage">
+                <ul class="media__all" aria-label="@L.T("All photos and videos of the stage")">
                     @foreach (var item in Stage.Media)
                     {
                         <li @key="item.Id">
@@ -87,7 +87,7 @@
                                     <span class="ol-skeleton media__wait" aria-hidden="true"></span>
                                 }
                             </button>
-                            <span class="media__thumb-text" aria-hidden="true">@(item.Caption ?? (item.IsVideo ? "Video" : "Photo"))</span>
+                            <span class="media__thumb-text" aria-hidden="true">@(item.Caption ?? (item.IsVideo ? L.T("Video") : L.T("Photo")))</span>
                         </li>
                     }
                 </ul>

@@ -26,6 +26,14 @@
             if (meta) { meta.setAttribute("content", theme === "dark" ? "#1a0f06" : "#faf7f2"); }
         })();
     </script>
+    <script>
+        // Interface language before the first paint: the stored choice, else the browser language. LanguageService
+        // reads the same value to load the texts.
+        window.oneloafLanguage = function () {
+            try { return localStorage.getItem("oneloaf.language") || navigator.language; } catch (e) { return navigator.language; }
+        };
+        if (/^ru\b/i.test(window.oneloafLanguage() || "")) { document.documentElement.lang = "ru"; }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="icon" type="image/svg+xml" href="logos/heart-terra.svg" />
@@ -43,14 +51,20 @@
     <div id="app">
         <div class="app-boot" role="status">
             <span class="app-boot__brand">OneLoaf</span>
-            <span class="ol-visually-hidden">Loading the application</span>
+            <span class="ol-visually-hidden" data-ru="Приложение загружается">Loading the application</span>
         </div>
     </div>
 
     <div id="blazor-error-ui" class="app-fatal" role="alert">
-        <p class="app-fatal__text">Something went wrong. Reload the page to continue.</p>
-        <a class="ol-btn ol-btn--secondary" href="">Reload</a>
+        <p class="app-fatal__text" data-ru="Что-то пошло не так. Обновите страницу, чтобы продолжить.">Something went wrong. Reload the page to continue.</p>
+        <a class="ol-btn ol-btn--secondary" href="" data-ru="Обновить страницу">Reload</a>
     </div>
+    <script>
+        // The texts of this page exist before the app and its language files are loaded.
+        if (document.documentElement.lang === "ru") {
+            document.querySelectorAll("[data-ru]").forEach(function (el) { el.textContent = el.getAttribute("data-ru"); });
+        }
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
     <script>
         // PWA (US-44): offline shell and push reminders. Sign out asks the worker to drop cached recipe data.

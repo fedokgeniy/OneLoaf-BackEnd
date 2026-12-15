@@ -4,7 +4,8 @@ namespace OneLoaf.Web.Shared.Formatting;
 
 /// <summary>
 /// Display formatting only — every value comes from the API; nothing here computes a business number (rule 1).
-/// Thousands use a narrow no-break space ("1 500 g"), decimals a point, as in the mockups.
+/// Thousands use a narrow no-break space ("1 500 g"), decimals a point, as in the mockups; words and unit codes are
+/// shown in the interface language.
 /// </summary>
 public static class DisplayFormat
 {
@@ -19,14 +20,14 @@ public static class DisplayFormat
 
     /// <summary>"1 loaf", "3 loaves".</summary>
     public static string Loaves(int count) =>
-        count == 1 ? "1 loaf" : string.Create(CultureInfo.InvariantCulture, $"{count} loaves");
+        L.N(count, "{0} loaf", "{0} loaves");
 
-    /// <summary>Date in the user's culture and time zone, e.g. "23 Nov 2026".</summary>
+    /// <summary>Date in the user's language and time zone, e.g. "23 Nov 2026".</summary>
     public static string Date(DateTimeOffset value) =>
-        value.ToLocalTime().ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+        value.ToLocalTime().ToString("d MMM yyyy", L.Dates);
 
     /// <summary>Date, e.g. "23 Nov 2026".</summary>
-    public static string Date(DateOnly value) => value.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+    public static string Date(DateOnly value) => value.ToString("d MMM yyyy", L.Dates);
 
     /// <summary>Percent without trailing zeros, e.g. "12 %", "12.8 %".</summary>
     public static string Percent(decimal value) => Number(value, 2) + " %";
@@ -37,10 +38,10 @@ public static class DisplayFormat
 
     /// <summary>Quantity with its unit code, e.g. "1 500 g", "1.875 kWh", "3 pcs".</summary>
     public static string Quantity(decimal value, string? unit) =>
-        string.IsNullOrEmpty(unit) ? Number(value) : $"{Number(value)} {unit}";
+        string.IsNullOrEmpty(unit) ? Number(value) : $"{Number(value)} {L.Unit(unit)}";
 
     /// <summary>Weight in grams, e.g. "2 880 g".</summary>
-    public static string Grams(decimal grams) => Number(grams, 0) + " g";
+    public static string Grams(decimal grams) => Number(grams, 0) + " " + L.Unit("g");
 
     /// <summary>Money amount with exactly two decimals, e.g. "6.05", or "6.05 EUR" with a currency.</summary>
     public static string Money(decimal amount, string? currency = null) =>
@@ -55,10 +56,10 @@ public static class DisplayFormat
         var per = string.IsNullOrEmpty(currency) ? " /" : " " + currency + "/";
         return unit switch
         {
-            "g" => Money(price * 1000m) + per + "kg",
-            "ml" => Money(price * 1000m) + per + "l",
+            "g" => Money(price * 1000m) + per + L.Unit("kg"),
+            "ml" => Money(price * 1000m) + per + L.Unit("l"),
             null or "" => Number(price, 4),
-            _ => Money(price) + per + unit,
+            _ => Money(price) + per + L.Unit(unit),
         };
     }
 
@@ -77,14 +78,12 @@ public static class DisplayFormat
     {
         if (minutes < 60)
         {
-            return string.Create(CultureInfo.InvariantCulture, $"{minutes} min");
+            return L.T("{0} min", minutes);
         }
 
         var hours = minutes / 60;
         var rest = minutes % 60;
-        return rest == 0
-            ? string.Create(CultureInfo.InvariantCulture, $"{hours} h")
-            : string.Create(CultureInfo.InvariantCulture, $"{hours} h {rest} min");
+        return rest == 0 ? L.T("{0} h", hours) : L.T("{0} h {1} min", hours, rest);
     }
 
     /// <summary>Duration range: "15–20 min", "4–5 h", "45 min–1 h 30 min"; one value when min equals max.</summary>
@@ -97,12 +96,12 @@ public static class DisplayFormat
 
         if (maxMinutes < 60)
         {
-            return string.Create(CultureInfo.InvariantCulture, $"{minMinutes}–{maxMinutes} min");
+            return L.T("{0}–{1} min", minMinutes, maxMinutes);
         }
 
         if (minMinutes % 60 == 0 && maxMinutes % 60 == 0)
         {
-            return string.Create(CultureInfo.InvariantCulture, $"{minMinutes / 60}–{maxMinutes / 60} h");
+            return L.T("{0}–{1} h", minMinutes / 60, maxMinutes / 60);
         }
 
         return $"{Duration(minMinutes)}–{Duration(maxMinutes)}";
@@ -123,7 +122,7 @@ public static class DisplayFormat
         return days.Days switch
         {
             0 => text,
-            1 => text + " next day",
+            1 => L.T("{0} next day", text),
             _ => $"{text} ({Date(to)})",
         };
     }

@@ -10,19 +10,19 @@
 @switch (State.Value.Batch)
 {
     case Loadable<BatchDto>.Failed { Error: var error }:
-        <ShellTitle Text="Batch" BackHref="batches" BackLabel="Back to the calendar" />
+        <ShellTitle Text="@L.T("Batch")" BackHref="batches" BackLabel="@L.T("Back to the calendar")" />
         <div class="ol-container batch">
             @if (error.Kind == ApiErrorKind.NotFound)
             {
-                <OlEmptyState Title="Batch not found" Text="This batch does not exist or is not yours." Icon="IconName.Batches">
-                    <Action><OlButton Href="batches">Back to the calendar</OlButton></Action>
+                <OlEmptyState Title="@L.T("Batch not found")" Text="@L.T("This batch does not exist or is not yours.")" Icon="IconName.Batches">
+                    <Action><OlButton Href="batches">@L.T("Back to the calendar")</OlButton></Action>
                 </OlEmptyState>
             }
             else
             {
-                <OlAlert Kind="AlertKind.Danger" Title="The batch could not be loaded." CorrelationId="@error.CorrelationId">
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("The batch could not be loaded.")" CorrelationId="@error.CorrelationId">
                     <p>@error.Message</p>
-                    <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new OpenBatch(Id))">Try again</OlButton>
+                    <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new OpenBatch(Id))">@L.T("Try again")</OlButton>
                 </OlAlert>
             }
         </div>
@@ -42,37 +42,37 @@
         var showMedia = _showMedia;
         _shownVideoId = showMedia && mediaItem is { IsVideo: true } ? mediaItem.Id : null;
         var mediaRecipeId = batch.Items.FirstOrDefault(i => i.Stages.Any(s => s.Id == mediaStage?.Id))?.RecipeId ?? batch.Items.FirstOrDefault()?.RecipeId;
-        RenderFragment tabs = @<div class="batch__tabs" role="tablist" aria-label="Plan or media">
-            <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "false" : "true")" @onclick="() => _showMedia = false">Plan</button>
-            <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "true" : "false")" @onclick="() => OpenMedia(mediaStage, mediaItem)">Media</button>
+        RenderFragment tabs = @<div class="batch__tabs" role="tablist" aria-label="@L.T("Plan or media")">
+            <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "false" : "true")" @onclick="() => _showMedia = false">@L.T("Plan")</button>
+            <button type="button" role="tab" class="batch__tab" aria-selected="@(showMedia ? "true" : "false")" @onclick="() => OpenMedia(mediaStage, mediaItem)">@L.T("Media")</button>
         </div>;
         var canSaveVariant = batch.Status == BatchStatuses.Done || stages.Any(s => s.ActualEndAt is not null);
-        <ShellTitle Text="@($"{batch.Name} · {DisplayFormat.Loaves(batch.Items.Sum(i => i.Loaves))}")" BackHref="batches" BackLabel="Back to the calendar">
+        <ShellTitle Text="@($"{batch.Name} · {DisplayFormat.Loaves(batch.Items.Sum(i => i.Loaves))}")" BackHref="batches" BackLabel="@L.T("Back to the calendar")">
             <Actions>
                 <span class="batch__key"><StageLegend Skipped="@stages.Any(s => s.Status == StageStatuses.Skipped)" /></span>
                 <dl class="batch__stats app-hide-compact">
                     @if (batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to)
                     {
                         <div class="batch__stat">
-                            <dt>Ready</dt>
+                            <dt>@L.T("Ready")</dt>
                             <dd class="ol-num">@DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt)</dd>
                         </div>
                     }
                     <div class="batch__stat">
-                        <dt>Stages finished</dt>
-                        <dd class="ol-num">@Finished(stages) of @stages.Count</dd>
+                        <dt>@L.T("Stages finished")</dt>
+                        <dd class="ol-num">@L.T("{0} of {1}", Finished(stages), stages.Count)</dd>
                     </div>
                 </dl>
-                <OlPopover Label="Batch actions" Menu="true" Disabled="State.Value.BusyBatch">
+                <OlPopover Label="@L.T("Batch actions")" Menu="true" Disabled="State.Value.BusyBatch">
                     <Trigger><span class="batch__dots" aria-hidden="true">⋯</span></Trigger>
                     <ChildContent>
                         @if (canSaveVariant)
                         {
-                            <button type="button" role="menuitem" @onclick="() => _variantTitle = string.Empty">Save as recipe variant</button>
+                            <button type="button" role="menuitem" @onclick="() => _variantTitle = string.Empty">@L.T("Save as recipe variant")</button>
                         }
                         @if (open)
                         {
-                            <button type="button" role="menuitem" @onclick="() => AskCancel(batch)">Cancel batch</button>
+                            <button type="button" role="menuitem" @onclick="() => AskCancel(batch)">@L.T("Cancel batch")</button>
                         }
                         @if (batch.Status != BatchStatuses.InProgress)
                         {
@@ -80,7 +80,7 @@
                             {
                                 <hr />
                             }
-                            <button type="button" role="menuitem" class="is-danger" @onclick="() => AskDelete(batch)"><OlIcon Name="IconName.Trash" Size="IconSize.Sm" /> Delete batch</button>
+                            <button type="button" role="menuitem" class="is-danger" @onclick="() => AskDelete(batch)"><OlIcon Name="IconName.Trash" Size="IconSize.Sm" /> @L.T("Delete batch")</button>
                         }
                     </ChildContent>
                 </OlPopover>
@@ -89,20 +89,20 @@
         <div class="ol-container batch">
             <p class="batch__summary">
                 <span class="ol-badge @StatusBadge(batch.Status)">@StatusText(batch.Status)</span>
-                <span>@Finished(stages) of @stages.Count stages finished</span>
+                <span>@L.T("{0} of {1} stages finished", Finished(stages), stages.Count)</span>
                 @if (batch.PlannedReadyFrom is { } readyFrom && batch.PlannedReadyTo is { } readyTo)
                 {
-                    <span class="ol-num">Ready @DisplayFormat.TimeWindow(readyFrom, readyTo, batch.PlannedStartAt)</span>
+                    <span class="ol-num">@L.T("Ready {0}", DisplayFormat.TimeWindow(readyFrom, readyTo, batch.PlannedStartAt))</span>
                 }
             </p>
 
             <div class="batch__layout">
                 <section class="batch__now" aria-labelledby="batch-now">
                     <div class="batch__now-head">
-                        <h2 class="batch__heading" id="batch-now">@(running > 0 ? "Now" : currentStages.Count > 0 ? "Up first" : "Batch")</h2>
+                        <h2 class="batch__heading" id="batch-now">@(running > 0 ? L.T("Now") : currentStages.Count > 0 ? L.T("Up first") : L.T("Batch"))</h2>
                         @if (running > 0)
                         {
-                            <span class="batch__sub">@(running == 1 ? "1 stage running" : $"{running} stages running")</span>
+                            <span class="batch__sub">@L.N(running, "{0} stage running", "{0} stages running")</span>
                         }
                     </div>
                     @if (currentStages.Count > 0)
@@ -119,27 +119,27 @@
                     }
                     else if (batch.Status == BatchStatuses.Done)
                     {
-                        <OlAlert Kind="AlertKind.Success" Title="Batch completed.">
+                        <OlAlert Kind="AlertKind.Success" Title="@L.T("Batch completed.")">
                             @if (batch.BakeRecordId is { } record)
                             {
-                                <OlLink Href="@($"history/{record}")">Rate the bake in your history</OlLink>
+                                <OlLink Href="@($"history/{record}")">@L.T("Rate the bake in your history")</OlLink>
                             }
                         </OlAlert>
                     }
                     else if (batch.Status == BatchStatuses.Cancelled)
                     {
-                        <OlAlert Kind="AlertKind.Info" Title="This batch was cancelled." />
+                        <OlAlert Kind="AlertKind.Info" Title="@L.T("This batch was cancelled.")" />
                     }
                     else if (open)
                     {
-                        <OlAlert Kind="AlertKind.Success" Title="All stages are finished.">
-                            <p>Complete the batch to add it to your history.</p>
+                        <OlAlert Kind="AlertKind.Success" Title="@L.T("All stages are finished.")">
+                            <p>@L.T("Complete the batch to add it to your history.")</p>
                         </OlAlert>
-                        <OlButton Large="true" Loading="State.Value.BusyBatch" OnClick="() => Dispatcher.Dispatch(new CompleteBatch(batch.Id))">Complete batch</OlButton>
+                        <OlButton Large="true" Loading="State.Value.BusyBatch" OnClick="() => Dispatcher.Dispatch(new CompleteBatch(batch.Id))">@L.T("Complete batch")</OlButton>
                     }
 
                     <section class="batch__panel" aria-labelledby="batch-about">
-                        <h3 class="batch__panel-title" id="batch-about">About this batch</h3>
+                        <h3 class="batch__panel-title" id="batch-about">@L.T("About this batch")</h3>
                         @foreach (var item in batch.Items.OrderBy(i => i.SortOrder))
                         {
                             <details class="batch__figure" @key="item.Id" @ontoggle="() => LoadIngredients(batch)">
@@ -147,9 +147,9 @@
                                     <span class="batch__figure-text">
                                         <span class="batch__figure-title">@item.RecipeTitle · @DisplayFormat.Loaves(item.Loaves)</span>
                                         <span class="batch__figure-meta">
-                                            @(item.StarterAmountG is { } starter ? $"Starter {DisplayFormat.Grams(starter)}" : "No starter")
-                                            · @(item.KneadingCycles switch { null => "kneading cycles unknown", 1 => "1 kneading cycle", var n => $"{n} kneading cycles" })
-                                            @(item.StarterReminderMinutes is { } remind ? $" · feeding reminder {DisplayFormat.Duration(remind)} before kneading" : null)
+                                            @(item.StarterAmountG is { } starter ? L.T("Starter {0}", DisplayFormat.Grams(starter)) : L.T("No starter"))
+                                            · @(item.KneadingCycles switch { null => L.T("kneading cycles unknown"), { } n => L.N(n, "{0} kneading cycle", "{0} kneading cycles") })
+                                            @(item.StarterReminderMinutes is { } remind ? " · " + L.T("feeding reminder {0} before kneading", DisplayFormat.Duration(remind)) : null)
                                         </span>
                                     </span>
                                     <span class="batch__figure-mark"><OlIcon Name="IconName.ChevronDown" /></span>
@@ -157,22 +157,22 @@
                                 @switch (State.Value.Ingredients)
                                 {
                                     case Loadable<BatchIngredientsDto>.Failed { Error: var ingredientsError }:
-                                        <OlAlert Kind="AlertKind.Danger" Title="The ingredients could not be loaded." CorrelationId="@ingredientsError.CorrelationId">
+                                        <OlAlert Kind="AlertKind.Danger" Title="@L.T("The ingredients could not be loaded.")" CorrelationId="@ingredientsError.CorrelationId">
                                             <p>@ingredientsError.Message</p>
                                         </OlAlert>
                                         break;
                                     case { Value: { } all } when all.Items.FirstOrDefault(i => i.ItemId == item.Id) is { } lines:
                                         @if (lines.Ingredients.Count == 0)
                                         {
-                                            <p class="batch__hint">This recipe has no ingredients.</p>
+                                            <p class="batch__hint">@L.T("This recipe has no ingredients.")</p>
                                         }
                                         else
                                         {
-                                            <ul class="batch__ingredients" aria-label="@($"Ingredients of {item.RecipeTitle} for this batch")">
+                                            <ul class="batch__ingredients" aria-label="@L.T("Ingredients of {0} for this batch", item.RecipeTitle)">
                                                 @foreach (var line in lines.Ingredients)
                                                 {
                                                     <li @key="line.LineId">
-                                                        <span>@line.IngredientName@(line.IsOptional ? " (optional)" : null)</span>
+                                                        <span>@line.IngredientName@(line.IsOptional ? $" ({L.T("optional")})" : null)</span>
                                                         <span class="ol-num">@DisplayFormat.Quantity(line.Quantity, line.UnitCode)</span>
                                                     </li>
                                                 }
@@ -188,7 +188,7 @@
                         @if (State.Value.Plan.Value is { TotalMergedCycles: { } merged, TotalSeparateCycles: { } separate } plan && merged < separate)
                         {
                             <div class="batch__note">
-                                <b>Knead together: @merged instead of @separate cycles</b>
+                                <b>@L.T("Knead together: {0} instead of {1} cycles", merged, separate)</b>
                                 @foreach (var group in plan.Groups)
                                 {
                                     <p class="batch__explanation">@group.Explanation</p>
@@ -198,9 +198,9 @@
                         <p class="batch__cost">
                             @if (batch.IngredientScale < 1m)
                             {
-                                <span>Baked from what was in stock: @DisplayFormat.Percent(batch.IngredientScale * 100m) of the recipe quantities.</span>
+                                <span>@L.T("Baked from what was in stock: {0} of the recipe quantities.", DisplayFormat.Percent(batch.IngredientScale * 100m))</span>
                             }
-                            <span>Total cost @(batch.TotalCost is { } cost ? DisplayFormat.Money(cost, batch.Currency) : "incomplete") · prices as of @DisplayFormat.Date(batch.PriceDate)</span>
+                            <span>@L.T("Total cost {0} · prices as of {1}", batch.TotalCost is { } cost ? DisplayFormat.Money(cost, batch.Currency) : L.T("incomplete"), DisplayFormat.Date(batch.PriceDate))</span>
                         </p>
                     </section>
                 </section>
@@ -223,7 +223,7 @@
                             <Switch>
                                 @if (several)
                                 {
-                                    <OlSegmented TValue="StageView" Label="Order of the stages" Options="ViewOptions" Value="view" ValueChanged="v => _view = v" />
+                                    <OlSegmented TValue="StageView" Label="@L.T("Order of the stages")" Options="ViewOptions" Value="view" ValueChanged="v => _view = v" />
                                 }
                             </Switch>
                         </BatchPlan>
@@ -232,46 +232,46 @@
             </div>
         </div>
 
-        <OlDialog Open="_confirmCancel" Title="Cancel this batch?" OnClose="() => _confirmCancel = false">
+        <OlDialog Open="_confirmCancel" Title="@L.T("Cancel this batch?")" OnClose="() => _confirmCancel = false">
             <ChildContent>
-                <p>Reminders for this batch stop. The batch stays in the calendar as cancelled.</p>
-                <OlSwitch @bind-Value="_ingredientsUsed">The ingredients were already used</OlSwitch>
+                <p>@L.T("Reminders for this batch stop. The batch stays in the calendar as cancelled.")</p>
+                <OlSwitch @bind-Value="_ingredientsUsed">@L.T("The ingredients were already used")</OlSwitch>
                 <p class="batch__hint">@StockHint</p>
             </ChildContent>
             <Footer>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmCancel = false">Keep the batch</OlButton>
-                <OlButton Variant="ButtonVariant.Danger" OnClick="() => CancelBatch(batch)">Cancel batch</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmCancel = false">@L.T("Keep the batch")</OlButton>
+                <OlButton Variant="ButtonVariant.Danger" OnClick="() => CancelBatch(batch)">@L.T("Cancel batch")</OlButton>
             </Footer>
         </OlDialog>
 
-        <OlDialog Open="_confirmDelete" Title="Delete this batch?" OnClose="() => _confirmDelete = false">
+        <OlDialog Open="_confirmDelete" Title="@L.T("Delete this batch?")" OnClose="() => _confirmDelete = false">
             <ChildContent>
-                <p>The batch, its stages and its reminders are removed. A bake record in your history stays.</p>
-                <OlSwitch @bind-Value="_ingredientsUsed">The ingredients were already used</OlSwitch>
+                <p>@L.T("The batch, its stages and its reminders are removed. A bake record in your history stays.")</p>
+                <OlSwitch @bind-Value="_ingredientsUsed">@L.T("The ingredients were already used")</OlSwitch>
                 <p class="batch__hint">@StockHint</p>
             </ChildContent>
             <Footer>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmDelete = false">Keep the batch</OlButton>
-                <OlButton Variant="ButtonVariant.Danger" OnClick="() => DeleteBatch(batch)">Delete batch</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmDelete = false">@L.T("Keep the batch")</OlButton>
+                <OlButton Variant="ButtonVariant.Danger" OnClick="() => DeleteBatch(batch)">@L.T("Delete batch")</OlButton>
             </Footer>
         </OlDialog>
 
-        <OlDialog Open="_variantTitle is not null" Title="Save as recipe variant" OnClose="() => _variantTitle = null">
+        <OlDialog Open="_variantTitle is not null" Title="@L.T("Save as recipe variant")" OnClose="() => _variantTitle = null">
             <ChildContent>
-                <p class="batch__explanation">The stage durations you actually used become a variant of the recipe@(batch.Items.Count > 1 ? " (first recipe of the batch)" : null).</p>
+                <p class="batch__explanation">@(batch.Items.Count > 1 ? L.T("The stage durations you actually used become a variant of the recipe (first recipe of the batch).") : L.T("The stage durations you actually used become a variant of the recipe."))</p>
                 <div class="ol-field">
-                    <label class="ol-field__label" for="variant-title">Title (optional)</label>
+                    <label class="ol-field__label" for="variant-title">@L.T("Title (optional)")</label>
                     <input id="variant-title" class="ol-input" value="@_variantTitle" @onchange="e => _variantTitle = e.Value as string ?? string.Empty" />
                 </div>
             </ChildContent>
             <Footer>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _variantTitle = null">Cancel</OlButton>
-                <OlButton Loading="State.Value.BusyBatch" OnClick="() => SaveVariant(batch)">Save variant</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _variantTitle = null">@L.T("Cancel")</OlButton>
+                <OlButton Loading="State.Value.BusyBatch" OnClick="() => SaveVariant(batch)">@L.T("Save variant")</OlButton>
             </Footer>
         </OlDialog>
         break;
     default:
-        <ShellTitle Text="Batch" BackHref="batches" BackLabel="Back to the calendar" />
+        <ShellTitle Text="@L.T("Batch")" BackHref="batches" BackLabel="@L.T("Back to the calendar")" />
         <div class="ol-container batch" aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Row" Count="6" /></div>
         break;
 }

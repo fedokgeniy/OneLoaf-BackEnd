@@ -8,45 +8,45 @@
 @inject IState<HistoryState> State
 @inject IDispatcher Dispatcher
 
-<ShellTitle Text="Baking history" />
+<ShellTitle Text="@L.T("Baking history")" />
 
 <div class="ol-container history">
     <div class="history__filters">
-        <div class="history__chips" role="group" aria-label="Recipe">
-            <OlChip Pressed="Query.RecipeId is null" PressedChanged="_ => Apply(Query with { RecipeId = null })">All recipes</OlChip>
+        <div class="history__chips" role="group" aria-label="@L.T("Recipe")">
+            <OlChip Pressed="Query.RecipeId is null" PressedChanged="_ => Apply(Query with { RecipeId = null })">@L.T("All recipes")</OlChip>
             @foreach (var recipe in FilterRecipes)
             {
                 <OlChip @key="recipe.RecipeId" Pressed="Query.RecipeId == recipe.RecipeId"
                         PressedChanged="on => Apply(Query with { RecipeId = on ? recipe.RecipeId : null })">@recipe.RecipeTitle</OlChip>
             }
-            <OlChip Pressed="Query.MinRating == 4" PressedChanged="on => Apply(Query with { MinRating = on ? 4 : null })">Rating 4+</OlChip>
+            <OlChip Pressed="Query.MinRating == 4" PressedChanged="on => Apply(Query with { MinRating = on ? 4 : null })">@L.T("Rating 4+")</OlChip>
         </div>
         <div class="history__dates">
             <div class="ol-field">
-                <label class="ol-field__label" for="history-from">From</label>
+                <label class="ol-field__label" for="history-from">@L.T("From")</label>
                 <input id="history-from" class="ol-input" type="date" value="@Query.From?.ToString("yyyy-MM-dd")"
                        @onchange="e => Apply(Query with { From = ParseDate(e.Value) })" />
             </div>
             <div class="ol-field">
-                <label class="ol-field__label" for="history-to">To</label>
+                <label class="ol-field__label" for="history-to">@L.T("To")</label>
                 <input id="history-to" class="ol-input" type="date" value="@Query.To?.ToString("yyyy-MM-dd")"
                        @onchange="e => Apply(Query with { To = ParseDate(e.Value) })" />
             </div>
             @if (Query.IsFiltered)
             {
-                <OlButton Variant="ButtonVariant.Ghost" OnClick="() => Apply(HistoryQuery.None)">Clear filters</OlButton>
+                <OlButton Variant="ButtonVariant.Ghost" OnClick="() => Apply(HistoryQuery.None)">@L.T("Clear filters")</OlButton>
             }
         </div>
     </div>
 
-    <section class="history__results" aria-label="Bakes" aria-busy="@(State.Value.List is Loadable<HistoryList>.Loading ? "true" : "false")">
-        <p class="ol-visually-hidden" role="status">@(State.Value.List.Value is { } found ? $"{found.TotalCount} bakes" : null)</p>
+    <section class="history__results" aria-label="@L.T("Bakes")" aria-busy="@(State.Value.List is Loadable<HistoryList>.Loading ? "true" : "false")">
+        <p class="ol-visually-hidden" role="status">@(State.Value.List.Value is { } found ? L.N(found.TotalCount, "{0} bake", "{0} bakes") : null)</p>
         @switch (State.Value.List)
         {
             case Loadable<HistoryList>.Failed { Error: var error }:
-                <OlAlert Kind="AlertKind.Danger" Title="The history could not be loaded." CorrelationId="@error.CorrelationId">
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("The history could not be loaded.")" CorrelationId="@error.CorrelationId">
                     <p>@error.Message</p>
-                    <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Apply(Query)">Try again</OlButton>
+                    <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Apply(Query)">@L.T("Try again")</OlButton>
                 </OlAlert>
                 break;
             case { Value: null }:
@@ -55,22 +55,22 @@
             case { Value: { Items.Count: 0 } }:
                 @if (Query.IsFiltered)
                 {
-                    <OlEmptyState Title="No bakes match" Text="Try another recipe or date range.">
-                        <Action><OlButton Variant="ButtonVariant.Secondary" OnClick="() => Apply(HistoryQuery.None)">Clear filters</OlButton></Action>
+                    <OlEmptyState Title="@L.T("No bakes match")" Text="@L.T("Try another recipe or date range.")">
+                        <Action><OlButton Variant="ButtonVariant.Secondary" OnClick="() => Apply(HistoryQuery.None)">@L.T("Clear filters")</OlButton></Action>
                     </OlEmptyState>
                 }
                 else
                 {
-                    <OlEmptyState Title="No bakes yet" Icon="IconName.Batches"
-                                  Text="A bake record appears here when you complete a batch. Rate it to learn from every loaf.">
-                        <Action><OlButton Href="batches/new" Icon="IconName.Plus">New batch</OlButton></Action>
+                    <OlEmptyState Title="@L.T("No bakes yet")" Icon="IconName.Batches"
+                                  Text="@L.T("A bake record appears here when you complete a batch. Rate it to learn from every loaf.")">
+                        <Action><OlButton Href="batches/new" Icon="IconName.Plus">@L.T("New batch")</OlButton></Action>
                     </OlEmptyState>
                 }
                 break;
             case { Value: { } list }:
                 <div class="history__summary">
-                    <OlStatTile Label="Bakes" Value="@list.TotalCount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-                                Hint="@(Query.IsFiltered ? "matching the filter" : "in total")" />
+                    <OlStatTile Label="@L.T("Bakes")" Value="@list.TotalCount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                Hint="@(Query.IsFiltered ? L.T("matching the filter") : L.T("in total"))" />
                 </div>
                 <ul class="history__list">
                     @foreach (var bake in list.Items)
@@ -85,19 +85,19 @@
                                             <span class="ol-num history__cost">@DisplayFormat.Money(cost, bake.Currency)</span>
                                         }
                                     </span>
-                                    <span class="history__meta">@BakedOn(bake.BakedOn) · @DisplayFormat.Loaves(bake.TotalLoaves)@(bake.PhotoCount > 0 ? $" · {bake.PhotoCount} photo{(bake.PhotoCount == 1 ? "" : "s")}" : null)</span>
+                                    <span class="history__meta">@BakedOn(bake.BakedOn) · @DisplayFormat.Loaves(bake.TotalLoaves)@(bake.PhotoCount > 0 ? " · " + L.N(bake.PhotoCount, "{0} photo", "{0} photos") : null)</span>
                                     <span class="history__badges">
                                         @if (bake.Rating is { } rating)
                                         {
-                                            <span class="ol-badge ol-badge--done">Rated @rating/5</span>
+                                            <span class="ol-badge ol-badge--done">@L.T("Rated {0}/5", rating)</span>
                                         }
                                         else
                                         {
-                                            <span class="ol-badge ol-badge--neutral">Not rated</span>
+                                            <span class="ol-badge ol-badge--neutral">@L.T("Not rated")</span>
                                         }
                                         @if (bake.HasAnalysis)
                                         {
-                                            <span class="ol-badge ol-badge--planned">Analysed</span>
+                                            <span class="ol-badge ol-badge--planned">@L.T("Analysed")</span>
                                         }
                                     </span>
                                 </span>
@@ -109,7 +109,7 @@
                 {
                     <div class="history__more">
                         <OlButton Variant="ButtonVariant.Secondary" Loading="State.Value.LoadingMore"
-                                  OnClick="() => Dispatcher.Dispatch(new LoadMoreHistory())">Show more bakes</OlButton>
+                                  OnClick="() => Dispatcher.Dispatch(new LoadMoreHistory())">@L.T("Show more bakes")</OlButton>
                     </div>
                 }
                 break;
@@ -119,7 +119,7 @@
     @if (State.Value.Statistics is not { Value: { Count: 0 } })
     {
     <section class="history__stats" aria-labelledby="history-stats-title">
-        <h2 class="h3" id="history-stats-title">By recipe</h2>
+        <h2 class="h3" id="history-stats-title">@L.T("By recipe")</h2>
         @switch (State.Value.Statistics)
         {
             case Loadable<IReadOnlyList<BakeStatisticsDto>>.Failed { Error: var statsError }:
@@ -129,18 +129,18 @@
                 <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
                 break;
             case { Value: { } stats }:
-                <OlBarChart Caption="Bakes per recipe" Items="BakeBars(stats)" />
+                <OlBarChart Caption="@L.T("Bakes per recipe")" Items="BakeBars(stats)" />
                 <div class="ol-table-wrap">
                     <table class="ol-table ol-table--stack">
-                        <caption class="ol-visually-hidden">Bakes, loaves, average rating and cost per loaf by recipe</caption>
+                        <caption class="ol-visually-hidden">@L.T("Bakes, loaves, average rating and cost per loaf by recipe")</caption>
                         <thead>
                             <tr>
-                                <th scope="col">Recipe</th>
-                                <th scope="col" class="ol-num">Bakes</th>
-                                <th scope="col" class="ol-num">Loaves</th>
-                                <th scope="col" class="ol-num">Avg rating</th>
-                                <th scope="col" class="ol-num">Cost / loaf</th>
-                                <th scope="col" class="ol-num">Last baked</th>
+                                <th scope="col">@L.T("Recipe")</th>
+                                <th scope="col" class="ol-num">@L.T("Bakes")</th>
+                                <th scope="col" class="ol-num">@L.T("Loaves")</th>
+                                <th scope="col" class="ol-num">@L.T("Avg rating")</th>
+                                <th scope="col" class="ol-num">@L.T("Cost / loaf")</th>
+                                <th scope="col" class="ol-num">@L.T("Last baked")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -148,11 +148,11 @@
                             {
                                 <tr @key="row.RecipeId">
                                     <td>@row.RecipeTitle</td>
-                                    <td class="ol-num" data-label="Bakes">@row.BakesCount</td>
-                                    <td class="ol-num" data-label="Loaves">@row.LoavesTotal</td>
-                                    <td class="ol-num" data-label="Avg rating">@(row.AvgRating is { } avg ? $"{DisplayFormat.Number(avg, 1)} ({row.RatedCount})" : "—")</td>
-                                    <td class="ol-num" data-label="Cost / loaf">@(row.AvgCostPerLoaf is { } perLoaf ? DisplayFormat.Money(perLoaf) : "—")</td>
-                                    <td class="ol-num" data-label="Last baked">@DisplayFormat.Date(row.LastBakedOn)</td>
+                                    <td class="ol-num" data-label="@L.T("Bakes")">@row.BakesCount</td>
+                                    <td class="ol-num" data-label="@L.T("Loaves")">@row.LoavesTotal</td>
+                                    <td class="ol-num" data-label="@L.T("Avg rating")">@(row.AvgRating is { } avg ? $"{DisplayFormat.Number(avg, 1)} ({row.RatedCount})" : "—")</td>
+                                    <td class="ol-num" data-label="@L.T("Cost / loaf")">@(row.AvgCostPerLoaf is { } perLoaf ? DisplayFormat.Money(perLoaf) : "—")</td>
+                                    <td class="ol-num" data-label="@L.T("Last baked")">@DisplayFormat.Date(row.LastBakedOn)</td>
                                 </tr>
                             }
                         </tbody>
@@ -183,7 +183,7 @@
     private static IReadOnlyList<BarDatum> BakeBars(IReadOnlyList<BakeStatisticsDto> stats) =>
         [.. stats.OrderByDescending(s => s.BakesCount).Select(s => new BarDatum(s.RecipeTitle, s.BakesCount,
             s.BakesCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            s.AvgRating is { } avg ? $"average rating {DisplayFormat.Number(avg, 1)} of 5" : "not rated yet"))];
+            s.AvgRating is { } avg ? L.T("average rating {0} of 5", DisplayFormat.Number(avg, 1)) : L.T("not rated yet")))];
 
     private void Apply(HistoryQuery query) => Dispatcher.Dispatch(new LoadHistory(query));
 
@@ -191,5 +191,5 @@
         DateOnly.TryParseExact(value as string, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
             System.Globalization.DateTimeStyles.None, out var date) ? date : null;
 
-    private static string BakedOn(DateOnly date) => date.ToString("ddd d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture);
+    private static string BakedOn(DateOnly date) => date.ToString("ddd d MMM yyyy", L.Dates);
 }

@@ -21,4 +21,10 @@
     <InternalsVisibleTo Include="OneLoaf.Web.UnitTests" />
   </ItemGroup>
 
+  <!-- Interface languages (ADR-F13): one folder per language, read by Translations. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\Languages\**\*.json" />
+    <Using Include="OneLoaf.Web.Shared.Localization" />
+  </ItemGroup>
+
 </Project>

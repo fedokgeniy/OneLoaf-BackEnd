@@ -9,9 +9,9 @@
 @inject IState<VariantCompareState> State
 @inject IDispatcher Dispatcher
 
-<ShellTitle Text="Compare with original" BackHref="@($"recipes/{Id}")" BackLabel="Back to the variant">
+<ShellTitle Text="@L.T("Compare with original")" BackHref="@($"recipes/{Id}")" BackLabel="@L.T("Back to the variant")">
     <Actions>
-        <OlButton Variant="ButtonVariant.Secondary" Href="@($"recipes/{Id}/edit")" class="app-hide-compact">Edit variant</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" Href="@($"recipes/{Id}/edit")" class="app-hide-compact">@L.T("Edit variant")</OlButton>
     </Actions>
 </ShellTitle>
 
@@ -21,15 +21,15 @@
         case Loadable<VariantComparison>.Failed { Error: var error }:
             @if (error.Kind == ApiErrorKind.BusinessRule)
             {
-                <OlEmptyState Title="Not a variant" Text="@error.Message" Icon="IconName.Recipes">
-                    <Action><OlButton Href="@($"recipes/{Id}")">Back to the recipe</OlButton></Action>
+                <OlEmptyState Title="@L.T("Not a variant")" Text="@error.Message" Icon="IconName.Recipes">
+                    <Action><OlButton Href="@($"recipes/{Id}")">@L.T("Back to the recipe")</OlButton></Action>
                 </OlEmptyState>
             }
             else
             {
-                <OlAlert Kind="AlertKind.Danger" Title="The comparison could not be loaded." CorrelationId="@error.CorrelationId">
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("The comparison could not be loaded.")" CorrelationId="@error.CorrelationId">
                     <p>@error.Message</p>
-                    <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadComparison(Id))">Try again</OlButton>
+                    <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadComparison(Id))">@L.T("Try again")</OlButton>
                 </OlAlert>
             }
             break;
@@ -37,22 +37,22 @@
             var comparison = data.Comparison;
             var changes = comparison.ChangedFields.Count + comparison.Ingredients.Count(l => l.Change != "unchanged") + comparison.Stages.Count(s => s.Change != "unchanged");
             <header class="compare__head">
-                <span class="ol-card__overline">Variant of @data.ParentTitle</span>
+                <span class="ol-card__overline">@L.T("Variant of {0}", data.ParentTitle)</span>
                 <h2 class="h2 compare__title">@data.VariantTitle</h2>
-                <span class="ol-card__meta">@(changes == 1 ? "1 change" : $"{changes} changes")@(comparison.ChangedFields.Count > 0 ? $" · fields: {string.Join(", ", comparison.ChangedFields)}" : null)</span>
+                <span class="ol-card__meta">@L.N(changes, "{0} change", "{0} changes")@(comparison.ChangedFields.Count > 0 ? " · " + L.T("fields: {0}", string.Join(", ", comparison.ChangedFields)) : null)</span>
             </header>
-            <OlSegmented TValue="bool" Label="Lines shown" Options="ShowOptions" Value="_changesOnly" ValueChanged="v => _changesOnly = v" />
+            <OlSegmented TValue="bool" Label="@L.T("Lines shown")" Options="ShowOptions" Value="_changesOnly" ValueChanged="v => _changesOnly = v" />
 
             <section class="compare__section" aria-labelledby="compare-ingredients">
-                <h3 class="h3 compare__heading" id="compare-ingredients">Ingredients</h3>
+                <h3 class="h3 compare__heading" id="compare-ingredients">@L.T("Ingredients")</h3>
                 <div class="ol-table-wrap">
                     <table class="ol-table ol-table--stack">
                         <thead>
                             <tr>
-                                <th scope="col">Line</th>
+                                <th scope="col">@L.T("Line")</th>
                                 <th scope="col" class="ol-num">@data.ParentTitle</th>
-                                <th scope="col" class="ol-num">@data.VariantTitle (variant)</th>
-                                <th scope="col">Status</th>
+                                <th scope="col" class="ol-num">@L.T("{0} (variant)", data.VariantTitle)</th>
+                                <th scope="col">@L.T("Status")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -61,8 +61,8 @@
                                 <tr>
                                     <td>@((line.Variant ?? line.Parent)!.IngredientName)</td>
                                     <td class="ol-num" data-label="@data.ParentTitle">@(line.Parent is { } p ? DisplayFormat.Quantity(p.Quantity, p.UnitCode) : "—")</td>
-                                    <td class="ol-num" data-label="Variant">@(line.Variant is { } v ? DisplayFormat.Quantity(v.Quantity, v.UnitCode) : "—")</td>
-                                    <td data-label="Status"><ChangeBadge Change="@line.Change" /></td>
+                                    <td class="ol-num" data-label="@L.T("Variant")">@(line.Variant is { } v ? DisplayFormat.Quantity(v.Quantity, v.UnitCode) : "—")</td>
+                                    <td data-label="@L.T("Status")"><ChangeBadge Change="@line.Change" /></td>
                                 </tr>
                             }
                         </tbody>
@@ -71,15 +71,15 @@
             </section>
 
             <section class="compare__section" aria-labelledby="compare-stages">
-                <h3 class="h3 compare__heading" id="compare-stages">Stages</h3>
+                <h3 class="h3 compare__heading" id="compare-stages">@L.T("Stages")</h3>
                 <div class="ol-table-wrap">
                     <table class="ol-table ol-table--stack">
                         <thead>
                             <tr>
-                                <th scope="col">Stage</th>
+                                <th scope="col">@L.T("Stage")</th>
                                 <th scope="col" class="ol-num">@data.ParentTitle</th>
-                                <th scope="col" class="ol-num">@data.VariantTitle (variant)</th>
-                                <th scope="col">Status</th>
+                                <th scope="col" class="ol-num">@L.T("{0} (variant)", data.VariantTitle)</th>
+                                <th scope="col">@L.T("Status")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -88,8 +88,8 @@
                                 <tr>
                                     <td>@((stage.Variant ?? stage.Parent)!.Name)</td>
                                     <td class="ol-num" data-label="@data.ParentTitle">@(stage.Parent is { } p ? DisplayFormat.DurationRange(p.MinDurationMinutes, p.MaxDurationMinutes) : "—")</td>
-                                    <td class="ol-num" data-label="Variant">@(stage.Variant is { } v ? DisplayFormat.DurationRange(v.MinDurationMinutes, v.MaxDurationMinutes) : "—")</td>
-                                    <td data-label="Status"><ChangeBadge Change="@stage.Change" /></td>
+                                    <td class="ol-num" data-label="@L.T("Variant")">@(stage.Variant is { } v ? DisplayFormat.DurationRange(v.MinDurationMinutes, v.MaxDurationMinutes) : "—")</td>
+                                    <td data-label="@L.T("Status")"><ChangeBadge Change="@stage.Change" /></td>
                                 </tr>
                             }
                         </tbody>
@@ -98,7 +98,7 @@
             </section>
             @if (_changesOnly && changes == comparison.ChangedFields.Count)
             {
-                <p class="compare__same">The ingredients and stages are the same as in the original.</p>
+                <p class="compare__same">@L.T("The ingredients and stages are the same as in the original.")</p>
             }
             break;
         default:
@@ -108,7 +108,7 @@
 </div>
 
 @code {
-    private static readonly IReadOnlyList<SegmentOption<bool>> ShowOptions = [new(true, "Changes only"), new(false, "All lines")];
+    private static readonly IReadOnlyList<SegmentOption<bool>> ShowOptions = [new(true, L.T("Changes only")), new(false, L.T("All lines"))];
     private bool _changesOnly = true;
 
     /// <summary>Variant id.</summary>

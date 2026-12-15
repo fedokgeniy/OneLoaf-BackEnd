@@ -88,7 +88,7 @@ public sealed class PublishEffects(ILibraryApi api, IState<PublishState> state)
         {
             case ApiResult<PublishResponse>.Success { Value: var published }:
                 dispatcher.Dispatch(new RecipePublished(published.PublishedRecipeId));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Published to the library")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Published to the library"))));
                 break;
             case ApiResult<PublishResponse>.Failure { Error: var error }:
                 dispatcher.Dispatch(new PublishFailed(error));

@@ -65,7 +65,7 @@ public sealed class VariantCompareEffects(IRecipesApi api)
         var variant = await variantTask;
         dispatcher.Dispatch(new ComparisonLoaded(action.VariantId, new Loadable<VariantComparison>.Loaded(new VariantComparison(
             comparison,
-            (variant as ApiResult<RecipeDto>.Success)?.Value.Title ?? "Variant",
-            (parent as ApiResult<RecipeDto>.Success)?.Value.Title ?? "Original"))));
+            (variant as ApiResult<RecipeDto>.Success)?.Value.Title ?? L.T("Variant"),
+            (parent as ApiResult<RecipeDto>.Success)?.Value.Title ?? L.T("Original")))));
     }
 }

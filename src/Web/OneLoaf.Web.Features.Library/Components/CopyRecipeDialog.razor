@@ -5,13 +5,12 @@
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.Forms
 
-<OlDialog Open="Open" Title="Save to my recipes" OnClose="OnClose">
+<OlDialog Open="Open" Title="@L.T("Save to my recipes")" OnClose="OnClose">
     <ChildContent>
         @if (Open)
         {
             <p class="copy__intro">
-                Match the ingredients of this recipe to yours. An ingredient you already have under another name is used
-                as it is; the others are added to your ingredients.
+                @L.T("Match the ingredients of this recipe to yours. An ingredient you already have under another name is used as it is; the others are added to your ingredients.")
             </p>
             @if (MyIngredients is null)
             {
@@ -27,15 +26,15 @@
                                 <span class="copy__name">@row.Name</span>
                                 <span class="copy__quantity ol-num">@DisplayFormat.Quantity(row.Quantity, row.Unit)</span>
                             </div>
-                            <OlSelect Label="@($"Use for {row.Name}")" Options="OptionsFor(row)" Placeholder="Add as a new ingredient" @bind-Value="row.UseId" />
+                            <OlSelect Label="@L.T("Use for {0}", row.Name)" Options="OptionsFor(row)" Placeholder="@L.T("Add as a new ingredient")" @bind-Value="row.UseId" />
                             @if (string.IsNullOrEmpty(row.UseId))
                             {
-                                <OlNumberField TValue="decimal?" Label="@($"On the shelf: {row.Name}")" Suffix="@row.Unit"
-                                               Help="Leave empty when you have none or do not keep its stock." @bind-Value="row.Stock" />
+                                <OlNumberField TValue="decimal?" Label="@L.T("On the shelf: {0}", row.Name)" Suffix="@L.Unit(row.Unit)"
+                                               Help="@L.T("Leave empty when you have none or do not keep its stock.")" @bind-Value="row.Stock" />
                             }
                             else if (Own(row) is { Stock: { } stock })
                             {
-                                <p class="ol-field__help">In stock: @DisplayFormat.Quantity(stock, row.Unit)</p>
+                                <p class="ol-field__help">@L.T("In stock: {0}", DisplayFormat.Quantity(stock, row.Unit))</p>
                             }
                         </li>
                     }
@@ -44,8 +43,8 @@
         }
     </ChildContent>
     <Footer>
-        <OlButton Variant="ButtonVariant.Secondary" OnClick="OnClose">Cancel</OlButton>
-        <OlButton Icon="IconName.Plus" Loading="@Busy" Disabled="@(MyIngredients is null)" OnClick="Confirm">Save recipe</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="OnClose">@L.T("Cancel")</OlButton>
+        <OlButton Icon="IconName.Plus" Loading="@Busy" Disabled="@(MyIngredients is null)" OnClick="Confirm">@L.T("Save recipe")</OlButton>
     </Footer>
 </OlDialog>
 

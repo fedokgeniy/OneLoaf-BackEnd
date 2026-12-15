@@ -116,8 +116,8 @@ public partial class AssistantPage : FluxorComponent
 
     private static string SendErrorTitle(ApiError error) => error.Kind switch
     {
-        ApiErrorKind.Unavailable => "The assistant is unavailable",
-        ApiErrorKind.RateLimited => "Daily assistant limit reached",
-        _ => "The message was not sent",
+        ApiErrorKind.Unavailable => L.T("The assistant is unavailable"),
+        ApiErrorKind.RateLimited => L.T("Daily assistant limit reached"),
+        _ => L.T("The message was not sent"),
     };
 }

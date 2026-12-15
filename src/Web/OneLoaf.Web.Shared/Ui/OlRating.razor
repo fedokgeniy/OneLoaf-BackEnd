@@ -10,13 +10,13 @@
             var value = i;
             <label class="ol-rating__option @(CurrentValue >= value ? "is-filled" : null)">
                 <input type="radio" name="@_name" value="@value" checked="@(CurrentValue == value)" @onchange="() => CurrentValue = value"
-                       aria-label="@($"{value} of 5")" />
+                       aria-label="@L.T("{0} of 5", value)" />
                 <span aria-hidden="true">@value</span>
             </label>
         }
         <label class="ol-check ol-rating__none">
             <input type="radio" name="@_name" value="" checked="@(CurrentValue is null)" @onchange="() => CurrentValue = null" />
-            <span>No rating</span>
+            <span>@L.T("No rating")</span>
         </label>
     </div>
 </fieldset>

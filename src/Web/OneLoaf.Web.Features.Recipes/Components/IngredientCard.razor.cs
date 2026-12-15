@@ -13,7 +13,7 @@ public sealed partial class IngredientCard
     private const string PricesTab = "prices";
     private const string StockTab = "stock";
 
-    private static readonly IReadOnlyList<TabItem> DetailTabs = [new(PricesTab, "Prices"), new(StockTab, "Stock")];
+    private static readonly IReadOnlyList<TabItem> DetailTabs = [new(PricesTab, L.T("Prices")), new(StockTab, L.T("Stock"))];
 
     private string _tab = PricesTab;
 
@@ -75,11 +75,11 @@ public sealed partial class IngredientCard
 
     private static string MovementTitle(StockMovementDto movement) => movement.Type switch
     {
-        "purchase" => "Purchase",
-        "batch_consumption" => "Used in a batch",
-        "batch_return" => "Returned from a batch",
-        "starter_feeding" => "Starter feeding",
-        "adjustment" => "Correction",
+        "purchase" => L.T("Purchase"),
+        "batch_consumption" => L.T("Used in a batch"),
+        "batch_return" => L.T("Returned from a batch"),
+        "starter_feeding" => L.T("Starter feeding"),
+        "adjustment" => L.T("Correction"),
         _ => movement.Type,
     };
 
@@ -88,7 +88,7 @@ public sealed partial class IngredientCard
     {
         if (movement is { Type: "purchase", PackCount: { } packs, PackSize: { } size, TotalCost: { } cost })
         {
-            var text = $"{packs} × {DisplayFormat.Quantity(size, Ingredient.UnitCode)} for {DisplayFormat.Money(cost, movement.Currency)}";
+            var text = L.T("{0} × {1} for {2}", packs, DisplayFormat.Quantity(size, Ingredient.UnitCode), DisplayFormat.Money(cost, movement.Currency));
             return movement.Note is null ? text : $"{text} · {movement.Note}";
         }
 

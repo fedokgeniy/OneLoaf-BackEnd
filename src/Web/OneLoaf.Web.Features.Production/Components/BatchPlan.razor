@@ -4,11 +4,11 @@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 
-<section class="plan" aria-label="Plan">
+<section class="plan" aria-label="@L.T("Plan")">
     <header class="plan__head">
         @if (Tabs is null)
         {
-            <h2 class="plan__title">Plan</h2>
+            <h2 class="plan__title">@L.T("Plan")</h2>
         }
         else
         {
@@ -22,7 +22,7 @@
     </header>
     @if (Legend.Count > 0)
     {
-        <ul class="plan__legend" aria-label="Recipes">
+        <ul class="plan__legend" aria-label="@L.T("Recipes")">
             @for (var i = 0; i < Legend.Count; i++)
             {
                 var index = i;
@@ -38,7 +38,7 @@
                             </span>
                         }
                     </span>
-                    <span class="plan__legend-name"><span class="ol-visually-hidden">Recipe @(index + 1): </span>@Legend[index].Title</span>
+                    <span class="plan__legend-name"><span class="ol-visually-hidden">@L.T("Recipe {0}: ", index + 1)</span>@Legend[index].Title</span>
                     <span class="plan__count">@Stages(Legend[index].Count)</span>
                 </li>
             }
@@ -51,7 +51,7 @@
         {
             <h3 class="plan__group">
                 <span class="plan__lanes" aria-hidden="true"><span class="lane lane--bottom-lead"><span class="lane__disc">@number</span></span></span>
-                <span class="plan__legend-name"><span class="ol-visually-hidden">Recipe @number: </span>@group.Title</span>
+                <span class="plan__legend-name"><span class="ol-visually-hidden">@L.T("Recipe {0}: ", number)</span>@group.Title</span>
                 <span class="plan__count">@Stages(group.Count)</span>
             </h3>
         }
@@ -75,21 +75,21 @@
                         <details class="plan-row__body">
                             <summary class="plan-row__head">
                                 <span class="plan-row__time ol-num">@DisplayFormat.Time(stage.PlannedStartAt)</span>
-                                <span class="plan-row__name"><b>@stage.Name</b>@(stage is { LoadNo: { } load, LoadCount: > 1 } ? $" · load {load} of {stage.LoadCount}" : null)</span>
+                                <span class="plan-row__name"><b>@stage.Name</b>@(stage is { LoadNo: { } load, LoadCount: > 1 } ? " · " + L.T("load {0} of {1}", load, stage.LoadCount) : null)</span>
                                 <span class="plan-row__sub">@Sub(stage)</span>
                                 <span class="ol-visually-hidden">@StageText.Status(stage.Status)</span>
                                 <span class="plan-row__mark"><OlIcon Name="IconName.ChevronDown" /></span>
                             </summary>
                             <div class="plan-row__more">
                                 <p class="plan-row__facts">
-                                    <span>Planned <b class="ol-num">@StageText.Planned(stage)</b> · @DisplayFormat.DurationRange(stage.PlannedMinMinutes, stage.PlannedMaxMinutes)@(stage.IsOverridden ? " · adjusted" : null)</span>
+                                    <span>@L.C("Planned", "time") <b class="ol-num">@StageText.Planned(stage)</b> · @DisplayFormat.DurationRange(stage.PlannedMinMinutes, stage.PlannedMaxMinutes)@(stage.IsOverridden ? " · " + L.T("adjusted") : null)</span>
                                     @if (ByTime && Items.Count > 1)
                                     {
                                         <span>@row.Recipe</span>
                                     }
                                     @if (stage.ActualStartAt is { } started)
                                     {
-                                        <span>Actual <span class="ol-num">@(stage.ActualEndAt is { } ended ? $"{DisplayFormat.Time(started)}–{DisplayFormat.Time(ended)}" : $"from {DisplayFormat.Time(started)}")</span>@(stage.ExtendedMinutes > 0 ? $" · +{DisplayFormat.Duration(stage.ExtendedMinutes)}" : null)</span>
+                                        <span>@L.T("Actual") <span class="ol-num">@(stage.ActualEndAt is { } ended ? $"{DisplayFormat.Time(started)}–{DisplayFormat.Time(ended)}" : L.T("from {0}", DisplayFormat.Time(started)))</span>@(stage.ExtendedMinutes > 0 ? $" · +{DisplayFormat.Duration(stage.ExtendedMinutes)}" : null)</span>
                                     }
                                     @if (StageText.Load(stage) is { } loadText)
                                     {
@@ -97,12 +97,12 @@
                                     }
                                     @if (stage is { PreheatStartAt: { } preheat, Status: StageStatuses.Pending })
                                     {
-                                        <span>Heat the oven from <span class="ol-num">@DisplayFormat.Time(preheat)</span></span>
+                                        <span>@L.T("Heat the oven from") <span class="ol-num">@DisplayFormat.Time(preheat)</span></span>
                                     }
                                 </p>
                                 @if (stage.Instructions is { Length: > 0 } instructions)
                                 {
-                                    <p class="plan-row__how"><b>How to@(StageText.Temperature(stage) is { } temperature ? $" · {temperature}" : null)</b> · @instructions</p>
+                                    <p class="plan-row__how"><b>@L.T("How to")@(StageText.Temperature(stage) is { } temperature ? $" · {temperature}" : null)</b> · @instructions</p>
                                 }
                             </div>
                         </details>
@@ -111,8 +111,8 @@
                     {
                         <button type="button" class="plan-row__fold" aria-expanded="false" @onclick="() => _showFinished = true">
                             <OlIcon Name="IconName.CheckCircle" />
-                            <span><b>@(row.Finished == 1 ? "1 finished stage" : $"{row.Finished} finished stages")</b></span>
-                            <span class="plan-row__show">Show</span>
+                            <span><b>@L.N(row.Finished, "{0} finished stage", "{0} finished stages")</b></span>
+                            <span class="plan-row__show">@L.T("Show")</span>
                         </button>
                     }
                 </li>
@@ -122,7 +122,7 @@
     @if (FoldFinished && _showFinished)
     {
         <button type="button" class="plan-row__fold plan-row__fold--hide" aria-expanded="true" @onclick="() => _showFinished = false">
-            <span class="plan-row__show">Hide finished stages</span>
+            <span class="plan-row__show">@L.T("Hide finished stages")</span>
         </button>
     }
     </div>
@@ -153,7 +153,7 @@
         ? [.. Ordered.Select(i => ($"{i.RecipeTitle} · {DisplayFormat.Loaves(i.Loaves)}", i.Stages.Count))]
         : [];
 
-    private static string Stages(int count) => count == 1 ? "1 stage" : $"{count} stages";
+    private static string Stages(int count) => L.N(count, "{0} stage", "{0} stages");
 
     private IEnumerable<BatchItemDto> Ordered => Items.OrderBy(i => i.SortOrder);
 

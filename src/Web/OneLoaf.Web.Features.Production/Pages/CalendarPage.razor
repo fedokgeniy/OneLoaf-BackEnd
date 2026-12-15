@@ -10,47 +10,47 @@
 @inject NavigationManager Navigation
 @inject TimeProvider Time
 
-<ShellTitle Text="Batches">
+<ShellTitle Text="@L.T("Batches")">
     <Actions>
-        <OlButton Variant="ButtonVariant.Secondary" Href="batches/new" Icon="IconName.Plus" class="app-hide-compact">New batch</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" Href="batches/new" Icon="IconName.Plus" class="app-hide-compact">@L.T("New batch")</OlButton>
     </Actions>
 </ShellTitle>
 
 <div class="ol-container calendar">
     <div class="calendar__bar">
         <div class="calendar__nav">
-            <OlIconButton Icon="IconName.ChevronLeft" Label="Previous week" OnClick="() => Go(Week.Shift(-1))" />
+            <OlIconButton Icon="IconName.ChevronLeft" Label="@L.T("Previous week")" OnClick="() => Go(Week.Shift(-1))" />
             <h2 class="title calendar__week" aria-live="polite">@WeekLabel</h2>
-            <OlIconButton Icon="IconName.ChevronRight" Label="Next week" OnClick="() => Go(Week.Shift(1))" />
-            <OlButton Variant="ButtonVariant.Ghost" Disabled="@(Week == ThisWeek)" OnClick="() => Go(ThisWeek)">Today</OlButton>
+            <OlIconButton Icon="IconName.ChevronRight" Label="@L.T("Next week")" OnClick="() => Go(Week.Shift(1))" />
+            <OlButton Variant="ButtonVariant.Ghost" Disabled="@(Week == ThisWeek)" OnClick="() => Go(ThisWeek)">@L.T("Today")</OlButton>
         </div>
-        <OlButton Href="batches/new" Icon="IconName.Plus" class="calendar__new">New batch</OlButton>
+        <OlButton Href="batches/new" Icon="IconName.Plus" class="calendar__new">@L.T("New batch")</OlButton>
     </div>
-    <ul class="calendar__legend" aria-label="Status legend">
-        <li><span class="ol-badge ol-badge--planned">Planned</span></li>
-        <li><span class="ol-badge ol-badge--running">Running</span></li>
-        <li><span class="ol-badge ol-badge--done">Done</span></li>
-        <li><span class="ol-badge ol-badge--neutral">Cancelled</span></li>
-        <li class="calendar__legend-reminder"><OlIcon Name="IconName.Bell" Size="IconSize.Sm" /> Reminder</li>
+    <ul class="calendar__legend" aria-label="@L.T("Status legend")">
+        <li><span class="ol-badge ol-badge--planned">@L.T("Planned")</span></li>
+        <li><span class="ol-badge ol-badge--running">@L.T("Running")</span></li>
+        <li><span class="ol-badge ol-badge--done">@L.C("Done", "batch")</span></li>
+        <li><span class="ol-badge ol-badge--neutral">@L.T("Cancelled")</span></li>
+        <li class="calendar__legend-reminder"><OlIcon Name="IconName.Bell" Size="IconSize.Sm" /> @L.T("Reminder")</li>
     </ul>
 
     @switch (State.Value.Plan)
     {
         case Loadable<WeekPlan>.Failed { Error: var error }:
-            <OlAlert Kind="AlertKind.Danger" Title="The week could not be loaded." CorrelationId="@error.CorrelationId">
+            <OlAlert Kind="AlertKind.Danger" Title="@L.T("The week could not be loaded.")" CorrelationId="@error.CorrelationId">
                 <p>@error.Message</p>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadWeek(Week))">Try again</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadWeek(Week))">@L.T("Try again")</OlButton>
             </OlAlert>
             break;
         case { Value: { } plan }:
             @if (plan.RemindersError is { } reminderError)
             {
-                <OlAlert Kind="AlertKind.Warning" Title="Reminders are not available right now." CorrelationId="@reminderError.CorrelationId">Batches are shown without their reminders.</OlAlert>
+                <OlAlert Kind="AlertKind.Warning" Title="@L.T("Reminders are not available right now.")" CorrelationId="@reminderError.CorrelationId">@L.T("Batches are shown without their reminders.")</OlAlert>
             }
             @if (plan.Batches.Count == 0 && plan.Reminders.Count == 0)
             {
-                <OlEmptyState Title="Nothing planned this week" Icon="IconName.Batches" Text="Plan a batch and its stages appear here with their reminders.">
-                    <Action><OlButton Href="batches/new" Icon="IconName.Plus">New batch</OlButton></Action>
+                <OlEmptyState Title="@L.T("Nothing planned this week")" Icon="IconName.Batches" Text="@L.T("Plan a batch and its stages appear here with their reminders.")">
+                    <Action><OlButton Href="batches/new" Icon="IconName.Plus">@L.T("New batch")</OlButton></Action>
                 </OlEmptyState>
             }
             else
@@ -64,10 +64,10 @@
                         var isToday = day.Date == Time.GetLocalNow().Date;
                         <li class="calendar__day @(isToday ? "calendar__day--today" : null) @(batches.Count + reminders.Count == 0 ? "calendar__day--empty" : null)">
                             <h3 class="calendar__day-name">
-                                @day.ToString("ddd d MMM", CultureInfo.InvariantCulture)
+                                @day.ToString("ddd d MMM", L.Dates)
                                 @if (isToday)
                                 {
-                                    <span class="calendar__today">Today</span>
+                                    <span class="calendar__today">@L.T("Today")</span>
                                 }
                             </h3>
                             <div class="calendar__items">
@@ -83,7 +83,7 @@
                                         @DisplayFormat.Loaves(batch.TotalLoaves)
                                         @if (batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to)
                                         {
-                                            <span> · ready @DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt)</span>
+                                            <span> · @L.T("ready {0}", DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt))</span>
                                         }
                                     </span>
                                 </a>
@@ -91,11 +91,11 @@
                             </div>
                             @if (reminders.Count > 0)
                             {
-                                <ul class="calendar__reminders" aria-label="Reminders">
+                                <ul class="calendar__reminders" aria-label="@L.T("Reminders")">
                                     @foreach (var reminder in reminders)
                                     {
                                         <li class="calendar__reminder" @key="reminder.Id" title="@reminder.Message">
-                                            <OlIcon Name="IconName.Bell" Size="IconSize.Sm" Label="Reminder" />
+                                            <OlIcon Name="IconName.Bell" Size="IconSize.Sm" Label="@L.T("Reminder")" />
                                             <span class="calendar__reminder-time ol-num">@DisplayFormat.Time(reminder.DueAt)</span>
                                             <span class="calendar__reminder-text">@reminder.Message</span>
                                         </li>
@@ -122,7 +122,7 @@
 
     private CalendarWeek Week => CalendarWeek.Parse(WeekParameter) ?? ThisWeek;
 
-    private string WeekLabel => $"{Week.Start.ToString("d MMM", CultureInfo.InvariantCulture)} – {Week.End.AddDays(-1).ToString("d MMM yyyy", CultureInfo.InvariantCulture)}";
+    private string WeekLabel => $"{Week.Start.ToString("d MMM", L.Dates)} – {Week.End.AddDays(-1).ToString("d MMM yyyy", L.Dates)}";
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -143,10 +143,10 @@
 
     private static string StatusText(string status) => status switch
     {
-        BatchStatuses.InProgress => "Running",
-        BatchStatuses.Done => "Done",
-        BatchStatuses.Cancelled => "Cancelled",
-        _ => "Planned",
+        BatchStatuses.InProgress => L.T("Running"),
+        BatchStatuses.Done => L.C("Done", "batch"),
+        BatchStatuses.Cancelled => L.T("Cancelled"),
+        _ => L.T("Planned"),
     };
 
     private void Go(CalendarWeek week) =>

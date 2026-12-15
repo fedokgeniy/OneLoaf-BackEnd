@@ -5,23 +5,23 @@
 
 @if (!Cost.IsComplete)
 {
-    <OlAlert Kind="AlertKind.Warning" Title="Cost incomplete">
+    <OlAlert Kind="AlertKind.Warning" Title="@L.T("Cost incomplete")">
         @if (Cost.MissingPrices.Count > 0)
         {
-            <p class="cost__missing">No price on @DisplayFormat.Date(Cost.AsOf) for: @string.Join(", ", Cost.MissingPrices.Select(p => p.Name)).</p>
+            <p class="cost__missing">@L.T("No price on {0} for: {1}.", DisplayFormat.Date(Cost.AsOf), string.Join(", ", Cost.MissingPrices.Select(p => p.Name)))</p>
         }
-        <OlLink Href="ingredients">Add prices</OlLink>
+        <OlLink Href="ingredients">@L.T("Add prices")</OlLink>
     </OlAlert>
 }
 <div class="ol-table-wrap">
     <table class="ol-table ol-table--stack">
-        <caption class="ol-visually-hidden">Cost for @DisplayFormat.Loaves(Cost.Loaves), prices as of @DisplayFormat.Date(Cost.AsOf), in @Cost.Currency</caption>
+        <caption class="ol-visually-hidden">@L.T("Cost for {0}, prices as of {1}, in {2}", DisplayFormat.Loaves(Cost.Loaves), DisplayFormat.Date(Cost.AsOf), Cost.Currency)</caption>
         <thead>
             <tr>
-                <th scope="col">Line</th>
-                <th scope="col" class="ol-num">Quantity</th>
-                <th scope="col" class="ol-num">Unit price</th>
-                <th scope="col" class="ol-num">Amount</th>
+                <th scope="col">@L.T("Line")</th>
+                <th scope="col" class="ol-num">@L.T("Quantity")</th>
+                <th scope="col" class="ol-num">@L.T("Unit price")</th>
+                <th scope="col" class="ol-num">@L.T("Amount")</th>
             </tr>
         </thead>
         <tbody>
@@ -34,25 +34,25 @@
                         {
                             <span class="cost__line">
                                 @line.Description
-                                <OlIconButton Icon="IconName.Edit" Label="@($"Add a record for {line.Description}")" class="cost__edit"
+                                <OlIconButton Icon="IconName.Edit" Label="@L.T("Add a record for {0}", line.Description)" class="cost__edit"
                                               OnClick="() => OnAddRecord.InvokeAsync(line)" />
                             </span>
                         }
                         else
                         {
-                            @line.Description
+                            @(line.IngredientId is null ? L.T(line.Description) : line.Description)
                         }
                     </td>
-                    <td class="ol-num" data-label="Quantity">@(line.Quantity is { } q && !isTotal ? DisplayFormat.Quantity(q, line.Unit) : isTotal ? DisplayFormat.Loaves(Cost.Loaves) : "—")</td>
-                    <td class="ol-num" data-label="Unit price">@(line.UnitPrice is { } p && !isTotal ? DisplayFormat.UnitPrice(p, line.Unit) : "—")</td>
-                    <td class="ol-num" data-label="Amount">
+                    <td class="ol-num" data-label="@L.T("Quantity")">@(line.Quantity is { } q && !isTotal ? DisplayFormat.Quantity(q, line.Unit) : isTotal ? DisplayFormat.Loaves(Cost.Loaves) : "—")</td>
+                    <td class="ol-num" data-label="@L.T("Unit price")">@(line.UnitPrice is { } p && !isTotal ? DisplayFormat.UnitPrice(p, line.Unit) : "—")</td>
+                    <td class="ol-num" data-label="@L.T("Amount")">
                         @if (line.Amount is { } amount)
                         {
                             @DisplayFormat.Money(amount, isTotal ? Cost.Currency : null)
                         }
                         else
                         {
-                            <span>price missing</span>
+                            <span>@L.T("price missing")</span>
                         }
                     </td>
                 </tr>

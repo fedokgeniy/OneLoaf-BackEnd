@@ -23,7 +23,7 @@ public sealed partial class BatchPage
     private static readonly TimeSpan RefreshEvery = TimeSpan.FromSeconds(5);
 
     private static readonly IReadOnlyList<SegmentOption<StageView>> ViewOptions =
-        [new(StageView.ByRecipe, "By recipe"), new(StageView.ByTime, "By time")];
+        [new(StageView.ByRecipe, L.T("By recipe")), new(StageView.ByTime, L.T("By time"))];
 
     private readonly CancellationTokenSource _leaving = new();
     private StageView? _view;
@@ -251,10 +251,10 @@ public sealed partial class BatchPage
 
     private static string StatusText(string status) => status switch
     {
-        BatchStatuses.InProgress => "In progress",
-        BatchStatuses.Done => "Done",
-        BatchStatuses.Cancelled => "Cancelled",
-        _ => "Planned",
+        BatchStatuses.InProgress => L.T("In progress"),
+        BatchStatuses.Done => L.C("Done", "batch"),
+        BatchStatuses.Cancelled => L.T("Cancelled"),
+        _ => L.T("Planned"),
     };
 
     private void Run(BatchDto batch, BatchStageDto stage, StageCommandKind kind)
@@ -284,8 +284,8 @@ public sealed partial class BatchPage
     }
 
     private string StockHint => _ingredientsUsed
-        ? "What the batch took from the stock stays taken."
-        : "What the batch took from the stock is returned.";
+        ? L.T("What the batch took from the stock stays taken.")
+        : L.T("What the batch took from the stock is returned.");
 
     private void CancelBatch(BatchDto batch)
     {

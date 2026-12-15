@@ -5,14 +5,14 @@
         @Message
         @if (!string.IsNullOrEmpty(CorrelationId))
         {
-            <span class="ol-toast__ref">Reference: <span class="ol-num">@CorrelationId</span></span>
+            <span class="ol-toast__ref">@L.T("Reference:") <span class="ol-num">@CorrelationId</span></span>
         }
     </span>
     @if (!string.IsNullOrEmpty(ActionText) && !string.IsNullOrEmpty(ActionHref))
     {
         <OlButton Variant="ButtonVariant.Ghost" Href="@ActionHref">@ActionText</OlButton>
     }
-    <button type="button" class="ol-icon-btn ol-toast__close" aria-label="Close message" @onclick="OnDismiss">
+    <button type="button" class="ol-icon-btn ol-toast__close" aria-label="@L.T("Close message")" @onclick="OnDismiss">
         <OlIcon Name="IconName.Close" />
     </button>
 </div>

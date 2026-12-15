@@ -234,7 +234,7 @@ public sealed class StageLineForm : IValidatableObject
             ? null
             : new StageLineForm
             {
-                Name = type.Name,
+                Name = L.T(type.Name),
                 StageTypeCode = type.Code,
                 MinDurationMinutes = stage.MinMinutes,
                 MaxDurationMinutes = stage.MaxMinutes,

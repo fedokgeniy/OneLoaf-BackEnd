@@ -6,42 +6,42 @@
 <li class="line line--stage">
     <span class="ol-stage__marker line__marker" aria-hidden="true">@(Index + 1)</span>
     <div class="line__fields line__fields--stage">
-        <OlTextField Label="@($"Stage {Index + 1} name")" @bind-Value="Line.Name" />
-        <OlSelect Label="Type" Options="Options" Placeholder="Choose a type" Value="@Line.StageTypeCode"
+        <OlTextField Label="@L.T("Stage {0} name", Index + 1)" @bind-Value="Line.Name" />
+        <OlSelect Label="@L.T("Type")" Options="Options" Placeholder="@L.T("Choose a type")" Value="@Line.StageTypeCode"
                   ValueChanged="OnTypeChanged" ValueExpression="() => Line.StageTypeCode" />
-        <OlNumberField TValue="int?" Label="Min" Suffix="min" @bind-Value="Line.MinDurationMinutes" />
-        <OlNumberField TValue="int?" Label="Max" Suffix="min" @bind-Value="Line.MaxDurationMinutes" />
+        <OlNumberField TValue="int?" Label="@L.T("Min")" Suffix="@L.Unit("min")" @bind-Value="Line.MinDurationMinutes" />
+        <OlNumberField TValue="int?" Label="@L.T("Max")" Suffix="@L.Unit("min")" @bind-Value="Line.MaxDurationMinutes" />
     </div>
     <div class="line__actions">
-        <OlIconButton Icon="IconName.ChevronUp" Label="@($"Move {Name} up")" Disabled="@(Index == 0)" OnClick="OnMoveUp" />
-        <OlIconButton Icon="IconName.ChevronDown" Label="@($"Move {Name} down")" Disabled="@(Index == Count - 1)" OnClick="OnMoveDown" />
-        <OlIconButton Icon="IconName.Plus" Label="@($"Copy {Name}")" OnClick="OnCopy" />
-        <OlIconButton Icon="IconName.Trash" Label="@($"Remove {Name}")" Danger="true" OnClick="OnRemove" />
+        <OlIconButton Icon="IconName.ChevronUp" Label="@L.T("Move {0} up", Name)" Disabled="@(Index == 0)" OnClick="OnMoveUp" />
+        <OlIconButton Icon="IconName.ChevronDown" Label="@L.T("Move {0} down", Name)" Disabled="@(Index == Count - 1)" OnClick="OnMoveDown" />
+        <OlIconButton Icon="IconName.Plus" Label="@L.T("Copy {0}", Name)" OnClick="OnCopy" />
+        <OlIconButton Icon="IconName.Trash" Label="@L.T("Remove {0}", Name)" Danger="true" OnClick="OnRemove" />
     </div>
     <div class="line__more">
         <button type="button" class="ol-btn ol-btn--ghost line__toggle" aria-expanded="@(Line.Expanded ? "true" : "false")"
                 aria-controls="@_moreId" @onclick="() => Line.Expanded = !Line.Expanded">
             <OlIcon Name="@(Line.Expanded ? IconName.ChevronUp : IconName.ChevronDown)" Size="IconSize.Sm" />
-            @(Line.Expanded ? "Fewer details" : "More details")
+            @(Line.Expanded ? L.T("Fewer details") : L.T("More details"))
         </button>
         @if (Line.IsInherited)
         {
-            <span class="ol-badge ol-badge--neutral">Inherited</span>
+            <span class="ol-badge ol-badge--neutral">@L.T("Inherited")</span>
         }
         <div id="@_moreId" class="line__details" hidden="@(!Line.Expanded)">
-            <OlNumberField TValue="int" Label="Hands-on" Suffix="min" Help="For the labor cost." @bind-Value="Line.ActiveMinutes" />
-            <OlNumberField TValue="decimal?" Label="Temperature" Suffix="°C" @bind-Value="Line.TemperatureC" />
+            <OlNumberField TValue="int" Label="@L.T("Hands-on")" Suffix="@L.Unit("min")" Help="@L.T("For the labor cost.")" @bind-Value="Line.ActiveMinutes" />
+            <OlNumberField TValue="decimal?" Label="@L.T("Temperature")" Suffix="°C" @bind-Value="Line.TemperatureC" />
             <div class="line__proof">
-                <span class="ol-field__label" id="@(_moreId + "-proof")">Proof</span>
-                <OlSegmented TValue="string" Label="Proof mode" Options="ProofOptions" Value="@(Line.ProofMode ?? string.Empty)"
+                <span class="ol-field__label" id="@(_moreId + "-proof")">@L.T("Proof")</span>
+                <OlSegmented TValue="string" Label="@L.T("Proof mode")" Options="ProofOptions" Value="@(Line.ProofMode ?? string.Empty)"
                              ValueChanged="v => Line.ProofMode = v.Length == 0 ? null : v" />
             </div>
             <div class="line__checks">
-                <OlCheckbox @bind-Value="Line.UsesOven">Uses the oven</OlCheckbox>
-                <OlCheckbox @bind-Value="Line.UsesMixer">Uses the mixer</OlCheckbox>
-                <OlCheckbox @bind-Value="Line.IsOptional">Optional stage</OlCheckbox>
+                <OlCheckbox @bind-Value="Line.UsesOven">@L.T("Uses the oven")</OlCheckbox>
+                <OlCheckbox @bind-Value="Line.UsesMixer">@L.T("Uses the mixer")</OlCheckbox>
+                <OlCheckbox @bind-Value="Line.IsOptional">@L.T("Optional stage")</OlCheckbox>
             </div>
-            <OlTextArea Label="Instructions" Rows="2" @bind-Value="Line.Instructions" />
+            <OlTextArea Label="@L.T("Instructions")" Rows="2" @bind-Value="Line.Instructions" />
         </div>
         @Media
     </div>
@@ -50,9 +50,9 @@
 @code {
     private static readonly IReadOnlyList<SegmentOption<string>> ProofOptions =
     [
-        new(string.Empty, "None"),
-        new("warm", "Warm"),
-        new("cold", "Cold"),
+        new(string.Empty, L.T("None")),
+        new("warm", L.T("Warm")),
+        new("cold", L.T("Cold")),
     ];
 
     private readonly string _moreId = $"stage-more-{Guid.NewGuid():N}";
@@ -87,7 +87,7 @@
     /// <summary>Raised to add a copy of the stage after it.</summary>
     [Parameter] public EventCallback OnCopy { get; set; }
 
-    private string Name => string.IsNullOrWhiteSpace(Line.Name) ? $"stage {Index + 1}" : Line.Name;
+    private string Name => string.IsNullOrWhiteSpace(Line.Name) ? L.T("stage {0}", Index + 1) : Line.Name;
 
     /// <summary>A new type fills an empty name and the oven/mixer defaults of the type.</summary>
     private void OnTypeChanged(string? code)
@@ -100,7 +100,7 @@
 
         if (string.IsNullOrWhiteSpace(Line.Name))
         {
-            Line.Name = type.Name;
+            Line.Name = L.T(type.Name);
         }
 
         if (Line.LineId is null)

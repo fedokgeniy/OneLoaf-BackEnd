@@ -59,7 +59,8 @@ src/Web/
 │   ├── Device/                          DeviceContext (size class, orientation, pointer, motion, segments)
 │   ├── Ui/                              design-system components: OlButton, OlTextField, OlSelect, OlCard, …
 │   ├── Forms/                           OlForm, validation attributes, ServerValidator (ProblemDetails → field errors)
-│   └── Formatting/                      Quantity, Money, Duration, TimeWindow, DateTime (culture-aware)
+│   ├── Formatting/                      Quantity, Money, Duration, TimeWindow, DateTime (in the interface language)
+│   └── Localization/                    L (texts), Language, Translations, LanguageService, Languages/ru/*.json
 ├── OneLoaf.Web.Features.Recipes/        ← FEATURE: recipes, editor, variants, calculator, ingredients, prices, kitchen, flours
 ├── OneLoaf.Web.Features.Production/     ← FEATURE: batches, new batch, batch execution, calendar, starters, feedings
 ├── OneLoaf.Web.Features.History/        ← FEATURE (lazy): bake records, rating, stage log, statistics, photos, analysis
@@ -259,5 +260,5 @@ HTTP error. Details: `api-client.md`.
 | Logging | `ILogger<T>`; `builder.Logging.SetMinimumLevel(Information)` in Release, `Debug` in Development; never logs tokens or bodies |
 | Device / adaptive | `DeviceContext` (Shared/Device) + `device.js` → `Display` slice; CSS does the layout, C# only switches the navigation component and pane count |
 | PWA / offline | service worker caches the app shell and `GET` responses of recipes the user opened (stale-while-revalidate); `Connectivity` slice shows the offline banner and disables writes |
-| Localization of numbers | `CultureInfo` from the browser for number/date formatting; units and currency from the API (`currency`, `unit`) |
+| Localization | English and Russian (ADR-F13): `L.T` / `L.N` return the text in the language chosen in Settings (stored in `localStorage`, default: browser language); `DisplayFormat` formats durations, dates and unit codes in that language, numbers keep one format; currency comes from the API |
 | Performance | lazy assemblies, `<Virtualize>` for long lists, `ShouldRender` overrides only where measured, trimming on |

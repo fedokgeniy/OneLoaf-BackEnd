@@ -157,8 +157,8 @@ public sealed class NewBatchEffects(IProductionApi api, TimeProvider time, Navig
             if (found is null)
             {
                 dispatcher.Dispatch(new BatchPreviewLoaded(action.Token, new Loadable<BatchPreview>.Failed(new ApiError(
-                    ApiErrorKind.BusinessRule, null, "No common start time",
-                    "These recipes cannot all be ready at that time with one start. Plan them as separate batches or pick another time.",
+                    ApiErrorKind.BusinessRule, null, L.T("No common start time"),
+                    L.T("These recipes cannot all be ready at that time with one start. Plan them as separate batches or pick another time."),
                     new Dictionary<string, string[]>(), null, null))));
                 return;
             }
@@ -190,7 +190,7 @@ public sealed class NewBatchEffects(IProductionApi api, TimeProvider time, Navig
         {
             case ApiResult<BatchDto>.Success { Value: var batch }:
                 dispatcher.Dispatch(new BatchCreated(batch.Id, batch.Name));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Batch saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Batch saved"))));
                 navigation.NavigateTo($"batches/{batch.Id}");
                 break;
             case ApiResult<BatchDto>.Failure { Error: var error }:

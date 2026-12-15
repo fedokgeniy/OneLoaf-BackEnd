@@ -65,10 +65,10 @@ public sealed partial class IngredientsPage
     private CatalogReference? Reference => State.Value.Reference.Value;
 
     private IReadOnlyList<SelectOption> CategoryOptions =>
-        Reference?.Categories.Select(c => new SelectOption(c.Code, c.Name)).ToList() ?? [];
+        Reference?.Categories.Select(c => new SelectOption(c.Code, L.T(c.Name))).ToList() ?? [];
 
     private IReadOnlyList<SelectOption> UnitOptions =>
-        Reference?.Units.Select(u => new SelectOption(u.Code, $"{u.Name} ({u.Code})")).ToList() ?? [new SelectOption("g", "gram (g)")];
+        Reference?.Units.Select(u => new SelectOption(u.Code, $"{L.T(u.Name)} ({L.Unit(u.Code)})")).ToList() ?? [new SelectOption("g", $"{L.T("gram")} ({L.Unit("g")})")];
 
     private IReadOnlyList<SelectOption> CurrencyOptions =>
         Reference?.Currencies.Select(c => new SelectOption(c.Code, c.Code)).ToList() ?? [new SelectOption("EUR", "EUR")];
@@ -77,7 +77,7 @@ public sealed partial class IngredientsPage
         Reference?.Flours.Select(f => new SelectOption(f.Id.ToString(), f.ProteinPercent is { } p ? $"{f.Name} · {DisplayFormat.Percent(p)}" : f.Name)).ToList() ?? [];
 
     private IReadOnlyList<SelectOption> FlourTypeOptions =>
-        Reference?.FlourTypes.Select(t => new SelectOption(t.Code, t.Name)).ToList() ?? [];
+        Reference?.FlourTypes.Select(t => new SelectOption(t.Code, L.T(t.Name))).ToList() ?? [];
 
     private string Today => Time.GetLocalNow().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -140,7 +140,7 @@ public sealed partial class IngredientsPage
 
     private void SetCategory(string? code) => Dispatcher.Dispatch(new LoadIngredients(State.Value.Search, code));
 
-    private string CategoryName(string code) => Reference?.Categories.FirstOrDefault(c => c.Code == code)?.Name ?? code;
+    private string CategoryName(string code) => L.Maybe(Reference?.Categories.FirstOrDefault(c => c.Code == code)?.Name) ?? code;
 
     private bool IsFlourCategory(string? code) => Reference?.Categories.FirstOrDefault(c => c.Code == code)?.IsFlour == true;
 

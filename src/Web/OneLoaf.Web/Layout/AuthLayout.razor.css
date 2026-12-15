@@ -3,6 +3,12 @@
     background: var(--bg);
 }
 
+.auth-layout__language {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
 .auth-layout:focus {
     outline: none;
 }

@@ -132,17 +132,17 @@ public sealed record ApiError(
 
     private static string DefaultTitle(ApiErrorKind kind) => kind switch
     {
-        ApiErrorKind.Validation => "Some fields need attention.",
-        ApiErrorKind.BadRequest => "The request was not accepted.",
-        ApiErrorKind.Unauthorized => "Please sign in again.",
-        ApiErrorKind.Forbidden => "You are not allowed to do this.",
-        ApiErrorKind.NotFound => "This item does not exist or is not yours.",
-        ApiErrorKind.Conflict => "This conflicts with existing data. Reload and try again.",
-        ApiErrorKind.BusinessRule => "This is not possible right now.",
-        ApiErrorKind.RateLimited => "Too many requests. Please wait a moment.",
-        ApiErrorKind.Unavailable => "The service is temporarily unavailable.",
-        ApiErrorKind.Server => "Something went wrong on our side.",
-        ApiErrorKind.Network => "No connection to the server. Check your internet connection.",
-        _ => "Something went wrong.",
+        ApiErrorKind.Validation => L.T("Some fields need attention."),
+        ApiErrorKind.BadRequest => L.T("The request was not accepted."),
+        ApiErrorKind.Unauthorized => L.T("Please sign in again."),
+        ApiErrorKind.Forbidden => L.T("You are not allowed to do this."),
+        ApiErrorKind.NotFound => L.T("This item does not exist or is not yours."),
+        ApiErrorKind.Conflict => L.T("This conflicts with existing data. Reload and try again."),
+        ApiErrorKind.BusinessRule => L.T("This is not possible right now."),
+        ApiErrorKind.RateLimited => L.T("Too many requests. Please wait a moment."),
+        ApiErrorKind.Unavailable => L.T("The service is temporarily unavailable."),
+        ApiErrorKind.Server => L.T("Something went wrong on our side."),
+        ApiErrorKind.Network => L.T("No connection to the server. Check your internet connection."),
+        _ => L.T("Something went wrong."),
     };
 }

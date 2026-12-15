@@ -5,17 +5,17 @@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Forms
 
-<OlDialog Open="Open" Title="Edit the price" OnClose="OnClose">
+<OlDialog Open="Open" Title="@L.T("Edit the price")" OnClose="OnClose">
     <ChildContent>
         @if (Open)
         {
             <EditForm id="price-edit-form" Model="Form" OnValidSubmit="SubmitAsync" class="form-stack" novalidate>
                 <ObjectGraphValidation />
                 <ServerValidation @ref="Server" />
-                <OlNumberField TValue="decimal?" Label="Price paid" @bind-Value="Form.Price" />
-                <OlNumberField TValue="decimal?" Label="For" Suffix="@UnitCode" @bind-Value="Form.PerQuantity" />
-                <OlSelect Label="Currency" Options="Currencies" @bind-Value="Form.Currency" />
-                <OlTextField Label="Valid from" Type="date" @bind-Value="Form.EffectiveFrom" />
+                <OlNumberField TValue="decimal?" Label="@L.T("Price paid")" @bind-Value="Form.Price" />
+                <OlNumberField TValue="decimal?" Label="@L.T("For")" Suffix="@(UnitCode is null ? null : L.Unit(UnitCode))" @bind-Value="Form.PerQuantity" />
+                <OlSelect Label="@L.T("Currency")" Options="Currencies" @bind-Value="Form.Currency" />
+                <OlTextField Label="@L.T("Valid from")" Type="date" @bind-Value="Form.EffectiveFrom" />
                 @if (Alert is not null)
                 {
                     <OlAlert Kind="AlertKind.Danger" CorrelationId="@Alert.CorrelationId">@Alert.Message</OlAlert>
@@ -24,8 +24,8 @@
         }
     </ChildContent>
     <Footer>
-        <OlButton Variant="ButtonVariant.Secondary" OnClick="OnClose">Cancel</OlButton>
-        <OlButton Type="submit" form="price-edit-form" Loading="@Busy">Save price</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="OnClose">@L.T("Cancel")</OlButton>
+        <OlButton Type="submit" form="price-edit-form" Loading="@Busy">@L.T("Save price")</OlButton>
     </Footer>
 </OlDialog>
 

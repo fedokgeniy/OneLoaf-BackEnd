@@ -82,6 +82,31 @@ returned and sends only the baker's choice: the loaves or the `ingredientScale` 
 ledger are loaded again instead of being updated in the client.
 **Consequences.** Same rule as for cost and timeline (rule 1); one more request after each command.
 
+## ADR-F13 Interface languages: English text as the key, one JSON folder per language
+
+**Context.** The interface is offered in English and Russian. Texts live in components, in form models (DataAnnotations
+messages), in Fluxor effects and in static formatters, three of the feature assemblies are loaded lazily, and the
+component tests assert the English texts.
+**Decision.** The static facade `L` (`OneLoaf.Web.Shared/Localization`) returns a text in the language of the user:
+`L.T("Save changes")`, `L.T("Rated {0}/5", rating)`, `L.N(count, "{0} loaf", "{0} loaves")` for counted texts with the
+plural rule of the language, `L.C(text, context)` for a word with two meanings, `L.Unit(code)` for unit codes of the
+API and `L.Dates` for month and day names. The English text is the key, so English needs no file and a text without a
+translation is shown in English. A language is a folder of flat JSON files embedded in the shared assembly
+(`Localization/Languages/ru/*.json`, one file per feature). `LanguageService` picks the language before the first
+render — the choice stored in `localStorage`, else the browser language, else English — and a change of language
+reloads the page, so no component subscribes to it. DataAnnotations messages stay constants and are translated where
+they enter the validation store (`ObjectGraphValidation`). English names of reference data from the API (stage types,
+ingredient categories, flour types, units) are translated the same way; user data and the `detail` of a server error
+are shown as received.
+**Alternatives.** `IStringLocalizer` with `.resx` files and satellite assemblies: the standard of ASP.NET Core, but it
+needs dependency injection in static formatters, form models and reducers, satellite assemblies of lazily loaded
+features are not loaded with them, and the amount of ICU data loaded depends on the browser language. Identifier keys
+(`History.Empty.Title`): every text is then read in two places and every component test changes.
+**Consequences.** One mechanism for markup, code and validation; adding a language is a new folder and one line in
+`Language.All`. A unit test reads the sources and fails when a text of the code has no Russian translation, when a
+translation loses a placeholder or when a counted text has not three forms. The wording of an English text and its key
+change together. Texts of all languages are downloaded with the shared assembly (tens of kilobytes).
+
 ## Dependency policy
 
 | Used | Deliberately not used |

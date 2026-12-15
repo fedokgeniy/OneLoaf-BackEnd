@@ -5,25 +5,25 @@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Forms
 
-<OlDialog Open="Name is not null" Title="@($"Record for {Name}")" OnClose="OnClose">
+<OlDialog Open="Name is not null" Title="@L.T("Record for {0}", Name)" OnClose="OnClose">
     <ChildContent>
         @if (Name is not null)
         {
             <EditForm id="record-form" Model="Form" OnValidSubmit="SubmitAsync" class="form-stack" novalidate>
                 <ObjectGraphValidation />
                 <ServerValidation @ref="Server" />
-                <OlNumberField TValue="int?" Label="Packs" @bind-Value="Form.PackCount" />
-                <OlNumberField TValue="decimal?" Label="Size of one pack" Suffix="@UnitCode"
+                <OlNumberField TValue="int?" Label="@L.T("Packs")" @bind-Value="Form.PackCount" />
+                <OlNumberField TValue="decimal?" Label="@L.T("Size of one pack")" Suffix="@(UnitCode is null ? null : L.Unit(UnitCode))"
                                Help="@PackHelp(UnitCode)" @bind-Value="Form.PackSize" />
-                <OlNumberField TValue="decimal?" Label="Paid for all packs" @bind-Value="Form.TotalCost" />
-                <OlSelect Label="Currency" Options="Currencies" @bind-Value="Form.Currency" />
-                <OlTextField Label="Date" Type="date" Help="The price applies from this date; a price already entered for it is replaced."
+                <OlNumberField TValue="decimal?" Label="@L.T("Paid for all packs")" @bind-Value="Form.TotalCost" />
+                <OlSelect Label="@L.T("Currency")" Options="Currencies" @bind-Value="Form.Currency" />
+                <OlTextField Label="@L.T("Date")" Type="date" Help="@L.T("The price applies from this date; a price already entered for it is replaced.")"
                              @bind-Value="Form.Date" />
-                <OlSwitch @bind-Value="Form.PriceOnly">Only price — do not change the stock</OlSwitch>
+                <OlSwitch @bind-Value="Form.PriceOnly">@L.T("Only price — do not change the stock")</OlSwitch>
                 <p class="ol-field__help">@(Form.PriceOnly
-                    ? "The record sets the price. The stock of this ingredient stays as it is."
-                    : "The record sets the price and adds packs × size to the stock.")</p>
-                <OlTextField Label="Note" Placeholder="Shop, brand" @bind-Value="Form.Note" />
+                    ? L.T("The record sets the price. The stock of this ingredient stays as it is.")
+                    : L.T("The record sets the price and adds packs × size to the stock."))</p>
+                <OlTextField Label="@L.T("Note")" Placeholder="@L.T("Shop, brand")" @bind-Value="Form.Note" />
                 @if (Alert is not null)
                 {
                     <OlAlert Kind="AlertKind.Danger" CorrelationId="@Alert.CorrelationId">@Alert.Message</OlAlert>
@@ -32,8 +32,8 @@
         }
     </ChildContent>
     <Footer>
-        <OlButton Variant="ButtonVariant.Secondary" OnClick="OnClose">Cancel</OlButton>
-        <OlButton Type="submit" form="record-form" Loading="@Busy">Add record</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="OnClose">@L.T("Cancel")</OlButton>
+        <OlButton Type="submit" form="record-form" Loading="@Busy">@L.T("Add record")</OlButton>
     </Footer>
 </OlDialog>
 
@@ -52,9 +52,9 @@
 
     private static string PackHelp(string? unit) => unit switch
     {
-        "g" => "A 1 kg bag is 1000 g.",
-        "ml" => "A 1 litre bottle is 1000 ml.",
-        "pcs" => "A box of ten eggs is 10 pcs.",
-        _ => $"In {unit}, the unit of this ingredient.",
+        "g" => L.T("A 1 kg bag is 1000 g."),
+        "ml" => L.T("A 1 litre bottle is 1000 ml."),
+        "pcs" => L.T("A box of ten eggs is 10 pcs."),
+        _ => L.T("In {0}, the unit of this ingredient.", unit is null ? null : L.Unit(unit)),
     };
 }

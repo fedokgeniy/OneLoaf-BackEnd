@@ -55,7 +55,7 @@ public sealed class ObjectGraphValidation : ComponentBase, IDisposable
             {
                 foreach (var member in result.MemberNames)
                 {
-                    _store.Add(new FieldIdentifier(target, member), result.ErrorMessage ?? "Invalid value.");
+                    _store.Add(new FieldIdentifier(target, member), L.T(result.ErrorMessage ?? "Invalid value."));
                 }
             }
         }
@@ -69,7 +69,7 @@ public sealed class ObjectGraphValidation : ComponentBase, IDisposable
         _store!.Clear(field);
         foreach (var result in Validate(field.Model).Where(r => r.MemberNames.Contains(field.FieldName)))
         {
-            _store.Add(field, result.ErrorMessage ?? "Invalid value.");
+            _store.Add(field, L.T(result.ErrorMessage ?? "Invalid value."));
         }
 
         _context!.NotifyValidationStateChanged();

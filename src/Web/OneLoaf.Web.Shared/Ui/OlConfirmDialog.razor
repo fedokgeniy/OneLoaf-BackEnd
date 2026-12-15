@@ -18,10 +18,10 @@
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     /// <summary>Text of the confirming button.</summary>
-    [Parameter] public string ConfirmText { get; set; } = "Delete";
+    [Parameter] public string ConfirmText { get; set; } = L.T("Delete");
 
     /// <summary>Text of the button that closes the dialog without the action.</summary>
-    [Parameter] public string CancelText { get; set; } = "Keep it";
+    [Parameter] public string CancelText { get; set; } = L.T("Keep it");
 
     /// <summary>True while the action runs.</summary>
     [Parameter] public bool Busy { get; set; }

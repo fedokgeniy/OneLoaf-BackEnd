@@ -58,8 +58,8 @@ public sealed class SettingsService(ApiClientFactory api, IJSRuntime js) : ISett
     /// <summary>CSV exports of the Core API with their file names.</summary>
     public static IReadOnlyList<(string Path, string FileName, string Text)> Exports { get; } =
     [
-        ("api/v1/export/recipes.csv", "oneloaf-recipes.csv", "Recipes"),
-        ("api/v1/export/bake-records.csv", "oneloaf-bakes.csv", "Bake history"),
+        ("api/v1/export/recipes.csv", "oneloaf-recipes.csv", L.T("Recipes")),
+        ("api/v1/export/bake-records.csv", "oneloaf-bakes.csv", L.T("Bake history")),
     ];
 
     private IJSObjectReference? _module;

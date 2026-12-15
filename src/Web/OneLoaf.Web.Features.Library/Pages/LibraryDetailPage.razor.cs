@@ -92,7 +92,7 @@ public partial class LibraryDetailPage : FluxorComponent
         _commentError = null;
         if (string.IsNullOrWhiteSpace(_comment))
         {
-            _commentError = "Write a comment first.";
+            _commentError = L.T("Write a comment first.");
             return;
         }
 
@@ -115,7 +115,7 @@ public partial class LibraryDetailPage : FluxorComponent
         _reportError = null;
         if (string.IsNullOrWhiteSpace(_reportReason))
         {
-            _reportError = "Say what is wrong.";
+            _reportError = L.T("Say what is wrong.");
             return;
         }
 
@@ -127,9 +127,9 @@ public partial class LibraryDetailPage : FluxorComponent
 
     private static string ReactionText(string code) => code switch
     {
-        "like" => "Like",
-        "love" => "Love",
-        "want_to_bake" => "Want to bake",
+        "like" => L.T("Like"),
+        "love" => L.T("Love"),
+        "want_to_bake" => L.T("Want to bake"),
         _ => code,
     };
 

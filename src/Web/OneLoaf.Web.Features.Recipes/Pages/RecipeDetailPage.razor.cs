@@ -20,10 +20,10 @@ public sealed partial class RecipeDetailPage
 {
     private static readonly IReadOnlyList<TabItem> Tabs =
     [
-        new("ingredients", "Ingredients"),
-        new("stages", "Stages"),
-        new("cost", "Cost"),
-        new("timeline", "Timeline"),
+        new("ingredients", L.T("Ingredients")),
+        new("stages", L.T("Stages")),
+        new("cost", L.T("Cost")),
+        new("timeline", L.T("Timeline")),
     ];
 
     private string _tab = "cost";
@@ -62,14 +62,13 @@ public sealed partial class RecipeDetailPage
     private string? TotalText => State.Value.Cost.Value switch
     {
         { Total: { } total, Currency: var currency } => DisplayFormat.Money(total, currency),
-        { } => "incomplete",
+        { } => L.T("incomplete"),
         null => null,
     };
 
     private string? KneadingText => Figures switch
     {
-        { KneadingCycles: 1 } => "1 cycle",
-        { KneadingCycles: { } cycles } => $"{cycles} cycles",
+        { KneadingCycles: { } cycles } => L.N(cycles, "{0} cycle", "{0} cycles"),
         { } => "—",
         null => null,
     };
@@ -126,9 +125,8 @@ public sealed partial class RecipeDetailPage
 
     private static string MissingText(CostBreakdownDto cost) => cost.MissingPrices.Count switch
     {
-        0 => "Cost incomplete",
-        1 => "1 price missing",
-        var n => $"{n} prices missing",
+        0 => L.T("Cost incomplete"),
+        var n => L.N(n, "{0} price missing", "{0} prices missing"),
     };
 
     private static string? ErrorOf<T>(Loadable<T> value) =>
@@ -137,8 +135,8 @@ public sealed partial class RecipeDetailPage
     private static string ShortError(ApiError error) => error.Kind switch
     {
         ApiErrorKind.BusinessRule => error.Message,
-        ApiErrorKind.Network => "offline",
-        _ => "not available",
+        ApiErrorKind.Network => L.T("offline"),
+        _ => L.T("not available"),
     };
 
     /// <summary>Panels outside the selected tab are hidden on phones and tablets only (CSS shows all on desktop).</summary>
@@ -147,7 +145,7 @@ public sealed partial class RecipeDetailPage
     private void OpenVariantDialog(RecipeDto recipe)
     {
         _variantError = null;
-        _variantForm = new VariantForm { Title = $"{recipe.Title} (variant)" };
+        _variantForm = new VariantForm { Title = L.T("{0} (variant)", recipe.Title) };
     }
 
     private void CreateVariant(RecipeDto recipe)
@@ -216,5 +214,5 @@ public sealed partial class RecipeDetailPage
     // Cost lines with an amount, largest first; the total line is the table's last row, not a bar.
     private static IReadOnlyList<BarDatum> CostBars(CostBreakdownDto cost) =>
         [.. cost.Lines.Where(l => l.Type != CostLineTypes.Total && l.Amount is > 0).OrderByDescending(l => l.Amount)
-            .Select(l => new BarDatum(l.Description, l.Amount!.Value, DisplayFormat.Money(l.Amount.Value, cost.Currency)))];
+            .Select(l => new BarDatum(L.T(l.Description), l.Amount!.Value, DisplayFormat.Money(l.Amount.Value, cost.Currency)))];
 }

@@ -14,7 +14,7 @@ namespace OneLoaf.Web.Pages;
 public partial class SettingsPage : FluxorComponent
 {
     private static readonly IReadOnlyList<SegmentOption<ThemePreference>> ThemeOptions =
-        [new(ThemePreference.Light, "Light"), new(ThemePreference.Dark, "Dark"), new(ThemePreference.System, "System")];
+        [new(ThemePreference.Light, L.T("Light")), new(ThemePreference.Dark, L.T("Dark")), new(ThemePreference.System, L.T("System"))];
 
     private static readonly IReadOnlyList<SegmentOption<int>> ScaleOptions = [.. DisplayPreferences.Scales.Select(s => new SegmentOption<int>(s, $"{s}%"))];
 
@@ -71,9 +71,9 @@ public partial class SettingsPage : FluxorComponent
         _testBusy = false;
         Dispatcher.Dispatch(new ShowToast(result switch
         {
-            ApiResult<Shared.Contracts.Notification.TestPushResponse>.Success { Value.Delivered: true } => Toast.Success("Test reminder sent"),
+            ApiResult<Shared.Contracts.Notification.TestPushResponse>.Success { Value.Delivered: true } => Toast.Success(L.T("Test reminder sent")),
             ApiResult<Shared.Contracts.Notification.TestPushResponse>.Failure { Error: var error } => Toast.Error(error),
-            _ => Toast.Warning("No device received the test. Turn reminders off and on again."),
+            _ => Toast.Warning(L.T("No device received the test. Turn reminders off and on again.")),
         }));
     }
 
@@ -100,7 +100,7 @@ public partial class SettingsPage : FluxorComponent
         _deleteError = null;
         if (string.IsNullOrEmpty(_password))
         {
-            _deleteError = "Enter your password to confirm.";
+            _deleteError = L.T("Enter your password to confirm.");
             return;
         }
 
@@ -115,14 +115,14 @@ public partial class SettingsPage : FluxorComponent
         switch (result)
         {
             case ApiResult.Failure { Error.Kind: ApiErrorKind.Forbidden }:
-                _deleteError = "The password is incorrect.";
+                _deleteError = L.T("The password is incorrect.");
                 break;
             case ApiResult.Failure { Error: var error }:
                 _deleteError = error.Message;
                 break;
             default:
                 _deleteOpen = false;
-                Dispatcher.Dispatch(new ShowToast(Toast.Info("Your account was deleted.")));
+                Dispatcher.Dispatch(new ShowToast(Toast.Info(L.T("Your account was deleted."))));
                 Dispatcher.Dispatch(new Logout());
                 break;
         }

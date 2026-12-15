@@ -96,7 +96,7 @@ public sealed class RecipePhotoEffects(IRecipesApi api, IState<RecipePhotoState>
             default:
                 dispatcher.Dispatch(new RecipePhotoLoaded(action.Id,
                     new FileDownload(action.Photo.Content, action.Photo.ContentType, action.Photo.FileName).ToDataUrl()));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Photo saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Photo saved"))));
                 break;
         }
     }
@@ -115,7 +115,7 @@ public sealed class RecipePhotoEffects(IRecipesApi api, IState<RecipePhotoState>
                 break;
             default:
                 dispatcher.Dispatch(new RecipePhotoLoaded(action.Id, null));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Photo removed")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Photo removed"))));
                 break;
         }
     }

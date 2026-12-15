@@ -56,4 +56,8 @@
     <InternalsVisibleTo Include="OneLoaf.Web.UnitTests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="OneLoaf.Web.Shared.Localization" />
+  </ItemGroup>
+
 </Project>

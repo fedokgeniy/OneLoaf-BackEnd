@@ -11,19 +11,19 @@
         <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
         break;
     case { Value: { Count: 0 } }:
-        <p class="convs__empty">No conversations yet. Ask something to start one.</p>
+        <p class="convs__empty">@L.T("No conversations yet. Ask something to start one.")</p>
         break;
     case { Value: { } conversations }:
         <ul class="convs">
             @foreach (var conversation in conversations)
             {
-                var title = string.IsNullOrWhiteSpace(conversation.Title) ? "New conversation" : conversation.Title;
+                var title = string.IsNullOrWhiteSpace(conversation.Title) ? L.T("New conversation") : conversation.Title;
                 <li @key="conversation.Id" class="convs__item @(conversation.Id == CurrentId ? "is-current" : null)">
                     <a href="@($"assistant/{conversation.Id}")" aria-current="@(conversation.Id == CurrentId ? "page" : null)">
                         <span class="convs__title">@title</span>
                         <span class="convs__date">@DisplayFormatDate(conversation.UpdatedAt)</span>
                     </a>
-                    <OlIconButton Icon="IconName.Trash" Label="@($"Delete conversation {title}")" OnClick="() => OnDelete.InvokeAsync(conversation.Id)" />
+                    <OlIconButton Icon="IconName.Trash" Label="@L.T("Delete conversation {0}", title)" OnClick="() => OnDelete.InvokeAsync(conversation.Id)" />
                 </li>
             }
         </ul>

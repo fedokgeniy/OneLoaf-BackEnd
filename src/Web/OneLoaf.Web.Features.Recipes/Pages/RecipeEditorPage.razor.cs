@@ -52,8 +52,8 @@ public sealed partial class RecipeEditorPage
     public Guid? Id { get; set; }
 
     private string PageTitle => Id is null
-        ? "New recipe"
-        : State.Value.Data.Value?.Recipe is { } recipe ? $"Edit recipe · {recipe.Title}" : "Edit recipe";
+        ? L.T("New recipe")
+        : State.Value.Data.Value?.Recipe is { } recipe ? L.T("Edit recipe · {0}", recipe.Title) : L.T("Edit recipe");
 
     private string BackHref => Id is { } id ? $"recipes/{id}" : "recipes";
 
@@ -67,10 +67,10 @@ public sealed partial class RecipeEditorPage
     }
 
     private IReadOnlyList<SelectOption> CategoryOptions =>
-        State.Value.Data.Value?.Categories?.Select(c => new SelectOption(c.Code, c.Name)).ToList() ?? [];
+        State.Value.Data.Value?.Categories?.Select(c => new SelectOption(c.Code, L.T(c.Name))).ToList() ?? [];
 
     private IReadOnlyList<SelectOption> UnitOptions =>
-        State.Value.Data.Value?.Units?.Select(u => new SelectOption(u.Code, $"{u.Name} ({u.Code})")).ToList() ?? [];
+        State.Value.Data.Value?.Units?.Select(u => new SelectOption(u.Code, $"{L.T(u.Name)} ({L.Unit(u.Code)})")).ToList() ?? [];
 
     private void OpenNewIngredient()
     {
@@ -96,7 +96,7 @@ public sealed partial class RecipeEditorPage
         _creatingIngredient = false;
         _newIngredient = null;
         var ingredient = created.Ingredient;
-        _ingredientOptions = [.. _ingredientOptions.Append(new SelectOption(ingredient.Id.ToString(), $"{ingredient.Name} ({ingredient.UnitCode})"))
+        _ingredientOptions = [.. _ingredientOptions.Append(new SelectOption(ingredient.Id.ToString(), $"{ingredient.Name} ({L.Unit(ingredient.UnitCode)})"))
             .OrderBy(o => o.Text, StringComparer.CurrentCultureIgnoreCase)];
         _form?.Ingredients.Add(new IngredientLineForm { IngredientId = ingredient.Id.ToString() });
         StateHasChanged();
@@ -180,10 +180,10 @@ public sealed partial class RecipeEditorPage
         var missing = (data.Recipe?.Ingredients ?? [])
             .Where(line => data.Ingredients.All(i => i.Id != line.IngredientId))
             .DistinctBy(line => line.IngredientId)
-            .Select(line => new SelectOption(line.IngredientId.ToString(), $"{line.IngredientName} ({line.UnitCode})"));
-        _ingredientOptions = [.. data.Ingredients.Select(i => new SelectOption(i.Id.ToString(), $"{i.Name} ({i.UnitCode})"))
+            .Select(line => new SelectOption(line.IngredientId.ToString(), $"{line.IngredientName} ({L.Unit(line.UnitCode)})"));
+        _ingredientOptions = [.. data.Ingredients.Select(i => new SelectOption(i.Id.ToString(), $"{i.Name} ({L.Unit(i.UnitCode)})"))
             .Concat(missing).OrderBy(o => o.Text, StringComparer.CurrentCultureIgnoreCase)];
-        _stageTypeOptions = [.. data.StageTypes.Select(t => new SelectOption(t.Code, t.Name))];
+        _stageTypeOptions = [.. data.StageTypes.Select(t => new SelectOption(t.Code, L.T(t.Name)))];
         _formReady = true;
         StateHasChanged();
     }
@@ -215,7 +215,7 @@ public sealed partial class RecipeEditorPage
     }
 
     private void ShowSummary() =>
-        _summary = "Check the highlighted fields; nothing was saved yet.";
+        _summary = L.T("Check the highlighted fields; nothing was saved yet.");
 
     private void ShowServerError(ApiError error)
     {
@@ -223,7 +223,7 @@ public sealed partial class RecipeEditorPage
         if (error.Kind == ApiErrorKind.Validation && _server is not null)
         {
             var unmatched = _server.Display(error.FieldErrors);
-            _summary = unmatched.Count > 0 ? string.Join(" ", unmatched) : "Check the highlighted fields.";
+            _summary = unmatched.Count > 0 ? string.Join(" ", unmatched) : L.T("Check the highlighted fields.");
         }
         else
         {

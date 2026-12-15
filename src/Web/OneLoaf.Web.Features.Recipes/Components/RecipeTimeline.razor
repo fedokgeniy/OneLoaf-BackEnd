@@ -6,7 +6,7 @@
 @switch (Timeline)
 {
     case Loadable<TimelineDto>.Failed { Error: var error }:
-        <OlAlert Kind="AlertKind.Danger" Title="The timeline could not be planned." CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
+        <OlAlert Kind="AlertKind.Danger" Title="@L.T("The timeline could not be planned.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
         break;
     case { Value: { } timeline }:
         <ol class="timeline">
@@ -15,12 +15,12 @@
                 <li class="timeline__stage" @key="stage.LineId">
                     <span class="timeline__time ol-num">@DisplayFormat.Time(stage.PlannedStartAt)</span>
                     <span class="timeline__name">@stage.Name</span>
-                    <span class="timeline__end ol-num">ends @DisplayFormat.TimeWindow(stage.PlannedEndMinAt, stage.PlannedEndMaxAt, timeline.Start)</span>
+                    <span class="timeline__end ol-num">@L.T("ends {0}", DisplayFormat.TimeWindow(stage.PlannedEndMinAt, stage.PlannedEndMaxAt, timeline.Start))</span>
                 </li>
             }
             <li class="timeline__stage timeline__stage--ready">
                 <span class="timeline__time ol-num">@DisplayFormat.Time(timeline.ReadyFrom)</span>
-                <span class="timeline__name">Ready</span>
+                <span class="timeline__name">@L.T("Ready")</span>
                 <span class="timeline__end ol-num">@DisplayFormat.TimeWindow(timeline.ReadyFrom, timeline.ReadyTo, timeline.Start)</span>
             </li>
         </ol>

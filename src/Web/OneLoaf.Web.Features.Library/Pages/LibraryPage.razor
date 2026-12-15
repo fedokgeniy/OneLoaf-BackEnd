@@ -10,42 +10,42 @@
 @using OneLoaf.Web.Shared.State.Photos
 @inject IState<OneLoaf.Web.Shared.State.Photos.PhotosState> Photos
 
-<PageTitle>Public library · OneLoaf</PageTitle>
-<ShellTitle Text="Public library" />
+<PageTitle>@L.T("Public library") · OneLoaf</PageTitle>
+<ShellTitle Text="@L.T("Public library")" />
 
 <div class="ol-container library">
-    <h2 class="h2 library__heading app-show-compact">Public library</h2>
+    <h2 class="h2 library__heading app-show-compact">@L.T("Public library")</h2>
     <AuthorizeView>
         <NotAuthorized>
-            <OlAlert Kind="AlertKind.Info" Title="Sign in to copy and comment">
-                <p>Everyone can read the library. With an account you can copy a recipe, react and comment.</p>
-                <OlButton Href="@($"login?returnUrl={Uri.EscapeDataString("/library")}")" Variant="ButtonVariant.Secondary">Sign in</OlButton>
+            <OlAlert Kind="AlertKind.Info" Title="@L.T("Sign in to copy and comment")">
+                <p>@L.T("Everyone can read the library. With an account you can copy a recipe, react and comment.")</p>
+                <OlButton Href="@($"login?returnUrl={Uri.EscapeDataString("/library")}")" Variant="ButtonVariant.Secondary">@L.T("Sign in")</OlButton>
             </OlAlert>
         </NotAuthorized>
     </AuthorizeView>
 
     <form class="library__search" role="search" @onsubmit="Search" @onsubmit:preventDefault>
-        <label class="ol-visually-hidden" for="library-search">Search the public library</label>
-        <input id="library-search" class="ol-input" type="search" placeholder="Search the public library" autocomplete="off" @bind="_search" />
-        <OlButton Type="submit" Variant="ButtonVariant.Secondary" Icon="IconName.Search">Search</OlButton>
+        <label class="ol-visually-hidden" for="library-search">@L.T("Search the public library")</label>
+        <input id="library-search" class="ol-input" type="search" placeholder="@L.T("Search the public library")" autocomplete="off" @bind="_search" />
+        <OlButton Type="submit" Variant="ButtonVariant.Secondary" Icon="IconName.Search">@L.C("Search", "verb")</OlButton>
     </form>
 
-    <section aria-label="Publications" aria-busy="@(State.Value.List is Loadable<PagedList<LibraryItemDto>>.Loading ? "true" : "false")">
-        <p class="ol-visually-hidden" role="status">@(State.Value.List.Value is { } found ? $"{found.TotalCount} recipes" : null)</p>
+    <section aria-label="@L.T("Publications")" aria-busy="@(State.Value.List is Loadable<PagedList<LibraryItemDto>>.Loading ? "true" : "false")">
+        <p class="ol-visually-hidden" role="status">@(State.Value.List.Value is { } found ? L.N(found.TotalCount, "{0} recipe", "{0} recipes") : null)</p>
         @switch (State.Value.List)
         {
             case Loadable<PagedList<LibraryItemDto>>.Failed { Error: var error }:
-                <OlAlert Kind="AlertKind.Danger" Title="The library could not be loaded." CorrelationId="@error.CorrelationId">
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("The library could not be loaded.")" CorrelationId="@error.CorrelationId">
                     <p>@error.Message</p>
-                    <OlButton Variant="ButtonVariant.Secondary" OnClick="Search">Try again</OlButton>
+                    <OlButton Variant="ButtonVariant.Secondary" OnClick="Search">@L.T("Try again")</OlButton>
                 </OlAlert>
                 break;
             case { Value: null }:
                 <OlSkeleton Variant="SkeletonVariant.Card" Count="6" />
                 break;
             case { Value: { Items.Count: 0 } }:
-                <OlEmptyState Title="Nothing found" Icon="IconName.Library"
-                              Text="@(string.IsNullOrWhiteSpace(State.Value.Search) ? "Nobody has published a recipe yet. Publish yours from its recipe page." : "Try another word.")" />
+                <OlEmptyState Title="@L.T("Nothing found")" Icon="IconName.Library"
+                              Text="@(string.IsNullOrWhiteSpace(State.Value.Search) ? L.T("Nobody has published a recipe yet. Publish yours from its recipe page.") : L.T("Try another word."))" />
                 break;
             case { Value: { } list }:
                 <div class="ol-cards">
@@ -54,7 +54,7 @@
                         <a @key="item.Id" class="ol-card ol-card--interactive" href="@($"library/{item.Id}")">
                             <OlCardPhoto Src="@Photos.Value.For(PhotoKeys.Publication(item.Id))" Loading="item.HasPhoto" />
                             <div class="ol-card__body">
-                                <span class="ol-card__overline">by @item.AuthorName · @DisplayFormat.Date(item.PublishedAt)</span>
+                                <span class="ol-card__overline">@L.T("by {0} · {1}", item.AuthorName, DisplayFormat.Date(item.PublishedAt))</span>
                                 <h3 class="ol-card__title">@item.Title</h3>
                                 @if (!string.IsNullOrWhiteSpace(item.Description))
                                 {
@@ -65,11 +65,11 @@
                                     {
                                         <span class="ol-num">@DisplayFormat.Loaves(loaves)</span>
                                     }
-                                    <span>@item.IngredientCount ingredients · @item.StageCount stages</span>
+                                    <span>@L.N(item.IngredientCount, "{0} ingredient", "{0} ingredients") · @L.N(item.StageCount, "{0} stage", "{0} stages")</span>
                                 </div>
                                 <div class="ol-card__foot library__counts">
-                                    <span>@item.ReactionCount @(item.ReactionCount == 1 ? "reaction" : "reactions")</span>
-                                    <span>@item.CommentCount @(item.CommentCount == 1 ? "comment" : "comments")</span>
+                                    <span>@L.N(item.ReactionCount, "{0} reaction", "{0} reactions")</span>
+                                    <span>@L.N(item.CommentCount, "{0} comment", "{0} comments")</span>
                                 </div>
                             </div>
                         </a>
@@ -78,7 +78,7 @@
                 @if (list.HasMore)
                 {
                     <div class="library__more">
-                        <OlButton Variant="ButtonVariant.Secondary" Loading="State.Value.LoadingMore" OnClick="() => Dispatcher.Dispatch(new LoadMoreLibrary())">Show more recipes</OlButton>
+                        <OlButton Variant="ButtonVariant.Secondary" Loading="State.Value.LoadingMore" OnClick="() => Dispatcher.Dispatch(new LoadMoreLibrary())">@L.T("Show more recipes")</OlButton>
                     </div>
                 }
                 break;

@@ -12,34 +12,34 @@ public sealed record NavDestination(string Href, string Text, IconName Icon);
 public static class NavDestinations
 {
     /// <summary>Home.</summary>
-    public static readonly NavDestination Home = new(string.Empty, "Home", IconName.Home);
+    public static readonly NavDestination Home = new(string.Empty, L.T("Home"), IconName.Home);
 
     /// <summary>Recipes.</summary>
-    public static readonly NavDestination Recipes = new("recipes", "Recipes", IconName.Recipes);
+    public static readonly NavDestination Recipes = new("recipes", L.T("Recipes"), IconName.Recipes);
 
     /// <summary>Batches (calendar).</summary>
-    public static readonly NavDestination Batches = new("batches", "Batches", IconName.Batches);
+    public static readonly NavDestination Batches = new("batches", L.T("Batches"), IconName.Batches);
 
     /// <summary>Starters.</summary>
-    public static readonly NavDestination Starters = new("starters", "Starters", IconName.Starter);
+    public static readonly NavDestination Starters = new("starters", L.T("Starters"), IconName.Starter);
 
     /// <summary>Assistant.</summary>
-    public static readonly NavDestination Assistant = new("assistant", "Assistant", IconName.Assistant);
+    public static readonly NavDestination Assistant = new("assistant", L.T("Assistant"), IconName.Assistant);
 
     /// <summary>Library.</summary>
-    public static readonly NavDestination Library = new("library", "Library", IconName.Library);
+    public static readonly NavDestination Library = new("library", L.T("Library"), IconName.Library);
 
     /// <summary>History.</summary>
-    public static readonly NavDestination History = new("history", "History", IconName.History);
+    public static readonly NavDestination History = new("history", L.T("History"), IconName.History);
 
     /// <summary>Ingredients.</summary>
-    public static readonly NavDestination Ingredients = new("ingredients", "Ingredients", IconName.Calculator);
+    public static readonly NavDestination Ingredients = new("ingredients", L.T("Ingredients"), IconName.Calculator);
 
     /// <summary>Kitchen settings: oven, mixer, tariffs and the other figures the calculator uses.</summary>
-    public static readonly NavDestination Kitchen = new("settings/kitchen", "My kitchen", IconName.Kitchen);
+    public static readonly NavDestination Kitchen = new("settings/kitchen", L.T("My kitchen"), IconName.Kitchen);
 
     /// <summary>Settings.</summary>
-    public static readonly NavDestination Settings = new("settings", "Settings", IconName.Settings);
+    public static readonly NavDestination Settings = new("settings", L.T("Settings"), IconName.Settings);
 
     /// <summary>Phone bottom bar: five items.</summary>
     public static IReadOnlyList<NavDestination> BottomBar { get; } = [Home, Recipes, Batches, Starters, Assistant];
