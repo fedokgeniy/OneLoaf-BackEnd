@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using OneLoaf.Web.Features.Recipes.Models;
 using OneLoaf.Web.Features.Recipes.Pages;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts;
@@ -20,6 +21,22 @@ public sealed class RecipeEditorPageTests : BunitContext
     }
 
     [Fact]
+    public void NewForm_StageTypesOfTheApi_StartsWithTheUsualStagesAmongThem()
+    {
+        StageTypeDto[] types =
+        [
+            new("bake", "Baking", false, true, false), new("mix", "Mixing", false, false, true), new("other", "Other", false, false, false),
+        ];
+
+        var form = RecipeForm.New(types);
+
+        Assert.Equal(["Mixing", "Baking"], form.Stages.Select(s => s.Name));
+        Assert.True(form.Stages[0].UsesMixer);
+        Assert.Equal((40, 45, true), (form.Stages[1].MinDurationMinutes, form.Stages[1].MaxDurationMinutes, form.Stages[1].UsesOven));
+        Assert.Null(Assert.Single(RecipeForm.New([]).Stages).Name);
+    }
+
+    [Fact]
     public void Save_ServerRejectsStage_ShowsMessageUnderThatStageField()
     {
         _api.UpdateResult = ApiResult<RecipeDto>.Fail(ApiError.FromProblem(new ProblemDetailsDto(
@@ -30,8 +47,8 @@ public sealed class RecipeEditorPageTests : BunitContext
 
         cut.Find("form#recipe-editor").Submit();
 
-        cut.WaitForAssertion(() => Assert.Contains("Must be at least 240.", cut.FindAll("li.line--stage")[1].TextContent));
-        Assert.DoesNotContain("Must be at least 240.", cut.FindAll("li.line--stage")[0].TextContent);
+        cut.WaitForAssertion(() => Assert.Contains("Must be at least 240.", cut.FindAll("li.rstage")[1].TextContent));
+        Assert.DoesNotContain("Must be at least 240.", cut.FindAll("li.rstage")[0].TextContent);
         Assert.NotNull(_api.LastRequest);
     }
 
@@ -41,7 +58,8 @@ public sealed class RecipeEditorPageTests : BunitContext
         var cut = Render<RecipeEditorPage>(p => p.Add(page => page.Id, Id));
         cut.WaitForAssertion(() => cut.Find("form#recipe-editor"));
 
-        cut.Find("button[aria-label='Move Bread flour down']").Click();
+        cut.Find("button[aria-label='More for Bread flour: optional, move, remove']").Click();
+        cut.FindAll("[role=menu] button").Single(b => b.TextContent.Contains("Move down", StringComparison.Ordinal)).Click();
         cut.Find("form#recipe-editor").Submit();
 
         cut.WaitForAssertion(() => Assert.NotNull(_api.LastRequest));
@@ -74,14 +92,14 @@ public sealed class RecipeEditorPageTests : BunitContext
         cut.WaitForAssertion(() => cut.Find("form#recipe-editor"));
 
         cut.FindAll("form#recipe-editor button").Single(b => b.TextContent.Contains("New ingredient", StringComparison.Ordinal)).Click();
-        cut.Find("#editor-ingredient-form input").Change("Sea salt");
-        cut.Find("#editor-ingredient-form select").Change("water");
-        cut.Find("#editor-ingredient-form").Submit();
+        cut.Find("#ingredient-form input").Change("Sea salt");
+        cut.Find("#ingredient-form select").Change("water");
+        cut.Find("#ingredient-form").Submit();
 
-        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("li.line:not(.line--stage)").Count));
+        cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("li.rline").Count));
         Assert.Equal("Sea salt", EditorCatalog.Created?.Name);
-        Assert.Empty(cut.FindAll("#editor-ingredient-form"));
-        Assert.Equal(EditorCatalog.CreatedId.ToString(), cut.FindAll("li.line:not(.line--stage)")[2].QuerySelector("select")!.GetAttribute("value"));
+        Assert.Empty(cut.FindAll("#ingredient-form"));
+        Assert.Equal(EditorCatalog.CreatedId.ToString(), cut.FindAll("li.rline")[2].QuerySelector("select")!.GetAttribute("value"));
     }
 
     [Fact]
@@ -95,9 +113,10 @@ public sealed class RecipeEditorPageTests : BunitContext
         var errors = cut.FindAll(".ol-field__error").Select(e => e.TextContent).ToList();
         Assert.Contains(errors, e => e.Contains("Enter a title.", StringComparison.Ordinal));
         Assert.Contains(errors, e => e.Contains("Choose an ingredient.", StringComparison.Ordinal));
-        Assert.Contains(errors, e => e.Contains("Enter a stage name.", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, e => e.Contains("Enter a stage name.", StringComparison.Ordinal));
+        Assert.Single(cut.FindAll("li.rstage"));
         Assert.Null(_api.LastRequest);
-        Assert.Contains("Some fields need attention.", cut.Find(".ol-alert").TextContent);
+        Assert.Contains("Title: Enter a title.", cut.Find(".ol-alert").TextContent);
     }
 
     private static IngredientDto Ingredient(string name) =>

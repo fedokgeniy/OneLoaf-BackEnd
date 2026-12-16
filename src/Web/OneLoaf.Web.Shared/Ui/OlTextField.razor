@@ -8,7 +8,7 @@
 }
 
 <div class="ol-field">
-    <label class="ol-field__label" for="@_id">@Label</label>
+    <label class="@(HideLabel ? "ol-visually-hidden" : "ol-field__label")" for="@_id">@Label</label>
     <div class="ol-field__control">
         <input id="@_id" class="@InputCss" type="@Type" placeholder="@Placeholder" inputmode="@InputMode"
                autocomplete="@AutoComplete" aria-invalid="@(HasErrors ? "true" : null)" aria-describedby="@DescribedBy"
@@ -38,6 +38,9 @@
 
     /// <summary>Visible label (required for accessibility).</summary>
     [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>Label read by screen readers only.</summary>
+    [Parameter] public bool HideLabel { get; set; }
 
     /// <summary>Input type: text, email, password, search, tel, url.</summary>
     [Parameter] public string Type { get; set; } = "text";

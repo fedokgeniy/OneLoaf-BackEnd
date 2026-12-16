@@ -18,10 +18,10 @@ namespace OneLoaf.Web.Features.Production.Pages;
 /// </summary>
 public sealed partial class NewBatchPage
 {
-    private const string InvalidText = "Check the highlighted fields; the batch is not saved yet.";
+    private static string InvalidText => L.T("Check the highlighted fields; the batch is not saved yet.");
 
     private static readonly IReadOnlyList<SegmentOption<PlanMode>> ModeOptions =
-        [new(PlanMode.StartAt, "Start time"), new(PlanMode.ReadyBy, "Ready by")];
+        [new(PlanMode.StartAt, L.T("Start time")), new(PlanMode.ReadyBy, L.T("Ready by"))];
 
     private readonly BatchForm _form = new();
     private EditContext? _editContext;
@@ -69,11 +69,11 @@ public sealed partial class NewBatchPage
     /// </summary>
     private static string ReminderHelp(NewBatchData data, BatchItemForm item) =>
         data.Starters.FirstOrDefault(s => s.Id.ToString() == item.StarterId)?.RiseHours is { } hours
-            ? $"A fed starter needs time to ripen: the reminder comes {DisplayFormat.Number(hours, 1)} h before kneading, the time to peak of this starter."
-            : "Set the time to peak of this starter to get the reminder.";
+            ? L.T("A fed starter needs time to ripen: the reminder comes {0} h before kneading, the time to peak of this starter.", DisplayFormat.Number(hours, 1))
+            : L.T("Set the time to peak of this starter to get the reminder.");
 
     private static string RecipeTitle(NewBatchData data, BatchItemForm item) =>
-        data.Recipes.FirstOrDefault(r => r.Id.ToString() == item.RecipeId)?.Title ?? "recipe";
+        data.Recipes.FirstOrDefault(r => r.Id.ToString() == item.RecipeId)?.Title ?? L.T("recipe");
 
     private void SetMode(PlanMode mode)
     {
@@ -150,7 +150,7 @@ public sealed partial class NewBatchPage
         {
             if (State.Value.Preview is not Loadable<BatchPreview>.Loaded { Data: var preview })
             {
-                _summary = "Wait for the preview: the start time is planned from the ready-by time.";
+                _summary = L.T("Wait for the preview: the start time is planned from the ready-by time.");
                 return;
             }
 

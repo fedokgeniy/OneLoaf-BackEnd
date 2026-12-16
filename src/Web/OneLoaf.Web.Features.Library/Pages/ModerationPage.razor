@@ -9,33 +9,33 @@
 @inject IDispatcher Dispatcher
 
 @* Moderation queue (LR-11, administrators): no mockup; a design-system table and a dialog asking for the reason. *@
-<PageTitle>Moderation · OneLoaf</PageTitle>
-<ShellTitle Text="Moderation" />
+<PageTitle>@L.T("Moderation") · OneLoaf</PageTitle>
+<ShellTitle Text="@L.T("Moderation")" />
 
 <div class="ol-container moderation">
-    <OlSegmented TValue="string" Label="Status" Options="StatusOptions" Value="State.Value.Status"
+    <OlSegmented TValue="string" Label="@L.T("Status")" Options="StatusOptions" Value="State.Value.Status"
                  ValueChanged="s => Dispatcher.Dispatch(new LoadReports(s ?? ModerationState.Statuses[0]))" />
     @switch (State.Value.Reports)
     {
         case Loadable<PagedList<ReportDto>>.Failed { Error: var error }:
-            <OlAlert Kind="AlertKind.Danger" Title="The reports could not be loaded." CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
+            <OlAlert Kind="AlertKind.Danger" Title="@L.T("The reports could not be loaded.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
             break;
         case { Value: null }:
             <OlSkeleton Variant="SkeletonVariant.Row" Count="4" />
             break;
         case { Value: { Items.Count: 0 } }:
-            <OlEmptyState Title="Nothing to review" Text="There are no reports with this status." />
+            <OlEmptyState Title="@L.T("Nothing to review")" Text="@L.T("There are no reports with this status.")" />
             break;
         case { Value: { } reports }:
             <div class="ol-table-wrap">
                 <table class="ol-table ol-table--stack">
-                    <caption class="ol-visually-hidden">Reports with status @State.Value.Status</caption>
+                    <caption class="ol-visually-hidden">@L.T("Reports with status {0}", L.C(State.Value.Status, "status"))</caption>
                     <thead>
                         <tr>
-                            <th scope="col">Content</th>
-                            <th scope="col">Reason</th>
-                            <th scope="col">Reported</th>
-                            <th scope="col"><span class="ol-visually-hidden">Actions</span></th>
+                            <th scope="col">@L.T("Content")</th>
+                            <th scope="col">@L.T("Reason")</th>
+                            <th scope="col">@L.T("Reported")</th>
+                            <th scope="col"><span class="ol-visually-hidden">@L.T("Actions")</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -45,26 +45,26 @@
                                 <td>
                                     @if (report.PublishedRecipeId is { } publicationId)
                                     {
-                                        <a class="ol-link" href="@($"library/{publicationId}")">@(report.PublicationTitle ?? "Publication")</a>
+                                        <a class="ol-link" href="@($"library/{publicationId}")">@(report.PublicationTitle ?? L.T("Publication"))</a>
                                     }
                                     @if (report.CommentBody is { } body)
                                     {
-                                        <span class="moderation__comment">Comment: “@body”</span>
+                                        <span class="moderation__comment">@L.T("Comment: “{0}”", body)</span>
                                     }
                                 </td>
-                                <td data-label="Reason">@report.Reason</td>
-                                <td data-label="Reported">@DisplayFormat.Date(report.CreatedAt)</td>
+                                <td data-label="@L.T("Reason")">@report.Reason</td>
+                                <td data-label="@L.T("Reported")">@DisplayFormat.Date(report.CreatedAt)</td>
                                 <td>
                                     @if (report.Status == ModerationState.Statuses[0])
                                     {
                                         <div class="moderation__actions">
-                                            <OlButton Variant="ButtonVariant.Danger" Disabled="State.Value.Resolving is not null" OnClick="() => Open(report, LibraryCodes.Remove)">Remove</OlButton>
-                                            <OlButton Variant="ButtonVariant.Secondary" Disabled="State.Value.Resolving is not null" OnClick="() => Open(report, LibraryCodes.Reject)">Reject</OlButton>
+                                            <OlButton Variant="ButtonVariant.Danger" Disabled="State.Value.Resolving is not null" OnClick="() => Open(report, LibraryCodes.Remove)">@L.C("Remove", "content")</OlButton>
+                                            <OlButton Variant="ButtonVariant.Secondary" Disabled="State.Value.Resolving is not null" OnClick="() => Open(report, LibraryCodes.Reject)">@L.T("Reject")</OlButton>
                                         </div>
                                     }
                                     else
                                     {
-                                        <span class="ol-badge ol-badge--neutral">@report.Status</span>
+                                        <span class="ol-badge ol-badge--neutral">@L.C(report.Status, "status")</span>
                                     }
                                 </td>
                             </tr>
@@ -76,11 +76,11 @@
     }
 </div>
 
-<OlDialog Open="_deciding is not null" Title="@(_action == LibraryCodes.Remove ? "Remove the content" : "Reject the report")" OnClose="() => _deciding = null">
+<OlDialog Open="_deciding is not null" Title="@(_action == LibraryCodes.Remove ? L.T("Remove the content") : L.T("Reject the report"))" OnClose="() => _deciding = null">
     <ChildContent>
         <form id="resolve-form" class="form-stack" @onsubmit="Resolve" @onsubmit:preventDefault>
-            <p>@(_action == LibraryCodes.Remove ? "The reported content is removed from the library." : "The content stays; the report is closed.")</p>
-            <label class="ol-field__label" for="resolve-reason">Reason</label>
+            <p>@(_action == LibraryCodes.Remove ? L.T("The reported content is removed from the library.") : L.T("The content stays; the report is closed."))</p>
+            <label class="ol-field__label" for="resolve-reason">@L.T("Reason")</label>
             <textarea id="resolve-reason" class="ol-textarea" rows="3" maxlength="500" @bind="_reason" @bind:event="oninput"
                       aria-invalid="@(_reasonError is null ? null : "true")" aria-describedby="@(_reasonError is null ? null : "resolve-error")"></textarea>
             @if (_reasonError is not null)
@@ -90,15 +90,15 @@
         </form>
     </ChildContent>
     <Footer>
-        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _deciding = null">Cancel</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _deciding = null">@L.T("Cancel")</OlButton>
         <OlButton Type="submit" form="resolve-form" Variant="@(_action == LibraryCodes.Remove ? ButtonVariant.Danger : ButtonVariant.Primary)"
-                  Loading="State.Value.Resolving is not null">@(_action == LibraryCodes.Remove ? "Remove" : "Reject report")</OlButton>
+                  Loading="State.Value.Resolving is not null">@(_action == LibraryCodes.Remove ? L.C("Remove", "content") : L.T("Reject report"))</OlButton>
     </Footer>
 </OlDialog>
 
 @code {
     private static readonly IReadOnlyList<SegmentOption<string>> StatusOptions =
-        [new("open", "Open"), new("resolved", "Resolved"), new("rejected", "Rejected")];
+        [new("open", L.C("Open", "status")), new("resolved", L.T("Resolved")), new("rejected", L.T("Rejected"))];
 
     private ReportDto? _deciding;
     private string _action = LibraryCodes.Reject;
@@ -131,7 +131,7 @@
 
         if (string.IsNullOrWhiteSpace(_reason))
         {
-            _reasonError = "Give a reason for the record.";
+            _reasonError = L.T("Give a reason for the record.");
             return;
         }
 

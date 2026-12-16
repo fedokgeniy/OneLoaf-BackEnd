@@ -91,7 +91,7 @@
             return true;
         }
 
-        validationErrorMessage = IsInteger ? $"{Label}: enter a whole number." : $"{Label}: enter a number.";
+        validationErrorMessage = IsInteger ? L.T("{0}: enter a whole number.", Label) : L.T("{0}: enter a number.", Label);
         return false;
     }
 }

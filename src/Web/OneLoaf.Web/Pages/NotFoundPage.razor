@@ -2,13 +2,13 @@
 @attribute [AllowAnonymous]
 @layout MainLayout
 
-<ShellTitle Text="Not found" />
+<ShellTitle Text="@L.T("Not found")" />
 
 <div class="ol-container">
     <div class="ol-empty">
         <OlIcon Name="IconName.Search" Size="IconSize.Lg" />
-        <h2 class="ol-empty__title">Page not found</h2>
-        <p class="ol-empty__text">This page does not exist, or the item is not yours.</p>
-        <OlButton Href="">Go to Home</OlButton>
+        <h2 class="ol-empty__title">@L.T("Page not found")</h2>
+        <p class="ol-empty__text">@L.T("This page does not exist, or the item is not yours.")</p>
+        <OlButton Href="">@L.T("Go to Home")</OlButton>
     </div>
 </div>

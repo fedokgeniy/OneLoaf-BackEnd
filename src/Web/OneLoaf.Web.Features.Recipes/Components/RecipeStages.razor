@@ -1,62 +1,177 @@
-@* Stages of the recipe with their duration range, proof mode and temperature (US-09). *@
+@* Stages of the recipe page (US-09, US-16): one list along a line. With a start time each stage shows when it starts
+   (GET /timeline, matched by line id) under the day it falls on; without one only the durations of the recipe. A stage
+   with instructions, hands-on time or media opens to show them. *@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
+@using OneLoaf.Web.Shared.State
+@using OneLoaf.Web.Shared.State.Photos
 
-@if (Stages.Count == 0)
-{
-    <p class="stages__empty">No stages yet.</p>
-}
-else
-{
-    <div class="ol-table-wrap">
-        <table class="ol-table">
-            <thead>
-                <tr>
-                    <th scope="col">Stage</th>
-                    <th scope="col" class="ol-num">Duration</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var stage in Stages.OrderBy(s => s.SortOrder))
+<section class="stages" aria-label="@L.T("Stages")">
+    @if (Stages.Count == 0)
+    {
+        <p class="stages__empty">@L.T("No stages yet.")</p>
+    }
+    else
+    {
+        var ordered = Stages.OrderBy(s => s.SortOrder).ToList();
+        var planned = Timeline is Loadable<TimelineDto>.Loaded { Data: var timeline }
+            ? timeline.Stages.ToDictionary(s => s.LineId, s => s.PlannedStartAt)
+            : null;
+        var kneading = ordered.FirstOrDefault(s => s.UsesMixer)?.LineId;
+        DateTime? day = null;
+        <ol class="@(planned is null ? "stages__list" : "stages__list stages__list--timed")">
+            <li class="stages__head" aria-hidden="true">
+                <span class="stages__head-time">@L.T("Starts")</span>
+                <span class="stages__head-name">@L.T("Stage")</span>
+                <span class="stages__head-takes">@L.T("Takes")</span>
+            </li>
+            @for (var i = 0; i < ordered.Count; i++)
+            {
+                var stage = ordered[i];
+                DateTimeOffset? start = planned is not null && planned.TryGetValue(stage.LineId, out var at) ? at : null;
+                var cycles = stage.LineId == kneading ? Figures.Value : null;
+                var unknownCycles = cycles is { KneadingCycles: null };
+                var expandable = !string.IsNullOrWhiteSpace(stage.Instructions) || stage.ActiveMinutes > 0 || stage.Media.Count > 0 || unknownCycles;
+                var open = expandable && _open.Contains(stage.LineId);
+                var lane = i == 0 ? "stage__lane is-first" : i == ordered.Count - 1 ? "stage__lane is-last" : "stage__lane";
+                @if (start is { } startAt && startAt.ToLocalTime().Date != day)
                 {
-                    <tr @key="stage.LineId">
-                        <td>
-                            @stage.SortOrder. @stage.Name
-                            @if (Details(stage) is { Length: > 0 } details)
-                            {
-                                <span class="stages__details"> · @details</span>
-                            }
-                        </td>
-                        <td class="ol-num">@DisplayFormat.DurationRange(stage.MinDurationMinutes, stage.MaxDurationMinutes)</td>
-                    </tr>
+                    day = startAt.ToLocalTime().Date;
+                    <li class="stages__day">
+                        <span class="@(i == 0 ? "stage__lane is-none" : "stage__lane is-through")" aria-hidden="true"></span>
+                        <span class="stages__day-text">@DisplayFormat.Day(startAt)</span>
+                    </li>
                 }
-            </tbody>
-        </table>
-    </div>
-}
+                <li class="@(open ? "stage is-open" : "stage")" @key="stage.LineId">
+                    <span class="@(ordered.Count == 1 ? "stage__lane is-first is-last" : lane)" aria-hidden="true"><span class="stage__node"></span></span>
+                    <div class="stage__main">
+                        @if (expandable)
+                        {
+                            <button type="button" class="stage__row" aria-expanded="@(open ? "true" : "false")" @onclick="() => Toggle(stage.LineId)">
+                                @Row(stage, start, cycles, true)
+                            </button>
+                        }
+                        else
+                        {
+                            <div class="stage__row">@Row(stage, start, cycles, false)</div>
+                        }
+                        @if (open)
+                        {
+                            <div class="stage__more">
+                                @if (!string.IsNullOrWhiteSpace(stage.Instructions))
+                                {
+                                    <p class="stage__text">@stage.Instructions</p>
+                                }
+                                @if (stage.ActiveMinutes > 0)
+                                {
+                                    <span class="stage__hands"><OlIcon Name="IconName.Clock" Size="IconSize.Sm" />@L.T("Hands-on") <b>@DisplayFormat.Duration(stage.ActiveMinutes)</b></span>
+                                }
+                                @if (unknownCycles)
+                                {
+                                    <span class="stage__hands">@L.T("Kneading cycles unknown.") <OlLink Href="settings/kitchen">@L.T("Set the mixer bowl in My kitchen")</OlLink></span>
+                                }
+                                @if (stage.Media.Count > 0)
+                                {
+                                    <div class="stage__media">
+                                        @foreach (var item in stage.Media)
+                                        {
+                                            <button type="button" class="stage__thumb" @key="item.Id" @onclick="() => OnOpenMedia.InvokeAsync(item.Id)"
+                                                    aria-label="@(item.IsVideo ? L.T("Video: {0}", item.Caption ?? stage.Name) : L.T("Photo: {0}", item.Caption ?? stage.Name))">
+                                                @if (item.IsVideo)
+                                                {
+                                                    <OlIcon Name="IconName.Play" />
+                                                }
+                                                else if (Photos.For(PhotoKeys.StageMedia(item.Id)) is { } src)
+                                                {
+                                                    <img src="@src" alt="" />
+                                                }
+                                                else
+                                                {
+                                                    <OlIcon Name="IconName.Photo" />
+                                                }
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </li>
+            }
+        </ol>
+    }
+</section>
 
 @code {
+    private readonly HashSet<Guid> _open = [];
+
     /// <summary>Stages of the recipe.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<RecipeStageDto> Stages { get; set; } = [];
 
-    private static string Details(RecipeStageDto stage)
+    /// <summary>Planned times; only a loaded timeline adds the start of each stage.</summary>
+    [Parameter, EditorRequired] public Loadable<TimelineDto> Timeline { get; set; } = Loadable<TimelineDto>.Idle;
+
+    /// <summary>Production figures; the kneading cycles stand with the first stage that uses the mixer.</summary>
+    [Parameter, EditorRequired] public Loadable<ProductionFiguresDto> Figures { get; set; } = Loadable<ProductionFiguresDto>.Idle;
+
+    /// <summary>Loaded photos.</summary>
+    [Parameter, EditorRequired] public PhotosState Photos { get; set; } = default!;
+
+    /// <summary>Raised with the id of the photo or video to open.</summary>
+    [Parameter] public EventCallback<Guid> OnOpenMedia { get; set; }
+
+    private void Toggle(Guid lineId)
     {
-        var parts = new List<string>(3);
-        if (stage.ProofMode is { } mode)
+        if (!_open.Remove(lineId))
         {
-            parts.Add(mode == "cold" ? "cold" : "warm");
+            _open.Add(lineId);
         }
-
-        if (stage.TemperatureC is { } temperature)
-        {
-            parts.Add(DisplayFormat.Number(temperature, 1) + " °C");
-        }
-
-        if (stage.IsOptional)
-        {
-            parts.Add("optional");
-        }
-
-        return string.Join(" · ", parts);
     }
+
+    private static RenderFragment Row(RecipeStageDto stage, DateTimeOffset? start, ProductionFiguresDto? cycles, bool expandable) => __builder =>
+    {
+        var takes = DisplayFormat.DurationRange(stage.MinDurationMinutes, stage.MaxDurationMinutes);
+        var conditions = stage.UsesMixer || stage.UsesOven || stage.TemperatureC is not null || stage.ProofMode is not null || stage.IsOptional;
+        @if (start is { } at)
+        {
+            <span class="stage__time ol-num">@DisplayFormat.Time(at)</span>
+        }
+        <span class="stage__title">
+            <span class="stage__name">@stage.Name</span>
+            <span class="@(conditions ? "stage__meta" : "stage__meta stage__meta--takes")">
+                <span class="stage__takes-inline ol-num" aria-hidden="true">@takes</span>
+                @if (stage.UsesMixer)
+                {
+                    <span class="stage__cond"><OlIcon Name="IconName.Mixer" Size="IconSize.Sm" />@L.T("Mixer")</span>
+                }
+                @if (cycles?.KneadingCycles is { } count)
+                {
+                    <span class="stage__cond">@L.N(count, "{0} kneading cycle", "{0} kneading cycles")</span>
+                }
+                @if (stage.UsesOven)
+                {
+                    <span class="stage__cond"><OlIcon Name="IconName.Oven" Size="IconSize.Sm" />@L.T("Oven")</span>
+                }
+                @if (stage.TemperatureC is { } temperature)
+                {
+                    <span class="stage__cond"><OlIcon Name="IconName.Thermometer" Size="IconSize.Sm" />@DisplayFormat.Number(temperature, 1) °C</span>
+                }
+                @if (stage.ProofMode is { } mode)
+                {
+                    <span class="stage__cond">@(mode == "cold" ? L.T("Cold proof") : L.T("Warm proof"))</span>
+                }
+                @if (stage.IsOptional)
+                {
+                    <span class="stage__cond">@L.T("Optional")</span>
+                }
+            </span>
+        </span>
+        <span class="stage__takes ol-num">@takes</span>
+        <span class="stage__chevron" aria-hidden="true">
+            @if (expandable)
+            {
+                <OlIcon Name="IconName.ChevronDown" />
+            }
+        </span>
+    };
 }

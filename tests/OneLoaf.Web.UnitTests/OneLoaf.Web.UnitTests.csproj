@@ -19,6 +19,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="Bunit" />
+    <Using Include="OneLoaf.Web.Shared.Localization" />
   </ItemGroup>
 
 </Project>

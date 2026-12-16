@@ -17,4 +17,8 @@
     <ProjectReference Include="..\OneLoaf.Web.Shared\OneLoaf.Web.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Using Include="OneLoaf.Web.Shared.Localization" />
+  </ItemGroup>
+
 </Project>

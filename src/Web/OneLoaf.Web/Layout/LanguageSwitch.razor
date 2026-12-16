@@ -1,0 +1,11 @@
+@* Interface language (ADR-F13). The names are shown in their own language, so the switch is readable in any of them;
+   choosing one stores it and reloads the page. *@
+@inject LanguageService Languages
+
+<OlSegmented TValue="string" Label="@L.T("Interface language")" Options="Options" Value="@L.Language.Code"
+             ValueChanged="code => Languages.ChangeAsync(Language.Find(code))" />
+
+@code {
+    private static readonly IReadOnlyList<SegmentOption<string>> Options =
+        [.. Language.All.Select(language => new SegmentOption<string>(language.Code, language.Name))];
+}

@@ -14,45 +14,45 @@
         var batch = preview.Batch;
         @if (preview.Window is { } window)
         {
-            <p class="preview__window">Possible start @DisplayFormat.TimeWindow(window.From, window.To, window.From) on @DisplayFormat.Date(window.From); planned at the latest start, so the dough waits least.</p>
+            <p class="preview__window">@L.T("Possible start {0} on {1}; planned at the latest start, so the dough waits least.", DisplayFormat.TimeWindow(window.From, window.To, window.From), DisplayFormat.Date(window.From))</p>
         }
         <div class="ol-stats">
-            <OlStatTile Label="Start" Value="@DisplayFormat.Time(batch.PlannedStartAt)" Hint="@DisplayFormat.Date(batch.PlannedStartAt)" />
-            <OlStatTile Label="Ready" Value="@(batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to ? DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt) : "—")" />
-            <OlStatTile Label="Total cost" Value="@(batch.TotalCost is { } cost ? DisplayFormat.Money(cost, batch.Currency) : "incomplete")"
-                        Hint="@(batch.TotalCost is null ? "prices missing" : $"prices as of {DisplayFormat.Date(batch.PriceDate)}")" />
+            <OlStatTile Label="@L.T("Start")" Value="@DisplayFormat.Time(batch.PlannedStartAt)" Hint="@DisplayFormat.Date(batch.PlannedStartAt)" />
+            <OlStatTile Label="@L.T("Ready")" Value="@(batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to ? DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt) : "—")" />
+            <OlStatTile Label="@L.T("Total cost")" Value="@(batch.TotalCost is { } cost ? DisplayFormat.Money(cost, batch.Currency) : L.T("incomplete"))"
+                        Hint="@(batch.TotalCost is null ? L.T("prices missing") : L.T("prices as of {0}", DisplayFormat.Date(batch.PriceDate)))" />
         </div>
         @if (batch.IngredientScale < 1m)
         {
-            <OlAlert Kind="AlertKind.Info" Title="@($"Baking from what is in stock: {DisplayFormat.Percent(batch.IngredientScale * 100m)} of the recipe")">
-                <p>The loaves stay, each one gets less dough. Starter, kneading and ingredient cost above are for the reduced quantities.</p>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="OnUseFull">Use the full recipe</OlButton>
+            <OlAlert Kind="AlertKind.Info" Title="@L.T("Baking from what is in stock: {0} of the recipe", DisplayFormat.Percent(batch.IngredientScale * 100m))">
+                <p>@L.T("The loaves stay, each one gets less dough. Starter, kneading and ingredient cost above are for the reduced quantities.")</p>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="OnUseFull">@L.T("Use the full recipe")</OlButton>
             </OlAlert>
         }
         @if (batch.Stock is { Shortages.Count: > 0 } stock)
         {
-            <OlAlert Kind="AlertKind.Warning" Title="Not enough in stock">
+            <OlAlert Kind="AlertKind.Warning" Title="@L.T("Not enough in stock")">
                 <ul class="preview__shortages">
                     @foreach (var shortage in stock.Shortages)
                     {
                         <li @key="shortage.IngredientId">
-                            @shortage.Name: needs @DisplayFormat.Quantity(shortage.Needed, shortage.UnitCode),
-                            @DisplayFormat.Quantity(shortage.Available, shortage.UnitCode) in stock,
-                            <strong>@DisplayFormat.Quantity(shortage.Missing, shortage.UnitCode) missing</strong>
+                            @L.T("{0}: needs {1},", shortage.Name, DisplayFormat.Quantity(shortage.Needed, shortage.UnitCode))
+                            @L.T("{0} in stock,", DisplayFormat.Quantity(shortage.Available, shortage.UnitCode))
+                            <strong>@L.T("{0} missing", DisplayFormat.Quantity(shortage.Missing, shortage.UnitCode))</strong>
                         </li>
                     }
                 </ul>
                 <div class="preview__offers">
                     @if (stock.MaxLoaves is { } loaves)
                     {
-                        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => OnUseLoaves.InvokeAsync(loaves)">Reduce to @DisplayFormat.Loaves(loaves)</OlButton>
+                        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => OnUseLoaves.InvokeAsync(loaves)">@L.N(loaves, "Reduce to {0} loaf", "Reduce to {0} loaves")</OlButton>
                     }
                     @if (stock.MaxScale is { } scale)
                     {
-                        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => OnUseScale.InvokeAsync(scale)">Bake from what is in stock</OlButton>
+                        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => OnUseScale.InvokeAsync(scale)">@L.T("Bake from what is in stock")</OlButton>
                     }
                 </div>
-                <p>You can also plan the batch as it is: the stock then goes below zero until you record a purchase.</p>
+                <p>@L.T("You can also plan the batch as it is: the stock then goes below zero until you record a purchase.")</p>
             </OlAlert>
         }
         <ul class="preview__items">
@@ -62,9 +62,9 @@
                 <li class="preview__item">
                     <span class="preview__item-title">@item.RecipeTitle · @DisplayFormat.Loaves(item.Loaves)</span>
                     <span class="preview__item-meta">
-                        @(item.StarterAmountG is { } starter ? $"Starter {DisplayFormat.Grams(starter)}" : "No starter")
-                        · @(item.KneadingCycles switch { null => "kneading: add a mixer in My kitchen", 1 => "1 knead", var n => $"{n} kneads" })
-                        · @(item.Stages.Where(s => s.Loaves is not null).Select(s => s.LoadCount ?? 1).DefaultIfEmpty(0).Max() switch { 0 => "oven loads: add an oven in My kitchen", 1 => "1 oven load", var n => $"{n} oven loads" })
+                        @(item.StarterAmountG is { } starter ? L.T("Starter {0}", DisplayFormat.Grams(starter)) : L.T("No starter"))
+                        · @(item.KneadingCycles switch { null => L.T("kneading: add a mixer in My kitchen"), { } n => L.N(n, "{0} knead", "{0} kneads") })
+                        · @(item.Stages.Where(s => s.Loaves is not null).Select(s => s.LoadCount ?? 1).DefaultIfEmpty(0).Max() switch { 0 => L.T("oven loads: add an oven in My kitchen"), var n => L.N(n, "{0} oven load", "{0} oven loads") })
                     </span>
                 </li>
             }
@@ -77,7 +77,7 @@
         }
         else
         {
-            <p class="preview__hint">Choose a recipe and a time to see the plan, the cost and when it is ready.</p>
+            <p class="preview__hint">@L.T("Choose a recipe and a time to see the plan, the cost and when it is ready.")</p>
         }
         break;
 }

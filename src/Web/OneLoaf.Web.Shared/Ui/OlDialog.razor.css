@@ -19,5 +19,6 @@
     .ol-native-dialog {
         margin: auto;
         width: calc(100% - 2 * var(--space-5));
+        max-width: 36rem;
     }
 }

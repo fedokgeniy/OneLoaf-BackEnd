@@ -188,8 +188,8 @@ public sealed class StartersEffects(IProductionApi api, NavigationManager naviga
             case ApiResult<FeedingDto>.Success { Value: var feeding }:
                 dispatcher.Dispatch(new FeedingLogged(action.StarterId, feeding));
                 dispatcher.Dispatch(new ShowToast(Toast.Success(feeding.NextFeedingAt is { } next
-                    ? $"Feeding logged — next feeding {next.ToLocalTime():ddd HH:mm}"
-                    : "Feeding logged")));
+                    ? L.T("Feeding logged — next feeding {0}", next.ToLocalTime().ToString("ddd HH:mm", L.Dates))
+                    : L.T("Feeding logged"))));
                 dispatcher.Dispatch(new LoadStarters());
                 dispatcher.Dispatch(new SelectStarter(action.StarterId));
                 break;
@@ -210,7 +210,7 @@ public sealed class StartersEffects(IProductionApi api, NavigationManager naviga
         {
             case ApiResult<StarterDto>.Success { Value: var starter }:
                 dispatcher.Dispatch(new StarterSaved(starter));
-                dispatcher.Dispatch(new ShowToast(Toast.Success(action.Id is null ? "Starter added" : "Starter saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(action.Id is null ? L.T("Starter added") : L.T("Starter saved"))));
                 navigation.NavigateTo("starters");
                 break;
             case ApiResult<StarterDto>.Failure { Error: var error }:
@@ -233,7 +233,7 @@ public sealed class StartersEffects(IProductionApi api, NavigationManager naviga
                 break;
             default:
                 dispatcher.Dispatch(new StarterDeleted(action.Id));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Starter deleted")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Starter deleted"))));
                 navigation.NavigateTo("starters");
                 break;
         }

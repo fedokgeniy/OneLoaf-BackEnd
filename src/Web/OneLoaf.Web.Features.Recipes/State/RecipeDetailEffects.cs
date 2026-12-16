@@ -95,6 +95,25 @@ public sealed class RecipeDetailEffects(IRecipesApi api, IState<RecipeDetailStat
         return Task.CompletedTask;
     }
 
+    /// <summary>Asks the API when to start; the timeline follows from the start it answers.</summary>
+    [EffectMethod]
+    public async Task HandlePlanReadyBy(PlanReadyBy action, IDispatcher dispatcher)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        if (state.Value.RecipeId is not { } id)
+        {
+            return;
+        }
+
+        var window = (await api.GetStartWindowAsync(id, action.ReadyAt)).ToLoadable();
+        dispatcher.Dispatch(new StartWindowLoaded(id, action.ReadyAt, window));
+        if (window is Loadable<StartWindowDto>.Loaded { Data: var found })
+        {
+            dispatcher.Dispatch(new LoadTimeline(id, found.StartFrom));
+        }
+    }
+
     /// <summary>Calls the calculator endpoints in parallel.</summary>
     [EffectMethod]
     public async Task HandleLoadCalculation(LoadCalculation action, IDispatcher dispatcher)

@@ -9,14 +9,14 @@
 
 @* Publish dialog (US-39): the API publishes a snapshot of the recipe as it is now — title and description come from
    the recipe; prices, costs and notes are never published. *@
-<PageTitle>Publish · OneLoaf</PageTitle>
-<ShellTitle Text="Publish to the library" BackHref="@RecipeHref" BackLabel="Back to the recipe" />
+<PageTitle>@L.T("Publish") · OneLoaf</PageTitle>
+<ShellTitle Text="@L.T("Publish to the library")" BackHref="@RecipeHref" BackLabel="@L.T("Back to the recipe")" />
 
 <div class="ol-container publish">
     @switch (State.Value.Recipe)
     {
         case Loadable<RecipeDto>.Failed { Error: var error }:
-            <OlAlert Kind="AlertKind.Danger" Title="The recipe could not be loaded." CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
+            <OlAlert Kind="AlertKind.Danger" Title="@L.T("The recipe could not be loaded.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
             break;
         case { Value: null }:
             <OlSkeleton Variant="SkeletonVariant.Card" />
@@ -24,19 +24,19 @@
     }
 </div>
 
-<OlDialog Open="State.Value.Recipe.Value is not null" Title="Publish to the public library" OnClose="Close">
+<OlDialog Open="State.Value.Recipe.Value is not null" Title="@L.T("Publish to the public library")" OnClose="Close">
     <ChildContent>
         @if (State.Value.Recipe.Value is { } recipe)
         {
             <div class="form-stack">
-                <p>A snapshot of “@recipe.Title” will be visible to everyone. Later edits to your recipe do not change the published copy.</p>
+                <p>@L.T("A snapshot of “{0}” will be visible to everyone. Later edits to your recipe do not change the published copy.", recipe.Title)</p>
                 <dl class="publish__summary">
-                    <dt>Public title</dt>
+                    <dt>@L.T("Public title")</dt>
                     <dd>@recipe.Title</dd>
-                    <dt>Description</dt>
+                    <dt>@L.T("Description")</dt>
                     <dd>@(string.IsNullOrWhiteSpace(recipe.Description) ? "—" : recipe.Description)</dd>
                 </dl>
-                <p class="publish__help">Your display name is shown as the author. Prices, costs and your notes are never published. Change the title or description in the recipe editor before publishing.</p>
+                <p class="publish__help">@L.T("Your display name is shown as the author. Prices, costs and your notes are never published. Change the title or description in the recipe editor before publishing.")</p>
                 @if (State.Value.Error is { } error)
                 {
                     <OlAlert Kind="AlertKind.Danger" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
@@ -45,8 +45,8 @@
         }
     </ChildContent>
     <Footer>
-        <OlButton Variant="ButtonVariant.Secondary" OnClick="Close">Cancel</OlButton>
-        <OlButton Loading="State.Value.Publishing" OnClick="Publish">Publish</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="Close">@L.T("Cancel")</OlButton>
+        <OlButton Loading="State.Value.Publishing" OnClick="Publish">@L.T("Publish")</OlButton>
     </Footer>
 </OlDialog>
 

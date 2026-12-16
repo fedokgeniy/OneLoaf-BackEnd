@@ -8,11 +8,11 @@
 @inject IState<KitchenState> State
 @inject IDispatcher Dispatcher
 
-<ShellTitle Text="My kitchen" BackHref="settings" BackLabel="Back to settings">
+<ShellTitle Text="@L.T("My kitchen")" BackHref="settings" BackLabel="@L.T("Back to settings")">
     <Actions>
         @if (_form is not null)
         {
-            <OlButton Variant="ButtonVariant.Secondary" Type="submit" form="kitchen-form" Loading="@State.Value.Busy" class="app-hide-compact">Save</OlButton>
+            <OlButton Variant="ButtonVariant.Secondary" Type="submit" form="kitchen-form" Loading="@State.Value.Busy" class="app-hide-compact">@L.T("Save")</OlButton>
         }
     </Actions>
 </ShellTitle>
@@ -21,9 +21,9 @@
 {
     case Loadable<KitchenData>.Failed { Error: var error }:
         <div class="ol-container editor">
-            <OlAlert Kind="AlertKind.Danger" Title="My kitchen could not be loaded." CorrelationId="@error.CorrelationId">
+            <OlAlert Kind="AlertKind.Danger" Title="@L.T("My kitchen could not be loaded.")" CorrelationId="@error.CorrelationId">
                 <p>@error.Message</p>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadKitchen())">Try again</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadKitchen())">@L.T("Try again")</OlButton>
             </OlAlert>
         </div>
         break;
@@ -33,8 +33,8 @@
             <ServerValidation @ref="_server" />
             @if (data.Settings is null)
             {
-                <OlAlert Kind="AlertKind.Info" Title="Not set up yet.">
-                    The calculator needs the oven and the costs below. Fill in what you know and save; you can change it any time.
+                <OlAlert Kind="AlertKind.Info" Title="@L.T("Not set up yet.")">
+                    @L.T("The calculator needs the oven and the costs below. Fill in what you know and save; you can change it any time.")
                 </OlAlert>
             }
             @if (_error is not null)
@@ -43,8 +43,8 @@
             }
 
             <section class="ol-card editor__card" aria-labelledby="kitchen-ovens">
-                <h2 class="h3 editor__card-title" id="kitchen-ovens">Ovens</h2>
-                <p class="kitchen__hint">A batch is split into oven loads; with several ovens the loads bake at the same time.</p>
+                <h2 class="h3 editor__card-title" id="kitchen-ovens">@L.T("Ovens")</h2>
+                <p class="kitchen__hint">@L.T("A batch is split into oven loads; with several ovens the loads bake at the same time.")</p>
                 @if (_form.Ovens.Count > 0)
                 {
                     <ol class="line-list">
@@ -55,13 +55,13 @@
                             <li class="line" @key="oven">
                                 <span class="ol-stage__marker" aria-hidden="true">@(index + 1)</span>
                                 <div class="line__fields kitchen__fields kitchen__fields--oven">
-                                    <OlTextField Label="@($"Oven {index + 1} name")" @bind-Value="oven.Name" />
-                                    <OlNumberField TValue="int?" Label="Capacity" Suffix="loaves" Help="Loaves in one load." @bind-Value="oven.CapacityLoaves" />
-                                    <OlNumberField TValue="decimal?" Label="Power" Suffix="kW" Help="For the electricity cost." @bind-Value="oven.PowerKw" />
-                                    <OlNumberField TValue="int?" Label="Heat-up time" Suffix="min" Help="To reach the working temperature." @bind-Value="oven.PreheatMinutes" />
+                                    <OlTextField Label="@L.T("Oven {0} name", index + 1)" @bind-Value="oven.Name" />
+                                    <OlNumberField TValue="int?" Label="@L.T("Capacity")" Suffix="@L.T("loaves")" Help="@L.T("Loaves in one load.")" @bind-Value="oven.CapacityLoaves" />
+                                    <OlNumberField TValue="decimal?" Label="@L.T("Power")" Suffix="@L.Unit("kW")" Help="@L.T("For the electricity cost.")" @bind-Value="oven.PowerKw" />
+                                    <OlNumberField TValue="int?" Label="@L.T("Heat-up time")" Suffix="@L.Unit("min")" Help="@L.T("To reach the working temperature.")" @bind-Value="oven.PreheatMinutes" />
                                 </div>
                                 <div class="line__actions">
-                                    <OlIconButton Icon="IconName.Trash" Label="@($"Remove {Named(oven.Name, "oven", index)}")" Danger="true" OnClick="() => _form.Ovens.RemoveAt(index)" />
+                                    <OlIconButton Icon="IconName.Trash" Label="@L.T("Remove {0}", Named(oven.Name, "oven", index))" Danger="true" OnClick="() => _form.Ovens.RemoveAt(index)" />
                                 </div>
                             </li>
                         }
@@ -69,13 +69,13 @@
                 }
                 <div>
                     <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" Disabled="@(_form.Ovens.Count >= KitchenForm.MaxEquipment)"
-                              OnClick="AddOven">Add oven</OlButton>
+                              OnClick="AddOven">@L.T("Add oven")</OlButton>
                 </div>
             </section>
 
             <section class="ol-card editor__card" aria-labelledby="kitchen-mixers">
-                <h2 class="h3 editor__card-title" id="kitchen-mixers">Mixers</h2>
-                <p class="kitchen__hint">Dough that does not fit into one bowl is kneaded in several kneads; with several mixers they run at the same time.</p>
+                <h2 class="h3 editor__card-title" id="kitchen-mixers">@L.T("Mixers")</h2>
+                <p class="kitchen__hint">@L.T("Dough that does not fit into one bowl is kneaded in several kneads; with several mixers they run at the same time.")</p>
                 @if (_form.Mixers.Count > 0)
                 {
                     <ol class="line-list">
@@ -86,11 +86,11 @@
                             <li class="line" @key="mixer">
                                 <span class="ol-stage__marker" aria-hidden="true">@(index + 1)</span>
                                 <div class="line__fields kitchen__fields">
-                                    <OlTextField Label="@($"Mixer {index + 1} name")" @bind-Value="mixer.Name" />
-                                    <OlNumberField TValue="decimal?" Label="Bowl capacity" Suffix="kg" Help="Dough per knead." @bind-Value="mixer.BowlCapacityKg" />
+                                    <OlTextField Label="@L.T("Mixer {0} name", index + 1)" @bind-Value="mixer.Name" />
+                                    <OlNumberField TValue="decimal?" Label="@L.T("Bowl capacity")" Suffix="@L.Unit("kg")" Help="@L.T("Dough per knead.")" @bind-Value="mixer.BowlCapacityKg" />
                                 </div>
                                 <div class="line__actions">
-                                    <OlIconButton Icon="IconName.Trash" Label="@($"Remove {Named(mixer.Name, "mixer", index)}")" Danger="true" OnClick="() => _form.Mixers.RemoveAt(index)" />
+                                    <OlIconButton Icon="IconName.Trash" Label="@L.T("Remove {0}", Named(mixer.Name, "mixer", index))" Danger="true" OnClick="() => _form.Mixers.RemoveAt(index)" />
                                 </div>
                             </li>
                         }
@@ -98,24 +98,24 @@
                 }
                 <div>
                     <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" Disabled="@(_form.Mixers.Count >= KitchenForm.MaxEquipment)"
-                              OnClick="AddMixer">Add mixer</OlButton>
+                              OnClick="AddMixer">@L.T("Add mixer")</OlButton>
                 </div>
             </section>
 
             <section class="ol-card editor__card" aria-labelledby="kitchen-costs">
-                <h2 class="h3 editor__card-title" id="kitchen-costs">Costs</h2>
+                <h2 class="h3 editor__card-title" id="kitchen-costs">@L.T("Costs")</h2>
                 <div class="editor__general">
-                    <OlSelect Label="Currency" Options="CurrencyOptions(data)" @bind-Value="_form.Currency" />
-                    <OlNumberField TValue="decimal?" Label="Electricity" Suffix="@($"{_form.Currency}/kWh")" @bind-Value="_form.ElectricityTariffPerKwh" />
-                    <OlNumberField TValue="decimal?" Label="Packaging per loaf" Suffix="@_form.Currency" @bind-Value="_form.PackagingCostPerLoaf" />
-                    <OlNumberField TValue="decimal?" Label="Expected loss" Suffix="%" Help="Unsold or failed loaves." @bind-Value="_form.LossRatePercent" />
-                    <OlNumberField TValue="decimal?" Label="Labor rate" Suffix="@($"{_form.Currency}/h")" Help="Leave empty to leave labor out of the cost." @bind-Value="_form.LaborRatePerHour" />
-                    <OlTextField Label="Time zone" Help="IANA name, e.g. Europe/Vilnius; batch times and reminders use it." @bind-Value="_form.TimeZone" />
+                    <OlSelect Label="@L.T("Currency")" Options="CurrencyOptions(data)" @bind-Value="_form.Currency" />
+                    <OlNumberField TValue="decimal?" Label="@L.T("Electricity")" Suffix="@($"{_form.Currency}/{L.Unit("kWh")}")" @bind-Value="_form.ElectricityTariffPerKwh" />
+                    <OlNumberField TValue="decimal?" Label="@L.T("Packaging per loaf")" Suffix="@_form.Currency" @bind-Value="_form.PackagingCostPerLoaf" />
+                    <OlNumberField TValue="decimal?" Label="@L.T("Expected loss")" Suffix="%" Help="@L.T("Unsold or failed loaves.")" @bind-Value="_form.LossRatePercent" />
+                    <OlNumberField TValue="decimal?" Label="@L.T("Labor rate")" Suffix="@($"{_form.Currency}/{L.Unit("h")}")" Help="@L.T("Leave empty to leave labor out of the cost.")" @bind-Value="_form.LaborRatePerHour" />
+                    <OlTextField Label="@L.T("Time zone")" Help="@L.T("IANA name, e.g. Europe/Vilnius; batch times and reminders use it.")" @bind-Value="_form.TimeZone" />
                 </div>
             </section>
 
             <div class="editor__foot app-show-compact">
-                <OlButton Type="submit" Loading="@State.Value.Busy">Save settings</OlButton>
+                <OlButton Type="submit" Loading="@State.Value.Busy">@L.T("Save settings")</OlButton>
             </div>
         </EditForm>
         break;
@@ -153,10 +153,10 @@
     }
 
     private static IReadOnlyList<SelectOption> CurrencyOptions(KitchenData data) =>
-        data.Currencies.Count == 0 ? [new SelectOption("EUR", "EUR")] : data.Currencies.Select(c => new SelectOption(c.Code, $"{c.Code} · {c.Name}")).ToList();
+        data.Currencies.Count == 0 ? [new SelectOption("EUR", "EUR")] : data.Currencies.Select(c => new SelectOption(c.Code, $"{c.Code} · {L.T(c.Name)}")).ToList();
 
     private static string Named(string? name, string kind, int index) =>
-        string.IsNullOrWhiteSpace(name) ? $"{kind} {index + 1}" : name;
+        string.IsNullOrWhiteSpace(name) ? L.T(kind + " {0}", index + 1) : name;
 
     private static string NextName(IEnumerable<string?> taken, string kind)
     {
@@ -175,9 +175,9 @@
         return $"{kind} {number}";
     }
 
-    private void AddOven() => _form?.Ovens.Add(new OvenForm { Name = NextName(_form.Ovens.Select(o => o.Name), "Oven") });
+    private void AddOven() => _form?.Ovens.Add(new OvenForm { Name = NextName(_form.Ovens.Select(o => o.Name), L.T("Oven")) });
 
-    private void AddMixer() => _form?.Mixers.Add(new MixerForm { Name = NextName(_form.Mixers.Select(m => m.Name), "Mixer") });
+    private void AddMixer() => _form?.Mixers.Add(new MixerForm { Name = NextName(_form.Mixers.Select(m => m.Name), L.T("Mixer")) });
 
     private void Save()
     {

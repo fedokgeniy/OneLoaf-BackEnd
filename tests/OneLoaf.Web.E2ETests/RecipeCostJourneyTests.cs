@@ -45,8 +45,8 @@ public sealed partial class RecipeCostJourneyTests(WebAppFixture app) : IClassFi
 
         var (_, cost) = RecordedApi.Case("core-api", "GetRecipeCost", "typical");
         var total = ((decimal)cost!["total"]!).ToString("0.00", CultureInfo.InvariantCulture) + " EUR";
-        var table = page.Locator("#recipe-panel-cost table");
-        await Assertions.Expect(page.Locator(".ol-stats")).ToContainTextAsync(total);
+        var table = page.Locator(".ing table");
+        await Assertions.Expect(page.Locator(".plan")).ToContainTextAsync(total);
         await Assertions.Expect(table).ToContainTextAsync("Electricity");
         await Assertions.Expect(table).ToContainTextAsync("Packaging");
         await Assertions.Expect(table).ToContainTextAsync("Loss");

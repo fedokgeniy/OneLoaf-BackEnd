@@ -8,11 +8,11 @@
 @using OneLoaf.Web.Shared.Forms
 @using OneLoaf.Web.Shared.State
 
-<ShellTitle Text="New batch" BackHref="batches" BackLabel="Back to the calendar">
+<ShellTitle Text="@L.T("New batch")" BackHref="batches" BackLabel="@L.T("Back to the calendar")">
     <Actions>
         @if (_editContext is not null)
         {
-            <OlButton Type="submit" form="batch-form" Loading="@State.Value.Saving" class="app-hide-compact">Save batch</OlButton>
+            <OlButton Type="submit" form="batch-form" Loading="@State.Value.Saving" class="app-hide-compact">@L.T("Save batch")</OlButton>
         }
     </Actions>
 </ShellTitle>
@@ -21,9 +21,9 @@
 {
     case Loadable<NewBatchData>.Failed { Error: var error }:
         <div class="ol-container editor">
-            <OlAlert Kind="AlertKind.Danger" Title="Recipes and starters could not be loaded." CorrelationId="@error.CorrelationId">
+            <OlAlert Kind="AlertKind.Danger" Title="@L.T("Recipes and starters could not be loaded.")" CorrelationId="@error.CorrelationId">
                 <p>@error.Message</p>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new OpenNewBatch())">Try again</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new OpenNewBatch())">@L.T("Try again")</OlButton>
             </OlAlert>
         </div>
         break;
@@ -31,8 +31,8 @@
         @if (data.Recipes.Count == 0)
         {
             <div class="ol-container editor">
-                <OlEmptyState Title="No recipes yet" Icon="IconName.Recipes" Text="A batch bakes one or more of your recipes. Write a recipe first.">
-                    <Action><OlButton Href="recipes/new" Icon="IconName.Plus">New recipe</OlButton></Action>
+                <OlEmptyState Title="@L.T("No recipes yet")" Icon="IconName.Recipes" Text="@L.T("A batch bakes one or more of your recipes. Write a recipe first.")">
+                    <Action><OlButton Href="recipes/new" Icon="IconName.Plus">@L.T("New recipe")</OlButton></Action>
                 </OlEmptyState>
             </div>
             break;
@@ -47,41 +47,41 @@
                         <OlAlert Kind="AlertKind.Danger" CorrelationId="@_summaryReference">@_summary</OlAlert>
                     }
                 </div>
-                <section class="ol-card editor__card" aria-label="When">
-                    <OlTextField Label="Batch name" Placeholder="Saturday market" @bind-Value="_form.Name" />
+                <section class="ol-card editor__card" aria-label="@L.T("When")">
+                    <OlTextField Label="@L.T("Batch name")" Placeholder="@L.T("Saturday market")" @bind-Value="_form.Name" />
                     <div class="new-batch__mode">
-                        <span class="ol-field__label">Plan by</span>
-                        <OlSegmented TValue="PlanMode" Label="Plan by" Options="ModeOptions" Value="_form.Mode" ValueChanged="SetMode" />
+                        <span class="ol-field__label">@L.T("Plan by")</span>
+                        <OlSegmented TValue="PlanMode" Label="@L.T("Plan by")" Options="ModeOptions" Value="_form.Mode" ValueChanged="SetMode" />
                     </div>
                     <div class="editor__general">
-                        <OlTextField Label="Date" Type="date" @bind-Value="_form.Date" />
-                        <OlTextField Label="@(_form.Mode == PlanMode.StartAt ? "Start" : "Ready by")" Type="time" @bind-Value="_form.Time" />
+                        <OlTextField Label="@L.T("Date")" Type="date" @bind-Value="_form.Date" />
+                        <OlTextField Label="@(_form.Mode == PlanMode.StartAt ? L.T("Start") : L.T("Ready by"))" Type="time" @bind-Value="_form.Time" />
                     </div>
                 </section>
 
-                <ol class="line-list" aria-label="Recipes in the batch">
+                <ol class="line-list" aria-label="@L.T("Recipes in the batch")">
                     @for (var i = 0; i < _form.Items.Count; i++)
                     {
                         var index = i;
                         var item = _form.Items[index];
                         <li class="ol-card editor__card new-batch__item" @key="item">
                             <div class="new-batch__item-head">
-                                <OlSelect Label="@($"Recipe {index + 1}")" Options="RecipeOptions(data)" Placeholder="Choose a recipe" @bind-Value="item.RecipeId" />
-                                <OlIconButton Icon="IconName.Trash" Danger="true" Label="@($"Remove {RecipeTitle(data, item)}")" Disabled="@(_form.Items.Count == 1)"
+                                <OlSelect Label="@L.T("Recipe {0}", index + 1)" Options="RecipeOptions(data)" Placeholder="@L.T("Choose a recipe")" @bind-Value="item.RecipeId" />
+                                <OlIconButton Icon="IconName.Trash" Danger="true" Label="@L.T("Remove {0}", RecipeTitle(data, item))" Disabled="@(_form.Items.Count == 1)"
                                               OnClick="() => RemoveItem(index)" />
                             </div>
                             <div class="editor__general">
                                 <div>
-                                    <OlNumberStepper Label="Loaves" Value="item.Loaves" Min="1" Max="1000" DecreaseLabel="Fewer loaves" IncreaseLabel="More loaves"
+                                    <OlNumberStepper Label="@L.T("Loaves")" Value="item.Loaves" Min="1" Max="1000" DecreaseLabel="@L.T("Fewer loaves")" IncreaseLabel="@L.T("More loaves")"
                                                      ValueChanged="n => SetLoaves(item, n)" />
                                     <OlFieldMessage Model="item" Field="@nameof(BatchItemForm.Loaves)" />
                                 </div>
-                                <OlSelect Label="Starter" Options="StarterOptions(data)" Placeholder="No starter" @bind-Value="item.StarterId" />
+                                <OlSelect Label="@L.T("Starter")" Options="StarterOptions(data)" Placeholder="@L.T("No starter")" @bind-Value="item.StarterId" />
                             </div>
                             @if (!string.IsNullOrEmpty(item.StarterId))
                             {
                                 <div class="new-batch__remind">
-                                    <OlSwitch @bind-Value="item.Remind">Remind me to feed the starter in time</OlSwitch>
+                                    <OlSwitch @bind-Value="item.Remind">@L.T("Remind me to feed the starter in time")</OlSwitch>
                                     <p class="ol-field__help">@ReminderHelp(data, item)</p>
                                 </div>
                             }
@@ -89,18 +89,18 @@
                     }
                 </ol>
                 <div>
-                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" OnClick="AddItem">Add recipe</OlButton>
+                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" OnClick="AddItem">@L.T("Add recipe")</OlButton>
                 </div>
                 <section class="ol-card editor__card">
-                    <OlTextArea Label="Notes" Rows="2" @bind-Value="_form.Notes" />
+                    <OlTextArea Label="@L.T("Notes")" Rows="2" @bind-Value="_form.Notes" />
                 </section>
             </div>
 
             <aside class="ol-card editor__card new-batch__preview" aria-labelledby="preview-title" aria-live="polite" aria-busy="@(State.Value.Preview is Loadable<BatchPreview>.Loading ? "true" : "false")">
-                <h2 class="h3 editor__card-title" id="preview-title">Plan preview</h2>
+                <h2 class="h3 editor__card-title" id="preview-title">@L.T("Plan preview")</h2>
                 <BatchPreviewPanel Preview="State.Value.Preview" CanPreview="_form.CanPreview" ReadyBy="_form.Mode == PlanMode.ReadyBy"
                                    OnUseLoaves="UseLoaves" OnUseScale="UseScale" OnUseFull="UseFullRecipe" />
-                <OlButton Type="submit" Block="true" Large="true" Loading="@State.Value.Saving">Save batch</OlButton>
+                <OlButton Type="submit" Block="true" Large="true" Loading="@State.Value.Saving">@L.T("Save batch")</OlButton>
             </aside>
         </EditForm>
         break;

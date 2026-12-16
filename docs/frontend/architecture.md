@@ -59,7 +59,8 @@ src/Web/
 │   ├── Device/                          DeviceContext (size class, orientation, pointer, motion, segments)
 │   ├── Ui/                              design-system components: OlButton, OlTextField, OlSelect, OlCard, …
 │   ├── Forms/                           OlForm, validation attributes, ServerValidator (ProblemDetails → field errors)
-│   └── Formatting/                      Quantity, Money, Duration, TimeWindow, DateTime (culture-aware)
+│   ├── Formatting/                      Quantity, Money, Duration, TimeWindow, DateTime (in the interface language)
+│   └── Localization/                    L (texts), Language, Translations, LanguageService, Languages/ru/*.json
 ├── OneLoaf.Web.Features.Recipes/        ← FEATURE: recipes, editor, variants, calculator, ingredients, prices, kitchen, flours
 ├── OneLoaf.Web.Features.Production/     ← FEATURE: batches, new batch, batch execution, calendar, starters, feedings
 ├── OneLoaf.Web.Features.History/        ← FEATURE (lazy): bake records, rating, stage log, statistics, photos, analysis
@@ -75,7 +76,7 @@ Every feature library has the same inner structure:
 ```text
 OneLoaf.Web.Features.Recipes/
 ├── Pages/          routable containers (@page), one folder per screen when it has sub-components
-├── Components/     feature components (RecipeCard, CostTable, StageEditorRow, VariantDiffRow, …)
+├── Components/     feature components (RecipeCard, RecipeIngredients, RecipeStages, StageLineEditor, VariantDiffRow, …)
 ├── State/          Fluxor: RecipesState, Actions, Reducers, Effects, Selectors
 ├── Services/       RecipesApi, IngredientsApi, CalculatorApi, KitchenApi (typed, over ApiClient)
 ├── Models/         form models (RecipeForm, IngredientPriceForm) + view models + mapping from contracts
@@ -116,11 +117,11 @@ flowchart TB
       page[RecipeDetailPage.razor] -->|Dispatch LoadRecipe, ChangeLoaves| disp[IDispatcher]
     end
     page --> hdr[PageHeader]
-    page --> tabs[OlTabs]
-    page --> calc[CalculatorPanel — feature component]
-    calc --> stat[OlStatTile ×5]
-    calc --> cost[CostTable — feature component]
-    cost --> badge[OlStatusBadge]
+    page --> media[RecipeMediaGrid — feature component]
+    page --> plan[Plan block: OlNumberStepper, start dialog]
+    page --> ing[RecipeIngredients — feature component]
+    page --> stages[RecipeStages — feature component]
+    media --> viewer[RecipeMediaDialog]
     page --> sk[OlSkeleton while loading]
     page --> alert[OlAlert on error]
 ```
@@ -129,7 +130,7 @@ flowchart TB
 |---|---|---|
 | **Design-system component** (`Shared/Ui`) | Only its parameters and `EventCallback`s; renders `ol-*` classes; owns its ARIA | `OlButton`, `OlTextField`, `OlPopover`, `OlSkeleton`, `OlDialog` |
 | **Layout component** | Navigation, device class, session | `MainLayout`, `AppShell`, `BottomBar`, `NavRail`, `Sidebar`, `PageHeader`, `TwoPane` |
-| **Feature component** | Feature view models; may dispatch feature actions through a callback from the page | `CostTable`, `StageEditorRow`, `PlanCard`, `FeedingForm` |
+| **Feature component** | Feature view models; may dispatch feature actions through a callback from the page | `RecipeIngredients`, `StageLineEditor`, `PlanCard`, `FeedingForm` |
 | **Page (container)** | Route parameters, `IState<>`, `IDispatcher`, `NavigationManager` | `RecipesPage`, `BatchPage`, `AssistantPage` |
 
 ## 4. State management
@@ -259,5 +260,5 @@ HTTP error. Details: `api-client.md`.
 | Logging | `ILogger<T>`; `builder.Logging.SetMinimumLevel(Information)` in Release, `Debug` in Development; never logs tokens or bodies |
 | Device / adaptive | `DeviceContext` (Shared/Device) + `device.js` → `Display` slice; CSS does the layout, C# only switches the navigation component and pane count |
 | PWA / offline | service worker caches the app shell and `GET` responses of recipes the user opened (stale-while-revalidate); `Connectivity` slice shows the offline banner and disables writes |
-| Localization of numbers | `CultureInfo` from the browser for number/date formatting; units and currency from the API (`currency`, `unit`) |
+| Localization | English and Russian (ADR-F13): `L.T` / `L.N` return the text in the language chosen in Settings (stored in `localStorage`, default: browser language); `DisplayFormat` formats durations, dates and unit codes in that language, numbers keep one format; currency comes from the API |
 | Performance | lazy assemblies, `<Virtualize>` for long lists, `ShouldRender` overrides only where measured, trimming on |

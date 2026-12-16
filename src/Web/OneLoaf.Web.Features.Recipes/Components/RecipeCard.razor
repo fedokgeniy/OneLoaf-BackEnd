@@ -8,17 +8,17 @@
     <div class="ol-card__body">
         @if (Model.IsVariant)
         {
-            <span class="ol-card__overline">@(Model.ParentTitle is { } parent ? $"Variant of {parent}" : "Variant")</span>
+            <span class="ol-card__overline">@(Model.ParentTitle is { } parent ? L.T("Variant of {0}", parent) : L.T("Variant"))</span>
         }
         <h3 class="ol-card__title">@Model.Recipe.Title</h3>
         <div class="ol-card__meta">
             <span class="ol-num">@DisplayFormat.Loaves(Model.Recipe.YieldLoaves)</span>
-            <span>Updated <time datetime="@Model.Recipe.UpdatedAt.ToString("O")">@DisplayFormat.Date(Model.Recipe.UpdatedAt)</time></span>
+            <span>@L.T("Updated") <time datetime="@Model.Recipe.UpdatedAt.ToString("O")">@DisplayFormat.Date(Model.Recipe.UpdatedAt)</time></span>
         </div>
         @if (Model.Recipe.IsArchived)
         {
             <div class="ol-card__foot">
-                <span class="ol-badge ol-badge--neutral">Archived</span>
+                <span class="ol-badge ol-badge--neutral">@L.T("Archived")</span>
             </div>
         }
     </div>

@@ -264,7 +264,7 @@ public sealed class PublicationEffects(ILibraryApi api, IState<PublicationState>
         {
             case ApiResult<RecipeDto>.Success { Value: var recipe }:
                 dispatcher.Dispatch(new PublicationCommandDone(nameof(CopyPublication), null));
-                dispatcher.Dispatch(new ShowToast(Toast.Success($"{recipe.Title} saved to your recipes")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("{0} saved to your recipes", recipe.Title))));
                 dispatcher.Dispatch(new RecipesChanged());
                 dispatcher.Dispatch(new PublicationCopied(recipe.Id));
                 break;
@@ -291,7 +291,7 @@ public sealed class PublicationEffects(ILibraryApi api, IState<PublicationState>
             case ApiResult<ReportCreatedResponse>.Success:
                 dispatcher.Dispatch(new PublicationCommandDone(nameof(ReportContent), null));
                 dispatcher.Dispatch(new ContentReported());
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Thanks, a moderator will look at it")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Thanks, a moderator will look at it"))));
                 break;
             case ApiResult<ReportCreatedResponse>.Failure { Error: var error }:
                 dispatcher.Dispatch(new PublicationCommandDone(nameof(ReportContent), error));
@@ -317,7 +317,7 @@ public sealed class PublicationEffects(ILibraryApi api, IState<PublicationState>
         }
 
         dispatcher.Dispatch(new PublicationCommandDone(nameof(UnpublishPublication), null));
-        dispatcher.Dispatch(new ShowToast(Toast.Info("Removed from the library")));
+        dispatcher.Dispatch(new ShowToast(Toast.Info(L.T("Removed from the library"))));
         dispatcher.Dispatch(new PublicationUnpublished(id));
     }
 

@@ -9,7 +9,7 @@
         <div class="ol-dialog__handle" aria-hidden="true"></div>
         <div class="ol-dialog__head">
             <h2 class="ol-dialog__title" id="@TitleId">@Title</h2>
-            <button type="button" class="ol-icon-btn" aria-label="Close" @onclick="CloseAsync"><OlIcon Name="IconName.Close" /></button>
+            <button type="button" class="ol-icon-btn" aria-label="@L.T("Close")" @onclick="CloseAsync"><OlIcon Name="IconName.Close" /></button>
         </div>
         <div class="ol-dialog__body">@ChildContent</div>
         @if (Footer is not null)

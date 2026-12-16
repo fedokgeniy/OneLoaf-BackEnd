@@ -83,8 +83,8 @@ public sealed class ModerationEffects(ILibraryApi api, IState<ModerationState> s
         dispatcher.Dispatch(new ReportResolved(action.ReportId, error));
         dispatcher.Dispatch(new ShowToast(error switch
         {
-            null => Toast.Success(action.Request.Action == LibraryCodes.Remove ? "Content removed" : "Report rejected"),
-            { Kind: ApiErrorKind.Conflict } => Toast.Info("This report was already decided."),
+            null => Toast.Success(action.Request.Action == LibraryCodes.Remove ? L.T("Content removed") : L.T("Report rejected")),
+            { Kind: ApiErrorKind.Conflict } => Toast.Info(L.T("This report was already decided.")),
             _ => Toast.Error(error),
         }));
         dispatcher.Dispatch(new LoadReports(state.Value.Status));

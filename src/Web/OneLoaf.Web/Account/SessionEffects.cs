@@ -67,7 +67,7 @@ public sealed class SessionEffects(AccountApi account, TokenStore tokens, Sessio
     {
         ArgumentNullException.ThrowIfNull(dispatcher);
         await tokens.ClearAsync();
-        dispatcher.Dispatch(new ShowToast(Toast.Warning("Your session has ended. Please sign in again.")));
+        dispatcher.Dispatch(new ShowToast(Toast.Warning(L.T("Your session has ended. Please sign in again."))));
         var current = "/" + navigation.ToBaseRelativePath(navigation.Uri);
         navigation.NavigateTo(ReturnUrl.LoginUrl(current));
     }

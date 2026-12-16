@@ -13,9 +13,9 @@
 @inject TimeProvider Time
 @inject NavigationManager Navigation
 
-<ShellTitle Text="Starters">
+<ShellTitle Text="@L.T("Starters")">
     <Actions>
-        <OlButton Variant="ButtonVariant.Secondary" Href="starters/new" Icon="IconName.Plus" class="app-hide-compact">New starter</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" Href="starters/new" Icon="IconName.Plus" class="app-hide-compact">@L.T("New starter")</OlButton>
     </Actions>
 </ShellTitle>
 
@@ -23,18 +23,18 @@
     @switch (State.Value.Starters)
     {
         case Loadable<IReadOnlyList<StarterDto>>.Failed { Error: var error }:
-            <OlAlert Kind="AlertKind.Danger" Title="The starters could not be loaded." CorrelationId="@error.CorrelationId">
+            <OlAlert Kind="AlertKind.Danger" Title="@L.T("The starters could not be loaded.")" CorrelationId="@error.CorrelationId">
                 <p>@error.Message</p>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadStarters())">Try again</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadStarters())">@L.T("Try again")</OlButton>
             </OlAlert>
             break;
         case { Value: { } starters } when starters.Count == 0:
-            <OlEmptyState Title="No starters yet" Icon="IconName.Starter" Text="Add your sourdough starter to get feeding reminders and see when it peaks.">
-                <Action><OlButton Href="starters/new" Icon="IconName.Plus">New starter</OlButton></Action>
+            <OlEmptyState Title="@L.T("No starters yet")" Icon="IconName.Starter" Text="@L.T("Add your sourdough starter to get feeding reminders and see when it peaks.")">
+                <Action><OlButton Href="starters/new" Icon="IconName.Plus">@L.T("New starter")</OlButton></Action>
             </OlEmptyState>
             break;
         case { Value: { } starters }:
-            <p class="starters__help">Active starters get a feeding reminder when push reminders are on in Settings.</p>
+            <p class="starters__help">@L.T("Active starters get a feeding reminder when push reminders are on in Settings.")</p>
             <ul class="starters__jars">
                 @foreach (var starter in starters)
                 {
@@ -50,8 +50,8 @@
             {
                 <section class="ol-card starters__log" aria-live="polite" aria-labelledby="starters-log">
                     <div class="starters__log-head">
-                        <h2 class="h3 starters__log-title" id="starters-log">Feedings · @selected.Name</h2>
-                        <OlIconButton Icon="IconName.Close" Label="Close the feedings" OnClick="() => Dispatcher.Dispatch(new SelectStarter(null))" />
+                        <h2 class="h3 starters__log-title" id="starters-log">@L.T("Feedings") · @selected.Name</h2>
+                        <OlIconButton Icon="IconName.Close" Label="@L.T("Close the feedings")" OnClick="() => Dispatcher.Dispatch(new SelectStarter(null))" />
                     </div>
                     @switch (State.Value.Feedings)
                     {
@@ -59,7 +59,7 @@
                             <OlAlert Kind="AlertKind.Danger" CorrelationId="@feedingError.CorrelationId">@feedingError.Message</OlAlert>
                             break;
                         case { Value: { } feedings } when feedings.Count == 0:
-                            <p class="starters__help">No feedings logged yet.</p>
+                            <p class="starters__help">@L.T("No feedings logged yet.")</p>
                             break;
                         case { Value: { } feedings }:
                             <ul class="starters__feedings">
@@ -67,7 +67,7 @@
                                 {
                                     <li @key="feeding.Id">
                                         <span class="ol-num">@When(feeding.FedAt)</span>
-                                        <span>@DisplayFormat.Grams(feeding.FlourG) @(IngredientName(feeding.FlourIngredientId) ?? "flour") · @DisplayFormat.Grams(feeding.WaterG) @(IngredientName(feeding.WaterIngredientId) ?? "water")@(feeding.StarterKeptG is { } kept ? $" · kept {DisplayFormat.Grams(kept)}" : null)@(feeding.TemperatureC is { } t ? $" · {DisplayFormat.Number(t, 1)} °C" : null)</span>
+                                        <span>@DisplayFormat.Grams(feeding.FlourG) @(IngredientName(feeding.FlourIngredientId) ?? L.T("flour")) · @DisplayFormat.Grams(feeding.WaterG) @(IngredientName(feeding.WaterIngredientId) ?? L.T("water"))@(feeding.StarterKeptG is { } kept ? " · " + L.T("kept {0}", DisplayFormat.Grams(kept)) : null)@(feeding.TemperatureC is { } t ? $" · {DisplayFormat.Number(t, 1)} °C" : null)</span>
                                     </li>
                                 }
                             </ul>
@@ -85,22 +85,22 @@
     }
 </div>
 
-<OlDialog Open="_feedingFor is not null" Title="@($"Log feeding · {_feedingFor?.Name}")" OnClose="() => _feedingFor = null">
+<OlDialog Open="_feedingFor is not null" Title="@($"{L.T("Log feeding")} · {_feedingFor?.Name}")" OnClose="() => _feedingFor = null">
     <ChildContent>
         @if (_feeding is not null)
         {
             <EditForm id="feeding-form" Model="_feeding" OnValidSubmit="SaveFeeding" class="form-grid" novalidate>
                 <ObjectGraphValidation />
                 <ServerValidation @ref="_server" />
-                <div class="form-grid__wide"><OlTextField Label="Fed at" Type="datetime-local" @bind-Value="_feeding.FedAt" /></div>
-                <OlSelect Label="Fed with flour" Options="@IngredientOptions("flour")" Placeholder="Not specified" @bind-Value="_feeding.FlourIngredientId" />
-                <OlNumberField TValue="decimal?" Label="Flour" Suffix="g" @bind-Value="_feeding.FlourG" />
-                <OlSelect Label="Fed with water" Options="@IngredientOptions("water")" Placeholder="Tap water, no cost" @bind-Value="_feeding.WaterIngredientId" />
-                <OlNumberField TValue="decimal?" Label="Water" Suffix="g" @bind-Value="_feeding.WaterG" />
-                <p class="ol-field__help form-grid__wide">The starter costs what it is fed: its price is set from the prices of this flour and water.</p>
-                <OlNumberField TValue="decimal?" Label="Starter kept" Suffix="g" Help="What is left in the jar from the last feeding; lower it if you discarded some." @bind-Value="_feeding.StarterKeptG" />
-                <OlNumberField TValue="decimal?" Label="Temperature" Suffix="°C" @bind-Value="_feeding.TemperatureC" />
-                <div class="form-grid__wide"><OlTextField Label="Note" @bind-Value="_feeding.Note" /></div>
+                <div class="form-grid__wide"><OlTextField Label="@L.T("Fed at")" Type="datetime-local" @bind-Value="_feeding.FedAt" /></div>
+                <OlSelect Label="@L.T("Fed with flour")" Options="@IngredientOptions("flour")" Placeholder="@L.T("Not specified")" @bind-Value="_feeding.FlourIngredientId" />
+                <OlNumberField TValue="decimal?" Label="@L.T("Flour")" Suffix="@L.Unit("g")" @bind-Value="_feeding.FlourG" />
+                <OlSelect Label="@L.T("Fed with water")" Options="@IngredientOptions("water")" Placeholder="@L.T("Tap water, no cost")" @bind-Value="_feeding.WaterIngredientId" />
+                <OlNumberField TValue="decimal?" Label="@L.T("Water")" Suffix="@L.Unit("g")" @bind-Value="_feeding.WaterG" />
+                <p class="ol-field__help form-grid__wide">@L.T("The starter costs what it is fed: its price is set from the prices of this flour and water.")</p>
+                <OlNumberField TValue="decimal?" Label="@L.T("Starter kept")" Suffix="@L.Unit("g")" Help="@L.T("What is left in the jar from the last feeding; lower it if you discarded some.")" @bind-Value="_feeding.StarterKeptG" />
+                <OlNumberField TValue="decimal?" Label="@L.T("Temperature")" Suffix="°C" @bind-Value="_feeding.TemperatureC" />
+                <div class="form-grid__wide"><OlTextField Label="@L.T("Note")" @bind-Value="_feeding.Note" /></div>
                 @if (_error is not null)
                 {
                     <OlAlert Kind="AlertKind.Danger" CorrelationId="@_error.CorrelationId">@_error.Message</OlAlert>
@@ -109,8 +109,8 @@
         }
     </ChildContent>
     <Footer>
-        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _feedingFor = null">Cancel</OlButton>
-        <OlButton Type="submit" form="feeding-form" Loading="State.Value.Busy">Log feeding</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _feedingFor = null">@L.T("Cancel")</OlButton>
+        <OlButton Type="submit" form="feeding-form" Loading="State.Value.Busy">@L.T("Log feeding")</OlButton>
     </Footer>
 </OlDialog>
 
@@ -138,24 +138,24 @@
 
     private static string ModeText(StarterDto starter) => starter.FeedingMode switch
     {
-        "weekly" => "weekly",
-        "fridge" => "in the fridge",
-        _ => $"every {starter.FeedingIntervalHours} h",
+        "weekly" => L.T("weekly"),
+        "fridge" => L.T("in the fridge"),
+        _ => L.T("every {0} h", starter.FeedingIntervalHours),
     };
 
     private string When(DateTimeOffset moment)
     {
         var local = moment.ToLocalTime();
         var today = Time.GetLocalNow().Date;
-        var day = local.Date == today ? "today" : local.Date == today.AddDays(1) ? "tomorrow" : local.Date == today.AddDays(-1) ? "yesterday"
-            : local.ToString("ddd d MMM", CultureInfo.InvariantCulture);
+        var day = local.Date == today ? L.T("today") : local.Date == today.AddDays(1) ? L.T("tomorrow") : local.Date == today.AddDays(-1) ? L.T("yesterday")
+            : local.ToString("ddd d MMM", L.Dates);
         return $"{day} {local.ToString("HH:mm", CultureInfo.InvariantCulture)}";
     }
 
     /// <summary>Ripe starter in stock, or when the last feeding ripens; both come from the API.</summary>
     private string ReadyText(StarterDto starter) =>
         starter.ExpectedPeakAt is { } peak && peak > Time.GetUtcNow()
-            ? $"ripening until {When(peak)}"
+            ? L.T("ripening until {0}", When(peak))
             : DisplayFormat.Grams(starter.UsableG ?? 0m);
 
     private StarterCondition Condition(StarterDto starter)
@@ -175,17 +175,17 @@
     {
         List<StarterFact> facts =
         [
-            new("Next feeding", starter.NextFeedingAt is { } next ? When(next) : "—"),
-            new("Peak", starter.ExpectedPeakAt is { } peak ? When(peak) : "—"),
-            new("Last fed", starter.LastFedAt is { } fed ? When(fed) : "not yet"),
+            new(L.T("Next feeding"), starter.NextFeedingAt is { } next ? When(next) : "—"),
+            new(L.T("Peak"), starter.ExpectedPeakAt is { } peak ? When(peak) : "—"),
+            new(L.T("Last fed"), starter.LastFedAt is { } fed ? When(fed) : L.T("not yet")),
         ];
         if (starter.AmountG is { } amount)
         {
-            facts.Add(new("After feeding", DisplayFormat.Grams(amount)));
+            facts.Add(new(L.T("After feeding"), DisplayFormat.Grams(amount)));
         }
 
-        facts.Add(new("Hydration", $"{DisplayFormat.Number(starter.HydrationPercent, 0)} %"));
-        facts.Add(new("Schedule", ModeText(starter)));
+        facts.Add(new(L.T("Hydration"), $"{DisplayFormat.Number(starter.HydrationPercent, 0)} %"));
+        facts.Add(new(L.T("Schedule"), ModeText(starter)));
         return facts;
     }
 

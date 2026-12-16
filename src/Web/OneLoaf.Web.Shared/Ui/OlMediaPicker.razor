@@ -5,14 +5,14 @@
 
 <div class="ol-media-picker">
     <div class="ol-media-picker__row">
-        <OlTextField Label="Photo or video caption" @bind-Value="_caption" />
+        <OlTextField Label="@L.T("Photo or video caption")" @bind-Value="_caption" />
         <label class="ol-btn ol-btn--secondary" for="@_inputId" aria-disabled="@(Busy ? "true" : null)">
-            <OlIcon Name="IconName.Plus" /> @(Busy ? "Uploading…" : "Add a photo or video")
+            <OlIcon Name="IconName.Plus" /> @(Busy ? L.T("Uploading…") : L.T("Add a photo or video"))
         </label>
         <InputFile @key="_picked" id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
                    OnChange="Choose" disabled="@Busy" />
     </div>
-    <p class="ol-field__help">JPEG, PNG or WebP up to 5 MB; MP4 or WebM up to 50 MB. At most @MaxPerStage per stage.</p>
+    <p class="ol-field__help">@L.T("JPEG, PNG or WebP up to 5 MB; MP4 or WebM up to 50 MB. At most {0} per stage.", MaxPerStage)</p>
     @if (_error is not null)
     {
         <p class="ol-field__error" role="alert">@_error</p>
@@ -51,7 +51,7 @@
         var limit = isVideo ? MaxVideoBytes : OlPhotoPicker.MaxBytes;
         if (file.Size > limit)
         {
-            _error = isVideo ? "The video is larger than 50 MB." : "The photo is larger than 5 MB.";
+            _error = isVideo ? L.T("The video is larger than 50 MB.") : L.T("The photo is larger than 5 MB.");
             return;
         }
 

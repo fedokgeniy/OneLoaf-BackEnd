@@ -2,16 +2,16 @@
 @switch (Change)
 {
     case "changed":
-        <span class="ol-badge ol-badge--running">Changed</span>
+        <span class="ol-badge ol-badge--running">@L.T("Changed")</span>
         break;
     case "added":
-        <span class="ol-badge ol-badge--done">Added</span>
+        <span class="ol-badge ol-badge--done">@L.T("Added")</span>
         break;
     case "removed":
-        <span class="ol-badge ol-badge--overdue">Removed</span>
+        <span class="ol-badge ol-badge--overdue">@L.T("Removed")</span>
         break;
     default:
-        <span class="ol-badge ol-badge--neutral">Same</span>
+        <span class="ol-badge ol-badge--neutral">@L.T("Same")</span>
         break;
 }
 

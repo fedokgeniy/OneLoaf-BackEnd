@@ -16,7 +16,7 @@ public sealed partial class RecipesPage
 {
     private static readonly IReadOnlyList<SegmentOption<decimal?>> ProteinOptions =
     [
-        new(null, "Any flour"),
+        new(null, L.T("Any flour")),
         new(11m, "≥ 11 %"),
         new(12m, "≥ 12 %"),
         new(13m, "≥ 13 %"),
@@ -53,8 +53,8 @@ public sealed partial class RecipesPage
 
     private string Announcement => State.Value.List switch
     {
-        Loadable<RecipeList>.Loading => "Loading recipes",
-        Loadable<RecipeList>.Loaded { Data: var list } => list.TotalCount == 1 ? "1 recipe" : $"{list.TotalCount} recipes",
+        Loadable<RecipeList>.Loading => L.T("Loading recipes"),
+        Loadable<RecipeList>.Loaded { Data: var list } => L.N(list.TotalCount, "{0} recipe", "{0} recipes"),
         _ => string.Empty,
     };
 

@@ -2,7 +2,7 @@
    replace and remove it. The page loads the image and saves the chosen file; this component only shows and collects. *@
 @using Microsoft.AspNetCore.Components.Forms
 
-<div class="ol-photo">
+<div class="@(Cover ? "ol-photo ol-photo--cover" : "ol-photo")">
     @if (Src is not null)
     {
         <img class="ol-photo__img" src="@Src" alt="@Alt" />
@@ -17,15 +17,19 @@
     }
     <div class="ol-photo__actions">
         <label class="ol-btn ol-btn--secondary" for="@_inputId" aria-disabled="@(Busy ? "true" : null)">
-            <OlIcon Name="IconName.Plus" /> @(Busy ? "Uploading…" : Src is null && !Loading ? AddLabel : "Replace photo")
+            <OlIcon Name="IconName.Plus" /> @(Busy ? L.T("Uploading…") : Src is null && !Loading ? AddLabel : L.T("Replace photo"))
         </label>
         <InputFile id="@_inputId" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp" OnChange="Choose" disabled="@Busy" />
-        @if (Src is not null)
+        @if (Src is not null && Cover)
         {
-            <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Trash" Disabled="Busy" OnClick="OnRemove">Remove photo</OlButton>
+            <OlIconButton Icon="IconName.Trash" Label="@L.T("Remove photo")" Disabled="Busy" OnClick="OnRemove" class="ol-photo__remove" />
+        }
+        else if (Src is not null)
+        {
+            <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Trash" Disabled="Busy" OnClick="OnRemove">@L.T("Remove photo")</OlButton>
         }
     </div>
-    <p class="ol-photo__help">JPEG, PNG or WebP, up to 5 MB.</p>
+    <p class="ol-photo__help">@L.T("JPEG, PNG or WebP, up to 5 MB.")</p>
     @if (_error is not null)
     {
         <p class="ol-field__error" role="alert">@_error</p>
@@ -46,7 +50,10 @@
     [Parameter, EditorRequired] public string Alt { get; set; } = string.Empty;
 
     /// <summary>Label of the button while there is no photo.</summary>
-    [Parameter] public string AddLabel { get; set; } = "Add photo";
+    [Parameter] public string AddLabel { get; set; } = L.T("Add photo");
+
+    /// <summary>The photo fills the box it stands in and the actions lie over it.</summary>
+    [Parameter] public bool Cover { get; set; }
 
     /// <summary>The image is being loaded.</summary>
     [Parameter] public bool Loading { get; set; }
@@ -66,7 +73,7 @@
         var file = e.File;
         if (file.Size > MaxBytes)
         {
-            _error = "The photo is larger than 5 MB.";
+            _error = L.T("The photo is larger than 5 MB.");
             return;
         }
 

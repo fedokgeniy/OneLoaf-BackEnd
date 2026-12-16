@@ -143,7 +143,7 @@ public partial class BakeRecordPage : FluxorComponent
         var file = e.File;
         if (file.Size > MaxPhotoBytes)
         {
-            _photoError = ApiError.FromStatus(422) with { Detail = "The photo is larger than 5 MB." };
+            _photoError = ApiError.FromStatus(422) with { Detail = L.T("The photo is larger than 5 MB.") };
             return;
         }
 
@@ -158,7 +158,7 @@ public partial class BakeRecordPage : FluxorComponent
 
     private static string AnalysisMessage(ApiError error) => error switch
     {
-        { Kind: ApiErrorKind.RateLimited } => "You have reached the assistant limit for now. Try again later.",
+        { Kind: ApiErrorKind.RateLimited } => L.T("You have reached the assistant limit for now. Try again later."),
         _ => error.Message,
     };
 

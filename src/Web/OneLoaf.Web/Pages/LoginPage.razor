@@ -6,12 +6,12 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
 
-<PageTitle>Sign in · OneLoaf</PageTitle>
+<PageTitle>@L.T("Sign in · OneLoaf")</PageTitle>
 
-<AuthPanel Title="Welcome back" Lead="Sign in to your baking workspace." Headline="Bake with control."
-           Points="Points" Footnote="For home bakers and small bakeries.">
+<AuthPanel Title="@L.T("Welcome back")" Lead="@L.T("Sign in to your baking workspace.")" Headline="@L.T("Bake with control.")"
+           Points="Points" Footnote="@L.T("For home bakers and small bakeries.")">
     <EditForm Model="_form" OnValidSubmit="Submit" class="auth-form" novalidate>
-        <DataAnnotationsValidator />
+        <ObjectGraphValidation />
         <div aria-live="polite">
             @if (VisibleError is { } error)
             {
@@ -20,22 +20,22 @@
                 </OlAlert>
             }
         </div>
-        <OlTextField Label="E-mail" Type="email" AutoComplete="email" Placeholder="you@example.com"
+        <OlTextField Label="@L.T("E-mail")" Type="email" AutoComplete="email" Placeholder="you@example.com"
                      @bind-Value="_form.Email" />
-        <OlTextField Label="Password" Type="password" AutoComplete="current-password" @bind-Value="_form.Password" />
-        <OlButton Type="submit" Large="true" Block="true" Loading="Busy">Sign in</OlButton>
-        <p class="auth-form__alt">New to OneLoaf? <OlLink Href="@RegisterHref">Create an account</OlLink></p>
-        <p class="auth-form__fine">By continuing you accept the terms and the privacy notice.</p>
+        <OlTextField Label="@L.T("Password")" Type="password" AutoComplete="current-password" @bind-Value="_form.Password" />
+        <OlButton Type="submit" Large="true" Block="true" Loading="Busy">@L.T("Sign in")</OlButton>
+        <p class="auth-form__alt">@L.T("New to OneLoaf?") <OlLink Href="@RegisterHref">@L.T("Create an account")</OlLink></p>
+        <p class="auth-form__fine">@L.T("By continuing you accept the terms and the privacy notice.")</p>
     </EditForm>
 </AuthPanel>
 
 @code {
     private static readonly IReadOnlyList<(IconName, string)> Points =
     [
-        (IconName.Batches, "Plan batches with planned and actual stage times"),
-        (IconName.Calculator, "Know the full cost: flour, energy, packaging, loss"),
-        (IconName.Bell, "Never miss a starter feeding"),
-        (IconName.Assistant, "Ask the AI assistant — numbers come from the calculator"),
+        (IconName.Batches, L.T("Plan batches with planned and actual stage times")),
+        (IconName.Calculator, L.T("Know the full cost: flour, energy, packaging, loss")),
+        (IconName.Bell, L.T("Never miss a starter feeding")),
+        (IconName.Assistant, L.T("Ask the AI assistant — numbers come from the calculator")),
     ];
 
     private readonly LoginForm _form = new();
@@ -73,9 +73,9 @@
     /// <summary>One generic message for a wrong e-mail or password (US-02); otherwise the API's own reason.</summary>
     internal static string MessageFor(ApiError error) => error.Kind switch
     {
-        ApiErrorKind.Unauthorized => "E-mail or password is wrong.",
+        ApiErrorKind.Unauthorized => L.T("E-mail or password is wrong."),
         ApiErrorKind.RateLimited when error.RetryAfter is { } wait =>
-            $"Too many sign-in attempts. Try again in {Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds))} s.",
+            L.T("Too many sign-in attempts. Try again in {0} s.", Math.Max(1, (int)Math.Ceiling(wait.TotalSeconds))),
         _ => error.Message,
     };
 }

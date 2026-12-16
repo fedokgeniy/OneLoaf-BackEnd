@@ -172,7 +172,7 @@ public sealed class BakeRecordEffects(IHistoryApi api)
         {
             case ApiResult<BakeRecordDto>.Success { Value: var record }:
                 dispatcher.Dispatch(new BakeRated(record));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Feedback saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Feedback saved"))));
                 break;
             case ApiResult<BakeRecordDto>.Failure { Error: var error }:
                 dispatcher.Dispatch(new BakeRecordCommandFailed(nameof(RateBake), error));
@@ -211,7 +211,7 @@ public sealed class BakeRecordEffects(IHistoryApi api)
                 break;
             default:
                 dispatcher.Dispatch(new BakeRecordDeleted(action.Id));
-                dispatcher.Dispatch(new ShowToast(Toast.Info("Bake deleted from your history")));
+                dispatcher.Dispatch(new ShowToast(Toast.Info(L.T("Bake deleted from your history"))));
                 break;
         }
     }
@@ -226,7 +226,7 @@ public sealed class BakeRecordEffects(IHistoryApi api)
         switch (await api.UploadPhotoAsync(action.Id, stream, action.FileName, action.ContentType))
         {
             case ApiResult<BakeRecordPhotoDto>.Success:
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Photo added")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Photo added"))));
                 dispatcher.Dispatch(new OpenBakeRecord(action.Id));
                 break;
             case ApiResult<BakeRecordPhotoDto>.Failure { Error: var error }:

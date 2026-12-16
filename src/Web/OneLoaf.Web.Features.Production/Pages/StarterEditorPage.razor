@@ -10,11 +10,11 @@
 @inject IState<StartersState> State
 @inject IDispatcher Dispatcher
 
-<ShellTitle Text="@(Id is null ? "New starter" : "Edit starter")" BackHref="starters" BackLabel="Back to starters">
+<ShellTitle Text="@(Id is null ? L.T("New starter") : L.T("Edit starter"))" BackHref="starters" BackLabel="@L.T("Back to starters")">
     <Actions>
         @if (_form is not null)
         {
-            <OlButton Type="submit" form="starter-form" Loading="State.Value.Busy" class="app-hide-compact">Save</OlButton>
+            <OlButton Type="submit" form="starter-form" Loading="State.Value.Busy" class="app-hide-compact">@L.T("Save")</OlButton>
         }
     </Actions>
 </ShellTitle>
@@ -22,8 +22,8 @@
 @if (_notFound)
 {
     <div class="ol-container editor">
-        <OlEmptyState Title="Starter not found" Text="This starter does not exist or is not yours." Icon="IconName.Starter">
-            <Action><OlButton Href="starters">Back to starters</OlButton></Action>
+        <OlEmptyState Title="@L.T("Starter not found")" Text="@L.T("This starter does not exist or is not yours.")" Icon="IconName.Starter">
+            <Action><OlButton Href="starters">@L.T("Back to starters")</OlButton></Action>
         </OlEmptyState>
     </div>
 }
@@ -40,56 +40,56 @@ else
         {
             <OlAlert Kind="AlertKind.Danger" CorrelationId="@_error.CorrelationId">@_error.Message</OlAlert>
         }
-        <section class="ol-card editor__card" aria-label="Starter">
+        <section class="ol-card editor__card" aria-label="@L.T("Starter")">
             <div class="editor__general">
-                <div class="editor__wide"><OlTextField Label="Name" Placeholder="Mother rye" @bind-Value="_form.Name" /></div>
-                <OlNumberField TValue="decimal?" Label="Hydration" Suffix="%" Help="Water per 100 g of flour." @bind-Value="_form.HydrationPercent" />
+                <div class="editor__wide"><OlTextField Label="@L.T("Name")" Placeholder="@L.T("Mother rye")" @bind-Value="_form.Name" /></div>
+                <OlNumberField TValue="decimal?" Label="@L.T("Hydration")" Suffix="%" Help="@L.T("Water per 100 g of flour.")" @bind-Value="_form.HydrationPercent" />
                 <div>
-                    <OlSelect Label="Flour" Options="FlourIngredientOptions" Placeholder="Not specified" @bind-Value="_form.FlourIngredientId" />
-                    <p class="ol-field__help">The usual flour, from <a class="ol-link" href="ingredients">Ingredients</a>; every feeding can name another one. Feedings take from its stock and set the price of the starter.</p>
+                    <OlSelect Label="@L.T("Flour")" Options="FlourIngredientOptions" Placeholder="@L.T("Not specified")" @bind-Value="_form.FlourIngredientId" />
+                    <p class="ol-field__help">@L.T("The usual flour, from") <a class="ol-link" href="ingredients">@L.T("Ingredients")</a>@L.T("; every feeding can name another one. Feedings take from its stock and set the price of the starter.")</p>
                 </div>
-                <OlSelect Label="Feeding" Options="ModeOptions" @bind-Value="_form.FeedingMode" />
-                <OlNumberField TValue="int?" Label="Every" Suffix="h" @bind-Value="_form.FeedingIntervalHours" />
-                <OlNumberField TValue="decimal?" Label="Time to peak" Suffix="h" Help="After a feeding the starter ripens for this long and cannot be used before." @bind-Value="_form.RiseHours" />
-                <OlNumberField TValue="decimal?" Label="Usable when ripe" Suffix="%" Help="This share of the fed starter goes to the stock for dough; the rest stays for the next feeding." @bind-Value="_form.UsablePercent" />
+                <OlSelect Label="@L.T("Feeding")" Options="ModeOptions" @bind-Value="_form.FeedingMode" />
+                <OlNumberField TValue="int?" Label="@L.T("Every")" Suffix="@L.Unit("h")" @bind-Value="_form.FeedingIntervalHours" />
+                <OlNumberField TValue="decimal?" Label="@L.T("Time to peak")" Suffix="@L.Unit("h")" Help="@L.T("After a feeding the starter ripens for this long and cannot be used before.")" @bind-Value="_form.RiseHours" />
+                <OlNumberField TValue="decimal?" Label="@L.T("Usable when ripe")" Suffix="%" Help="@L.T("This share of the fed starter goes to the stock for dough; the rest stays for the next feeding.")" @bind-Value="_form.UsablePercent" />
                 <div class="editor__wide">
-                    <OlSwitch @bind-Value="_form.IsActive">Active — send feeding reminders</OlSwitch>
-                    <p class="ol-field__help">Reminders reach this device when push reminders are on in Settings.</p>
+                    <OlSwitch @bind-Value="_form.IsActive">@L.T("Active — send feeding reminders")</OlSwitch>
+                    <p class="ol-field__help">@L.T("Reminders reach this device when push reminders are on in Settings.")</p>
                 </div>
-                <div class="editor__wide"><OlTextArea Label="Notes" Rows="2" @bind-Value="_form.Notes" /></div>
+                <div class="editor__wide"><OlTextArea Label="@L.T("Notes")" Rows="2" @bind-Value="_form.Notes" /></div>
             </div>
         </section>
         <section class="ol-card editor__card" aria-labelledby="starter-stock">
-            <h2 class="h3" id="starter-stock">Starter and the stock</h2>
+            <h2 class="h3" id="starter-stock">@L.T("Starter and the stock")</h2>
             <p class="ol-field__help">
-                The starter is also an ingredient with the same name: use it in recipes, and find its ripe stock in Ingredients.
-                Each feeding takes its flour and water from the stock of the ingredients chosen here, when their stock is kept.
+                @L.T("The starter is also an ingredient with the same name: use it in recipes, and find its ripe stock in Ingredients.")
+                @L.T("Each feeding takes its flour and water from the stock of the ingredients chosen here, when their stock is kept.")
             </p>
             <div class="editor__general">
-                <OlSelect Label="Water ingredient" Options="WaterIngredientOptions" Placeholder="Not taken from the stock" @bind-Value="_form.WaterIngredientId" />
+                <OlSelect Label="@L.T("Water ingredient")" Options="WaterIngredientOptions" Placeholder="@L.T("Not taken from the stock")" @bind-Value="_form.WaterIngredientId" />
             </div>
         </section>
         <div class="editor__foot">
             @if (Id is not null)
             {
-                <OlButton Variant="ButtonVariant.Ghost" OnClick="() => _confirmDelete = true">Delete</OlButton>
+                <OlButton Variant="ButtonVariant.Ghost" OnClick="() => _confirmDelete = true">@L.T("Delete")</OlButton>
             }
-            <OlButton Type="submit" Loading="State.Value.Busy">@(Id is null ? "Add starter" : "Save changes")</OlButton>
+            <OlButton Type="submit" Loading="State.Value.Busy">@(Id is null ? L.T("Add starter") : L.T("Save changes"))</OlButton>
         </div>
     </EditForm>
 }
 
-<OlDialog Open="_confirmDelete" Title="Delete this starter?" OnClose="() => _confirmDelete = false">
-    <ChildContent><p>The starter and its feeding log are removed, and its reminders stop.</p></ChildContent>
+<OlDialog Open="_confirmDelete" Title="@L.T("Delete this starter?")" OnClose="() => _confirmDelete = false">
+    <ChildContent><p>@L.T("The starter and its feeding log are removed, and its reminders stop.")</p></ChildContent>
     <Footer>
-        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmDelete = false">Keep it</OlButton>
-        <OlButton Variant="ButtonVariant.Danger" OnClick="Delete">Delete</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmDelete = false">@L.T("Keep it")</OlButton>
+        <OlButton Variant="ButtonVariant.Danger" OnClick="Delete">@L.T("Delete")</OlButton>
     </Footer>
 </OlDialog>
 
 @code {
     private static readonly IReadOnlyList<SelectOption> ModeOptions =
-        [new("regular", "Regularly"), new("weekly", "Weekly"), new("fridge", "Kept in the fridge")];
+        [new("regular", L.T("Regularly")), new("weekly", L.T("Weekly")), new("fridge", L.T("Kept in the fridge"))];
 
     private StarterForm? _form;
     private ServerValidation? _server;
@@ -106,7 +106,7 @@ else
 
     private IReadOnlyList<SelectOption> IngredientOptions(string category) =>
         State.Value.Ingredients.Where(i => i.CategoryCode == category).OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(i => new SelectOption(i.Id.ToString(), i.TrackStock ? i.Name : $"{i.Name} (stock not kept)")).ToList();
+            .Select(i => new SelectOption(i.Id.ToString(), i.TrackStock ? i.Name : L.T("{0} (stock not kept)", i.Name))).ToList();
 
     /// <inheritdoc />
     protected override void OnInitialized()

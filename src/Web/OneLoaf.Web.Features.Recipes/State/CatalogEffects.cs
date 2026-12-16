@@ -62,7 +62,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
             default:
                 dispatcher.Dispatch(new IngredientPhotoLoaded(action.Id,
                     new FileDownload(action.Photo.Content, action.Photo.ContentType, action.Photo.FileName).ToDataUrl()));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Photo saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Photo saved"))));
                 dispatcher.Dispatch(new LoadIngredients(state.Value.Search, state.Value.Category));
                 break;
         }
@@ -82,7 +82,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
                 break;
             default:
                 dispatcher.Dispatch(new IngredientPhotoLoaded(action.Id, null));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Photo removed")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Photo removed"))));
                 dispatcher.Dispatch(new LoadIngredients(state.Value.Search, state.Value.Category));
                 break;
         }
@@ -100,7 +100,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
                 dispatcher.Dispatch(new CatalogCommandFailed(nameof(UpdatePrice), error));
                 break;
             default:
-                AfterChange(dispatcher, new PriceChanged(action.IngredientId), "Price saved", action.IngredientId);
+                AfterChange(dispatcher, new PriceChanged(action.IngredientId), L.T("Price saved"), action.IngredientId);
                 break;
         }
     }
@@ -118,7 +118,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
                 dispatcher.Dispatch(new ShowToast(Toast.Error(error)));
                 break;
             default:
-                AfterChange(dispatcher, new PriceChanged(action.IngredientId), "Price deleted", action.IngredientId);
+                AfterChange(dispatcher, new PriceChanged(action.IngredientId), L.T("Price deleted"), action.IngredientId);
                 break;
         }
     }
@@ -136,7 +136,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
                 break;
             default:
                 AfterChange(dispatcher, new StockChanged(action.IngredientId),
-                    action.Request.PriceOnly ? "Price recorded" : "Purchase recorded", action.IngredientId);
+                    action.Request.PriceOnly ? L.T("Price recorded") : L.T("Purchase recorded"), action.IngredientId);
                 break;
         }
     }
@@ -153,7 +153,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
                 dispatcher.Dispatch(new CatalogCommandFailed(nameof(AdjustStock), error));
                 break;
             default:
-                AfterChange(dispatcher, new StockChanged(action.IngredientId), "Stock corrected", action.IngredientId);
+                AfterChange(dispatcher, new StockChanged(action.IngredientId), L.T("Stock corrected"), action.IngredientId);
                 break;
         }
     }
@@ -169,7 +169,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
         {
             case ApiResult<FlourDto>.Success { Value: var flour }:
                 dispatcher.Dispatch(new FlourSaved(flour, action.Id is null));
-                dispatcher.Dispatch(new ShowToast(Toast.Success(action.Id is null ? "Flour added" : "Flour saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(action.Id is null ? L.T("Flour added") : L.T("Flour saved"))));
                 if (action.Id is not null)
                 {
                     dispatcher.Dispatch(new LoadIngredients(state.Value.Search, state.Value.Category));
@@ -196,7 +196,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
                 break;
             default:
                 dispatcher.Dispatch(new FlourDeleted(action.Id));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Flour deleted")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Flour deleted"))));
                 dispatcher.Dispatch(new LoadIngredients(state.Value.Search, state.Value.Category));
                 break;
         }
@@ -221,7 +221,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
         {
             case ApiResult<IngredientDto>.Success { Value: var ingredient }:
                 dispatcher.Dispatch(new IngredientSaved(ingredient));
-                dispatcher.Dispatch(new ShowToast(Toast.Success(action.Id is null ? "Ingredient added" : "Ingredient saved")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(action.Id is null ? L.T("Ingredient added") : L.T("Ingredient saved"))));
                 dispatcher.Dispatch(new LoadIngredients(state.Value.Search, state.Value.Category));
                 dispatcher.Dispatch(new SelectIngredient(ingredient.Id));
                 break;
@@ -245,7 +245,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
                 break;
             default:
                 dispatcher.Dispatch(new IngredientDeleted(action.Id));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Ingredient deleted")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Ingredient deleted"))));
                 dispatcher.Dispatch(new LoadIngredients(state.Value.Search, state.Value.Category));
                 break;
         }
@@ -261,7 +261,7 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
         {
             case ApiResult<PriceDto>.Success { Value: var price }:
                 dispatcher.Dispatch(new PriceAdded(action.IngredientId, price));
-                dispatcher.Dispatch(new ShowToast(Toast.Success("Price added")));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Price added"))));
                 dispatcher.Dispatch(new SelectIngredient(action.IngredientId));
                 dispatcher.Dispatch(new LoadIngredients(state.Value.Search, state.Value.Category));
                 break;

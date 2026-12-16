@@ -11,7 +11,7 @@
         @ChildContent
         @if (!string.IsNullOrEmpty(CorrelationId))
         {
-            <p class="ol-alert__ref">Reference: <span class="ol-num">@CorrelationId</span></p>
+            <p class="ol-alert__ref">@L.T("Reference:") <span class="ol-num">@CorrelationId</span></p>
         }
         @Action
     </div>

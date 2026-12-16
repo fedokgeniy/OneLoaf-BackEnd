@@ -36,8 +36,28 @@ public sealed class RecipeForm : IValidatableObject
     /// <summary>Stages in order.</summary>
     public List<StageLineForm> Stages { get; set; } = [];
 
-    /// <summary>A new recipe with one empty ingredient line and one stage to start from.</summary>
-    public static RecipeForm New() => new() { Ingredients = [new()], Stages = [new()] };
+    /// <summary>
+    /// A new recipe with one empty ingredient line and the usual stages of a loaf to start from, each of a stage type
+    /// the API offers; one empty stage when it offers none of them.
+    /// </summary>
+    public static RecipeForm New(IReadOnlyList<StageTypeDto> stageTypes)
+    {
+        ArgumentNullException.ThrowIfNull(stageTypes);
+        List<StageLineForm> stages = [.. DefaultStages.Select(d => StageLineForm.Default(d, stageTypes)).OfType<StageLineForm>()];
+        return new RecipeForm { Ingredients = [new()], Stages = stages.Count > 0 ? stages : [new()] };
+    }
+
+    private static readonly DefaultStage[] DefaultStages =
+    [
+        new("autolyse", 30, 60, 5, null),
+        new("mix", 10, 15, 10, null),
+        new("bulk_fermentation", 240, 300, 0, null),
+        new("preshape", 20, 30, 5, null),
+        new("shape", 10, 15, 10, null),
+        new("proof", 60, 90, 0, null),
+        new("bake", 40, 45, 0, 230m),
+        new("cool", 60, 120, 0, null),
+    ];
 
     /// <summary>The form of an existing recipe.</summary>
     public static RecipeForm From(RecipeDto recipe)
@@ -78,6 +98,14 @@ public sealed class RecipeForm : IValidatableObject
 }
 
 /// <summary>Editable ingredient line.</summary>
+/// <summary>A stage a new recipe starts with: only a starting point for the form, the baker changes it freely.</summary>
+/// <param name="StageTypeCode">Stage type.</param>
+/// <param name="MinMinutes">Shortest duration.</param>
+/// <param name="MaxMinutes">Longest duration.</param>
+/// <param name="ActiveMinutes">Hands-on time.</param>
+/// <param name="TemperatureC">Temperature, when the stage has a usual one.</param>
+public sealed record DefaultStage(string StageTypeCode, int MinMinutes, int MaxMinutes, int ActiveMinutes, decimal? TemperatureC);
+
 public sealed class IngredientLineForm
 {
     /// <summary>Line id of an existing line; null for a new one.</summary>
@@ -196,6 +224,26 @@ public sealed class StageLineForm : IValidatableObject
 
     /// <summary>The extra fields are shown.</summary>
     public bool Expanded { get; set; }
+
+    /// <summary>A default stage named after its stage type; null when the API does not offer the type.</summary>
+    public static StageLineForm? Default(DefaultStage stage, IReadOnlyList<StageTypeDto> stageTypes)
+    {
+        ArgumentNullException.ThrowIfNull(stage);
+        ArgumentNullException.ThrowIfNull(stageTypes);
+        return stageTypes.FirstOrDefault(t => t.Code == stage.StageTypeCode) is not { } type
+            ? null
+            : new StageLineForm
+            {
+                Name = L.T(type.Name),
+                StageTypeCode = type.Code,
+                MinDurationMinutes = stage.MinMinutes,
+                MaxDurationMinutes = stage.MaxMinutes,
+                ActiveMinutes = stage.ActiveMinutes,
+                TemperatureC = stage.TemperatureC,
+                UsesOven = type.DefaultUsesOven,
+                UsesMixer = type.DefaultUsesMixer,
+            };
+    }
 
     /// <summary>From an API stage.</summary>
     public static StageLineForm From(RecipeStageDto stage)

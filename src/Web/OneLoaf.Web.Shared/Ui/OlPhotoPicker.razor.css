@@ -36,3 +36,61 @@
     font-size: 0.875rem;
     color: var(--ink-muted);
 }
+
+.ol-photo--cover {
+    position: relative;
+    height: 100%;
+    min-height: 12.5rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    background: var(--surface-sunken);
+    overflow: hidden;
+}
+
+.ol-photo--cover .ol-photo__img,
+.ol-photo--cover .ol-photo__empty {
+    position: absolute;
+    inset: 0;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+}
+
+.ol-photo--cover .ol-photo__actions {
+    position: absolute;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+}
+
+.ol-photo--cover .ol-photo__actions {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+}
+
+.ol-photo--cover .ol-photo__actions ::deep .ol-photo__remove,
+.ol-photo--cover .ol-photo__actions .ol-btn {
+    border: 1px solid var(--border-control);
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.ol-photo--cover .ol-photo__help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}
+
+.ol-photo--cover ::deep .ol-field__error,
+.ol-photo--cover .ol-field__error {
+    position: absolute;
+    left: var(--space-3);
+    top: var(--space-3);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}

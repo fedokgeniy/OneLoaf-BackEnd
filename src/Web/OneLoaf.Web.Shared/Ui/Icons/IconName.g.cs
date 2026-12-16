@@ -14,6 +14,8 @@ public enum IconName
     Bell,
     /// <summary>icons/calculator.svg</summary>
     Calculator,
+    /// <summary>icons/calendar.svg</summary>
+    Calendar,
     /// <summary>icons/check.svg</summary>
     Check,
     /// <summary>icons/check-circle.svg</summary>
@@ -26,12 +28,18 @@ public enum IconName
     ChevronRight,
     /// <summary>icons/chevron-up.svg</summary>
     ChevronUp,
+    /// <summary>icons/clock.svg</summary>
+    Clock,
     /// <summary>icons/close.svg</summary>
     Close,
+    /// <summary>icons/copy.svg</summary>
+    Copy,
     /// <summary>icons/edit.svg</summary>
     Edit,
     /// <summary>icons/flame.svg</summary>
     Flame,
+    /// <summary>icons/grip.svg</summary>
+    Grip,
     /// <summary>icons/help.svg</summary>
     Help,
     /// <summary>icons/history.svg</summary>
@@ -56,8 +64,12 @@ public enum IconName
     Monitor,
     /// <summary>icons/moon.svg</summary>
     Moon,
+    /// <summary>icons/more.svg</summary>
+    More,
     /// <summary>icons/oven.svg</summary>
     Oven,
+    /// <summary>icons/photo.svg</summary>
+    Photo,
     /// <summary>icons/play.svg</summary>
     Play,
     /// <summary>icons/plus.svg</summary>

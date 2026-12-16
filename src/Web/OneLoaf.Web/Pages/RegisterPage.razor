@@ -6,12 +6,12 @@
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
 
-<PageTitle>Create account · OneLoaf</PageTitle>
+<PageTitle>@L.T("Create account · OneLoaf")</PageTitle>
 
-<AuthPanel Title="Create your workspace" Lead="Recipes, prices and batches — private to you."
-           Headline="Your bakery, in one place." Points="Points" Footnote="Free for home bakers during the pilot.">
+<AuthPanel Title="@L.T("Create your workspace")" Lead="@L.T("Recipes, prices and batches — private to you.")"
+           Headline="@L.T("Your bakery, in one place.")" Points="Points" Footnote="@L.T("Free for home bakers during the pilot.")">
     <EditForm Model="_form" OnValidSubmit="Submit" class="auth-form" novalidate>
-        <DataAnnotationsValidator />
+        <ObjectGraphValidation />
         <ServerValidation @ref="_server" />
         <div aria-live="polite">
             @if (_alert is { } alert)
@@ -19,27 +19,27 @@
                 <OlAlert Kind="AlertKind.Danger" CorrelationId="@alert.CorrelationId">@alert.Text</OlAlert>
             }
         </div>
-        <OlTextField Label="Display name" AutoComplete="nickname" Placeholder="How others see you in the library"
+        <OlTextField Label="@L.T("Display name")" AutoComplete="nickname" Placeholder="@L.T("How others see you in the library")"
                      @bind-Value="_form.DisplayName" />
-        <OlTextField Label="E-mail" Type="email" AutoComplete="email" Placeholder="you@example.com"
+        <OlTextField Label="@L.T("E-mail")" Type="email" AutoComplete="email" Placeholder="you@example.com"
                      @bind-Value="_form.Email" />
-        <OlTextField Label="Password" Type="password" AutoComplete="new-password" Help="At least 8 characters."
+        <OlTextField Label="@L.T("Password")" Type="password" AutoComplete="new-password" Help="@L.T("At least 8 characters.")"
                      @bind-Value="_form.Password" />
         <OlCheckbox @bind-Value="_form.AcceptTerms">
-            I accept the terms and the privacy notice. Chat messages are sent to an AI provider to answer them.
+            @L.T("I accept the terms and the privacy notice. Chat messages are sent to an AI provider to answer them.")
         </OlCheckbox>
-        <OlButton Type="submit" Large="true" Block="true" Loading="Busy">Create account</OlButton>
-        <p class="auth-form__alt">Already have an account? <OlLink Href="@LoginHref">Sign in</OlLink></p>
+        <OlButton Type="submit" Large="true" Block="true" Loading="Busy">@L.T("Create account")</OlButton>
+        <p class="auth-form__alt">@L.T("Already have an account?") <OlLink Href="@LoginHref">@L.T("Sign in")</OlLink></p>
     </EditForm>
 </AuthPanel>
 
 @code {
     private static readonly IReadOnlyList<(IconName, string)> Points =
     [
-        (IconName.Recipes, "Recipes with variants and price history"),
-        (IconName.Batches, "Planned vs actual times for every stage"),
-        (IconName.Bell, "Starter feeding reminders"),
-        (IconName.Assistant, "An AI assistant that uses your own data"),
+        (IconName.Recipes, L.T("Recipes with variants and price history")),
+        (IconName.Batches, L.T("Planned vs actual times for every stage")),
+        (IconName.Bell, L.T("Starter feeding reminders")),
+        (IconName.Assistant, L.T("An AI assistant that uses your own data")),
     ];
 
     private readonly RegisterForm _form = new();
@@ -61,7 +61,7 @@
         SubscribeToAction<LoggedIn>(_ => Navigation.NavigateTo(ReturnUrl.Sanitize(ReturnTo)));
         SubscribeToAction<RegisterFailed>(a => ShowError(a.Error));
         // Registration succeeded but the automatic sign-in failed (e.g. rate limit): say so and offer the sign-in page.
-        SubscribeToAction<LoginFailed>(a => _alert = ($"Your account was created, but signing in failed: {a.Error.Message}", a.Error.CorrelationId));
+        SubscribeToAction<LoginFailed>(a => _alert = (L.T("Your account was created, but signing in failed: {0}", a.Error.Message), a.Error.CorrelationId));
     }
 
     private void Submit()

@@ -4,7 +4,7 @@ using Fluxor;
 namespace OneLoaf.Web.Shared.State.Photos;
 
 /// <summary>
-/// Photos shown on cards of lists (recipes, library, history), as data URLs by key. A photo is downloaded once and
+/// Photos shown on cards of lists (recipes, library), as data URLs by key. A photo is downloaded once and
 /// kept for the session, so going back to a list shows it at once.
 /// </summary>
 [FeatureState(Name = "Photos")]
@@ -30,9 +30,6 @@ public static class PhotoKeys
 
     /// <summary>A photo of a recipe stage.</summary>
     public static string StageMedia(Guid mediaId) => $"stage-media/{mediaId:N}";
-
-    /// <summary>A crumb photo of a bake record; another photo is another key.</summary>
-    public static string Bake(Guid recordId, Guid photoId) => $"bakes/{recordId:N}/{photoId:N}";
 }
 
 /// <summary>Result: a photo arrived (or, with a null source, was removed).</summary>

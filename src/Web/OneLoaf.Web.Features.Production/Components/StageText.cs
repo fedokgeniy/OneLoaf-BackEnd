@@ -10,7 +10,7 @@ public static class StageText
     public static string Name(BatchStageDto stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        return stage is { LoadNo: { } load, LoadCount: > 1 } ? $"{stage.Name} · load {load} of {stage.LoadCount}" : stage.Name;
+        return stage is { LoadNo: { } load, LoadCount: > 1 } ? $"{stage.Name} · {L.T("load {0} of {1}", load, stage.LoadCount)}" : stage.Name;
     }
 
     /// <summary>The oven or mixer with what it holds, e.g. "Oven 2 · 4 loaves"; null for a stage without equipment.</summary>
@@ -20,7 +20,7 @@ public static class StageText
         return stage switch
         {
             { Loaves: { } loaves } => stage.EquipmentName is null ? DisplayFormat.Loaves(loaves) : $"{stage.EquipmentName} · {DisplayFormat.Loaves(loaves)}",
-            { DoughWeightG: { } dough } => stage.EquipmentName is null ? $"{DisplayFormat.Grams(dough)} of dough" : $"{stage.EquipmentName} · {DisplayFormat.Grams(dough)} of dough",
+            { DoughWeightG: { } dough } => stage.EquipmentName is null ? L.T("{0} of dough", DisplayFormat.Grams(dough)) : $"{stage.EquipmentName} · {L.T("{0} of dough", DisplayFormat.Grams(dough))}",
             _ => null,
         };
     }
@@ -32,7 +32,7 @@ public static class StageText
         return stage switch
         {
             { Loaves: { } loaves } => DisplayFormat.Loaves(loaves),
-            { DoughWeightG: { } dough } => $"{DisplayFormat.Grams(dough)} of dough",
+            { DoughWeightG: { } dough } => L.T("{0} of dough", DisplayFormat.Grams(dough)),
             _ => null,
         };
     }
@@ -41,7 +41,7 @@ public static class StageText
     public static string? Equipment(BatchStageDto stage)
     {
         ArgumentNullException.ThrowIfNull(stage);
-        return stage.EquipmentName ?? (stage.Loaves is not null ? "Oven" : stage.DoughWeightG is not null ? "Mixer" : null);
+        return stage.EquipmentName ?? (stage.Loaves is not null ? L.T("Oven") : stage.DoughWeightG is not null ? L.T("Mixer") : null);
     }
 
     /// <summary>Planned start and latest end with the duration.</summary>
@@ -62,7 +62,7 @@ public static class StageText
     public static string MediaLabel(StageMediaDto item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        var kind = item.IsVideo ? "Video" : "Photo";
+        var kind = item.IsVideo ? L.T("Video") : L.T("Photo");
         return item.Caption is null ? kind : $"{kind}: {item.Caption}";
     }
 
@@ -74,8 +74,8 @@ public static class StageText
         var photos = media.Count - videos;
         string?[] parts =
         [
-            videos switch { 0 => null, 1 => "1 video", _ => $"{videos} videos" },
-            photos switch { 0 => null, 1 => "1 photo", _ => $"{photos} photos" },
+            videos == 0 ? null : L.N(videos, "{0} video", "{0} videos"),
+            photos == 0 ? null : L.N(photos, "{0} photo", "{0} photos"),
         ];
         return string.Join(" · ", parts.Where(p => p is not null));
     }
@@ -83,9 +83,9 @@ public static class StageText
     /// <summary>Status word.</summary>
     public static string Status(string status) => status switch
     {
-        StageStatuses.Running => "Running",
-        StageStatuses.Done => "Done",
-        StageStatuses.Skipped => "Skipped",
-        _ => "Planned",
+        StageStatuses.Running => L.T("Running"),
+        StageStatuses.Done => L.C("Done", "stage"),
+        StageStatuses.Skipped => L.T("Skipped"),
+        _ => L.C("Planned", "stage"),
     };
 }
