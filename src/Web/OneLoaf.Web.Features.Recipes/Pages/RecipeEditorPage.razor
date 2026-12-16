@@ -222,29 +222,13 @@
         break;
 }
 
-<OlDialog Open="_newIngredient is not null" Title="@L.T("New ingredient")" OnClose="() => _newIngredient = null">
-    <ChildContent>
-        @if (_newIngredient is not null)
-        {
-            <EditForm id="editor-ingredient-form" Model="_newIngredient" OnValidSubmit="CreateIngredient" class="form-stack" novalidate>
-                <ObjectGraphValidation />
-                <ServerValidation @ref="_newIngredientServer" />
-                <OlTextField Label="@L.T("Name")" @bind-Value="_newIngredient.Name" />
-                <OlSelect Label="@L.T("Category")" Options="CategoryOptions" Placeholder="@L.T("Choose a category")" @bind-Value="_newIngredient.CategoryCode" />
-                <OlSelect Label="@L.T("Unit")" Options="UnitOptions" @bind-Value="_newIngredient.UnitCode" />
-                <p class="ol-field__help">@L.T("It is added to your ingredients and to this recipe. Prices go in Ingredients.")</p>
-                @if (_newIngredientError is not null)
-                {
-                    <OlAlert Kind="AlertKind.Danger" CorrelationId="@_newIngredientError.CorrelationId">@_newIngredientError.Message</OlAlert>
-                }
-            </EditForm>
-        }
-    </ChildContent>
-    <Footer>
-        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _newIngredient = null">@L.T("Cancel")</OlButton>
-        <OlButton Type="submit" form="editor-ingredient-form" Loading="@_creatingIngredient">@L.T("Add ingredient")</OlButton>
-    </Footer>
-</OlDialog>
+<IngredientFormDialog Form="_newIngredient" Title="@L.T("New ingredient")"
+                      Categories="CategoryOptions" Units="UnitOptions" Flours="FlourOptions" IsFlourCategory="IsFlourCategory"
+                      Busy="_creatingIngredient" Error="_newIngredientError"
+                      OnSubmit="CreateIngredient" OnClose="() => _newIngredient = null" OnAddFlour="OpenFlourForm" />
+
+<FlourFormDialog Open="_flourOpen" FlourTypes="FlourTypeOptions" Busy="_savingFlour" Error="_flourError"
+                 OnSave="SaveFlour" OnClose="() => _flourOpen = false" />
 
 <OlDialog Open="_confirmDelete" Title="@L.T("Delete this recipe?")" OnClose="() => _confirmDelete = false">
     <ChildContent>

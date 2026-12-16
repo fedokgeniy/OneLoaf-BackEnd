@@ -12,7 +12,9 @@ public sealed record EditorData(
     IReadOnlyList<IngredientDto> Ingredients,
     IReadOnlyList<StageTypeDto> StageTypes,
     IReadOnlyList<IngredientCategoryDto>? Categories = null,
-    IReadOnlyList<UnitDto>? Units = null);
+    IReadOnlyList<UnitDto>? Units = null,
+    IReadOnlyList<FlourDto>? Flours = null,
+    IReadOnlyList<FlourTypeDto>? FlourTypes = null);
 
 /// <summary>Recipe editor slice (US-05, US-07, US-10). The form itself is local state of the page.</summary>
 [FeatureState(Name = "RecipeEditor")]
@@ -95,6 +97,12 @@ public static class RecipeEditorReducers
         action.Id == state.RecipeId ? state with { Data = new Loadable<EditorData>.Failed(action.Error) } : state;
 
     /// <summary>The new ingredient joins the catalog the editor offers.</summary>
+    [ReducerMethod]
+    public static RecipeEditorState OnFlourSaved(RecipeEditorState state, FlourSaved action) =>
+        action.Created && state.Data.Value is { } data
+            ? state with { Data = new Loadable<EditorData>.Loaded(data with { Flours = [.. data.Flours ?? [], action.Flour] }) }
+            : state;
+
     [ReducerMethod]
     public static RecipeEditorState OnIngredientCreated(RecipeEditorState state, EditorIngredientCreated action) =>
         state.Data.Value is { } data

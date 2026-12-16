@@ -6,6 +6,8 @@ using Microsoft.JSInterop;
 using OneLoaf.Web.Features.Recipes.Models;
 using OneLoaf.Web.Features.Recipes.State;
 using OneLoaf.Web.Shared.Api;
+using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
 using OneLoaf.Web.Shared.Forms;
 using OneLoaf.Web.Shared.State;
 using OneLoaf.Web.Shared.State.Media;
@@ -56,9 +58,11 @@ public sealed partial class RecipeEditorPage
     private IReadOnlyList<SelectOption> _ingredientOptions = [];
     private IReadOnlyList<SelectOption> _stageTypeOptions = [];
     private IngredientForm? _newIngredient;
-    private ServerValidation? _newIngredientServer;
     private ApiError? _newIngredientError;
     private bool _creatingIngredient;
+    private bool _flourOpen;
+    private bool _savingFlour;
+    private ApiError? _flourError;
 
     [Inject]
     private IState<RecipePhotoState> Photo { get; set; } = default!;
@@ -107,6 +111,8 @@ public sealed partial class RecipeEditorPage
         SubscribeToAction<RecipeSaveFailed>(a => ShowServerError(a.Error));
         SubscribeToAction<RecipeCommandFailed>(_ => _leaving = false);
         SubscribeToAction<EditorIngredientCreated>(OnIngredientCreated);
+        SubscribeToAction<FlourSaved>(OnFlourSaved);
+        SubscribeToAction<CatalogCommandFailed>(OnFlourFailed);
         SubscribeToAction<EditorIngredientFailed>(OnIngredientFailed);
     }
 
@@ -115,6 +121,54 @@ public sealed partial class RecipeEditorPage
 
     private IReadOnlyList<SelectOption> UnitOptions =>
         State.Value.Data.Value?.Units?.Select(u => new SelectOption(u.Code, $"{L.T(u.Name)} ({L.Unit(u.Code)})")).ToList() ?? [];
+
+    private IReadOnlyList<SelectOption> FlourOptions =>
+        State.Value.Data.Value?.Flours?.Select(f => new SelectOption(f.Id.ToString(), f.ProteinPercent is { } p ? $"{f.Name} · {DisplayFormat.Percent(p)}" : f.Name)).ToList() ?? [];
+
+    private IReadOnlyList<SelectOption> FlourTypeOptions =>
+        State.Value.Data.Value?.FlourTypes?.Select(t => new SelectOption(t.Code, L.T(t.Name))).ToList() ?? [];
+
+    private bool IsFlourCategory(string? code) => State.Value.Data.Value?.Categories?.FirstOrDefault(c => c.Code == code)?.IsFlour == true;
+
+    private void OpenFlourForm()
+    {
+        _flourError = null;
+        _flourOpen = true;
+    }
+
+    private void SaveFlour(FlourRequest request)
+    {
+        if (_savingFlour)
+        {
+            return;
+        }
+
+        _flourError = null;
+        _savingFlour = true;
+        Dispatcher.Dispatch(new SaveFlour(null, request));
+    }
+
+    private void OnFlourSaved(FlourSaved saved)
+    {
+        _savingFlour = false;
+        _flourOpen = false;
+        if (saved.Created && _newIngredient is not null)
+        {
+            _newIngredient.FlourId = saved.Flour.Id.ToString();
+        }
+
+        StateHasChanged();
+    }
+
+    private void OnFlourFailed(CatalogCommandFailed failed)
+    {
+        if (failed.Command == nameof(Recipes.State.SaveFlour))
+        {
+            _savingFlour = false;
+            _flourError = failed.Error;
+            StateHasChanged();
+        }
+    }
 
     private void OpenNewIngredient()
     {
@@ -131,7 +185,7 @@ public sealed partial class RecipeEditorPage
 
         _newIngredientError = null;
         _creatingIngredient = true;
-        Dispatcher.Dispatch(new CreateEditorIngredient(_newIngredient.ToRequest(isFlour: false)));
+        Dispatcher.Dispatch(new CreateEditorIngredient(_newIngredient.ToRequest(IsFlourCategory(_newIngredient.CategoryCode))));
     }
 
     /// <summary>The new ingredient becomes selectable and gets a line of its own, ready for the quantity.</summary>
@@ -150,22 +204,7 @@ public sealed partial class RecipeEditorPage
     private void OnIngredientFailed(EditorIngredientFailed failed)
     {
         _creatingIngredient = false;
-        var error = failed.Error;
-        if (error.Kind == ApiErrorKind.Validation && _newIngredientServer is not null && _newIngredientServer.Display(error.FieldErrors).Count == 0)
-        {
-            StateHasChanged();
-            return;
-        }
-
-        if (error.Kind == ApiErrorKind.Conflict && _newIngredientServer is not null)
-        {
-            _newIngredientServer.DisplayFor(nameof(IngredientForm.Name), error.Message);
-        }
-        else
-        {
-            _newIngredientError = error;
-        }
-
+        _newIngredientError = failed.Error;
         StateHasChanged();
     }
 

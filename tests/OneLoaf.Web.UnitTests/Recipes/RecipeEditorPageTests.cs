@@ -92,13 +92,13 @@ public sealed class RecipeEditorPageTests : BunitContext
         cut.WaitForAssertion(() => cut.Find("form#recipe-editor"));
 
         cut.FindAll("form#recipe-editor button").Single(b => b.TextContent.Contains("New ingredient", StringComparison.Ordinal)).Click();
-        cut.Find("#editor-ingredient-form input").Change("Sea salt");
-        cut.Find("#editor-ingredient-form select").Change("water");
-        cut.Find("#editor-ingredient-form").Submit();
+        cut.Find("#ingredient-form input").Change("Sea salt");
+        cut.Find("#ingredient-form select").Change("water");
+        cut.Find("#ingredient-form").Submit();
 
         cut.WaitForAssertion(() => Assert.Equal(3, cut.FindAll("li.rline").Count));
         Assert.Equal("Sea salt", EditorCatalog.Created?.Name);
-        Assert.Empty(cut.FindAll("#editor-ingredient-form"));
+        Assert.Empty(cut.FindAll("#ingredient-form"));
         Assert.Equal(EditorCatalog.CreatedId.ToString(), cut.FindAll("li.rline")[2].QuerySelector("select")!.GetAttribute("value"));
     }
 
