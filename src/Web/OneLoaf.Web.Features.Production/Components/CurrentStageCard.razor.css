@@ -180,7 +180,15 @@
     color: var(--ink);
 }
 
+.now-card__mark-pos {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+}
+
 .now-card__mark-from {
+    right: 0;
     margin-right: 0.375rem;
 }
 

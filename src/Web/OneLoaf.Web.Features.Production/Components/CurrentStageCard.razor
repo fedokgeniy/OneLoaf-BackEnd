@@ -52,7 +52,7 @@
                         <span>@DisplayFormat.Time(StartedAt)</span>
                         @if (HasWindow)
                         {
-                            <b class="now-card__mark-from" style="right: @Percent(100 - LeadPercent)">@DisplayFormat.Time(Stage.PlannedEndMinAt)</b>
+                            <span class="now-card__mark-pos" style="width: @Percent(LeadPercent)"><b class="now-card__mark-from">@DisplayFormat.Time(Stage.PlannedEndMinAt)</b></span>
                         }
                         <b class="now-card__mark-end">@DisplayFormat.Time(Stage.PlannedEndMaxAt)</b>
                     </div>
