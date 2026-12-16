@@ -387,6 +387,19 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
             new { actualTemperatureC = (decimal?)null, note = (string?)null });
         await api.CallAsync("ExtendStage", "typical", HttpMethod.Post, $"/api/v1/batches/{second}/stages/{secondStages[0]}/extend", new { minutes = 30 });
         await api.CallAsync("ResetStage", "stage already running", HttpMethod.Post, $"/api/v1/batches/{second}/stages/{secondStages[0]}/reset");
+        await api.CallAsync("PauseBatch", "typical", HttpMethod.Post, $"/api/v1/batches/{second}/pause");
+        await api.CallAsync("PauseBatch", "already paused", HttpMethod.Post, $"/api/v1/batches/{second}/pause");
+        await api.CallAsync("ExtendStage", "batch is paused", HttpMethod.Post, $"/api/v1/batches/{second}/stages/{secondStages[0]}/extend", new { minutes = 30 });
+        var commentId = Id(await api.CallAsync("AddBatchComment", "typical", HttpMethod.Post, $"/api/v1/batches/{second}/comments",
+            new { text = "The dough is slow today, the kitchen is cold" }));
+        await api.CallAsync("AddBatchComment", "blank text", HttpMethod.Post, $"/api/v1/batches/{second}/comments", new { text = " " });
+        await api.CallAsync("UpdateBatchComment", "typical", HttpMethod.Put, $"/api/v1/batches/{second}/comments/{commentId}",
+            new { text = "The dough is slow today: 21 °C in the kitchen" });
+        await api.CallAsync("UpdateBatchComment", "not found", HttpMethod.Put, $"/api/v1/batches/{second}/comments/{Missing}", new { text = "Lost" });
+        await api.CallAsync("ResumeBatch", "typical", HttpMethod.Post, $"/api/v1/batches/{second}/resume");
+        await api.CallAsync("ResumeBatch", "not paused", HttpMethod.Post, $"/api/v1/batches/{second}/resume");
+        await api.CallAsync("DeleteBatchComment", "typical", HttpMethod.Delete, $"/api/v1/batches/{second}/comments/{commentId}");
+        await api.CallAsync("DeleteBatchComment", "not found", HttpMethod.Delete, $"/api/v1/batches/{second}/comments/{commentId}");
         await api.CallAsync("SkipStage", "typical", HttpMethod.Post, $"/api/v1/batches/{second}/stages/{secondStages[2]}/skip",
             new { actualTemperatureC = (decimal?)null, note = "Baked without shaping, in a tin" });
         await api.CallAsync("DeleteBatch", "running batch", HttpMethod.Delete, $"/api/v1/batches/{second}");

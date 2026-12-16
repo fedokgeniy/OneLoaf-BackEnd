@@ -1,5 +1,5 @@
-@* Preview of the batch as the API would save it: ready window, total cost, per recipe starter and kneading, and the
-   stock check with the two offers the API calculated (fewer loaves, or the same loaves from what is in stock). *@
+@* Preview of the batch as the API would save it: start, ready window and total cost, and the stock check with the
+   two offers the API calculated (fewer loaves, or the same loaves from what is in stock). *@
 @using OneLoaf.Web.Features.Production.State
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
@@ -12,16 +12,26 @@
         break;
     case { Value: { } preview }:
         var batch = preview.Batch;
-        @if (preview.Window is { } window)
-        {
-            <p class="preview__window">@L.T("Possible start {0} on {1}; planned at the latest start, so the dough waits least.", DisplayFormat.TimeWindow(window.From, window.To, window.From), DisplayFormat.Date(window.From))</p>
-        }
-        <div class="ol-stats">
-            <OlStatTile Label="@L.T("Start")" Value="@DisplayFormat.Time(batch.PlannedStartAt)" Hint="@DisplayFormat.Date(batch.PlannedStartAt)" />
-            <OlStatTile Label="@L.T("Ready")" Value="@(batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to ? DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt) : "—")" />
-            <OlStatTile Label="@L.T("Total cost")" Value="@(batch.TotalCost is { } cost ? DisplayFormat.Money(cost, batch.Currency) : L.T("incomplete"))"
-                        Hint="@(batch.TotalCost is null ? L.T("prices missing") : L.T("prices as of {0}", DisplayFormat.Date(batch.PriceDate)))" />
-        </div>
+        <dl class="preview__stats">
+            <div class="preview__stat">
+                <dt>@L.T("Start")</dt>
+                <dd class="ol-num">@DisplayFormat.DayTime(batch.PlannedStartAt)</dd>
+                @if (preview.Window is { } window)
+                {
+                    <dd class="preview__stat-hint">@L.T("latest start, the dough waits least; possible from {0}", DisplayFormat.DayTime(window.From))</dd>
+                }
+            </div>
+            <div class="preview__stat">
+                <dt>@L.T("Ready")</dt>
+                <dd class="ol-num">@(batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to ? DisplayFormat.DayWindow(from, to) : "—")</dd>
+                <dd class="preview__stat-hint">@L.N(batch.Items.Sum(i => i.Stages.Count), "{0} stage", "{0} stages")</dd>
+            </div>
+            <div class="preview__stat">
+                <dt>@L.T("Cost")</dt>
+                <dd class="ol-num">@(batch.TotalCost is { } cost ? DisplayFormat.Money(cost, batch.Currency) : L.T("incomplete"))</dd>
+                <dd class="preview__stat-hint">@(batch.TotalCost is null ? L.T("prices missing") : L.T("prices as of {0}", DisplayFormat.Date(batch.PriceDate)))</dd>
+            </div>
+        </dl>
         @if (batch.IngredientScale < 1m)
         {
             <OlAlert Kind="AlertKind.Info" Title="@L.T("Baking from what is in stock: {0} of the recipe", DisplayFormat.Percent(batch.IngredientScale * 100m))">
@@ -55,25 +65,12 @@
                 <p>@L.T("You can also plan the batch as it is: the stock then goes below zero until you record a purchase.")</p>
             </OlAlert>
         }
-        <ul class="preview__items">
-            @foreach (var item in batch.Items)
-            {
-                @* No key: the items of a preview are not saved yet, so they all have the empty id. *@
-                <li class="preview__item">
-                    <span class="preview__item-title">@item.RecipeTitle · @DisplayFormat.Loaves(item.Loaves)</span>
-                    <span class="preview__item-meta">
-                        @(item.StarterAmountG is { } starter ? L.T("Starter {0}", DisplayFormat.Grams(starter)) : L.T("No starter"))
-                        · @(item.KneadingCycles switch { null => L.T("kneading: add a mixer in My kitchen"), { } n => L.N(n, "{0} knead", "{0} kneads") })
-                        · @(item.Stages.Where(s => s.Loaves is not null).Select(s => s.LoadCount ?? 1).DefaultIfEmpty(0).Max() switch { 0 => L.T("oven loads: add an oven in My kitchen"), var n => L.N(n, "{0} oven load", "{0} oven loads") })
-                    </span>
-                </li>
-            }
-        </ul>
         break;
     default:
         @if (CanPreview)
         {
-            <OlSkeleton Variant="SkeletonVariant.Stat" Count="3" />
+            <p class="preview__hint" role="status">@(ReadyBy ? L.T("Wait for the preview: the start time is planned from the ready-by time.") : L.T("The plan is being calculated."))</p>
+            <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
         }
         else
         {

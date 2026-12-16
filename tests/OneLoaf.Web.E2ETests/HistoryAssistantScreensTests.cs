@@ -53,10 +53,10 @@ public sealed class HistoryAssistantScreensTests(WebAppFixture app) : IClassFixt
         await page.GetByLabel("E-mail").FillAsync("docs.baker.f71fcafd8@example.com");
         await page.GetByLabel("Password").FillAsync("Rye-Bread-2026!");
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Recent bakes" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Next 24 hours" })).ToBeVisibleAsync();
 
         await page.GotoAsync("/history");
-        await Assertions.Expect(page.Locator(".history__card").First).ToBeVisibleAsync();
+        await Assertions.Expect(page.Locator(".hist-bake").First).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "By recipe" })).ToBeVisibleAsync();
         await Shot(page, "history", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "history");

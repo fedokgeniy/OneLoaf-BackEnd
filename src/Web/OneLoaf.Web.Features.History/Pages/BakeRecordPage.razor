@@ -6,58 +6,142 @@
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.Forms
 @using OneLoaf.Web.Shared.State
+@using OneLoaf.Web.Shared.State.Photos
 
-<ShellTitle Text="@L.T("Bake")" BackHref="history" BackLabel="@L.T("Back to history")" />
-
-<div class="ol-container bake">
-    @switch (State.Value.Record)
-    {
-        case Loadable<BakeRecordDto>.Failed { Error: var error }:
+@switch (State.Value.Record)
+{
+    case Loadable<BakeRecordDto>.Failed { Error: var error }:
+        <ShellTitle Text="@L.T("Bake")" BackHref="history" BackLabel="@L.T("Back to history")" />
+        <div class="ol-container bake">
             <OlAlert Kind="AlertKind.Danger" Title="@L.T("The bake could not be loaded.")" CorrelationId="@error.CorrelationId">
                 <p>@error.Message</p>
                 <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new OpenBakeRecord(Id))">@L.T("Try again")</OlButton>
             </OlAlert>
-            break;
-        case { Value: null }:
-            <div aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Card" Count="2" /></div>
-            break;
-        case { Value: { } record }:
-            <header class="bake__head">
-                <span class="ol-card__overline">@record.BakedOn.ToString("ddd d MMM yyyy", L.Dates) · @DisplayFormat.Loaves(record.TotalLoaves)@(record.TotalCost is { } total ? $" · {DisplayFormat.Money(total, record.Currency)}" : null)</span>
-                <h2 class="h2 bake__title">@string.Join(", ", record.Items.Select(i => i.RecipeTitle))</h2>
-                @if (record.BatchId is { } batchId)
+        </div>
+        break;
+    case { Value: null }:
+        <ShellTitle Text="@L.T("Bake")" BackHref="history" BackLabel="@L.T("Back to history")" />
+        <div class="ol-container bake" aria-busy="true">
+            <div class="bake__top">
+                <div class="ol-skeleton bake__bone"></div>
+                <div class="ol-skeleton bake__bone"></div>
+            </div>
+            <OlSkeleton Variant="SkeletonVariant.Row" Count="6" />
+        </div>
+        break;
+    case { Value: { } record }:
+        var title = string.Join(", ", record.Items.Select(i => i.RecipeTitle));
+        var facts = Facts(record);
+        <ShellTitle Text="@title" Large="true" Subtitle="@string.Join(" · ", facts)" BackHref="history" BackLabel="@L.T("Back to history")">
+            <Actions>
+                <OlPopover Menu="true" Label="@L.T("More: delete the bake")" ButtonClass="ol-icon-btn ol-icon-btn--outline">
+                    <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                    <ChildContent>
+                        <button type="button" role="menuitem" disabled="@State.Value.Deleting" @onclick="() => _confirmDelete = true">@L.T("Delete bake")</button>
+                    </ChildContent>
+                </OlPopover>
+                @if (record.BatchId is { } barBatchId)
                 {
-                    <a class="ol-link" href="@($"batches/{batchId}")">@L.T("Open the batch")</a>
+                    <span class="bake__bar-open"><OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Batches" Href="@($"batches/{barBatchId}")">@L.T("Open the batch")</OlButton></span>
                 }
-            </header>
+            </Actions>
+        </ShellTitle>
+        <div class="ol-container bake">
+            <div class="app-show-compact">
+                <p class="bake__title" aria-hidden="true">@title</p>
+                <p class="bake__facts">
+                    @foreach (var fact in facts)
+                    {
+                        <span>@fact</span>
+                    }
+                </p>
+            </div>
 
-            <div class="bake__grid">
-                <section class="ol-card bake__section" aria-labelledby="feedback-title">
-                    <div class="ol-card__body">
-                        <h3 class="h3" id="feedback-title">@L.T("Your feedback")</h3>
+            <div class="bake__top">
+                <section class="bake__photos" aria-label="@L.T("Crumb photos")">
+                    @if (record.Photos.Count == 0 && !State.Value.Uploading)
+                    {
+                        <div class="crumb-empty">
+                            <span class="crumb-empty__icon"><OlIcon Name="IconName.Photo" Size="IconSize.Lg" /></span>
+                            <p class="crumb-empty__text">@L.T("Add a photo of the crumb to compare bakes later.")</p>
+                            <label class="ol-btn ol-btn--secondary crumb-add" for="photo-input">@L.T("Add photo")</label>
+                            <span class="crumb-empty__hint">@L.T("JPEG, PNG or WebP, up to 5 MB.")</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="crumbs">
+                            @foreach (var photo in record.Photos)
+                            {
+                                <li @key="photo.Id" class="crumb">
+                                    @if (Photos.Value.For(PhotoKeys.BakePhoto(photo.Id)) is { } src)
+                                    {
+                                        <img src="@src" alt="@L.T("Crumb photo added {0}", DisplayFormat.Date(photo.CreatedAt))" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="ol-skeleton crumb__bone" aria-hidden="true"></span>
+                                    }
+                                    <OlIconButton Icon="IconName.Trash" Label="@L.T("Delete photo added {0}", DisplayFormat.Date(photo.CreatedAt))" class="crumb__delete"
+                                                  OnClick="() => Dispatcher.Dispatch(new DeletePhoto(Id, photo.Id))" />
+                                </li>
+                            }
+                            @if (State.Value.Uploading)
+                            {
+                                <li class="crumb crumb--busy" role="status"><OlIcon Name="IconName.Photo" />@L.T("Uploading…")</li>
+                            }
+                            else
+                            {
+                                <li class="crumb crumb--add">
+                                    <label class="crumb-add crumb-add--tile" for="photo-input">
+                                        <OlIcon Name="IconName.Plus" />@L.T("Add photo")
+                                        <span class="crumb-add__hint">@L.T("JPEG, PNG or WebP, up to 5 MB.")</span>
+                                    </label>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <InputFile id="photo-input" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp" OnChange="Upload"
+                               disabled="@State.Value.Uploading" />
+                    @if (_photoError is not null)
+                    {
+                        <OlAlert Kind="AlertKind.Danger" CorrelationId="@_photoError.CorrelationId">@_photoError.Message</OlAlert>
+                    }
+                </section>
+
+                <section class="rec-card" aria-labelledby="feedback-title">
+                    <div class="rec-card__body">
+                        <h2 class="rec-card__title" id="feedback-title">@L.T("Your feedback")</h2>
                         @if (_form is not null)
                         {
-                            <EditForm Model="_form" OnValidSubmit="SaveFeedback" class="form-stack" novalidate>
+                            <EditForm Model="_form" OnValidSubmit="SaveFeedback" class="bake__form" novalidate>
                                 <ObjectGraphValidation />
                                 <ServerValidation @ref="_server" />
                                 <OlRating Label="@L.T("Rating")" @bind-Value="_form.Rating" />
-                                <OlTextArea @ref="_comment" Label="@L.T("Comment")" Rows="4" Placeholder="@L.T("Oven spring, crumb, crust, what you would change")"
+                                <OlTextArea @ref="_comment" Label="@L.T("Comment")" Rows="3" Placeholder="@L.T("Oven spring, crumb, crust, what you would change")"
                                             @bind-Value="_form.Comment" />
                                 @if (_feedbackError is not null)
                                 {
                                     <OlAlert Kind="AlertKind.Danger" CorrelationId="@_feedbackError.CorrelationId">@_feedbackError.Message</OlAlert>
                                 }
                                 <div>
-                                    <OlButton Type="submit" Loading="State.Value.Saving">@L.T("Save feedback")</OlButton>
+                                    <OlButton Type="submit" Variant="ButtonVariant.Secondary" Loading="State.Value.Saving">@L.T("Save feedback")</OlButton>
                                 </div>
                             </EditForm>
                         }
                     </div>
                 </section>
+            </div>
 
-                <section class="ol-card bake__section bake__analysis" aria-labelledby="analysis-title" aria-live="polite" aria-busy="@(State.Value.Analysing ? "true" : "false")">
-                    <div class="ol-card__body">
-                        <h3 class="h3 bake__ai-title" id="analysis-title"><OlIcon Name="IconName.Assistant" /> @L.T("OneLoaf assistant · AI")</h3>
+            @if (record.BatchId is { } batchId)
+            {
+                <div class="bake__open"><OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Batches" Href="@($"batches/{batchId}")">@L.T("Open the batch")</OlButton></div>
+            }
+
+            <div class="bake__body">
+                <section class="rec-card" aria-labelledby="analysis-title" aria-live="polite" aria-busy="@(State.Value.Analysing ? "true" : "false")">
+                    <div class="rec-card__body">
+                        <h2 class="rec-card__title bake__ai-title" id="analysis-title"><span class="bake__ai-icon"><OlIcon Name="IconName.Assistant" /></span>@L.T("OneLoaf assistant")</h2>
                         @if (State.Value.Analysing)
                         {
                             <p class="bake__help">@L.T("The assistant is reading your stage log and comment…")</p>
@@ -65,14 +149,14 @@
                         }
                         else if (record.AssistantAnalysis is { } analysis)
                         {
-                            <p class="bake__analysis-text">@analysis</p>
+                            <p class="bake__disclaimer">@(record.AnalysisAt is { } at ? L.T("AI, informational only. Based on your stage log and comment, {0}.", DisplayFormat.Date(at)) : L.T("AI, informational only. Based on your stage log and comment."))</p>
+                            <div class="bake__analysis-text"><MarkdownText Text="@analysis" /></div>
                             @if (State.Value.UnverifiedNumbers.Count > 0)
                             {
                                 <OlAlert Kind="AlertKind.Warning" Title="@L.T("Some numbers could not be checked")">
                                     <p>@L.T("These figures did not come from your recipe or stage log: {0}. Treat them as estimates.", string.Join(", ", State.Value.UnverifiedNumbers))</p>
                                 </OlAlert>
                             }
-                            <p class="bake__disclaimer">@(record.AnalysisAt is { } at ? L.T("Informational only — based on your stage log and comment, {0}.", DisplayFormat.Date(at)) : L.T("Informational only — based on your stage log and comment."))</p>
                         }
                         else
                         {
@@ -84,111 +168,79 @@
                                      CorrelationId="@_analysisError.CorrelationId">@AnalysisMessage(_analysisError)</OlAlert>
                         }
                         <div>
-                            <OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Assistant" Loading="State.Value.Analysing" OnClick="Analyse">
-                                @(record.AssistantAnalysis is null ? L.T("Ask the assistant") : L.T("Ask the assistant again"))
-                            </OlButton>
+                            <button type="button" class="bake__ask" disabled="@State.Value.Analysing" @onclick="Analyse">
+                                <OlIcon Name="IconName.Assistant" Size="IconSize.Sm" />@(record.AssistantAnalysis is null ? L.T("Ask the assistant") : L.T("Ask the assistant again"))
+                            </button>
                         </div>
                     </div>
                 </section>
-            </div>
 
-            <section class="bake__section" aria-labelledby="log-title">
-                <h3 class="h3" id="log-title">@L.T("Stages")</h3>
-                @switch (State.Value.StageLog)
-                {
-                    case Loadable<IReadOnlyList<StageLogEntryDto>>.Failed { Error: var logError }:
-                        <OlAlert Kind="AlertKind.Danger" CorrelationId="@logError.CorrelationId">@logError.Message</OlAlert>
-                        break;
-                    case { Value: null }:
-                        <OlSkeleton Variant="SkeletonVariant.Row" Count="4" />
-                        break;
-                    case { Value: { Count: 0 } }:
-                        <p class="bake__help">@L.T("No stage log: this bake was not tracked as a batch.")</p>
-                        break;
-                    case { Value: { } log }:
-                        <div class="ol-table-wrap">
-                            <table class="ol-table ol-table--stack">
-                                <caption class="ol-visually-hidden">@L.T("Planned and actual duration of every stage")</caption>
+                <section class="rec-card bake__stages" aria-label="@L.T("Stages")">
+                    @switch (State.Value.StageLog)
+                    {
+                        case Loadable<IReadOnlyList<StageLogEntryDto>>.Failed { Error: var logError }:
+                            <h2 class="rec-card__title rec-card__title--pad">@L.T("Stages")</h2>
+                            <div class="bake__stages-note"><OlAlert Kind="AlertKind.Danger" CorrelationId="@logError.CorrelationId">@logError.Message</OlAlert></div>
+                            break;
+                        case { Value: null }:
+                            <h2 class="rec-card__title rec-card__title--pad">@L.T("Stages")</h2>
+                            <div class="bake__stages-note" aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Row" Count="4" /></div>
+                            break;
+                        case { Value: { Count: 0 } }:
+                            <h2 class="rec-card__title rec-card__title--pad">@L.T("Stages")</h2>
+                            <p class="bake__stages-note bake__help">@L.T("No stage log: this bake was not tracked as a batch.")</p>
+                            break;
+                        case { Value: { } log }:
+                            var groups = log.GroupBy(s => s.BatchItemId).ToList();
+                            <h2 class="rec-card__title rec-card__title--pad" id="stages-title">@L.T("Stages")</h2>
+                            <p class="stage-table__sub" id="stages-sub">@L.T("Planned and actual duration of every stage")</p>
+                            <table class="stage-table" aria-labelledby="stages-title" aria-describedby="stages-sub">
                                 <thead>
                                     <tr>
                                         <th scope="col">@L.T("Stage")</th>
-                                        <th scope="col" class="ol-num">@L.C("Planned", "column")</th>
-                                        <th scope="col" class="ol-num">@L.C("Actual", "column")</th>
-                                        <th scope="col" class="ol-num">@L.T("Deviation")</th>
+                                        <th scope="col">@L.C("Planned", "column")</th>
+                                        <th scope="col">@L.C("Actual", "column")</th>
+                                        <th scope="col">@L.T("Deviation")</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @foreach (var stage in log)
-                                    {
-                                        <tr @key="stage.BatchStageId">
-                                            <td>@StageName(stage, log)</td>
-                                            <td class="ol-num" data-label="@L.C("Planned", "column")">@DisplayFormat.DurationRange(stage.PlannedMinMinutes, stage.PlannedMaxMinutes)</td>
-                                            <td class="ol-num" data-label="@L.C("Actual", "column")">@(stage.ActualMinutes is { } actual ? DisplayFormat.Duration(actual) : "—")</td>
-                                            <td class="ol-num" data-label="@L.T("Deviation")">
-                                                @if (stage.DeviationMinutes is { } deviation && deviation != 0)
-                                                {
-                                                    <span class="bake__deviation">@(deviation > 0 ? L.T("+{0} longer", DisplayFormat.Duration(Math.Abs(deviation))) : L.T("−{0} shorter", DisplayFormat.Duration(Math.Abs(deviation))))</span>
-                                                }
-                                                else
-                                                {
-                                                    @(stage.DeviationMinutes is null ? "—" : L.T("on plan"))
-                                                }
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
+                                @foreach (var group in groups)
+                                {
+                                    var stages = group.ToList();
+                                    <tbody @key="group.Key">
+                                        @if (groups.Count > 1)
+                                        {
+                                            <tr class="stage-table__group"><th scope="rowgroup" colspan="4">@stages[0].RecipeTitle</th></tr>
+                                        }
+                                        @for (var i = 0; i < stages.Count; i++)
+                                        {
+                                            var stage = stages[i];
+                                            var planned = DisplayFormat.DurationRange(stage.PlannedMinMinutes, stage.PlannedMaxMinutes);
+                                            <tr @key="stage.BatchStageId" class="@RowClass(i, stages.Count)">
+                                                <th scope="row"><span class="stage-row__lane" aria-hidden="true"><span class="stage-row__node"></span></span>@stage.StageName</th>
+                                                <td class="stage-row__planned ol-num"><span class="app-hide-compact">@planned</span><span class="app-show-compact">@L.T("Planned {0}", planned)</span></td>
+                                                <td class="stage-row__actual ol-num">@(stage.ActualMinutes is { } actual ? DisplayFormat.Duration(actual) : "—")</td>
+                                                <td class="stage-row__deviation ol-num">
+                                                    @if (stage.DeviationMinutes is { } deviation && deviation != 0)
+                                                    {
+                                                        <span class="stage-row__off"><OlIcon Name="IconName.Clock" Size="IconSize.Sm" />@(deviation > 0 ? L.T("+{0} longer", DisplayFormat.Duration(Math.Abs(deviation))) : L.T("−{0} shorter", DisplayFormat.Duration(Math.Abs(deviation))))</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="stage-row__on">@(stage.DeviationMinutes is null ? "—" : L.T("on plan"))</span>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                }
                             </table>
-                        </div>
-                        break;
-                }
-            </section>
-
-            <section class="bake__section" aria-labelledby="photos-title">
-                <h3 class="h3" id="photos-title">@L.T("Crumb photos")</h3>
-                @if (record.Photos.Count > 0)
-                {
-                    <ul class="bake__photos">
-                        @foreach (var photo in record.Photos)
-                        {
-                            <li @key="photo.Id" class="bake__photo">
-                                @if (State.Value.PhotoUrls.TryGetValue(photo.Id, out var src))
-                                {
-                                    <img src="@src" alt="@L.T("Crumb photo added {0}", DisplayFormat.Date(photo.CreatedAt))" loading="lazy" />
-                                }
-                                else
-                                {
-                                    <span class="ol-skeleton bake__photo-skeleton" aria-hidden="true"></span>
-                                }
-                                <OlIconButton Icon="IconName.Trash" Label="@L.T("Delete photo added {0}", DisplayFormat.Date(photo.CreatedAt))" class="bake__photo-delete"
-                                              OnClick="() => Dispatcher.Dispatch(new DeletePhoto(Id, photo.Id))" />
-                            </li>
-                        }
-                    </ul>
-                }
-                else
-                {
-                    <p class="bake__help">@L.T("Add a photo of the crumb to compare bakes later.")</p>
-                }
-                <div class="bake__upload">
-                    <label class="ol-btn ol-btn--secondary bake__upload-label" for="photo-input" aria-disabled="@(State.Value.Uploading ? "true" : null)">
-                        <OlIcon Name="IconName.Plus" /> @(State.Value.Uploading ? L.T("Uploading…") : L.T("Add photo"))
-                    </label>
-                    <InputFile id="photo-input" class="ol-visually-hidden" accept="image/jpeg,image/png,image/webp" OnChange="Upload"
-                               disabled="@State.Value.Uploading" />
-                    <span class="bake__help">@L.T("JPEG, PNG or WebP, up to 5 MB.")</span>
-                </div>
-                @if (_photoError is not null)
-                {
-                    <OlAlert Kind="AlertKind.Danger" CorrelationId="@_photoError.CorrelationId">@_photoError.Message</OlAlert>
-                }
-            </section>
-
-            <div class="bake__danger">
-                <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Trash" Loading="State.Value.Deleting" OnClick="() => _confirmDelete = true">@L.T("Delete bake")</OlButton>
+                            break;
+                    }
+                </section>
             </div>
-            break;
-    }
-</div>
+        </div>
+        break;
+}
 
 <OlDialog Open="_confirmDelete" Title="@L.T("Delete this bake?")" OnClose="() => _confirmDelete = false">
     <ChildContent>

@@ -36,6 +36,18 @@ public sealed class ApiRegistrationTests
     }
 
     [Fact]
+    public void SharedJsonContext_EveryRequestContract_HasTypeInfo()
+    {
+        var missing = typeof(UserDto).Assembly.GetTypes()
+            .Where(t => t.Namespace?.StartsWith("OneLoaf.Web.Shared.Contracts", StringComparison.Ordinal) == true
+                        && t.Name.EndsWith("Request", StringComparison.Ordinal))
+            .Where(t => !PipelineFactory.Json.Options.TryGetTypeInfo(t, out _))
+            .Select(t => t.Name);
+
+        Assert.Empty(missing);
+    }
+
+    [Fact]
     public async Task Core_MissingConfiguration_ThrowsClearMessage()
     {
         await using var provider = BuildServices(StubHttpHandler.Json(HttpStatusCode.OK, "{}"), []);

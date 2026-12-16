@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using OneLoaf.Web.Features.History.Services;
 using OneLoaf.Web.Features.History.State;
 using OneLoaf.Web.Shared.Contracts.Assistant;
@@ -54,12 +53,10 @@ public sealed class HistoryReducersTests
 
         state = BakeRecordReducers.OnFailed(BakeRecordReducers.OnUpload(state));
         Assert.False(state.Uploading);
-        state = BakeRecordReducers.OnPhoto(state, new PhotoLoaded(id, Guid.NewGuid(), "data:image/png;base64,AA=="));
-        Assert.Single(state.PhotoUrls);
     }
 
     private static BakeRecordState Initial() =>
-        new(null, Loadable<BakeRecordDto>.Idle, Loadable<IReadOnlyList<StageLogEntryDto>>.Idle, ImmutableDictionary<Guid, string>.Empty, false, false, false, []);
+        new(null, Loadable<BakeRecordDto>.Idle, Loadable<IReadOnlyList<StageLogEntryDto>>.Idle, false, false, false, []);
 
     private static HistoryState Loaded(HistoryQuery query, BakeRecordSummaryDto bake, bool hasMore) =>
         new(query, new Loadable<HistoryList>.Loaded(new HistoryList([bake], 1, 2, hasMore)), Loadable<IReadOnlyList<BakeStatisticsDto>>.Idle, false);

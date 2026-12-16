@@ -61,10 +61,12 @@ public sealed class GlobalStateTests : BunitContext
         Dispatch(new SetScale(125));
         Dispatch(new SetScale(77));
         Dispatch(new SetReduceMotion(true));
+        Dispatch(new SetNavCollapsed(true));
         Dispatch(new DeviceChanged(DeviceInfo.Unknown with { SizeClass = DeviceInfo.ParseSizeClass("medium") }));
         Dispatch(new ConnectivityChanged(false));
 
         Assert.Equal(new DisplayPreferences(ThemePreference.Dark, 125, true), State<DisplayState>().Preferences);
+        Assert.True(State<DisplayState>().NavCollapsed);
         Assert.Equal(SizeClass.Medium, State<DisplayState>().Device.SizeClass);
         Assert.False(State<ConnectivityState>().IsOnline);
     }

@@ -1,195 +1,260 @@
 @page "/"
 @attribute [Authorize]
 @inherits FluxorComponent
-@using System.Globalization
 @using OneLoaf.Web.Home
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.State
-@inject IState<SessionState> Session
-@inject IState<HomeState> State
-@inject IState<DisplayState> Display
-@inject IDispatcher Dispatcher
-@inject TimeProvider Time
 
-<ShellTitle Text="@L.T("Home")" />
+<ShellTitle Text="@L.T("Home")">
+    <TitleContent>@Greeting</TitleContent>
+    <Actions>
+        <span class="app-hide-compact"><OlButton Href="batches/new" Icon="IconName.Plus">@L.T("New batch")</OlButton></span>
+        <a class="ol-icon-btn app-new-batch app-show-compact" href="batches/new" aria-label="@L.T("New batch")"><OlIcon Name="IconName.Plus" /></a>
+    </Actions>
+</ShellTitle>
 
-<div class="ol-container home">
-    <section class="home__welcome" aria-labelledby="home-greeting">
-        <h2 id="home-greeting" class="h2 home__greeting">@L.T("Hello, {0}", Session.Value.User?.DisplayName ?? L.T("baker"))</h2>
-        <div class="home__actions">
-            <OlButton Href="batches/new" Icon="IconName.Plus">@L.T("New batch")</OlButton>
-            <OlButton Href="recipes" Variant="ButtonVariant.Secondary" Icon="IconName.Recipes">@L.T("Recipes")</OlButton>
-        </div>
-    </section>
-
+<div class="home">
     @switch (State.Value.Data)
     {
         case Loadable<HomeData>.Failed { Error: var error }:
             <OlAlert Kind="AlertKind.Danger" Title="@L.T("Home could not be loaded.")" CorrelationId="@error.CorrelationId">
                 <p>@error.Message</p>
-                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadHome())">@L.T("Try again")</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="Reload">@L.T("Try again")</OlButton>
             </OlAlert>
             break;
         case { Value: { } data }:
-            <div class="home__grid">
-                <section class="home__card home__card--batch" aria-labelledby="home-batch">
-                    <h2 class="title home__card-title" id="home-batch">@(data.Active is not null ? L.T("Baking now") : L.T("Next batch"))</h2>
+            <section class="home-card" aria-labelledby="home-reminders">
+                <div class="home-card__head">
+                    <h2 class="home-card__title" id="home-reminders">@L.T("Next 24 hours")</h2>
+                    <span class="home-card__date">@Today()</span>
+                </div>
+                @if (data.Reminders is null)
+                {
+                    <div class="home-note">
+                        <span class="home-note__icon" aria-hidden="true"><OlIcon Name="IconName.Bell" /></span>
+                        <div>
+                            <p class="home-note__title">@L.T("Reminders are not available right now")</p>
+                            <p class="home-note__text">@L.T("The rest of the page works. Batches and starters keep their times.")</p>
+                            <OlButton Variant="ButtonVariant.Secondary" Loading="Busy" OnClick="Reload">@L.T("Try again")</OlButton>
+                        </div>
+                    </div>
+                }
+                else if (data.Reminders.Count == 0)
+                {
+                    <div class="home-note">
+                        <span class="home-note__icon" aria-hidden="true"><OlIcon Name="IconName.Bell" /></span>
+                        <div>
+                            <p class="home-note__title">@L.T("No reminders in the next 24 hours")</p>
+                            <p class="home-note__text">@L.T("Reminders appear when a batch is planned or a starter is due for feeding.")</p>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <ol class="reminders" aria-label="@L.T("Reminders for the next 24 hours")">
+                        @foreach (var (reminder, index) in data.Reminders.Select((r, i) => (r, i)))
+                        {
+                            <li class="reminder @(index == 0 ? "is-next" : null)" @key="reminder.Id">
+                                <div class="reminder__when">
+                                    <span class="reminder__icon" aria-hidden="true"><OlIcon Name="ReminderIcon(reminder)" /></span>
+                                    <span class="reminder__clock">
+                                        <span class="reminder__time ol-num">@DisplayFormat.Time(reminder.DueAt)</span>
+                                        @if (index == 0)
+                                        {
+                                            <span class="reminder__in">@L.T("in {0}", DisplayFormat.Duration(MinutesUntil(reminder.DueAt)))</span>
+                                        }
+                                        else if (reminder.DueAt.ToLocalTime().Date != Time.GetLocalNow().Date)
+                                        {
+                                            <span class="reminder__day">@L.T("tomorrow")</span>
+                                        }
+                                    </span>
+                                </div>
+                                <p class="reminder__text"><span class="ol-visually-hidden">@L.T("Reminder:") </span>@reminder.Message</p>
+                                @if (reminder.BatchId is { } batchId)
+                                {
+                                    <OlButton Href="@($"batches/{batchId}")" Variant="ButtonVariant.Secondary">@L.T("Open batch")</OlButton>
+                                }
+                                else if (reminder.StarterId is not null)
+                                {
+                                    <OlButton Href="starters" Variant="ButtonVariant.Secondary">@L.T("Log a feeding")</OlButton>
+                                }
+                            </li>
+                        }
+                    </ol>
+                }
+            </section>
+
+            <div class="home__row">
+                <section class="home-card home__batch" aria-labelledby="home-batch">
                     @if (data.Active is { } active)
                     {
                         var stages = active.Items.SelectMany(i => i.Stages).OrderBy(s => s.PlannedStartAt).ToList();
                         var current = stages.FirstOrDefault(s => s.Status == StageStatuses.Running) ?? stages.FirstOrDefault(s => s.Status == StageStatuses.Pending);
-                        var finished = stages.Count(s => s.Status is StageStatuses.Done or StageStatuses.Skipped);
-                        <p class="home__batch-name">@active.Name · @DisplayFormat.Loaves(active.Items.Sum(i => i.Loaves))</p>
-                        @if (current is not null)
-                        {
-                            <p class="home__batch-stage">
-                                <span class="ol-badge @(current.Status == StageStatuses.Running ? "ol-badge--running" : "ol-badge--planned")">@(current.Status == StageStatuses.Running ? L.C("Running", "stage") : L.C("Next", "stage"))</span>
-                                @L.T("{0} · stage {1} of {2}", current.Name, stages.IndexOf(current) + 1, stages.Count)
-                            </p>
-                        }
-                        <div class="home__progress" role="progressbar" aria-label="@L.T("Batch progress")" aria-valuemin="0" aria-valuemax="@stages.Count" aria-valuenow="@finished">
-                            @* Width is the share of finished stages: a computed value that cannot be a class. *@
-                            <div class="home__progress-bar" style="width: @(stages.Count == 0 ? "0%" : string.Create(CultureInfo.InvariantCulture, $"{finished * 100 / stages.Count}%"))"></div>
+                        var running = current?.Status == StageStatuses.Running;
+                        var overrun = current is not null && IsOverrun(active, current);
+                        var finished = stages.Count(IsFinished);
+                        <div class="batch__top">
+                            <div class="batch__label">
+                                <span class="batch__kicker">@L.T("Baking now")</span>
+                                <span class="ol-badge ol-badge--running">@L.T("Running")</span>
+                            </div>
+                            <h2 class="batch__title" id="home-batch">@(current?.Name ?? active.Name)</h2>
+                            @if (current is not null)
+                            {
+                                <p class="batch__sub">@BatchLine(active, current)</p>
+                                <p class="batch__step">@L.T("Stage {0} of {1}", stages.IndexOf(current) + 1, stages.Count)</p>
+                                <div class="batch__bar" role="progressbar" aria-valuemin="0" aria-valuemax="@stages.Count" aria-valuenow="@finished"
+                                     aria-label="@L.T("Batch progress: {0} done, {1} planned", finished, stages.Count - finished)">
+                                    @foreach (var stage in stages)
+                                    {
+                                        <span class="batch__seg @SegmentClass(stage)" @key="stage.Id"></span>
+                                    }
+                                </div>
+                                <ul class="batch__legend" aria-hidden="true">
+                                    <li><span class="batch__dot is-done"></span>@L.T("Done")</li>
+                                    <li><span class="batch__dot is-running"></span>@L.T("Running")</li>
+                                    <li><span class="batch__dot"></span>@L.C("Planned", "stage")</li>
+                                </ul>
+                            }
                         </div>
-                        @if (active.PlannedReadyFrom is { } from && active.PlannedReadyTo is { } to)
-                        {
-                            <p class="home__muted">@L.T("Ready {0}", DisplayFormat.TimeWindow(from, to, active.PlannedStartAt))</p>
-                        }
-                        <OlButton Href="@($"batches/{active.Id}")" Variant="ButtonVariant.Secondary">@L.T("Open batch")</OlButton>
+                        <dl class="batch__facts">
+                            @if (current is not null)
+                            {
+                                <div class="batch__fact">
+                                    <dt>@(overrun ? L.T("Overdue since") : running ? L.T("Ends in") : L.T("Starts"))</dt>
+                                    <dd class="ol-num">@(overrun ? DisplayFormat.Time(current.PlannedEndMaxAt) : running ? DisplayFormat.Duration(MinutesUntil(current.PlannedEndMaxAt)) : DisplayFormat.Time(current.PlannedStartAt))</dd>
+                                </div>
+                            }
+                            @if (active.PlannedReadyFrom is { } from && active.PlannedReadyTo is { } to)
+                            {
+                                <div class="batch__fact">
+                                    <dt>@L.T("Ready")</dt>
+                                    <dd class="ol-num">@DisplayFormat.TimeWindow(from, to, Time.GetLocalNow())</dd>
+                                </div>
+                            }
+                        </dl>
+                        <div class="batch__foot">
+                            <OlButton Href="@($"batches/{active.Id}")" Variant="ButtonVariant.Secondary" Large="true" Block="true">@L.T("Open batch")</OlButton>
+                        </div>
                     }
                     else if (data.Next is { } next)
                     {
-                        <p class="home__batch-name">@next.Name · @DisplayFormat.Loaves(next.TotalLoaves)</p>
-                        <p class="home__muted">@L.T("Starts {0}", When(next.PlannedStartAt))</p>
-                        <OlButton Href="@($"batches/{next.Id}")" Variant="ButtonVariant.Secondary">@L.T("Open batch")</OlButton>
+                        <div class="batch__top">
+                            <div class="batch__label">
+                                <span class="batch__kicker">@L.T("Next batch")</span>
+                                <span class="ol-badge ol-badge--planned">@L.T("Planned")</span>
+                            </div>
+                            <h2 class="batch__title" id="home-batch">@next.Name</h2>
+                            <p class="batch__sub">@DisplayFormat.Loaves(next.TotalLoaves)</p>
+                        </div>
+                        <dl class="batch__facts">
+                            <div class="batch__fact">
+                                <dt>@L.T("Starts")</dt>
+                                <dd class="ol-num">@DisplayFormat.DayTime(next.PlannedStartAt)</dd>
+                            </div>
+                            @if (next.PlannedReadyFrom is { } from && next.PlannedReadyTo is { } to)
+                            {
+                                <div class="batch__fact">
+                                    <dt>@L.T("Ready")</dt>
+                                    <dd class="ol-num">@DisplayFormat.DayWindow(from, to)</dd>
+                                </div>
+                            }
+                        </dl>
+                        <div class="batch__foot">
+                            <OlButton Href="@($"batches/{next.Id}")" Variant="ButtonVariant.Secondary" Large="true" Block="true">@L.T("Open batch")</OlButton>
+                        </div>
                     }
                     else
                     {
-                        <p class="home__muted">@L.T("Nothing is planned. Plan a batch to see its stages and reminders here.")</p>
+                        <div class="batch__top batch__top--empty">
+                            <span class="batch__kicker">@L.T("Baking now")</span>
+                            <h2 class="batch__title" id="home-batch">@L.T("Nothing is planned")</h2>
+                            <p class="batch__hint">@L.T("Plan a batch to see its stages and reminders here.")</p>
+                            <div class="batch__new"><OlButton Href="batches/new" Variant="ButtonVariant.Secondary" Large="true" Icon="IconName.Plus">@L.T("New batch")</OlButton></div>
+                        </div>
                     }
                 </section>
 
-                <section class="home__card" aria-labelledby="home-starters">
-                    <h2 class="title home__card-title" id="home-starters">@L.T("Starters")</h2>
+                <section class="home-card home__starters" aria-label="@L.T("Starters")">
                     @if (data.Starters.Count == 0)
                     {
-                        <p class="home__muted">@L.T("No active starter.")</p>
-                        <OlLink Href="starters/new">@L.T("Add a starter")</OlLink>
+                        <p class="starters__head"><span>@L.T("Starter")</span></p>
+                        <div class="home-note home-note--compact">
+                            <span class="home-note__icon" aria-hidden="true"><OlIcon Name="IconName.Starter" /></span>
+                            <div>
+                                <p class="home-note__title">@L.T("No active starter")</p>
+                                <p class="home-note__text">@L.T("Add one to get feeding reminders.")</p>
+                                <OlButton Href="starters/new" Variant="ButtonVariant.Secondary" Icon="IconName.Plus">@L.T("Add a starter")</OlButton>
+                            </div>
+                        </div>
                     }
                     else
                     {
-                        <ul class="home__list">
-                            @foreach (var starter in data.Starters)
-                            {
-                                <li class="home__row" @key="starter.Id">
-                                    <span class="home__row-main">
-                                        <span class="home__row-title">@starter.Name</span>
-                                        <span class="home__muted">
-                                            @(starter.NextFeedingAt is { } feed ? L.T("Feed {0}", When(feed)) : L.T("Not fed yet"))
-                                            @(starter.ExpectedPeakAt is { } peak ? " · " + L.T("peak {0}", When(peak)) : null)
-                                        </span>
-                                    </span>
-                                    @if (starter.NextFeedingAt is { } due && due < Time.GetUtcNow())
-                                    {
-                                        <span class="ol-badge ol-badge--overdue">@L.T("Due")</span>
-                                    }
-                                </li>
-                            }
-                        </ul>
-                        <OlLink Href="starters">@L.T("Log a feeding")</OlLink>
-                    }
-                </section>
-
-                <section class="home__card" aria-labelledby="home-reminders">
-                    <h2 class="title home__card-title" id="home-reminders">@L.T("Next 24 hours")</h2>
-                    @if (data.Reminders is null)
-                    {
-                        <p class="home__muted">@L.T("Reminders are not available right now.")</p>
-                    }
-                    else if (data.Reminders.Count == 0)
-                    {
-                        <p class="home__muted">@L.T("No reminders.")</p>
-                    }
-                    else
-                    {
-                        <ul class="home__list">
-                            @foreach (var reminder in data.Reminders)
-                            {
-                                <li class="home__row" @key="reminder.Id">
-                                    <OlIcon Name="IconName.Bell" Size="IconSize.Sm" />
-                                    <span class="home__row-main">
-                                        <span class="home__row-title">@reminder.Message</span>
-                                        <span class="home__muted">@When(reminder.DueAt)</span>
-                                    </span>
-                                </li>
-                            }
-                        </ul>
-                    }
-                </section>
-
-                <section class="home__card" aria-labelledby="home-bakes">
-                    <h2 class="title home__card-title" id="home-bakes">@L.T("Recent bakes")</h2>
-                    @if (data.RecentBakes.Count == 0)
-                    {
-                        <p class="home__muted">@L.T("Completed batches appear here to rate and compare.")</p>
-                    }
-                    else
-                    {
-                        <ul class="home__list">
-                            @foreach (var bake in data.RecentBakes)
-                            {
-                                <li @key="bake.Id">
-                                    <a class="home__row home__row--link" href="@($"history/{bake.Id}")">
-                                        <span class="home__row-main">
-                                            <span class="home__row-title">@string.Join(", ", bake.RecipeTitles)</span>
-                                            <span class="home__muted">@DisplayFormat.Date(bake.BakedOn) · @DisplayFormat.Loaves(bake.TotalLoaves)</span>
-                                        </span>
-                                        <span class="home__rating">@(bake.Rating is { } rating ? $"{rating}/5" : L.T("Rate it"))</span>
-                                    </a>
-                                </li>
-                            }
-                        </ul>
-                        <OlLink Href="history">@L.T("All bakes")</OlLink>
+                        <table class="starters">
+                            <thead>
+                                <tr><th scope="col">@L.T("Starter")</th><th scope="col">@L.C("State", "starter")</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var starter in data.Starters)
+                                {
+                                    <tr @key="starter.Id">
+                                        <th scope="row">@starter.Name</th>
+                                        <td>
+                                            @if (IsOverdue(starter))
+                                            {
+                                                <span class="starters__overdue"><OlIcon Name="IconName.Alert" Size="IconSize.Sm" />@L.T("Feeding overdue")</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="starters__state">@StarterFact(starter)</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <div class="starters__foot">
+                            <OlButton Href="starters" Variant="ButtonVariant.Secondary" Icon="IconName.Starter">@L.T("Log a feeding")</OlButton>
+                        </div>
                     }
                 </section>
             </div>
             break;
         default:
-            <div aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Stat" Count="4" /></div>
+            <div class="home__loading" aria-busy="true">
+                <p class="ol-visually-hidden" role="status">@L.T("Loading home")</p>
+                <section class="home-card" aria-hidden="true">
+                    <div class="home-card__head"><span class="home-card__title">@L.T("Next 24 hours")</span></div>
+                    <div class="reminders">
+                        @for (var i = 0; i < 4; i++)
+                        {
+                            <div class="reminder">
+                                <div class="reminder__when"><span class="ol-skeleton home-bone home-bone--icon"></span><span class="ol-skeleton home-bone home-bone--time"></span></div>
+                                <span class="ol-skeleton home-bone home-bone--line"></span>
+                                <span class="ol-skeleton home-bone home-bone--short"></span>
+                            </div>
+                        }
+                    </div>
+                </section>
+                <div class="home__row" aria-hidden="true">
+                    <section class="home-card home__batch">
+                        <div class="batch__top batch__top--empty">
+                            <span class="batch__kicker">@L.T("Baking now")</span>
+                            <span class="ol-skeleton home-bone home-bone--title"></span>
+                            <span class="ol-skeleton home-bone home-bone--short"></span>
+                            <span class="ol-skeleton home-bone home-bone--bar"></span>
+                        </div>
+                    </section>
+                    <section class="home-card home__starters">
+                        <p class="starters__head"><span>@L.T("Starter")</span><span>@L.C("State", "starter")</span></p>
+                        @for (var i = 0; i < 3; i++)
+                        {
+                            <div class="starters__bone"><span class="ol-skeleton home-bone home-bone--name"></span><span class="ol-skeleton home-bone home-bone--state"></span></div>
+                        }
+                    </section>
+                </div>
+            </div>
             break;
     }
-
-    <section class="home__card" aria-labelledby="home-display">
-        <h2 id="home-display" class="title home__card-title">@L.T("Appearance")</h2>
-        <OlSegmented TValue="ThemePreference" Label="@L.T("Theme")" Fill="true" Options="ThemeOptions" Value="Display.Value.Preferences.Theme"
-                     ValueChanged="theme => Dispatcher.Dispatch(new SetTheme(theme))" />
-    </section>
 </div>
-
-@code {
-    private static readonly IReadOnlyList<SegmentOption<ThemePreference>> ThemeOptions =
-    [
-        new(ThemePreference.System, L.T("System"), IconName.Monitor),
-        new(ThemePreference.Light, L.T("Light"), IconName.Sun),
-        new(ThemePreference.Dark, L.T("Dark"), IconName.Moon),
-    ];
-
-    /// <inheritdoc />
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        if (State.Value.Data is not Loadable<HomeData>.Loading)
-        {
-            Dispatcher.Dispatch(new LoadHome());
-        }
-    }
-
-    private string When(DateTimeOffset moment)
-    {
-        var local = moment.ToLocalTime();
-        var today = Time.GetLocalNow().Date;
-        var day = local.Date == today ? L.T("today") : local.Date == today.AddDays(1) ? L.T("tomorrow") : local.ToString("ddd d MMM", L.Dates);
-        return $"{day} {local.ToString("HH:mm", CultureInfo.InvariantCulture)}";
-    }
-}

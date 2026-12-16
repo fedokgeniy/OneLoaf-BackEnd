@@ -121,7 +121,8 @@ public sealed class BatchVariantService(
         ArgumentNullException.ThrowIfNull(stage);
         if (stage.Status == StageStatus.Done && stage.ActualStartAt is { } start && stage.ActualEndAt is { } end && end > start)
         {
-            var minutes = Math.Max(1, (int)Math.Round((end - start).TotalMinutes, MidpointRounding.AwayFromZero));
+            var worked = end - start - TimeSpan.FromSeconds(stage.PausedSeconds);
+            var minutes = Math.Max(1, (int)Math.Round(worked.TotalMinutes, MidpointRounding.AwayFromZero));
             return (minutes, minutes, StageChangeSources.Actual);
         }
 

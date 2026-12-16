@@ -8,8 +8,8 @@ Type: relational transactional database (OLTP), **PostgreSQL 16**. The structure
 Code First) and created **only by scripts**: a chain of migrations or the DDL script [`db/schema.sql`](../../db/schema.sql)
 generated from it.
 
-**Contents:** 31 tables (5 of them reference tables), 63 foreign keys, 106 CHECK constraints, 110 indexes, 37 triggers,
-25 functions, 28 trigger functions, 6 procedures, 8 views, 1 materialized view, 3 access roles; 250 automated checks.
+**Contents:** 32 tables (5 of them reference tables), 64 foreign keys, 109 CHECK constraints, 112 indexes, 37 triggers,
+25 functions, 28 trigger functions, 8 procedures, 8 views, 1 materialized view, 3 access roles; 250 automated checks.
 
 ## Documentation
 

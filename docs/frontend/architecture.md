@@ -129,7 +129,7 @@ flowchart TB
 | Kind | Knows about | Example |
 |---|---|---|
 | **Design-system component** (`Shared/Ui`) | Only its parameters and `EventCallback`s; renders `ol-*` classes; owns its ARIA | `OlButton`, `OlTextField`, `OlPopover`, `OlSkeleton`, `OlDialog` |
-| **Layout component** | Navigation, device class, session | `MainLayout`, `AppShell`, `BottomBar`, `NavRail`, `Sidebar`, `PageHeader`, `TwoPane` |
+| **Layout component** | Navigation, device class, session | `MainLayout`, `AppShell`, `NavItem`, `ShellTitle` |
 | **Feature component** | Feature view models; may dispatch feature actions through a callback from the page | `RecipeIngredients`, `StageLineEditor`, `PlanCard`, `FeedingForm` |
 | **Page (container)** | Route parameters, `IState<>`, `IDispatcher`, `NavigationManager` | `RecipesPage`, `BatchPage`, `AssistantPage` |
 
@@ -179,7 +179,7 @@ sequenceDiagram
 | Slice | State (records) | Main actions | Effects call |
 |---|---|---|---|
 | `Session` | `User?`, `ExpiresAt`, `Role`, `Status` | `Login`, `LoggedIn`, `Logout`, `SessionExpired` | `AccountApi` |
-| `Display` | `Theme`, `Scale`, `ReduceMotion`, `SizeClass`, `Orientation`, `IsOnline` | `SetTheme`, `SetScale`, `DeviceChanged` | `device.js`, `localStorage` |
+| `Display` | `Theme`, `Scale`, `ReduceMotion`, `NavCollapsed`, `SizeClass`, `Orientation`, `IsOnline` | `SetTheme`, `SetScale`, `SetNavCollapsed`, `DeviceChanged` | `device.js`, `localStorage` |
 | `Notifications` | `ImmutableList<Toast>` | `ShowToast`, `DismissToast` | timer |
 | `Recipes` | list (`Loadable<Page<RecipeSummary>>`), filter, current recipe, calculator, comparison | `LoadRecipes`, `SetRecipeFilter`, `LoadRecipe`, `ChangeLoaves`, `ChangeAsOf`, `SaveRecipe`, `CreateVariant` | `RecipesApi`, `CalculatorApi` |
 | `Catalog` | ingredients, selected ingredient + price history and stock ledger, flours, kitchen settings, reference data (cached) | `LoadIngredients`, `AddPrice`, `UpdatePrice`, `AddPurchase`, `AdjustStock`, `SaveFlour`, `SaveKitchen` | `IngredientsApi`, `KitchenApi`, `ReferenceApi` |

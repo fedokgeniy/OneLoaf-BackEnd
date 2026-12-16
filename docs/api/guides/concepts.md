@@ -117,6 +117,11 @@ has the application open, and leaves a `stage_start` reminder for every stage it
 end a stage before its time is over (`complete`) or to give it more time (`extend`). When the last stage ends, the
 batch becomes `done` and gets its bake record; `POST /batches/{id}/complete` remains for ending a batch early.
 
+**A batch can be paused.** `POST /batches/{id}/pause` stops the clock of a batch in progress: nothing ends or starts,
+stage actions answer `409`, the batch carries `pausedAt`, and its reminders wait: they are neither sent nor listed. `POST /batches/{id}/resume` starts the clock again: the
+running stages end later by the time of the pause, and the following stages, the ready window and the reminders move
+with them. The baker can leave notes in the plan (`/batches/{id}/comments`); each keeps the moment it was written.
+
 ## History
 
 A completed batch gets a **bake record**: loaves, cost, and the **stage log** with planned vs actual times and

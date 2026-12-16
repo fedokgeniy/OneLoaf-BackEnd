@@ -26,6 +26,7 @@ public sealed class LibraryTests : BunitContext
         Services.AddSingleton(TimeProvider.System);
         Services.AddScoped<OneLoaf.Web.Shared.Device.DeviceContext>();
         Services.AddSingleton<ILibraryApi>(_api);
+        Services.AddSingleton<OneLoaf.Web.Shared.Reference.IReferenceApi>(new OneLoaf.Web.UnitTests.Recipes.ReferenceApiStub());
         Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly, typeof(LibraryFeature).Assembly));
         _auth = AddAuthorization();
@@ -40,7 +41,8 @@ public sealed class LibraryTests : BunitContext
         cut.WaitForAssertion(() => Assert.Contains("Country sourdough", cut.Find(".publication__title").TextContent));
         Assert.Contains("500 g", cut.Markup, StringComparison.Ordinal);
         Assert.Contains("Sign in to copy and comment", cut.Markup, StringComparison.Ordinal);
-        Assert.All(cut.FindAll(".publication__reactions button"), b => Assert.True(b.HasAttribute("disabled")));
+        Assert.Empty(cut.FindAll(".summary__reactions button"));
+        Assert.NotEmpty(cut.FindAll(".summary__reactions--plain li"));
     }
 
     [Fact]
@@ -48,31 +50,37 @@ public sealed class LibraryTests : BunitContext
     {
         _auth.SetAuthorized("Boris");
         var cut = Render<LibraryDetailPage>(p => p.Add(x => x.Id, PublicationId));
-        cut.WaitForAssertion(() => cut.Find(".publication__reactions button"));
+        cut.WaitForAssertion(() => cut.Find(".summary__reactions button"));
 
-        cut.FindAll(".publication__reactions button")[1].Click();
+        cut.FindAll(".summary__reactions button")[1].Click();
 
         cut.WaitForAssertion(() => Assert.Equal("love", _api.Reaction));
-        cut.WaitForAssertion(() => Assert.Equal("true", cut.FindAll(".publication__reactions button")[1].GetAttribute("aria-pressed")));
-        Assert.Contains("7", cut.FindAll(".publication__reactions button")[1].TextContent, StringComparison.Ordinal);
+        cut.WaitForAssertion(() => Assert.Equal("true", cut.FindAll(".summary__reactions button")[1].GetAttribute("aria-pressed")));
+        Assert.Contains("7", cut.FindAll(".summary__reactions button")[1].TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Copy_SignedIn_OpensTheNewRecipe()
+    public void Copy_SignedIn_SavesTheRecipeAndStaysOnThePage()
     {
         _auth.SetAuthorized("Boris");
         var cut = Render<LibraryDetailPage>(p => p.Add(x => x.Id, PublicationId));
         cut.WaitForAssertion(() => cut.Find(".publication__title"));
 
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Save to my recipes", StringComparison.Ordinal)).Click();
+        cut.FindAll("button").First(b => b.TextContent.Contains("Save to my recipes", StringComparison.Ordinal)).Click();
 
         // The recipe names its flour "Bread flour"; the baker has "Wheat flour T550" and uses it instead of a duplicate.
         cut.WaitForAssertion(() => cut.Find(".copy__row select"));
         cut.Find(".copy__row select").Change(Own.Id.ToString());
         cut.FindAll("button").Single(b => b.TextContent.Contains("Save recipe", StringComparison.Ordinal)).Click();
 
-        cut.WaitForAssertion(() => Assert.EndsWith($"/recipes/{CopyId}", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal));
-        Assert.Equal(new CopyIngredientChoice("Bread flour", Own.Id, null), Assert.Single(_api.Copied!.Ingredients));
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Equal(new CopyIngredientChoice("Bread flour", Own.Id, null), Assert.Single(_api.Copied!.Ingredients));
+            var toast = Assert.Single(Services.GetRequiredService<IState<OneLoaf.Web.Shared.State.Notifications.NotificationsState>>().Value.Toasts);
+            Assert.Equal($"recipes/{CopyId}", toast.ActionHref);
+            Assert.Empty(cut.FindAll(".copy__row"));
+        });
+        Assert.DoesNotContain("/recipes/", Services.GetRequiredService<NavigationManager>().Uri, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -97,15 +105,15 @@ public sealed class LibraryTests : BunitContext
     public void LibraryPage_Search_SendsTheTermAndShowsMore()
     {
         var cut = Render<LibraryPage>();
-        cut.WaitForAssertion(() => Assert.Contains("Country sourdough", cut.Find(".ol-card").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("Country sourdough", cut.Find(".lib-card").TextContent));
 
-        cut.Find("#library-search").Change("rye");
-        cut.Find("form.library__search").Submit();
+        cut.Find("#library-search").Input("rye");
+        cut.Find(".library__page-search form").Submit();
         cut.WaitForAssertion(() => Assert.Equal("rye", _api.LastSearch));
 
         cut.FindAll("button").Single(b => b.TextContent.Contains("Show more recipes", StringComparison.Ordinal)).Click();
         cut.WaitForAssertion(() => Assert.Equal(2, _api.LastPage));
-        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".ol-card").Count));
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".lib-card").Count));
     }
 
     [Fact]
@@ -127,16 +135,17 @@ public sealed class LibraryTests : BunitContext
         var cut = Render<LibraryDetailPage>(p => p.Add(x => x.Id, PublicationId));
         cut.WaitForAssertion(() => cut.Find("#comment-body"));
 
-        cut.Find("form.publication__comment-form").Submit();
+        cut.Find("form.comments__form").Submit();
         Assert.Contains("Write a comment first.", cut.Markup, StringComparison.Ordinal);
         cut.Find("#comment-body").Input("Lovely crumb");
-        cut.Find("form.publication__comment-form").Submit();
-        cut.WaitForAssertion(() => Assert.Contains("Lovely crumb", cut.Find(".publication__comment-list").TextContent, StringComparison.Ordinal));
+        cut.Find("form.comments__form").Submit();
+        cut.WaitForAssertion(() => Assert.Contains("Lovely crumb", cut.Find(".comments__list").TextContent, StringComparison.Ordinal));
 
-        cut.FindAll("button").First(b => b.TextContent.Trim() == "Report").Click();
+        cut.FindAll(".comment__action").First(b => b.TextContent.Trim() == "Report").Click();
         cut.Find("#report-reason").Input("Wrong amounts");
         cut.Find("form#report-form").Submit();
         cut.WaitForAssertion(() => Assert.Equal("Wrong amounts", _api.Reported?.Reason));
+        Assert.NotNull(_api.Reported?.CommentId);
     }
 
     private sealed class Api : ILibraryApi
@@ -166,7 +175,7 @@ public sealed class LibraryTests : BunitContext
             0, Reaction is null ? new Dictionary<string, int>() : new Dictionary<string, int> { [Reaction] = 7 }, Reaction, false));
 
         public Task<ApiResult<PagedResult<CommentDto>>> ListCommentsAsync(Guid id, int page, CancellationToken ct = default) =>
-            Ok(new PagedResult<CommentDto>([], 1, 20, 0));
+            Ok(new PagedResult<CommentDto>([new CommentDto(Guid.NewGuid(), "Marta", "Baked it twice", DateTimeOffset.UnixEpoch, null, false)], 1, 20, 1));
 
         public Task<ApiResult<CommentDto>> AddCommentAsync(Guid id, string body, CancellationToken ct = default) =>
             Ok(new CommentDto(Guid.NewGuid(), "Boris", body, DateTimeOffset.UnixEpoch, null, true));
@@ -191,8 +200,8 @@ public sealed class LibraryTests : BunitContext
             Task.FromResult<ApiResult<FileDownload>>(new ApiResult<FileDownload>.Failure(ApiError.Network(null)));
 
         /// <summary>The baker already has this flour, under another name.</summary>
-        public Task<ApiResult<PagedResult<IngredientDto>>> ListIngredientsAsync(CancellationToken ct = default) =>
-            Ok(new PagedResult<IngredientDto>([Own], 1, 100, 1));
+        public Task<ApiResult<IReadOnlyList<IngredientDto>>> ListIngredientsAsync(CancellationToken ct = default) =>
+            Ok<IReadOnlyList<IngredientDto>>([Own]);
 
         public Task<ApiResult<ReportCreatedResponse>> ReportAsync(Guid id, ReportRequest request, CancellationToken ct = default)
         {

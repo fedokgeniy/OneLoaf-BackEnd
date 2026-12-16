@@ -18,6 +18,7 @@ public partial class AssistantPage : FluxorComponent
 
     private string? _draft;
     private bool _listOpen;
+    private bool _confirmDelete;
     private ElementReference _end;
     private int _renderedCount = -1;
     private IJSObjectReference? _module;
@@ -57,6 +58,7 @@ public partial class AssistantPage : FluxorComponent
     {
         base.OnParametersSet();
         _listOpen = false;
+        _confirmDelete = false;
         if (State.Value.ConversationId != ConversationId || State.Value.Messages is Loadable<System.Collections.Immutable.ImmutableList<ChatEntry>>.Failed)
         {
             Dispatcher.Dispatch(new OpenConversation(ConversationId));
@@ -101,7 +103,19 @@ public partial class AssistantPage : FluxorComponent
         await base.DisposeAsyncCore(disposing);
     }
 
-    private void Delete(Guid id) => Dispatcher.Dispatch(new DeleteConversation(id));
+    private string Title =>
+        ConversationId is { } id && State.Value.Conversations.Value?.FirstOrDefault(c => c.Id == id) is { Title: { Length: > 0 } title }
+            ? title
+            : L.T("New chat");
+
+    private void Delete()
+    {
+        _confirmDelete = false;
+        if (ConversationId is { } id)
+        {
+            Dispatcher.Dispatch(new DeleteConversation(id));
+        }
+    }
 
     private void Send()
     {

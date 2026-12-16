@@ -3,6 +3,8 @@ using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using OneLoaf.Web.Features.Library.State;
+using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Ui.Icons;
 
 namespace OneLoaf.Web.Features.Library.Pages;
 
@@ -13,6 +15,7 @@ public partial class LibraryDetailPage : FluxorComponent
     private string? _comment;
     private string? _commentError;
     private bool _copyOpen;
+    private string? _copyError;
     private bool _reportOpen;
     private Guid? _reportComment;
     private string? _reportReason;
@@ -36,18 +39,27 @@ public partial class LibraryDetailPage : FluxorComponent
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
-        SubscribeToAction<PublicationCopied>(a => Navigation.NavigateTo($"recipes/{a.RecipeId}"));
-        SubscribeToAction<PublicationCommandDone>(done =>
+        SubscribeToAction<PublicationUnpublished>(unpublished =>
         {
-            // A failed save keeps the page; the dialog closes and the toast says why.
-            if (done.Command == nameof(CopyPublication))
+            if (unpublished.Id == Id)
             {
-                _copyOpen = false;
+                Navigation.NavigateTo("library");
             }
         });
-        SubscribeToAction<PublicationUnpublished>(_ => Navigation.NavigateTo("library"));
-        SubscribeToAction<ContentReported>(_ => _reportOpen = false);
-        SubscribeToAction<CommentAdded>(_ => _comment = null);
+        SubscribeToAction<ContentReported>(reported =>
+        {
+            if (reported.PublicationId == Id)
+            {
+                _reportOpen = false;
+            }
+        });
+        SubscribeToAction<CommentAdded>(added =>
+        {
+            if (added.PublicationId == Id)
+            {
+                _comment = null;
+            }
+        });
         SubscribeToAction<PublicationCommandDone>(OnDone);
         _signedIn = AuthenticationState is not null && (await AuthenticationState).User.Identity?.IsAuthenticated == true;
     }
@@ -62,8 +74,18 @@ public partial class LibraryDetailPage : FluxorComponent
 
     private void OnDone(PublicationCommandDone done)
     {
+        if (done.PublicationId != Id)
+        {
+            return;
+        }
+
         if (done.Error is not { } error)
         {
+            if (done.Command == nameof(CopyPublication))
+            {
+                _copyOpen = false;
+            }
+
             return;
         }
 
@@ -75,6 +97,9 @@ public partial class LibraryDetailPage : FluxorComponent
                 break;
             case nameof(ReportContent):
                 _reportError = message;
+                break;
+            case nameof(CopyPublication):
+                _copyError = message;
                 break;
         }
     }
@@ -125,6 +150,15 @@ public partial class LibraryDetailPage : FluxorComponent
         }
     }
 
+    private static long Count(PublishedRecipeDto publication, string code) => publication.Reactions.TryGetValue(code, out var count) ? count : 0;
+
+    private static IconName ReactionIcon(string code) => code switch
+    {
+        "like" => IconName.ThumbUp,
+        "love" => IconName.Heart,
+        _ => IconName.Oven,
+    };
+
     private static string ReactionText(string code) => code switch
     {
         "like" => L.T("Like"),
@@ -136,7 +170,25 @@ public partial class LibraryDetailPage : FluxorComponent
     /// <summary>Opens the dialog that matches the ingredients of the recipe to the own ones.</summary>
     private void OpenCopy()
     {
+        _copyError = null;
         _copyOpen = true;
         Dispatcher.Dispatch(new PrepareCopy());
+    }
+
+    private void Copy(CopyPublicationRequest request)
+    {
+        if (State.Value.Running is null)
+        {
+            _copyError = null;
+            Dispatcher.Dispatch(new CopyPublication(request));
+        }
+    }
+
+    private void DeleteComment(Guid commentId)
+    {
+        if (State.Value.Running is null)
+        {
+            Dispatcher.Dispatch(new RemoveComment(commentId));
+        }
     }
 }

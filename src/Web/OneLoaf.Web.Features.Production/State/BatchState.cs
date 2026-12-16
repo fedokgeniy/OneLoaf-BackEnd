@@ -30,9 +30,23 @@ public enum StageCommandKind
     Reset,
 }
 
+/// <summary>What a command on the comments of a batch does.</summary>
+public enum CommentCommandKind
+{
+    /// <summary>Add a comment to the plan.</summary>
+    Add,
+
+    /// <summary>Change the text of a comment.</summary>
+    Edit,
+
+    /// <summary>Delete a comment.</summary>
+    Delete,
+}
+
 /// <summary>Batch execution slice (US-21–25, US-31).</summary>
 [FeatureState(Name = "Batch")]
-public sealed record BatchState(Guid? BatchId, Loadable<BatchDto> Batch, Loadable<KneadingPlanDto> Plan, Guid? BusyStageId, bool BusyBatch)
+public sealed record BatchState(
+    Guid? BatchId, Loadable<BatchDto> Batch, Loadable<KneadingPlanDto> Plan, Guid? BusyStageId, bool BusyBatch, bool BusyComment = false)
 {
     private BatchState()
         : this(null, Loadable<BatchDto>.Idle, Loadable<KneadingPlanDto>.Idle, null, false)
@@ -61,6 +75,24 @@ public sealed record BatchLoaded(Guid Id, Loadable<BatchDto> Batch, Loadable<Kne
 /// </summary>
 public sealed record RunStageCommand(
     Guid BatchId, Guid StageId, StageCommandKind Kind, StageDurationRequest? Durations = null, int Minutes = 30);
+
+/// <summary>Intent: stop the clock of the batch, or let its stages follow the clock again.</summary>
+public sealed record SetBatchPaused(Guid BatchId, bool Paused);
+
+/// <summary>Result: the batch is paused or resumed.</summary>
+public sealed record BatchPauseChanged(BatchDto Batch);
+
+/// <summary>
+/// Intent: change the comments of the batch; <paramref name="CommentId"/> for all but
+/// <see cref="CommentCommandKind.Add"/>, <paramref name="Text"/> for adding and editing.
+/// </summary>
+public sealed record RunCommentCommand(Guid BatchId, CommentCommandKind Kind, Guid? CommentId = null, string? Text = null);
+
+/// <summary>Result: a comment is added or changed.</summary>
+public sealed record CommentSaved(Guid BatchId, BatchCommentDto Comment);
+
+/// <summary>Result: a comment is deleted.</summary>
+public sealed record CommentDeleted(Guid BatchId, Guid CommentId);
 
 /// <summary>Result: the API returned the updated batch.</summary>
 public sealed record StageCommandDone(BatchDto Batch);
@@ -148,11 +180,46 @@ public static class BatchReducers
     /// <summary>The API's batch replaces the shown one.</summary>
     [ReducerMethod]
     public static BatchState OnStageDone(BatchState state, StageCommandDone action) =>
-        action.Batch.Id == state.BatchId ? state with { Batch = new Loadable<BatchDto>.Loaded(action.Batch), BusyStageId = null } : state;
+        action.Batch.Id == state.BatchId
+            ? state with { Batch = new Loadable<BatchDto>.Loaded(action.Batch), BusyStageId = null }
+            : state;
+
+    /// <summary>Batch command runs.</summary>
+    [ReducerMethod(typeof(SetBatchPaused))]
+    public static BatchState OnSetPaused(BatchState state) => state with { BusyBatch = true };
+
+    /// <summary>The paused or resumed batch replaces the shown one.</summary>
+    [ReducerMethod]
+    public static BatchState OnPauseChanged(BatchState state, BatchPauseChanged action) =>
+        action.Batch.Id == state.BatchId
+            ? state with { Batch = new Loadable<BatchDto>.Loaded(action.Batch), BusyBatch = false }
+            : state with { BusyBatch = false };
+
+    /// <summary>Comment command runs.</summary>
+    [ReducerMethod(typeof(RunCommentCommand))]
+    public static BatchState OnCommentCommand(BatchState state) => state with { BusyComment = true };
+
+    /// <summary>The comment takes its place among the comments of the shown batch.</summary>
+    [ReducerMethod]
+    public static BatchState OnCommentSaved(BatchState state, CommentSaved action) =>
+        WithComments(state, action.BatchId, comments => comments.Any(c => c.Id == action.Comment.Id)
+            ? [.. comments.Select(c => c.Id == action.Comment.Id ? action.Comment : c)]
+            : [.. comments, action.Comment]);
+
+    /// <summary>The comment leaves the shown batch.</summary>
+    [ReducerMethod]
+    public static BatchState OnCommentDeleted(BatchState state, CommentDeleted action) =>
+        WithComments(state, action.BatchId, comments => [.. comments.Where(c => c.Id != action.CommentId)]);
 
     /// <summary>A command failed.</summary>
     [ReducerMethod(typeof(BatchCommandFailed))]
-    public static BatchState OnFailed(BatchState state) => state with { BusyStageId = null, BusyBatch = false };
+    public static BatchState OnFailed(BatchState state) => state with { BusyStageId = null, BusyBatch = false, BusyComment = false };
+
+    private static BatchState WithComments(
+        BatchState state, Guid batchId, Func<IReadOnlyList<BatchCommentDto>, IReadOnlyList<BatchCommentDto>> change) =>
+        state.BatchId == batchId && state.Batch.Value is { } batch
+            ? state with { Batch = new Loadable<BatchDto>.Loaded(batch with { Comments = change(batch.Comments ?? []) }), BusyComment = false }
+            : state with { BusyComment = false };
 
     /// <summary>Batch command runs.</summary>
     [ReducerMethod(typeof(CompleteBatch))]
@@ -245,6 +312,57 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
             case ApiResult<BatchDto>.Failure { Error: var error }:
                 Fail(error, dispatcher, reloadBatchId: error.Kind == ApiErrorKind.Conflict ? action.BatchId : null);
                 break;
+        }
+    }
+
+    /// <summary>Pauses or resumes the batch; a 409 (paused meanwhile, finished) reloads the batch.</summary>
+    [EffectMethod]
+    public async Task HandleSetPaused(SetBatchPaused action, IDispatcher dispatcher)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        switch (await api.SetPausedAsync(action.BatchId, action.Paused))
+        {
+            case ApiResult<BatchDto>.Success { Value: var batch }:
+                dispatcher.Dispatch(new BatchPauseChanged(batch));
+                break;
+            case ApiResult<BatchDto>.Failure { Error: var error }:
+                Fail(error, dispatcher, reloadBatchId: error.Kind == ApiErrorKind.Conflict ? action.BatchId : null);
+                break;
+        }
+    }
+
+    /// <summary>Adds, changes or deletes a comment; a 404 or 409 (deleted meanwhile, not started) reloads the batch.</summary>
+    [EffectMethod]
+    public async Task HandleCommentCommand(RunCommentCommand action, IDispatcher dispatcher)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        ArgumentNullException.ThrowIfNull(dispatcher);
+        ApiError? error;
+        if (action.Kind == CommentCommandKind.Delete)
+        {
+            var deleted = await api.DeleteCommentAsync(action.BatchId, action.CommentId!.Value);
+            error = (deleted as ApiResult.Failure)?.Error;
+            if (error is null)
+            {
+                dispatcher.Dispatch(new CommentDeleted(action.BatchId, action.CommentId.Value));
+            }
+        }
+        else
+        {
+            var saved = action.Kind == CommentCommandKind.Add
+                ? await api.AddCommentAsync(action.BatchId, action.Text!)
+                : await api.UpdateCommentAsync(action.BatchId, action.CommentId!.Value, action.Text!);
+            error = (saved as ApiResult<BatchCommentDto>.Failure)?.Error;
+            if (saved is ApiResult<BatchCommentDto>.Success { Value: var comment })
+            {
+                dispatcher.Dispatch(new CommentSaved(action.BatchId, comment));
+            }
+        }
+
+        if (error is not null)
+        {
+            Fail(error, dispatcher, reloadBatchId: error.Kind is ApiErrorKind.Conflict or ApiErrorKind.NotFound ? action.BatchId : null);
         }
     }
 

@@ -1,0 +1,117 @@
+@* Notes of the baker under the plan of a batch: each keeps the moment it was written; a note can be changed or
+   deleted from its menu, and a new one is added with the field below. The page talks to the API. *@
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.Formatting
+
+<section class="comments" aria-labelledby="@TitleId">
+    <h3 class="comments__title" id="@TitleId">@L.T("Comments")</h3>
+    @if (Comments.Count > 0)
+    {
+        <ul class="comments__list">
+            @foreach (var comment in Comments)
+            {
+                <li class="comments__row" @key="comment.Id">
+                    <span class="comments__time ol-num">@DisplayFormat.DayTime(comment.CreatedAt)</span>
+                    @if (_editId == comment.Id)
+                    {
+                        <form class="comments__form" @onsubmit="SaveEdit" @onsubmit:preventDefault>
+                            <input class="ol-input" maxlength="@MaxLength" aria-label="@L.T("Comment")" @bind="_editText" @bind:event="oninput" />
+                            <OlButton Type="submit" Disabled="@(Busy || string.IsNullOrWhiteSpace(_editText))">@L.T("Save")</OlButton>
+                            <OlButton Variant="ButtonVariant.Ghost" OnClick="() => _editId = null">@L.T("Cancel")</OlButton>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="comments__text">@comment.Text</span>
+                        <OlPopover Label="@L.T("Actions for the comment of {0}", DisplayFormat.Time(comment.CreatedAt))" Menu="true" Above="true" Disabled="Busy" ButtonClass="ol-icon-btn">
+                            <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                            <ChildContent>
+                                <button type="button" role="menuitem" @onclick="() => Edit(comment)">@L.T("Edit comment")</button>
+                                <button type="button" role="menuitem" class="is-danger" @onclick="() => OnDelete.InvokeAsync(comment.Id)">@L.T("Delete comment")</button>
+                            </ChildContent>
+                        </OlPopover>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    <form class="comments__form" @onsubmit="Add" @onsubmit:preventDefault>
+        <input class="ol-input" maxlength="@MaxLength" aria-label="@L.T("New comment")" placeholder="@Placeholder" @bind="_text" @bind:event="oninput" />
+        <OlButton Type="submit" Variant="ButtonVariant.Secondary" Disabled="@(Busy || string.IsNullOrWhiteSpace(_text))">@L.T("Add")</OlButton>
+    </form>
+</section>
+
+@code {
+    private const int MaxLength = 1000;
+    private readonly string TitleId = $"comments-{Guid.NewGuid():N}";
+    private string? _text;
+    private Guid? _editId;
+    private (Guid? Id, string Text, int Count)? _sent;
+    private string? _editText;
+
+    /// <summary>Comments of the batch, oldest first.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<BatchCommentDto> Comments { get; set; } = [];
+
+    /// <summary>A command runs: the buttons wait.</summary>
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>The current time, named in the field of a new comment.</summary>
+    [Parameter] public DateTimeOffset? Now { get; set; }
+
+    /// <summary>A new comment with its text.</summary>
+    [Parameter] public EventCallback<string> OnAdd { get; set; }
+
+    /// <summary>A comment with its new text.</summary>
+    [Parameter] public EventCallback<(Guid Id, string Text)> OnEdit { get; set; }
+
+    /// <summary>A comment to delete.</summary>
+    [Parameter] public EventCallback<Guid> OnDelete { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (_sent is null || Busy)
+        {
+            return;
+        }
+
+        if (_sent.Value.Id is { } id)
+        {
+            if (Comments.Any(c => c.Id == id && c.Text == _sent.Value.Text))
+            {
+                _editId = null;
+            }
+        }
+        else if (Comments.Count > _sent.Value.Count)
+        {
+            _text = null;
+        }
+
+        _sent = null;
+    }
+
+    private string Placeholder => Now is { } now ? L.T("Add a comment at {0}", DisplayFormat.Time(now)) : L.T("Add a comment");
+
+    private void Edit(BatchCommentDto comment)
+    {
+        _editId = comment.Id;
+        _editText = comment.Text;
+    }
+
+    private async Task SaveEdit()
+    {
+        if (_editId is { } id && !string.IsNullOrWhiteSpace(_editText))
+        {
+            _sent = (id, _editText.Trim(), Comments.Count);
+            await OnEdit.InvokeAsync((id, _sent.Value.Text));
+        }
+    }
+
+    private async Task Add()
+    {
+        if (!string.IsNullOrWhiteSpace(_text))
+        {
+            _sent = (null, _text.Trim(), Comments.Count);
+            await OnAdd.InvokeAsync(_sent.Value.Text);
+        }
+    }
+}

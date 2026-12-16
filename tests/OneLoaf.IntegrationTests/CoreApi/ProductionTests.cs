@@ -142,6 +142,55 @@ public sealed class ProductionTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task PauseAndComments_RunningBatch_StopsTheClockAndKeepsTheNotes()
+    {
+        using var anna = fixture.CreateClientAs(Seed.Anna);
+        var batch = await (await anna.PostAsJsonAsync(Batches, AnnaBatch("Paused", 2), CoreApiFactory.Json, Ct)).ReadAsync<BatchDto>();
+        var stage = $"{Batches}/{batch.Id}/stages/{batch.Items[0].Stages[0].Id}";
+
+        using var pausePlanned = await anna.PostAsync($"{Batches}/{batch.Id}/pause", null, Ct);
+        Assert.Equal(HttpStatusCode.Conflict, pausePlanned.StatusCode);
+        using var commentPlanned = await anna.PostAsJsonAsync($"{Batches}/{batch.Id}/comments", new BatchCommentRequest("Too early"), CoreApiFactory.Json, Ct);
+        Assert.Equal(HttpStatusCode.Conflict, commentPlanned.StatusCode);
+
+        var started = await (await anna.PostAsJsonAsync($"{stage}/start", new StageActionRequest(), CoreApiFactory.Json, Ct)).ReadAsync<BatchDto>();
+        var paused = await (await anna.PostAsync($"{Batches}/{batch.Id}/pause", null, Ct)).ReadAsync<BatchDto>();
+        Assert.NotNull(paused.PausedAt);
+        Assert.Equal(BatchStatus.InProgress, paused.Status);
+
+        using var completeWhilePaused = await anna.PostAsJsonAsync($"{stage}/complete", new StageActionRequest(), CoreApiFactory.Json, Ct);
+        Assert.Equal(HttpStatusCode.Conflict, completeWhilePaused.StatusCode);
+
+        var comment = await (await anna.PostAsJsonAsync($"{Batches}/{batch.Id}/comments", new BatchCommentRequest(" Dough is slow "),
+            CoreApiFactory.Json, Ct)).ReadAsync<BatchCommentDto>();
+        Assert.Equal("Dough is slow", comment.Text);
+        using var boris = fixture.CreateClientAs(Seed.Boris);
+        using var foreign = await boris.PutAsJsonAsync($"{Batches}/{batch.Id}/comments/{comment.Id}", new BatchCommentRequest("Mine now"), CoreApiFactory.Json, Ct);
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        var edited = await (await anna.PutAsJsonAsync($"{Batches}/{batch.Id}/comments/{comment.Id}", new BatchCommentRequest("Dough is fine"),
+            CoreApiFactory.Json, Ct)).ReadAsync<BatchCommentDto>();
+        Assert.Equal("Dough is fine", edited.Text);
+        Assert.Equal("Dough is fine", Assert.Single((await anna.GetFromJsonAsync<BatchDto>($"{Batches}/{batch.Id}", CoreApiFactory.Json, Ct))!.Comments!).Text);
+
+        await Task.Delay(TimeSpan.FromSeconds(1), Ct);
+        var resumed = await (await anna.PostAsync($"{Batches}/{batch.Id}/resume", null, Ct)).ReadAsync<BatchDto>();
+        Assert.Null(resumed.PausedAt);
+        var shift = resumed.Items[0].Stages[0].PlannedEndMaxAt - started.Items[0].Stages[0].PlannedEndMaxAt;
+        Assert.InRange(shift, TimeSpan.FromSeconds(1), TimeSpan.FromMinutes(1));
+        Assert.Equal(shift, resumed.Items[0].Stages[1].PlannedStartAt - started.Items[0].Stages[1].PlannedStartAt);
+        Assert.Equal(shift, resumed.PlannedReadyTo!.Value - started.PlannedReadyTo!.Value);
+        Assert.InRange(resumed.Items[0].Stages[0].PausedSeconds, 1, 60);
+
+        using var deleted = await anna.DeleteAsync($"{Batches}/{batch.Id}/comments/{comment.Id}", Ct);
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Empty((await anna.GetFromJsonAsync<BatchDto>($"{Batches}/{batch.Id}", CoreApiFactory.Json, Ct))!.Comments!);
+
+        await (await anna.PostAsync($"{Batches}/{batch.Id}/pause", null, Ct)).ReadAsync<BatchDto>();
+        using var cancelled = await anna.PostAsync($"{Batches}/{batch.Id}/cancel", null, Ct);
+        Assert.Equal(HttpStatusCode.NoContent, cancelled.StatusCode);
+    }
+
+    [Fact]
     public async Task US23_US24_US21_US31_US32_FullBatchLifecycle()
     {
         using var anna = fixture.CreateClientAs(Seed.Anna);

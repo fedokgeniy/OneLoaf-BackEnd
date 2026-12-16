@@ -5,14 +5,14 @@
     "path": "/api/v1/auth/register",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.0c2a79af6@example.com",
+      "email": "docs.baker.c807de0d7@example.com",
       "password": "Rye-Bread-2026!",
       "displayName": "Docs Baker"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "userId": "98b6a37c-c3be-42d0-a46e-853df5cce5de"
+      "userId": "0c214864-745b-4671-affb-dc9bfcdece2c"
     }
   },
   {
@@ -21,7 +21,7 @@
     "path": "/api/v1/auth/register",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.0c2a79af6@example.com",
+      "email": "docs.baker.c807de0d7@example.com",
       "password": "Rye-Bread-2026!",
       "displayName": "Docs Baker"
     },
@@ -33,8 +33,8 @@
       "status": 409,
       "detail": "An account with this e-mail already exists.",
       "instance": "/api/v1/auth/register",
-      "traceId": "00-fb6a2af41cc3ceea2e51e82b576a6484-147f6ce10662cfcc-02",
-      "correlationId": "2f966073dc76432d8ad8a8f63f39c202"
+      "traceId": "00-3c9b363918f39a564a8825a8dfba077c-d85298f73d21b12e-02",
+      "correlationId": "db102b41ddd0430993c813ed5455912a"
     }
   },
   {
@@ -66,8 +66,8 @@
           "'Display Name' must not be blank."
         ]
       },
-      "traceId": "00-6942323a6e2bb9dac71f7f23a614b465-a12e2c62e9537c7d-02",
-      "correlationId": "035ce303e1c04b5aa645ca71aa0096fb"
+      "traceId": "00-93bf37bcc0654bd70f04a2ada6433511-65bcf6dce0f8cde1-02",
+      "correlationId": "a05bd2d466524076ab8c3615a28df561"
     }
   },
   {
@@ -76,14 +76,14 @@
     "path": "/api/v1/auth/register",
     "authenticated": false,
     "requestBody": {
-      "email": "leaving.67fc1567@example.com",
+      "email": "leaving.d6a3be13@example.com",
       "password": "Rye-Bread-2026!",
       "displayName": "Leaving Baker"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "userId": "a24f3908-107c-4630-88eb-f84389068fe3"
+      "userId": "cd7f026e-8bcf-4c9b-9f03-aa6eb3e4241f"
     }
   }
 ]

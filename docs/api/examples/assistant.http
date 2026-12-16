@@ -5,7 +5,7 @@
 @token = <access token>
 
 ### Analyse a finished bake
-POST {{baseUrl}}/api/v1/bake-records/73b74ad7-b473-44f4-b051-0188906dc857/analysis
+POST {{baseUrl}}/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/analysis
 Authorization: Bearer {{token}}
 
 ### Today's assistant usage
@@ -26,15 +26,15 @@ Content-Type: application/json
 }
 
 ### Delete a conversation and its messages
-DELETE {{baseUrl}}/api/v1/conversations/38ab8343-4841-49d1-a66c-d56fb5662cb3
+DELETE {{baseUrl}}/api/v1/conversations/3186b1d3-be33-41b0-8200-76fb1dc26d8d
 Authorization: Bearer {{token}}
 
 ### Messages of a conversation
-GET {{baseUrl}}/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages
+GET {{baseUrl}}/api/v1/conversations/2ebda1b5-6140-4a32-8b17-5c8e0f3b2ba4/messages
 Authorization: Bearer {{token}}
 
 ### Send a message to the assistant
-POST {{baseUrl}}/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/messages
+POST {{baseUrl}}/api/v1/conversations/2ebda1b5-6140-4a32-8b17-5c8e0f3b2ba4/messages
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -43,10 +43,10 @@ Content-Type: application/json
 }
 
 ### Confirm a batch proposal
-POST {{baseUrl}}/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/actions/78979f85-a591-4a9c-87df-5667d7323224/confirm
+POST {{baseUrl}}/api/v1/conversations/2ebda1b5-6140-4a32-8b17-5c8e0f3b2ba4/actions/31aa086c-5d22-4fad-8362-0e5f90a27abc/confirm
 Authorization: Bearer {{token}}
 
 ### Decline a batch proposal
-POST {{baseUrl}}/api/v1/conversations/68dcf387-2ad5-49a4-9c35-28149ec1a85a/actions/007cee4b-988a-40e7-abcb-d7f31efc3846/decline
+POST {{baseUrl}}/api/v1/conversations/2ebda1b5-6140-4a32-8b17-5c8e0f3b2ba4/actions/a8d3c4b9-6dc0-4047-95e6-abd10cc5e211/decline
 Authorization: Bearer {{token}}
 

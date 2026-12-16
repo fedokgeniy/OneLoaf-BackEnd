@@ -1,0 +1,38 @@
+[
+  {
+    "case": "typical",
+    "method": "PUT",
+    "path": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/889f4606-0ba4-408a-b1e5-110e78d7c23f",
+    "authenticated": true,
+    "requestBody": {
+      "text": "The dough is slow today: 21 °C in the kitchen"
+    },
+    "status": 200,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "id": "889f4606-0ba4-408a-b1e5-110e78d7c23f",
+      "text": "The dough is slow today: 21 °C in the kitchen",
+      "createdAt": "2026-12-16T23:14:06.092314+00:00"
+    }
+  },
+  {
+    "case": "not found",
+    "method": "PUT",
+    "path": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/00000000-0000-4000-9999-000000000000",
+    "authenticated": true,
+    "requestBody": {
+      "text": "Lost"
+    },
+    "status": 404,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/not-found",
+      "title": "The requested resource was not found.",
+      "status": 404,
+      "detail": "The comment was not found.",
+      "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/00000000-0000-4000-9999-000000000000",
+      "traceId": "00-96ea375ca78bd5bdf90a067b7d9851d5-6f9276cf3582dddc-02",
+      "correlationId": "0b2a3bce63b546738c544790c30549c3"
+    }
+  }
+]

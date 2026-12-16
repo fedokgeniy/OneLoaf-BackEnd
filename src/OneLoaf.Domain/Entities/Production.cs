@@ -13,6 +13,8 @@ public class Batch
     public DateTime? PlannedReadyTo { get; set; }
     public DateTime? ActualStartAt { get; set; }
     public DateTime? CompletedAt { get; set; }
+    /// <summary>When the baker paused the batch; null while the stages follow the clock.</summary>
+    public DateTime? PausedAt { get; set; }
     /// <summary>Date whose ingredient prices were used for the cost (US-15).</summary>
     public DateOnly PriceDate { get; set; }
     /// <summary>Total cost computed by the Core API when the plan was saved (snapshot).</summary>
@@ -29,6 +31,18 @@ public class Batch
 
     public User Owner { get; set; } = null!;
     public ICollection<BatchItem> Items { get; set; } = new List<BatchItem>();
+    public ICollection<BatchComment> Comments { get; set; } = new List<BatchComment>();
+}
+
+/// <summary>E5. A note of the baker in the plan of a batch, kept with the moment it was written.</summary>
+public class BatchComment
+{
+    public Guid Id { get; set; }
+    public Guid BatchId { get; set; }
+    public string Body { get; set; } = string.Empty;
+    public DateTime CreatedAt { get; set; }
+
+    public Batch Batch { get; set; } = null!;
 }
 
 /// <summary>E5, US-17, US-18, US-29. A recipe with a number of loaves inside a batch.</summary>
@@ -71,6 +85,8 @@ public class BatchStage
     public DateTime? ActualEndAt { get; set; }
     public StageStatus Status { get; set; } = StageStatus.Pending;
     public int ExtendedMinutes { get; set; }
+    /// <summary>Time the stage stood still while its batch was paused, seconds; not part of its duration.</summary>
+    public int PausedSeconds { get; set; }
     /// <summary>True when the stage settings were changed for this batch only (US-21).</summary>
     public bool IsOverridden { get; set; }
     public decimal? ActualTemperatureC { get; set; }

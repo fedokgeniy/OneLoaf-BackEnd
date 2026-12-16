@@ -34,6 +34,9 @@ public sealed record DisplayState(DisplayPreferences Preferences, DeviceInfo Dev
         : this(DisplayPreferences.Default, DeviceInfo.Unknown)
     {
     }
+
+    /// <summary>The desktop sidebar shows icons only.</summary>
+    public bool NavCollapsed { get; init; }
 }
 
 /// <summary>Preferences read from storage at start-up.</summary>
@@ -47,6 +50,12 @@ public sealed record SetScale(int Scale);
 
 /// <summary>Intent: switch reduced motion on or off.</summary>
 public sealed record SetReduceMotion(bool ReduceMotion);
+
+/// <summary>Intent: collapse the desktop sidebar to icons or expand it.</summary>
+public sealed record SetNavCollapsed(bool Collapsed);
+
+/// <summary>The stored state of the desktop sidebar, read at start-up.</summary>
+public sealed record NavCollapsedLoaded(bool Collapsed);
 
 /// <summary>The device reported a new size class, orientation or preference.</summary>
 public sealed record DeviceChanged(DeviceInfo Device);
@@ -76,6 +85,16 @@ public static class DisplayReducers
     public static DisplayState OnSetReduceMotion(DisplayState state, SetReduceMotion action) =>
         state with { Preferences = state.Preferences with { ReduceMotion = action.ReduceMotion } };
 
+    /// <summary>Sidebar collapsed or expanded.</summary>
+    [ReducerMethod]
+    public static DisplayState OnSetNavCollapsed(DisplayState state, SetNavCollapsed action) =>
+        state with { NavCollapsed = action.Collapsed };
+
+    /// <summary>Stored sidebar state.</summary>
+    [ReducerMethod]
+    public static DisplayState OnNavCollapsedLoaded(DisplayState state, NavCollapsedLoaded action) =>
+        state with { NavCollapsed = action.Collapsed };
+
     /// <summary>Device snapshot.</summary>
     [ReducerMethod]
     public static DisplayState OnDeviceChanged(DisplayState state, DeviceChanged action) =>
@@ -96,4 +115,12 @@ public sealed class DisplayEffects(IState<DisplayState> state, DeviceContext dev
     /// <summary>Reduced motion changed.</summary>
     [EffectMethod(typeof(SetReduceMotion))]
     public Task OnSetReduceMotion(IDispatcher dispatcher) => device.ApplyDisplayAsync(state.Value.Preferences);
+
+    /// <summary>Sidebar collapsed or expanded.</summary>
+    [EffectMethod]
+    public Task OnSetNavCollapsed(SetNavCollapsed action, IDispatcher dispatcher)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        return device.StoreNavCollapsedAsync(action.Collapsed);
+    }
 }

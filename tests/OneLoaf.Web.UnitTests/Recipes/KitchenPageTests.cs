@@ -17,13 +17,13 @@ public sealed class KitchenPageTests : BunitContext
         cut.WaitForAssertion(() => Assert.Contains("Not set up yet.", cut.Find(".ol-alert").TextContent));
 
         cut.FindAll("button").First(b => b.TextContent.Contains("Add oven", StringComparison.Ordinal)).Click();
-        cut.FindAll("button").First(b => b.TextContent.Contains("Add oven", StringComparison.Ordinal)).Click();
         cut.FindAll("button").First(b => b.TextContent.Contains("Add mixer", StringComparison.Ordinal)).Click();
         cut.FindAll("input[inputmode=numeric]")[0].Change("4");
         cut.FindAll("input[inputmode=decimal]")[0].Change("2.5");
         cut.FindAll("input[inputmode=numeric]")[1].Change("30");
         cut.FindAll("input[inputmode=decimal]")[2].Change("4");
-        cut.Find("button[aria-label='Remove Oven 2']").Click();
+        cut.Find("button[aria-label='More for Oven 2: move, remove']").Click();
+        cut.FindAll("button[role=menuitem]").First(b => b.TextContent == "Remove").Click();
         cut.Find("form#kitchen-form").Submit();
 
         cut.WaitForAssertion(() => Assert.NotNull(_catalog.Saved));
@@ -41,11 +41,12 @@ public sealed class KitchenPageTests : BunitContext
         var cut = Render<KitchenPage>();
         cut.WaitForAssertion(() => cut.Find("form#kitchen-form"));
 
-        var loss = cut.FindAll("input[inputmode=decimal]")[2];
+        var loss = cut.FindAll("input[inputmode=decimal]")[3];
         loss.Change("150");
         cut.Find("form#kitchen-form").Submit();
 
-        Assert.Contains("Enter 0 to 100 %.", cut.Markup);
+        Assert.Contains("Fix 1 field to save the settings", cut.Markup);
+        Assert.Contains("Expected loss: Enter 0 to 100 %.", cut.Markup);
         Assert.Null(_catalog.Saved);
     }
 

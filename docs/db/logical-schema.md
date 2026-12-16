@@ -16,7 +16,7 @@ The overview shows every table with its key columns; all columns are in the per-
 | E1 Accounts and kitchen | `users`, `kitchen_settings`, `kitchen_equipment`, `push_subscriptions`, `refresh_tokens` | The user is the root of a workspace. All data of a baker references the user through owner_id and is deleted with the account. |
 | E3 Catalog, prices and stock | `flours`, `ingredients`, `ingredient_prices`, `stock_movements` | Flours, ingredients and price history - the basis of the cost on any date - and the stock ledger of purchases and consumption. |
 | E2 Recipes and variants | `recipes`, `recipe_ingredients`, `recipe_stages`, `recipe_stage_media` | Recipe knowledge base. A variant references its parent and stores only the differences: replacing lines and variant_overrides. |
-| E5 Production | `batches`, `batch_items`, `batch_stages` | Batch - items (recipe x loaves) - stage log with plan and actual times. |
+| E5 Production | `batches`, `batch_items`, `batch_stages`, `batch_comments` | Batch - items (recipe x loaves) - stage log with plan and actual times. |
 | E6 Starters and reminders | `starters`, `starter_feedings`, `reminders` | Starters, feeding log and the reminder queue of the Notification service. |
 | E7 Baking history | `bake_records`, `bake_record_items`, `bake_record_photos` | A record is created by a trigger when a batch is finished and keeps a snapshot on the bake date. |
 | E8 AI assistant | `chat_conversations`, `chat_messages` | Conversations and the log of backend tool calls. |
@@ -323,6 +323,12 @@ Batch - items (recipe x loaves) - stage log with plan and actual times.
 
 ```mermaid
 erDiagram
+    batch_comments {
+        uuid id PK
+        uuid batch_id FK
+        varchar body
+        timestamptz created_at
+    }
     batch_items {
         uuid id PK
         uuid batch_id FK
@@ -360,6 +366,7 @@ erDiagram
         int loaves
         timestamptz preheat_start_at
         int step_no
+        int paused_seconds
     }
     batches {
         uuid id PK
@@ -379,6 +386,7 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         numeric ingredient_scale
+        timestamptz paused_at
     }
     bake_records {
         uuid id PK
@@ -429,6 +437,7 @@ erDiagram
         varchar normalized_email UK
     }
     batches |o--o| bake_records : "batch_id"
+    batches ||--o{ batch_comments : "batch_id"
     batches ||--o{ batch_items : "batch_id"
     recipes ||--o{ batch_items : "recipe_id"
     starters |o--o{ batch_items : "starter_id"

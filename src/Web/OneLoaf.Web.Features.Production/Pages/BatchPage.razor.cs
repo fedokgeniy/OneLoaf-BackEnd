@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using OneLoaf.Web.Features.Production.Components;
 using OneLoaf.Web.Features.Production.State;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
 using OneLoaf.Web.Shared.State;
 using OneLoaf.Web.Shared.State.Media;
 using OneLoaf.Web.Shared.State.Photos;
@@ -114,7 +115,7 @@ public sealed partial class BatchPage
                     continue;
                 }
 
-                var overdue = AllStages(batch).Any(s => s.Status == StageStatuses.Running && s.PlannedEndMaxAt <= _now);
+                var overdue = batch.PausedAt is null && AllStages(batch).Any(s => s.Status == StageStatuses.Running && s.PlannedEndMaxAt <= _now);
                 if (overdue && State.Value.BusyStageId is null && _now - _refreshedAt >= RefreshEvery)
                 {
                     _refreshedAt = _now;
@@ -241,6 +242,38 @@ public sealed partial class BatchPage
     private static int Finished(List<BatchStageDto> stages) =>
         stages.Count(s => s.Status is StageStatuses.Done or StageStatuses.Skipped);
 
+    private static List<string> Facts(BatchDto batch, List<BatchStageDto> stages)
+    {
+        List<string> facts = [DisplayFormat.Loaves(batch.Items.Sum(i => i.Loaves))];
+        if (batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to)
+        {
+            facts.Add(L.T("Ready {0}", DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt)));
+        }
+
+        facts.Add(L.T("{0} of {1} stages done", Finished(stages), stages.Count));
+        return facts;
+    }
+
+    private static string StatusBadge(BatchDto batch) => batch.PausedAt is not null ? "ol-badge--neutral" : StatusBadge(batch.Status);
+
+    private static string StatusText(BatchDto batch) => batch.PausedAt is not null ? L.T("Paused") : StatusText(batch.Status);
+
+    private void SetPaused(BatchDto batch, bool paused)
+    {
+        if (!State.Value.BusyBatch)
+        {
+            Dispatcher.Dispatch(new SetBatchPaused(batch.Id, paused));
+        }
+    }
+
+    private void RunComment(BatchDto batch, CommentCommandKind kind, Guid? commentId = null, string? text = null)
+    {
+        if (!State.Value.BusyComment)
+        {
+            Dispatcher.Dispatch(new RunCommentCommand(batch.Id, kind, commentId, text));
+        }
+    }
+
     private static string StatusBadge(string status) => status switch
     {
         BatchStatuses.InProgress => "ol-badge--running",
@@ -251,7 +284,7 @@ public sealed partial class BatchPage
 
     private static string StatusText(string status) => status switch
     {
-        BatchStatuses.InProgress => L.T("In progress"),
+        BatchStatuses.InProgress => L.T("Running"),
         BatchStatuses.Done => L.C("Done", "batch"),
         BatchStatuses.Cancelled => L.T("Cancelled"),
         _ => L.T("Planned"),

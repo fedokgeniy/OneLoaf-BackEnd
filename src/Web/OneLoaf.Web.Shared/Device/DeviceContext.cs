@@ -42,6 +42,15 @@ public sealed class DeviceContext(IJSRuntime js, IDispatcher dispatcher) : IAsyn
             preferences.Theme.ToString().ToLowerInvariant(), preferences.Scale, preferences.ReduceMotion);
     }
 
+    /// <summary>Stores whether the desktop sidebar is collapsed in <c>localStorage</c>.</summary>
+    public async Task StoreNavCollapsedAsync(bool collapsed)
+    {
+        if (_module is not null)
+        {
+            await _module.InvokeVoidAsync("storeNavCollapsed", collapsed);
+        }
+    }
+
     /// <summary>Called by <c>device.js</c> on start and on every media query change.</summary>
     [JSInvokable]
     public void OnDeviceChanged(
@@ -55,12 +64,16 @@ public sealed class DeviceContext(IJSRuntime js, IDispatcher dispatcher) : IAsyn
     [JSInvokable]
     public void OnConnectivityChanged(bool online) => dispatcher.Dispatch(new ConnectivityChanged(online));
 
-    /// <summary>Called by <c>device.js</c> on start with the stored display preferences.</summary>
+    /// <summary>
+    /// Called by <c>device.js</c> on start, before the first device report, with the stored display preferences and
+    /// the stored state of the desktop sidebar.
+    /// </summary>
     [JSInvokable]
-    public void OnDisplayLoaded(string theme, int scale, bool reduceMotion)
+    public void OnDisplayLoaded(string theme, int scale, bool reduceMotion, bool navCollapsed)
     {
         var parsed = Enum.TryParse<ThemePreference>(theme, ignoreCase: true, out var value) ? value : ThemePreference.System;
         dispatcher.Dispatch(new DisplayPreferencesLoaded(new DisplayPreferences(parsed, scale, reduceMotion)));
+        dispatcher.Dispatch(new NavCollapsedLoaded(navCollapsed));
     }
 
     /// <inheritdoc />

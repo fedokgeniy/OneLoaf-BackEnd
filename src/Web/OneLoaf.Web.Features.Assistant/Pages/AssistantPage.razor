@@ -8,83 +8,94 @@
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.State
 
-<ShellTitle Text="@L.T("Assistant")">
+<ShellTitle Text="@Title">
     <Actions>
-        @* Phones keep icon actions only (Assistant-Phone): two labelled buttons do not fit next to the brand and account. *@
-        <OlIconButton Icon="IconName.Menu" Label="@L.T("Conversations")" class="app-show-compact" OnClick="() => _listOpen = true" />
-        <OlIconButton Icon="IconName.Plus" Label="@L.T("New chat")" class="app-show-compact" OnClick="@(() => Navigation.NavigateTo("assistant"))" />
-        <OlButton Variant="ButtonVariant.Ghost" class="app-hide-compact app-hide-expanded" OnClick="() => _listOpen = true">@L.T("Conversations")</OlButton>
-        <OlButton Href="assistant" Icon="IconName.Plus" Variant="ButtonVariant.Secondary" class="app-hide-compact">@L.T("New chat")</OlButton>
+        <OlIconButton Icon="IconName.Menu" Label="@L.T("Conversations")" class="app-hide-expanded" OnClick="() => _listOpen = true" />
+        @if (ConversationId is not null)
+        {
+            <OlPopover Menu="true" Label="@L.T("More: delete this conversation")" ButtonClass="ol-icon-btn ol-icon-btn--outline">
+                <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                <ChildContent>
+                    <button type="button" role="menuitem" @onclick="() => _confirmDelete = true">@L.T("Delete conversation")</button>
+                </ChildContent>
+            </OlPopover>
+        }
     </Actions>
 </ShellTitle>
 
-<div class="ol-container assistant">
-    <aside class="assistant__aside" aria-labelledby="convs-title">
-        <h2 class="h3" id="convs-title">@L.T("Conversations")</h2>
-        <ConversationList Conversations="State.Value.Conversations" CurrentId="ConversationId" OnDelete="Delete" />
-    </aside>
+<div class="assistant">
+    <nav class="assistant__aside" aria-label="@L.T("Conversations")">
+        <ConversationList Conversations="State.Value.Conversations" CurrentId="ConversationId" />
+    </nav>
 
     <section class="assistant__main" aria-label="@L.T("Chat")">
         @switch (State.Value.Messages)
         {
             case Loadable<ImmutableList<ChatEntry>>.Failed { Error: var error }:
-                <OlAlert Kind="AlertKind.Danger" Title="@L.T("The conversation could not be loaded.")" CorrelationId="@error.CorrelationId">
-                    <p>@error.Message</p>
-                    <OlButton Href="assistant" Variant="ButtonVariant.Secondary">@L.T("Start a new chat")</OlButton>
-                </OlAlert>
+                <div class="ol-chat assistant__feed">
+                    <OlAlert Kind="AlertKind.Danger" Title="@L.T("The conversation could not be loaded.")" CorrelationId="@error.CorrelationId">
+                        <p>@error.Message</p>
+                        <OlButton Href="assistant" Variant="ButtonVariant.Secondary">@L.T("Start a new chat")</OlButton>
+                    </OlAlert>
+                </div>
                 break;
             case { Value: null }:
-                <div class="ol-chat" aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Row" Count="3" /></div>
+                <div class="ol-chat assistant__feed" aria-busy="true">
+                    <p class="ol-visually-hidden" role="status">@L.T("Loading the conversation")</p>
+                    <span class="ol-skeleton chat-bone chat-bone--wide"></span>
+                    <span class="ol-skeleton chat-bone chat-bone--user"></span>
+                    <span class="ol-skeleton chat-bone"></span>
+                </div>
                 break;
             case { Value: { } entries }:
-                <div class="ol-chat" role="log" aria-live="polite" aria-relevant="additions">
-                    <div class="ol-msg ol-msg--assistant">
-                        <span class="ol-msg__meta"><OlIcon Name="IconName.Assistant" /> @L.T("OneLoaf assistant · AI")</span>
-                        <span>@L.T("Hi! I’m an AI assistant. I can plan a batch, suggest a new recipe, calculate cost and help analyse a bake.")</span>
-                    </div>
+                <div class="ol-chat assistant__feed" role="log" aria-live="polite" aria-relevant="additions">
+                    <article class="msg" aria-label="@L.T("OneLoaf assistant")">
+                        @AssistantHead
+                        <div class="msg__body">
+                            <p class="msg__hello">@L.T("Hi! I’m an AI assistant. I can plan a batch, suggest a new recipe, calculate cost and help analyse a bake.")</p>
+                        </div>
+                    </article>
                     @foreach (var entry in entries)
                     {
-                        <div @key="entry.Message.Id" class="ol-msg @(entry.Message.Role == "user" ? "ol-msg--user" : "ol-msg--assistant")">
-                            @if (entry.Message.Role != "user")
-                            {
-                                <span class="ol-msg__meta"><OlIcon Name="IconName.Assistant" /> @L.T("OneLoaf assistant · AI")</span>
-                            }
-                            else
-                            {
-                                <span class="ol-visually-hidden">@L.T("You:")</span>
-                            }
-                            @if (entry.Message.Role == "user")
-                            {
-                                <span class="assistant__text">@entry.Message.Content</span>
-                            }
-                            else
-                            {
-                                <MarkdownText Text="@entry.Message.Content" />
-                            }
-                            @if (entry.UnverifiedNumbers is { Count: > 0 } unverified)
-                            {
-                                <OlAlert Kind="AlertKind.Warning" Title="@L.T("Some numbers could not be checked")">
-                                    <p>@L.T("{0} did not come from the calculator. Check them on the recipe page before you rely on them.", string.Join(", ", unverified))</p>
-                                </OlAlert>
-                            }
-                            @if (entry.Proposal is { } proposal)
-                            {
-                                <PlanCard Proposal="proposal" Status="entry.Status" BatchId="entry.BatchId" RecipeId="entry.RecipeId" Busy="State.Value.ActingOn == proposal.ActionId"
-                                          OnConfirm="() => Dispatcher.Dispatch(new ConfirmProposal(proposal.ActionId))"
-                                          OnDecline="() => Dispatcher.Dispatch(new DeclineProposal(proposal.ActionId))" />
-                            }
-                            @if (!string.IsNullOrWhiteSpace(entry.Disclaimer))
-                            {
-                                <span class="ol-msg__disclaimer">@entry.Disclaimer</span>
-                            }
-                        </div>
+                        @if (entry.Message.Role == "user")
+                        {
+                            <article @key="entry.Message.Id" class="ol-msg--user bubble">
+                                <span class="ol-visually-hidden">@L.T("You:") </span><span class="assistant__text">@entry.Message.Content</span>
+                            </article>
+                        }
+                        else
+                        {
+                            <article @key="entry.Message.Id" class="msg" aria-label="@L.T("OneLoaf assistant")">
+                                @AssistantHead
+                                <div class="msg__body">
+                                    <MarkdownText Text="@entry.Message.Content" />
+                                    @if (entry.UnverifiedNumbers is { Count: > 0 } unverified)
+                                    {
+                                        <OlAlert Kind="AlertKind.Warning" Title="@L.T("Some numbers could not be checked")">
+                                            <p>@L.T("{0} did not come from the calculator. Check them on the recipe page before you rely on them.", string.Join(", ", unverified))</p>
+                                        </OlAlert>
+                                    }
+                                    @if (entry.Proposal is { } proposal)
+                                    {
+                                        <PlanCard Proposal="proposal" Status="entry.Status" BatchId="entry.BatchId" RecipeId="entry.RecipeId" Busy="State.Value.ActingOn == proposal.ActionId"
+                                                  OnConfirm="() => Dispatcher.Dispatch(new ConfirmProposal(proposal.ActionId))"
+                                                  OnDecline="() => Dispatcher.Dispatch(new DeclineProposal(proposal.ActionId))" />
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(entry.Disclaimer))
+                                    {
+                                        <p class="msg__disclaimer">@entry.Disclaimer</p>
+                                    }
+                                </div>
+                            </article>
+                        }
                     }
                     @if (State.Value.Sending is { } sending)
                     {
-                        <div class="ol-msg ol-msg--user"><span class="ol-visually-hidden">@L.T("You:")</span><span class="assistant__text">@sending</span></div>
-                        <div class="ol-msg ol-msg--assistant" aria-label="@L.T("The assistant is typing")">
-                            <span class="ol-typing" aria-hidden="true"><span></span><span></span><span></span></span>
-                        </div>
+                        <article class="ol-msg--user bubble"><span class="ol-visually-hidden">@L.T("You:") </span><span class="assistant__text">@sending</span></article>
+                        <article class="msg" aria-label="@L.T("The assistant is typing")">
+                            @AssistantHead
+                            <div class="msg__body msg__typing" aria-hidden="true"><span></span><span></span><span></span></div>
+                        </article>
                     }
                     @if (State.Value.SendError is { } sendError)
                     {
@@ -101,25 +112,46 @@
                 break;
         }
 
-        <form class="ol-composer" @onsubmit="Send" @onsubmit:preventDefault>
-            <label class="ol-visually-hidden" for="composer">@L.T("Message")</label>
-            <textarea id="composer" class="ol-textarea" rows="1" placeholder="@L.T("Message")" maxlength="@MaxLength"
-                      @bind="_draft" @bind:event="oninput" data-enter-submits aria-describedby="composer-help"></textarea>
-            <OlIconButton Type="submit" Icon="IconName.ChevronRight" Label="@L.T("Send message")" class="assistant__send"
-                          Disabled="@(State.Value.Sending is not null || string.IsNullOrWhiteSpace(_draft))" />
-        </form>
-        <p class="assistant__help" id="composer-help">
-            <span>
-                @if (State.Value.Usage.Value is { } usage)
-                {
-                    @L.T("Today: {0} of {1} requests.", usage.Requests, usage.RequestLimit)
-                }
-            </span>
-            <span class="assistant__count ol-num">@(_draft?.Length ?? 0) / @MaxLength<span class="ol-visually-hidden"> @L.T("characters")</span></span>
-        </p>
+        <div class="assistant__dock">
+            <form class="ol-composer composer" @onsubmit="Send" @onsubmit:preventDefault>
+                <label class="ol-visually-hidden" for="composer">@L.T("Message")</label>
+                <textarea id="composer" class="composer__input" rows="1" placeholder="@L.T("Ask about a recipe, a batch or a bake")" maxlength="@MaxLength"
+                          @bind="_draft" @bind:event="oninput" data-enter-submits aria-describedby="composer-help"></textarea>
+                <OlIconButton Type="submit" Icon="IconName.Send" Label="@L.T("Send message")" class="assistant__send"
+                              Disabled="@(State.Value.Sending is not null || string.IsNullOrWhiteSpace(_draft))" />
+            </form>
+            <p class="assistant__help" id="composer-help">
+                <span>
+                    @if (State.Value.Usage.Value is { } usage)
+                    {
+                        @L.T("Today: {0} of {1} requests.", usage.Requests, usage.RequestLimit)
+                    }
+                </span>
+                <span class="assistant__count ol-num">@(_draft?.Length ?? 0) / @MaxLength<span class="app-hide-compact">&nbsp;@L.T("characters")</span></span>
+            </p>
+        </div>
     </section>
 </div>
 
 <OlDialog Open="_listOpen" Title="@L.T("Conversations")" OnClose="() => _listOpen = false">
-    <ChildContent><ConversationList Conversations="State.Value.Conversations" CurrentId="ConversationId" OnDelete="Delete" /></ChildContent>
+    <ChildContent><ConversationList Conversations="State.Value.Conversations" CurrentId="ConversationId" /></ChildContent>
 </OlDialog>
+
+<OlDialog Open="_confirmDelete" Title="@L.T("Delete this conversation?")" OnClose="() => _confirmDelete = false">
+    <ChildContent>
+        <p>@L.T("The messages and proposals of this conversation are removed. Batches and recipes you saved from it stay. This cannot be undone.")</p>
+    </ChildContent>
+    <Footer>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmDelete = false">@L.T("Keep the conversation")</OlButton>
+        <OlButton Variant="ButtonVariant.Danger" OnClick="Delete">@L.T("Delete conversation")</OlButton>
+    </Footer>
+</OlDialog>
+
+@code {
+    private static readonly RenderFragment AssistantHead =
+        @<div class="msg__head">
+            <span class="msg__avatar" aria-hidden="true"><OlIcon Name="IconName.Assistant" Size="IconSize.Sm" /></span>
+            <span class="msg__name">@L.T("OneLoaf assistant")</span>
+            <span class="msg__tag">@L.T("AI")</span>
+        </div>;
+}

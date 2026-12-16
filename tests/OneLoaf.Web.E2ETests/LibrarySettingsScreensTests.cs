@@ -36,12 +36,12 @@ public sealed class LibrarySettingsScreensTests(WebAppFixture app) : IClassFixtu
 
         await page.GotoAsync("/library");
         await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Country sourdough" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByText("Sign in to copy and comment")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Link, new() { Name = "Sign in", Exact = true })).ToBeVisibleAsync();
         await Shot(page, "library", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "library");
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Country sourdough" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Ingredients" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Region, new() { Name = "Ingredients", Exact = true })).ToBeVisibleAsync();
         await Assertions.Expect(page.GetByText("Baked it on Sunday, lovely crumb!")).ToBeVisibleAsync();
         await Shot(page, "library-detail", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "library-detail");
@@ -50,7 +50,7 @@ public sealed class LibrarySettingsScreensTests(WebAppFixture app) : IClassFixtu
         await page.GetByLabel("E-mail").FillAsync("docs.baker.f71fcafd8@example.com");
         await page.GetByLabel("Password").FillAsync("Rye-Bread-2026!");
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Recent bakes" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Next 24 hours" })).ToBeVisibleAsync();
 
         await page.GotoAsync("/settings");
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Display" })).ToBeVisibleAsync();

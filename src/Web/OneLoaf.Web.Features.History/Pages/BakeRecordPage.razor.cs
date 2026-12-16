@@ -6,8 +6,10 @@ using OneLoaf.Web.Features.History.Models;
 using OneLoaf.Web.Features.History.State;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Contracts.Core;
+using OneLoaf.Web.Shared.Formatting;
 using OneLoaf.Web.Shared.Forms;
 using OneLoaf.Web.Shared.State;
+using OneLoaf.Web.Shared.State.Photos;
 using OneLoaf.Web.Shared.Ui;
 
 namespace OneLoaf.Web.Features.History.Pages;
@@ -31,6 +33,8 @@ public partial class BakeRecordPage : FluxorComponent
     [Parameter] public Guid Id { get; set; }
 
     [Inject] private IState<BakeRecordState> State { get; set; } = default!;
+
+    [Inject] private IState<PhotosState> Photos { get; set; } = default!;
 
     [Inject] private IDispatcher Dispatcher { get; set; } = default!;
 
@@ -162,6 +166,23 @@ public partial class BakeRecordPage : FluxorComponent
         _ => error.Message,
     };
 
-    private static string StageName(StageLogEntryDto stage, IReadOnlyList<StageLogEntryDto> log) =>
-        log.Select(s => s.BatchItemId).Distinct().Skip(1).Any() ? $"{stage.RecipeTitle} · {stage.StageName}" : stage.StageName;
+    private static List<string> Facts(BakeRecordDto record)
+    {
+        List<string> facts = [record.BakedOn.ToString("ddd d MMM yyyy", L.Dates), DisplayFormat.Loaves(record.TotalLoaves)];
+        if (record.TotalCost is { } total)
+        {
+            facts.Add(DisplayFormat.Money(total, record.Currency));
+        }
+
+        return facts;
+    }
+
+    private static string RowClass(int index, int count) =>
+        (index == 0, index == count - 1) switch
+        {
+            (true, true) => "stage-row is-first is-last",
+            (true, false) => "stage-row is-first",
+            (false, true) => "stage-row is-last",
+            _ => "stage-row",
+        };
 }

@@ -75,7 +75,15 @@ public sealed record BatchDto(
     IReadOnlyList<BatchItemDto> Items,
     Guid? BakeRecordId,
     decimal IngredientScale = 1m,
-    BatchStockDto? Stock = null);
+    BatchStockDto? Stock = null,
+    DateTimeOffset? PausedAt = null,
+    IReadOnlyList<BatchCommentDto>? Comments = null);
+
+/// <summary>A note of the baker in the plan of a batch.</summary>
+public sealed record BatchCommentDto(Guid Id, string Text, DateTimeOffset CreatedAt);
+
+/// <summary>Body of <c>POST /batches/{id}/comments</c> and <c>PUT /batches/{id}/comments/{commentId}</c>.</summary>
+public sealed record BatchCommentRequest(string Text);
 
 /// <summary>One recipe of a batch with its figures and stages.</summary>
 public sealed record BatchItemDto(
@@ -127,6 +135,9 @@ public sealed record BatchStageDto(
 
     /// <summary>The stage of the recipe the plan was built from; photos and videos are added to it.</summary>
     public Guid? RecipeStageId { get; init; }
+
+    /// <summary>Time the stage stood still while the batch was paused, seconds.</summary>
+    public int PausedSeconds { get; init; }
 }
 
 /// <summary><c>GET /batches/{id}/ingredients</c>: the ingredients of every recipe in the quantities of the batch.</summary>

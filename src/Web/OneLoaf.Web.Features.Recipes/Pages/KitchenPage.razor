@@ -5,14 +5,19 @@
 @using OneLoaf.Web.Shared.Api
 @using OneLoaf.Web.Shared.Forms
 @using OneLoaf.Web.Shared.State
-@inject IState<KitchenState> State
-@inject IDispatcher Dispatcher
 
-<ShellTitle Text="@L.T("My kitchen")" BackHref="settings" BackLabel="@L.T("Back to settings")">
+<ShellTitle Text="@L.T("My kitchen")">
     <Actions>
         @if (_form is not null)
         {
-            <OlButton Variant="ButtonVariant.Secondary" Type="submit" form="kitchen-form" Loading="@State.Value.Busy" class="app-hide-compact">@L.T("Save")</OlButton>
+            @if (_dirty)
+            {
+                <span class="editor-status editor-status--wide" role="status">@L.T("Unsaved changes")</span>
+            }
+            <OlButton Type="submit" form="kitchen-form" Icon="IconName.Check" Loading="@State.Value.Busy" class="kitchen-save">
+                <span class="app-hide-compact">@(State.Value.Busy ? L.T("Saving…") : L.T("Save settings"))</span>
+                <span class="app-show-compact">@L.T("Save")</span>
+            </OlButton>
         }
     </Actions>
 </ShellTitle>
@@ -20,171 +25,192 @@
 @switch (State.Value.Data)
 {
     case Loadable<KitchenData>.Failed { Error: var error }:
-        <div class="ol-container editor">
+        <div class="kitchen">
             <OlAlert Kind="AlertKind.Danger" Title="@L.T("My kitchen could not be loaded.")" CorrelationId="@error.CorrelationId">
                 <p>@error.Message</p>
                 <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new LoadKitchen())">@L.T("Try again")</OlButton>
             </OlAlert>
         </div>
         break;
-    case { Value: { } data } when _form is not null:
-        <EditForm id="kitchen-form" Model="_form" OnValidSubmit="Save" class="ol-container editor" novalidate>
+    case { Value: { } data } when _form is not null && _context is not null:
+        <EditForm id="kitchen-form" EditContext="_context" OnValidSubmit="Save" OnInvalidSubmit="ShowIssues" novalidate>
             <ObjectGraphValidation />
             <ServerValidation @ref="_server" />
+            <div class="kitchen">
+            <div class="kitchen__alerts" aria-live="assertive">
+                @if (_saveError is not null)
+                {
+                    <OlAlert Kind="AlertKind.Danger" Title="@L.T("The settings could not be saved.")" CorrelationId="@_saveError.CorrelationId">
+                        <p>@_saveError.Message</p>
+                        <OlButton Variant="ButtonVariant.Secondary" Type="submit">@L.T("Try again")</OlButton>
+                    </OlAlert>
+                }
+                else if (_issues.Count > 0)
+                {
+                    <OlAlert Kind="AlertKind.Danger" Title="@L.N(_issues.Count, "Fix {0} field to save the settings", "Fix {0} fields to save the settings")" CorrelationId="@_issuesReference">
+                        <ul class="redit__issues">
+                            @foreach (var issue in _issues)
+                            {
+                                <li>
+                                    @if (issue.Focus is { } focus)
+                                    {
+                                        <button type="button" class="redit__issue" @onclick="focus">@issue.Text</button>
+                                    }
+                                    else
+                                    {
+                                        @issue.Text
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    </OlAlert>
+                }
+            </div>
             @if (data.Settings is null)
             {
                 <OlAlert Kind="AlertKind.Info" Title="@L.T("Not set up yet.")">
                     @L.T("The calculator needs the oven and the costs below. Fill in what you know and save; you can change it any time.")
                 </OlAlert>
             }
-            @if (_error is not null)
-            {
-                <OlAlert Kind="AlertKind.Danger" CorrelationId="@_error.CorrelationId">@_error.Message</OlAlert>
-            }
 
-            <section class="ol-card editor__card" aria-labelledby="kitchen-ovens">
-                <h2 class="h3 editor__card-title" id="kitchen-ovens">@L.T("Ovens")</h2>
-                <p class="kitchen__hint">@L.T("A batch is split into oven loads; with several ovens the loads bake at the same time.")</p>
-                @if (_form.Ovens.Count > 0)
-                {
-                    <ol class="line-list">
-                        @for (var i = 0; i < _form.Ovens.Count; i++)
+            <div class="kitchen__cols">
+                <div class="kitchen__equipment">
+                    <section class="kcard" aria-labelledby="kitchen-ovens">
+                        <div class="kcard__head">
+                            <h2 class="kcard__title" id="kitchen-ovens">@L.T("Ovens")</h2>
+                            <p class="kcard__hint">@L.T("A batch is split into oven loads; with several ovens the loads bake at the same time.")</p>
+                        </div>
+                        <div class="krows__head krows__head--oven" aria-hidden="true">
+                            <span class="krows__head-name">@L.T("Oven")</span>
+                            <span>@L.T("Capacity")</span>
+                            <span>@L.T("Power")</span>
+                            <span>@L.T("Heat-up")</span>
+                        </div>
+                        @if (_form.Ovens.Count == 0)
                         {
-                            var index = i;
-                            var oven = _form.Ovens[index];
-                            <li class="line" @key="oven">
-                                <span class="ol-stage__marker" aria-hidden="true">@(index + 1)</span>
-                                <div class="line__fields kitchen__fields kitchen__fields--oven">
-                                    <OlTextField Label="@L.T("Oven {0} name", index + 1)" @bind-Value="oven.Name" />
-                                    <OlNumberField TValue="int?" Label="@L.T("Capacity")" Suffix="@L.T("loaves")" Help="@L.T("Loaves in one load.")" @bind-Value="oven.CapacityLoaves" />
-                                    <OlNumberField TValue="decimal?" Label="@L.T("Power")" Suffix="@L.Unit("kW")" Help="@L.T("For the electricity cost.")" @bind-Value="oven.PowerKw" />
-                                    <OlNumberField TValue="int?" Label="@L.T("Heat-up time")" Suffix="@L.Unit("min")" Help="@L.T("To reach the working temperature.")" @bind-Value="oven.PreheatMinutes" />
-                                </div>
-                                <div class="line__actions">
-                                    <OlIconButton Icon="IconName.Trash" Label="@L.T("Remove {0}", Named(oven.Name, "oven", index))" Danger="true" OnClick="() => _form.Ovens.RemoveAt(index)" />
-                                </div>
-                            </li>
+                            <p class="kcard__empty">@L.T("No oven yet. Add one to see how many loads a batch needs.")</p>
                         }
-                    </ol>
-                }
-                <div>
-                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" Disabled="@(_form.Ovens.Count >= KitchenForm.MaxEquipment)"
-                              OnClick="AddOven">@L.T("Add oven")</OlButton>
-                </div>
-            </section>
+                        <ol class="krows" @ref="_ovenList">
+                            @for (var i = 0; i < _form.Ovens.Count; i++)
+                            {
+                                var index = i;
+                                var oven = _form.Ovens[index];
+                                var name = Named(oven.Name, "oven {0}", index);
+                                <li class="rline krow krow--oven" tabindex="-1" @key="oven" @ref="_rows[oven]">
+                                    <span class="rline__grip" aria-hidden="true"><OlIcon Name="IconName.Grip" Size="IconSize.Sm" /></span>
+                                    <div class="krow__name">
+                                        <OlTextField Label="@L.T("Oven {0} name", index + 1)" HideLabel="true" Placeholder="@L.T("Oven {0}", index + 1)" @bind-Value="oven.Name" />
+                                    </div>
+                                    <div class="krow__fields">
+                                        <div class="krow__num krow__num--loaves">
+                                            <OlNumberField TValue="int?" Label="@L.T("Capacity")" Suffix="@L.T("loaves")" Placeholder="—" @bind-Value="oven.CapacityLoaves" />
+                                        </div>
+                                        <div class="krow__num">
+                                            <OlNumberField TValue="decimal?" Label="@L.T("Power")" Suffix="@L.Unit("kW")" Placeholder="—" @bind-Value="oven.PowerKw" />
+                                        </div>
+                                        <div class="krow__num">
+                                            <OlNumberField TValue="int?" Label="@L.T("Heat-up")" Suffix="@L.Unit("min")" Placeholder="—" @bind-Value="oven.PreheatMinutes" />
+                                        </div>
+                                    </div>
+                                    <OlPopover Menu="true" Label="@L.T("More for {0}: move, remove", name)">
+                                        <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                                        <ChildContent>
+                                            <button type="button" role="menuitem" disabled="@(index == 0)" @onclick="() => Move(_form.Ovens, index, -1)">@L.T("Move up")</button>
+                                            <button type="button" role="menuitem" disabled="@(index == _form.Ovens.Count - 1)" @onclick="() => Move(_form.Ovens, index, 1)">@L.T("Move down")</button>
+                                            <hr />
+                                            <button type="button" role="menuitem" class="is-danger" @onclick="() => Remove(_form.Ovens, oven)">@L.T("Remove")</button>
+                                        </ChildContent>
+                                    </OlPopover>
+                                </li>
+                            }
+                        </ol>
+                        <div class="kcard__foot">
+                            <OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Plus" Disabled="@(_form.Ovens.Count >= KitchenForm.MaxEquipment)" OnClick="AddOven">@L.T("Add oven")</OlButton>
+                        </div>
+                    </section>
 
-            <section class="ol-card editor__card" aria-labelledby="kitchen-mixers">
-                <h2 class="h3 editor__card-title" id="kitchen-mixers">@L.T("Mixers")</h2>
-                <p class="kitchen__hint">@L.T("Dough that does not fit into one bowl is kneaded in several kneads; with several mixers they run at the same time.")</p>
-                @if (_form.Mixers.Count > 0)
-                {
-                    <ol class="line-list">
-                        @for (var i = 0; i < _form.Mixers.Count; i++)
+                    <section class="kcard" aria-labelledby="kitchen-mixers">
+                        <div class="kcard__head">
+                            <h2 class="kcard__title" id="kitchen-mixers">@L.T("Mixers")</h2>
+                            <p class="kcard__hint">@L.T("Dough that does not fit into one bowl is kneaded in several kneads; with several mixers they run at the same time.")</p>
+                        </div>
+                        <div class="krows__head krows__head--mixer" aria-hidden="true">
+                            <span class="krows__head-name">@L.T("Mixer")</span>
+                            <span>@L.T("Bowl capacity")</span>
+                        </div>
+                        @if (_form.Mixers.Count == 0)
                         {
-                            var index = i;
-                            var mixer = _form.Mixers[index];
-                            <li class="line" @key="mixer">
-                                <span class="ol-stage__marker" aria-hidden="true">@(index + 1)</span>
-                                <div class="line__fields kitchen__fields">
-                                    <OlTextField Label="@L.T("Mixer {0} name", index + 1)" @bind-Value="mixer.Name" />
-                                    <OlNumberField TValue="decimal?" Label="@L.T("Bowl capacity")" Suffix="@L.Unit("kg")" Help="@L.T("Dough per knead.")" @bind-Value="mixer.BowlCapacityKg" />
-                                </div>
-                                <div class="line__actions">
-                                    <OlIconButton Icon="IconName.Trash" Label="@L.T("Remove {0}", Named(mixer.Name, "mixer", index))" Danger="true" OnClick="() => _form.Mixers.RemoveAt(index)" />
-                                </div>
-                            </li>
+                            <p class="kcard__empty">@L.T("No mixer yet. Add one to see how many kneads a batch needs.")</p>
                         }
-                    </ol>
-                }
-                <div>
-                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" Disabled="@(_form.Mixers.Count >= KitchenForm.MaxEquipment)"
-                              OnClick="AddMixer">@L.T("Add mixer")</OlButton>
+                        <ol class="krows" @ref="_mixerList">
+                            @for (var i = 0; i < _form.Mixers.Count; i++)
+                            {
+                                var index = i;
+                                var mixer = _form.Mixers[index];
+                                var name = Named(mixer.Name, "mixer {0}", index);
+                                <li class="rline krow krow--mixer" tabindex="-1" @key="mixer" @ref="_rows[mixer]">
+                                    <span class="rline__grip" aria-hidden="true"><OlIcon Name="IconName.Grip" Size="IconSize.Sm" /></span>
+                                    <div class="krow__name">
+                                        <OlTextField Label="@L.T("Mixer {0} name", index + 1)" HideLabel="true" Placeholder="@L.T("Mixer {0}", index + 1)" @bind-Value="mixer.Name" />
+                                    </div>
+                                    <div class="krow__fields">
+                                        <div class="krow__num">
+                                            <OlNumberField TValue="decimal?" Label="@L.T("Bowl capacity")" Suffix="@L.Unit("kg")" Placeholder="—" @bind-Value="mixer.BowlCapacityKg" />
+                                        </div>
+                                    </div>
+                                    <OlPopover Menu="true" Label="@L.T("More for {0}: move, remove", name)">
+                                        <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                                        <ChildContent>
+                                            <button type="button" role="menuitem" disabled="@(index == 0)" @onclick="() => Move(_form.Mixers, index, -1)">@L.T("Move up")</button>
+                                            <button type="button" role="menuitem" disabled="@(index == _form.Mixers.Count - 1)" @onclick="() => Move(_form.Mixers, index, 1)">@L.T("Move down")</button>
+                                            <hr />
+                                            <button type="button" role="menuitem" class="is-danger" @onclick="() => Remove(_form.Mixers, mixer)">@L.T("Remove")</button>
+                                        </ChildContent>
+                                    </OlPopover>
+                                </li>
+                            }
+                        </ol>
+                        <div class="kcard__foot">
+                            <OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Plus" Disabled="@(_form.Mixers.Count >= KitchenForm.MaxEquipment)" OnClick="AddMixer">@L.T("Add mixer")</OlButton>
+                        </div>
+                    </section>
                 </div>
-            </section>
 
-            <section class="ol-card editor__card" aria-labelledby="kitchen-costs">
-                <h2 class="h3 editor__card-title" id="kitchen-costs">@L.T("Costs")</h2>
-                <div class="editor__general">
-                    <OlSelect Label="@L.T("Currency")" Options="CurrencyOptions(data)" @bind-Value="_form.Currency" />
-                    <OlNumberField TValue="decimal?" Label="@L.T("Electricity")" Suffix="@($"{_form.Currency}/{L.Unit("kWh")}")" @bind-Value="_form.ElectricityTariffPerKwh" />
-                    <OlNumberField TValue="decimal?" Label="@L.T("Packaging per loaf")" Suffix="@_form.Currency" @bind-Value="_form.PackagingCostPerLoaf" />
-                    <OlNumberField TValue="decimal?" Label="@L.T("Expected loss")" Suffix="%" Help="@L.T("Unsold or failed loaves.")" @bind-Value="_form.LossRatePercent" />
-                    <OlNumberField TValue="decimal?" Label="@L.T("Labor rate")" Suffix="@($"{_form.Currency}/{L.Unit("h")}")" Help="@L.T("Leave empty to leave labor out of the cost.")" @bind-Value="_form.LaborRatePerHour" />
-                    <OlTextField Label="@L.T("Time zone")" Help="@L.T("IANA name, e.g. Europe/Vilnius; batch times and reminders use it.")" @bind-Value="_form.TimeZone" />
-                </div>
-            </section>
-
-            <div class="editor__foot app-show-compact">
-                <OlButton Type="submit" Loading="@State.Value.Busy">@L.T("Save settings")</OlButton>
+                <section class="kcard kitchen__costs" aria-labelledby="kitchen-costs">
+                    <div class="kcard__head">
+                        <h2 class="kcard__title" id="kitchen-costs">@L.T("Costs")</h2>
+                        <p class="kcard__hint">@L.T("What a loaf costs besides the ingredients.")</p>
+                    </div>
+                    <div class="kcosts">
+                        <div class="kcosts__cell" tabindex="-1" @ref="_cells[nameof(KitchenForm.Currency)]">
+                            <OlSelect Label="@L.T("Currency")" Options="CurrencyOptions(data)" @bind-Value="_form.Currency" />
+                        </div>
+                        <div class="kcosts__cell" tabindex="-1" @ref="_cells[nameof(KitchenForm.ElectricityTariffPerKwh)]">
+                            <OlNumberField TValue="decimal?" Label="@L.T("Electricity")" Suffix="@($"{_form.Currency}/{L.Unit("kWh")}")" @bind-Value="_form.ElectricityTariffPerKwh" />
+                        </div>
+                        <div class="kcosts__cell" tabindex="-1" @ref="_cells[nameof(KitchenForm.PackagingCostPerLoaf)]">
+                            <OlNumberField TValue="decimal?" Label="@L.T("Packaging per loaf")" Suffix="@_form.Currency" @bind-Value="_form.PackagingCostPerLoaf" />
+                        </div>
+                        <div class="kcosts__cell" tabindex="-1" @ref="_cells[nameof(KitchenForm.LossRatePercent)]">
+                            <OlNumberField TValue="decimal?" Label="@L.T("Expected loss")" Suffix="%" Help="@L.T("Unsold or failed loaves.")" @bind-Value="_form.LossRatePercent" />
+                        </div>
+                        <div class="kcosts__cell" tabindex="-1" @ref="_cells[nameof(KitchenForm.LaborRatePerHour)]">
+                            <OlNumberField TValue="decimal?" Label="@L.T("Labor rate")" Suffix="@($"{_form.Currency}/{L.Unit("h")}")" Help="@L.T("Leave empty to leave labor out of the cost.")" @bind-Value="_form.LaborRatePerHour" />
+                        </div>
+                        <div class="kcosts__cell" tabindex="-1" @ref="_cells[nameof(KitchenForm.TimeZone)]">
+                            <OlSelect Label="@L.T("Time zone")" Options="_zoneOptions" @bind-Value="_form.TimeZone" />
+                            <span class="ol-field__help">@L.T("Batch times and reminders use it.")</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
             </div>
         </EditForm>
         break;
     default:
-        <div class="ol-container editor" aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Row" Count="6" /></div>
+        <div class="kitchen" aria-busy="true">
+            <span class="ol-visually-hidden" role="status">@L.T("Loading My kitchen")</span>
+            <OlSkeleton Variant="SkeletonVariant.Row" Count="6" />
+        </div>
         break;
-}
-
-@code {
-    private KitchenForm? _form;
-    private ServerValidation? _server;
-    private ApiError? _error;
-
-    /// <inheritdoc />
-    protected override void OnInitialized()
-    {
-        base.OnInitialized();
-        SubscribeToAction<KitchenLoaded>(a =>
-        {
-            if (a.Data is Loadable<KitchenData>.Loaded { Data: var data })
-            {
-                _form = KitchenForm.From(data.Settings, TimeZoneInfo.Local.Id);
-            }
-        });
-        SubscribeToAction<KitchenSaveFailed>(a =>
-        {
-            _error = a.Error.Kind == ApiErrorKind.Validation && _server is not null && _server.Display(a.Error.FieldErrors).Count == 0 ? null : a.Error;
-        });
-        SubscribeToAction<KitchenSaved>(a =>
-        {
-            _error = null;
-            _form = KitchenForm.From(a.Settings, TimeZoneInfo.Local.Id);
-        });
-        Dispatcher.Dispatch(new LoadKitchen());
-    }
-
-    private static IReadOnlyList<SelectOption> CurrencyOptions(KitchenData data) =>
-        data.Currencies.Count == 0 ? [new SelectOption("EUR", "EUR")] : data.Currencies.Select(c => new SelectOption(c.Code, $"{c.Code} · {L.T(c.Name)}")).ToList();
-
-    private static string Named(string? name, string kind, int index) =>
-        string.IsNullOrWhiteSpace(name) ? L.T(kind + " {0}", index + 1) : name;
-
-    private static string NextName(IEnumerable<string?> taken, string kind)
-    {
-        var names = taken.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        if (!names.Contains(kind))
-        {
-            return kind;
-        }
-
-        var number = 2;
-        while (names.Contains($"{kind} {number}"))
-        {
-            number++;
-        }
-
-        return $"{kind} {number}";
-    }
-
-    private void AddOven() => _form?.Ovens.Add(new OvenForm { Name = NextName(_form.Ovens.Select(o => o.Name), L.T("Oven")) });
-
-    private void AddMixer() => _form?.Mixers.Add(new MixerForm { Name = NextName(_form.Mixers.Select(m => m.Name), L.T("Mixer")) });
-
-    private void Save()
-    {
-        if (!State.Value.Busy && _form is not null)
-        {
-            _error = null;
-            Dispatcher.Dispatch(new SaveKitchen(_form.ToRequest()));
-        }
-    }
 }

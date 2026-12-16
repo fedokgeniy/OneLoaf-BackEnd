@@ -50,18 +50,18 @@
   .form-grid__end { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
 }
 
-/* New batch (NewBatch-* boards): the form, and the live preview beside it on desktop. */
-.new-batch { display: grid; grid-template-columns: 1fr; gap: var(--space-5); padding-block: var(--space-5); margin: 0 auto; }
-.new-batch__form { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.new-batch__mode { display: flex; flex-direction: column; gap: var(--space-2); }
-.new-batch__item-head { display: flex; align-items: flex-end; gap: var(--space-2); }
-.new-batch__item-head > .ol-field { flex: 1; }
-.new-batch__remind { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
-.new-batch__item { list-style: none; }
-.new-batch__preview { gap: var(--space-4); }
+/* New batch: the name field stands in the top bar, outside the page. */
+.batch-name { display: block; box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--target-min); padding: 0; border: 0; border-bottom: 1px dashed var(--border-control); border-radius: 0; background: transparent; color: var(--ink); font: 600 1.5rem/1.1 var(--font-display); text-overflow: ellipsis; }
+.batch-name:hover { border-bottom-color: var(--ink-muted); }
+.batch-name:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.batch-name[aria-invalid="true"] { border-bottom: 2px solid var(--danger); }
+.ol-topbar__title:has(.batch-name) { flex: 1; min-width: 0; }
+@media (min-width: 37.5em) {
+  .batch-name { font-size: 1.75rem; }
+  .ol-topbar:has(.batch-name) { min-height: 4.5rem; }
+}
 @media (min-width: 64em) {
-  .new-batch { grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); align-items: start; }
-  .new-batch__preview { position: sticky; top: calc(var(--topbar-height) + var(--space-5)); }
+  .batch-name { font-size: 2.125rem; }
 }
 
 /* Recipe editor (RecipeEditorPage, IngredientLineEditor, StageLineEditor). Global for the same reason as the rows
@@ -71,6 +71,9 @@
 .editor-status::before { content: ""; box-sizing: border-box; width: 0.625rem; height: 0.625rem; border: 0.125rem solid var(--primary); border-radius: 50%; }
 @media (min-width: 90em) {
   .editor-status { display: inline-flex; }
+}
+@media (min-width: 37.5em) {
+  .editor-status--wide { display: inline-flex; }
 }
 @media (min-width: 80em) {
   .editor-title__page { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

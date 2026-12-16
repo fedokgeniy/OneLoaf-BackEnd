@@ -5,33 +5,26 @@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.State
-@inject IState<LibraryState> State
-@inject IDispatcher Dispatcher
 @using OneLoaf.Web.Shared.State.Photos
-@inject IState<OneLoaf.Web.Shared.State.Photos.PhotosState> Photos
+@inject IState<LibraryState> State
+@inject IState<PhotosState> Photos
+@inject IDispatcher Dispatcher
 
-<PageTitle>@L.T("Public library") · OneLoaf</PageTitle>
-<ShellTitle Text="@L.T("Public library")" />
+<ShellTitle Text="@L.T("Public library")">
+    <Actions>
+        <div class="library__bar-search">@SearchField("library-search-bar")</div>
+    </Actions>
+</ShellTitle>
 
-<div class="ol-container library">
-    <h2 class="h2 library__heading app-show-compact">@L.T("Public library")</h2>
-    <AuthorizeView>
-        <NotAuthorized>
-            <OlAlert Kind="AlertKind.Info" Title="@L.T("Sign in to copy and comment")">
-                <p>@L.T("Everyone can read the library. With an account you can copy a recipe, react and comment.")</p>
-                <OlButton Href="@($"login?returnUrl={Uri.EscapeDataString("/library")}")" Variant="ButtonVariant.Secondary">@L.T("Sign in")</OlButton>
-            </OlAlert>
-        </NotAuthorized>
-    </AuthorizeView>
+<div class="@(_signedIn ? "ol-container library" : "ol-container library library--guest")">
+    @if (!_signedIn)
+    {
+        <h1 class="library__title">@L.T("Public library")</h1>
+    }
+    <div class="library__page-search">@SearchField("library-search")</div>
 
-    <form class="library__search" role="search" @onsubmit="Search" @onsubmit:preventDefault>
-        <label class="ol-visually-hidden" for="library-search">@L.T("Search the public library")</label>
-        <input id="library-search" class="ol-input" type="search" placeholder="@L.T("Search the public library")" autocomplete="off" @bind="_search" />
-        <OlButton Type="submit" Variant="ButtonVariant.Secondary" Icon="IconName.Search">@L.C("Search", "verb")</OlButton>
-    </form>
-
-    <section aria-label="@L.T("Publications")" aria-busy="@(State.Value.List is Loadable<PagedList<LibraryItemDto>>.Loading ? "true" : "false")">
-        <p class="ol-visually-hidden" role="status">@(State.Value.List.Value is { } found ? L.N(found.TotalCount, "{0} recipe", "{0} recipes") : null)</p>
+    <section class="library__list" aria-label="@L.T("Publications")" aria-busy="@(State.Value.List is Loadable<PagedList<LibraryItemDto>>.Loading ? "true" : "false")">
+        <p class="library__count" role="status">@(State.Value.List.Value is { Items.Count: > 0 } found ? L.N(found.TotalCount, "{0} recipe", "{0} recipes") : null)</p>
         @switch (State.Value.List)
         {
             case Loadable<PagedList<LibraryItemDto>>.Failed { Error: var error }:
@@ -41,40 +34,81 @@
                 </OlAlert>
                 break;
             case { Value: null }:
-                <OlSkeleton Variant="SkeletonVariant.Card" Count="6" />
-                break;
-            case { Value: { Items.Count: 0 } }:
-                <OlEmptyState Title="@L.T("Nothing found")" Icon="IconName.Library"
-                              Text="@(string.IsNullOrWhiteSpace(State.Value.Search) ? L.T("Nobody has published a recipe yet. Publish yours from its recipe page.") : L.T("Try another word."))" />
-                break;
-            case { Value: { } list }:
-                <div class="ol-cards">
-                    @foreach (var item in list.Items)
+                <div class="library__grid" aria-hidden="true">
+                    @for (var i = 0; i < 3; i++)
                     {
-                        <a @key="item.Id" class="ol-card ol-card--interactive" href="@($"library/{item.Id}")">
-                            <OlCardPhoto Src="@Photos.Value.For(PhotoKeys.Publication(item.Id))" Loading="item.HasPhoto" />
-                            <div class="ol-card__body">
-                                <span class="ol-card__overline">@L.T("by {0} · {1}", item.AuthorName, DisplayFormat.Date(item.PublishedAt))</span>
-                                <h3 class="ol-card__title">@item.Title</h3>
-                                @if (!string.IsNullOrWhiteSpace(item.Description))
-                                {
-                                    <p class="library__description">@item.Description</p>
-                                }
-                                <div class="ol-card__meta">
-                                    @if (item.YieldLoaves is { } loaves)
-                                    {
-                                        <span class="ol-num">@DisplayFormat.Loaves(loaves)</span>
-                                    }
-                                    <span>@L.N(item.IngredientCount, "{0} ingredient", "{0} ingredients") · @L.N(item.StageCount, "{0} stage", "{0} stages")</span>
-                                </div>
-                                <div class="ol-card__foot library__counts">
-                                    <span>@L.N(item.ReactionCount, "{0} reaction", "{0} reactions")</span>
-                                    <span>@L.N(item.CommentCount, "{0} comment", "{0} comments")</span>
-                                </div>
+                        <div class="lib-card">
+                            <div class="lib-card__photo"></div>
+                            <div class="lib-card__body lib-card__body--skeleton">
+                                <span class="ol-skeleton lib-card__bone lib-card__bone--by"></span>
+                                <span class="ol-skeleton lib-card__bone lib-card__bone--title"></span>
+                                <span class="ol-skeleton lib-card__bone lib-card__bone--text"></span>
+                                <span class="ol-skeleton lib-card__bone lib-card__bone--foot"></span>
                             </div>
-                        </a>
+                        </div>
                     }
                 </div>
+                break;
+            case { Value: { Items.Count: 0 } } when !string.IsNullOrWhiteSpace(State.Value.Search):
+                <OlEmptyState Title="@L.T("Nothing found")" Text="@L.T("Try another word.")">
+                    <Action><OlButton Variant="ButtonVariant.Secondary" OnClick="Clear">@L.T("Clear search")</OlButton></Action>
+                </OlEmptyState>
+                break;
+            case { Value: { Items.Count: 0 } }:
+                <OlEmptyState Title="@L.T("No recipes yet")" Icon="IconName.Library" Text="@L.T("Nobody has published a recipe yet. Publish yours from its recipe page.")">
+                    <Action><OlButton Href="recipes">@L.T("Open my recipes")</OlButton></Action>
+                </OlEmptyState>
+                break;
+            case { Value: { } list }:
+                <h2 class="ol-visually-hidden">@L.T("Recipes")</h2>
+                <ul class="library__grid">
+                    @foreach (var item in list.Items)
+                    {
+                        var photo = Photos.Value.For(PhotoKeys.Publication(item.Id));
+                        <li @key="item.Id">
+                            <a class="lib-card lib-card--link" href="@($"library/{item.Id}")">
+                                <div class="lib-card__photo">
+                                    @if (photo is not null)
+                                    {
+                                        <img src="@photo" alt="" loading="lazy" decoding="async" />
+                                    }
+                                    else if (!item.HasPhoto)
+                                    {
+                                        <span class="lib-card__mark" aria-hidden="true"><OlIcon Name="IconName.Heart" /></span>
+                                    }
+                                </div>
+                                <div class="lib-card__body">
+                                    <span class="lib-card__by">@L.T("by {0}, {1}", item.AuthorName, DisplayFormat.ShortDate(item.PublishedAt))</span>
+                                    <h3 class="lib-card__title">@item.Title</h3>
+                                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                                    {
+                                        <p class="lib-card__text">@item.Description</p>
+                                    }
+                                    <div class="lib-card__foot">
+                                        <span class="lib-card__facts">
+                                            @if (item.YieldLoaves is { } loaves)
+                                            {
+                                                <span>@DisplayFormat.Loaves(loaves)</span>
+                                            }
+                                            <span>@L.N(item.IngredientCount, "{0} ingredient", "{0} ingredients")</span>
+                                            <span>@L.N(item.StageCount, "{0} stage", "{0} stages")</span>
+                                        </span>
+                                        <span class="lib-card__counts ol-num">
+                                            <span class="lib-card__num">
+                                                <OlIcon Name="IconName.Heart" Size="IconSize.Sm" /><span aria-hidden="true">@item.ReactionCount</span>
+                                                <span class="ol-visually-hidden">@L.N(item.ReactionCount, "{0} reaction", "{0} reactions")</span>
+                                            </span>
+                                            <span class="lib-card__num">
+                                                <OlIcon Name="IconName.Comment" Size="IconSize.Sm" /><span aria-hidden="true">@item.CommentCount</span>
+                                                <span class="ol-visually-hidden">@L.N(item.CommentCount, "{0} comment", "{0} comments")</span>
+                                            </span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                    }
+                </ul>
                 @if (list.HasMore)
                 {
                     <div class="library__more">
@@ -87,12 +121,27 @@
 </div>
 
 @code {
+    private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(350);
+
     private string? _search;
+    private bool _signedIn;
+
+    [CascadingParameter] private Task<AuthenticationState>? AuthenticationState { get; set; }
+    private CancellationTokenSource? _pending;
+
+    private RenderFragment SearchField(string id) =>
+        @<form class="lib-search" role="search" @onsubmit="Search" @onsubmit:preventDefault>
+            <label class="ol-visually-hidden" for="@id">@L.T("Search the library")</label>
+            <span class="lib-search__icon"><OlIcon Name="IconName.Search" /></span>
+            <input id="@id" class="ol-input lib-search__input" type="search" placeholder="@L.T("Search recipes in the library")"
+                   autocomplete="off" value="@_search" @oninput="OnSearchInput" />
+        </form>;
 
     /// <inheritdoc />
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        base.OnInitialized();
+        await base.OnInitializedAsync();
+        _signedIn = AuthenticationState is not null && (await AuthenticationState).User.Identity?.IsAuthenticated == true;
         _search = State.Value.Search;
         if (State.Value.List is Loadable<PagedList<LibraryItemDto>>.NotAsked)
         {
@@ -100,5 +149,45 @@
         }
     }
 
-    private void Search() => Dispatcher.Dispatch(new SearchLibrary(string.IsNullOrWhiteSpace(_search) ? null : _search.Trim()));
+    /// <inheritdoc />
+    protected override ValueTask DisposeAsyncCore(bool disposing)
+    {
+        if (disposing)
+        {
+            _pending?.Cancel();
+            _pending?.Dispose();
+        }
+
+        return base.DisposeAsyncCore(disposing);
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        _search = e.Value as string;
+        _pending?.Cancel();
+        _pending?.Dispose();
+        var pending = _pending = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(SearchDelay, pending.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        Search();
+    }
+
+    private void Search()
+    {
+        _pending?.Cancel();
+        Dispatcher.Dispatch(new SearchLibrary(string.IsNullOrWhiteSpace(_search) ? null : _search.Trim()));
+    }
+
+    private void Clear()
+    {
+        _search = null;
+        Search();
+    }
 }

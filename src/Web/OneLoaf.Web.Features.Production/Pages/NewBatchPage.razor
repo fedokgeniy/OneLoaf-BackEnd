@@ -1,20 +1,25 @@
 @page "/batches/new"
 @inherits FluxorComponent
+@using OneLoaf.Web.Features.Production.Components
 @using OneLoaf.Web.Features.Production.Models
 @using OneLoaf.Web.Features.Production.State
-@using OneLoaf.Web.Shared.Api
-@using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.Forms
 @using OneLoaf.Web.Shared.State
 
-<ShellTitle Text="@L.T("New batch")" BackHref="batches" BackLabel="@L.T("Back to the calendar")">
-    <Actions>
-        @if (_editContext is not null)
+<ShellTitle Text="@L.T("New batch")" BackHref="batches" BackLabel="@L.T("Cancel")" BackIcon="IconName.Close">
+    <TitleContent>
+        @if (State.Value.Data.Value is { Recipes.Count: > 0 })
         {
-            <OlButton Type="submit" form="batch-form" Loading="@State.Value.Saving" class="app-hide-compact">@L.T("Save batch")</OlButton>
+            <span class="ol-visually-hidden">@L.T("New batch")</span>
+            <input class="batch-name" aria-label="@L.T("Batch name")" placeholder="@L.T("Batch name")" value="@_form.Name" maxlength="200"
+                   aria-invalid="@(NameInvalid ? "true" : null)" @onchange="e => SetName(e.Value as string)" />
         }
-    </Actions>
+        else
+        {
+            @L.T("New batch")
+        }
+    </TitleContent>
 </ShellTitle>
 
 @switch (State.Value.Data)
@@ -37,72 +42,227 @@
             </div>
             break;
         }
-        <EditForm id="batch-form" EditContext="_editContext" OnValidSubmit="Save" OnInvalidSubmit="() => _summary = InvalidText" class="ol-container new-batch" novalidate>
+        var preview = State.Value.Preview.Value;
+        var waiting = State.Value.Preview is Loadable<BatchPreview>.Loading;
+        var recipesDone = _form.Items.Count > 0 && _form.Items.All(i => i.IsComplete);
+        var step = !recipesDone ? 1 : _checking ? 3 : 2;
+        <EditForm id="batch-form" EditContext="_editContext" OnValidSubmit="Save" OnInvalidSubmit="ShowInvalid" novalidate>
+            <div class="ol-container nb">
             <ObjectGraphValidation />
             <ServerValidation @ref="_server" />
-            <div class="new-batch__form">
+            <div class="nb__main">
                 <div aria-live="assertive">
                     @if (_summary is not null)
                     {
                         <OlAlert Kind="AlertKind.Danger" CorrelationId="@_summaryReference">@_summary</OlAlert>
                     }
+                    <OlFieldMessage Model="_form" Field="@nameof(BatchForm.Name)" />
                 </div>
-                <section class="ol-card editor__card" aria-label="@L.T("When")">
-                    <OlTextField Label="@L.T("Batch name")" Placeholder="@L.T("Saturday market")" @bind-Value="_form.Name" />
-                    <div class="new-batch__mode">
-                        <span class="ol-field__label">@L.T("Plan by")</span>
-                        <OlSegmented TValue="PlanMode" Label="@L.T("Plan by")" Options="ModeOptions" Value="_form.Mode" ValueChanged="SetMode" />
+
+                <section class="nb__step" aria-labelledby="nb-recipes">
+                    <div class="nb__rail" aria-hidden="true">
+                        <span class="nb__no @StepClass(1, step)">@if (step > 1) { <OlIcon Name="IconName.Check" Size="IconSize.Sm" /> } else { @(1) }</span>
+                        <span class="nb__line"></span>
                     </div>
-                    <div class="editor__general">
-                        <OlTextField Label="@L.T("Date")" Type="date" @bind-Value="_form.Date" />
-                        <OlTextField Label="@(_form.Mode == PlanMode.StartAt ? L.T("Start") : L.T("Ready by"))" Type="time" @bind-Value="_form.Time" />
+                    <div class="nb__body">
+                        <h2 class="nb__title" id="nb-recipes">@L.T("Recipes")</h2>
+                        @if (_form.Items.Count == 0)
+                        {
+                            <p class="nb__hint">@L.T("A batch bakes one or more of your recipes.")</p>
+                        }
+                        <ul class="nb__chips" aria-label="@L.T("Recipes in the batch")">
+                            @for (var i = 0; i < _form.Items.Count; i++)
+                            {
+                                var index = i;
+                                var item = _form.Items[index];
+                                <li class="nb__chip" @key="item">
+                                    <span class="nb__disc" aria-hidden="true">@(index + 1)</span>
+                                    <span class="nb__chip-text">@RecipeTitle(data, item), @DisplayFormat.Loaves(item.Loaves)</span>
+                                    <button type="button" class="nb__chip-edit" aria-label="@L.T("Change {0}", RecipeTitle(data, item))" @onclick="() => EditItem(index)"><OlIcon Name="IconName.Edit" Size="IconSize.Sm" /></button>
+                                </li>
+                            }
+                            <li><OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Plus" OnClick="NewItem">@L.T("Add recipe")</OlButton></li>
+                        </ul>
+                        @foreach (var item in _form.Items)
+                        {
+                            <OlFieldMessage Model="item" Field="@nameof(BatchItemForm.RecipeId)" />
+                            <OlFieldMessage Model="item" Field="@nameof(BatchItemForm.Loaves)" />
+                        }
                     </div>
                 </section>
 
-                <ol class="line-list" aria-label="@L.T("Recipes in the batch")">
-                    @for (var i = 0; i < _form.Items.Count; i++)
-                    {
-                        var index = i;
-                        var item = _form.Items[index];
-                        <li class="ol-card editor__card new-batch__item" @key="item">
-                            <div class="new-batch__item-head">
-                                <OlSelect Label="@L.T("Recipe {0}", index + 1)" Options="RecipeOptions(data)" Placeholder="@L.T("Choose a recipe")" @bind-Value="item.RecipeId" />
-                                <OlIconButton Icon="IconName.Trash" Danger="true" Label="@L.T("Remove {0}", RecipeTitle(data, item))" Disabled="@(_form.Items.Count == 1)"
-                                              OnClick="() => RemoveItem(index)" />
-                            </div>
-                            <div class="editor__general">
-                                <div>
-                                    <OlNumberStepper Label="@L.T("Loaves")" Value="item.Loaves" Min="1" Max="1000" DecreaseLabel="@L.T("Fewer loaves")" IncreaseLabel="@L.T("More loaves")"
-                                                     ValueChanged="n => SetLoaves(item, n)" />
-                                    <OlFieldMessage Model="item" Field="@nameof(BatchItemForm.Loaves)" />
+                <section class="nb__step" aria-labelledby="nb-when">
+                    <div class="nb__rail" aria-hidden="true">
+                        <span class="nb__no @StepClass(2, step)">@if (step > 2) { <OlIcon Name="IconName.Check" Size="IconSize.Sm" /> } else { @(2) }</span>
+                        <span class="nb__line"></span>
+                    </div>
+                    <div class="nb__body">
+                        <h2 class="nb__title @(step < 2 ? "nb__title--idle" : null)" id="nb-when">@L.T("When")</h2>
+                        @if (_checking && recipesDone)
+                        {
+                            <p class="nb__hint">
+                                @WhenSummary(data)
+                                <button type="button" class="nb__change" @onclick="() => _checking = false">@L.C("Change", "action")</button>
+                            </p>
+                        }
+                        else
+                        {
+                            <div class="nb__card">
+                                <div class="nb__mode">
+                                    <span class="ol-field__label">@L.T("Plan by")</span>
+                                    <OlSegmented TValue="PlanMode" Fill="true" Label="@L.T("Plan by")" Options="ModeOptions" Value="_form.Mode" ValueChanged="SetMode" />
                                 </div>
-                                <OlSelect Label="@L.T("Starter")" Options="StarterOptions(data)" Placeholder="@L.T("No starter")" @bind-Value="item.StarterId" />
-                            </div>
-                            @if (!string.IsNullOrEmpty(item.StarterId))
-                            {
-                                <div class="new-batch__remind">
-                                    <OlSwitch @bind-Value="item.Remind">@L.T("Remind me to feed the starter in time")</OlSwitch>
-                                    <p class="ol-field__help">@ReminderHelp(data, item)</p>
+                                <div class="nb__row">
+                                    <div class="nb__date"><OlTextField Label="@L.T("Date")" Type="date" @bind-Value="_form.Date" /></div>
+                                    <div class="nb__time"><OlTextField Label="@(_form.Mode == PlanMode.StartAt ? L.T("Start") : L.T("Ready by"))" Type="time" @bind-Value="_form.Time" /></div>
                                 </div>
-                            }
-                        </li>
-                    }
-                </ol>
-                <div>
-                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Plus" OnClick="AddItem">@L.T("Add recipe")</OlButton>
-                </div>
-                <section class="ol-card editor__card">
-                    <OlTextArea Label="@L.T("Notes")" Rows="2" @bind-Value="_form.Notes" />
+                                @if (recipesDone)
+                                {
+                                    <div class="nb__row">
+                                        @foreach (var item in _form.Items)
+                                        {
+                                            <div class="nb__starter" @key="item">
+                                                <OlSelect Label="@L.T("Starter for {0}", RecipeTitle(data, item))" Options="StarterOptions(data)" Placeholder="@L.T("No starter")" @bind-Value="item.StarterId" />
+                                                @if (!string.IsNullOrEmpty(item.StarterId))
+                                                {
+                                                    <OlSwitch @bind-Value="item.Remind">@L.T("Remind me to feed the starter in time")</OlSwitch>
+                                                    <p class="ol-field__help">@ReminderHelp(data, item)</p>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                                <OlTextArea Label="@L.T("Notes")" Rows="2" @bind-Value="_form.Notes" />
+                            </div>
+                        }
+                    </div>
                 </section>
+
+                <section class="nb__step" aria-labelledby="nb-check" aria-live="polite" aria-busy="@(waiting ? "true" : "false")">
+                    <div class="nb__rail" aria-hidden="true">
+                        <span class="nb__no @StepClass(3, step)">3</span>
+                        <span class="nb__line"></span>
+                    </div>
+                    <div class="nb__body">
+                        <h2 class="nb__title @(step < 3 ? "nb__title--idle" : null)" id="nb-check">@L.T("Check and save")</h2>
+                        @if (step < 3)
+                        {
+                            <p class="nb__hint">@L.T("The plan, the cost and the stock check appear here after the time is set.")</p>
+                        }
+                        else
+                        {
+                            <div class="nb__check">
+                                <BatchPreviewPanel Preview="State.Value.Preview" CanPreview="_form.CanPreview" ReadyBy="_form.Mode == PlanMode.ReadyBy"
+                                                   OnUseLoaves="UseLoaves" OnUseScale="UseScale" OnUseFull="UseFullRecipe" />
+                                @if (preview is not null)
+                                {
+                                    var plan = PlanItems(preview.Batch);
+                                    @if (_showPlan)
+                                    {
+                                        <BatchPlan Items="plan" ByTime="@(plan.Count > 1)">
+                                            <Switch>
+                                                <OlButton Variant="ButtonVariant.Secondary" aria-expanded="true" OnClick="() => _showPlan = false">@L.T("Hide the plan")</OlButton>
+                                            </Switch>
+                                        </BatchPlan>
+                                    }
+                                    else
+                                    {
+                                        <section class="nb__plan" aria-labelledby="nb-plan">
+                                            <h3 class="nb__title" id="nb-plan">@L.T("Plan")</h3>
+                                            <span class="nb__plan-meta">@PlanSummary(preview.Batch)</span>
+                                            <OlButton Variant="ButtonVariant.Secondary" aria-expanded="false" OnClick="() => _showPlan = true">@L.T("Show the plan")</OlButton>
+                                        </section>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+                </section>
+
+                <div class="nb__bar">
+                    <dl class="nb__totals">
+                        <div>
+                            <dt>@L.T("Start")</dt>
+                            <dd class="ol-num">@(preview is null ? "—" : DisplayFormat.DayTime(preview.Batch.PlannedStartAt))</dd>
+                        </div>
+                        <div>
+                            <dt>@L.T("Ready")</dt>
+                            <dd class="ol-num">@(preview?.Batch is { PlannedReadyFrom: { } from, PlannedReadyTo: { } to } ? DisplayFormat.DayWindow(from, to) : "—")</dd>
+                        </div>
+                        <div>
+                            <dt>@L.T("Cost")</dt>
+                            <dd class="ol-num">@(preview?.Batch.TotalCost is { } cost ? DisplayFormat.Money(cost, preview.Batch.Currency) : "—")</dd>
+                        </div>
+                    </dl>
+                    @if (step == 3)
+                    {
+                        <OlButton Type="submit" Loading="@State.Value.Saving">@L.T("Save batch")</OlButton>
+                    }
+                    else
+                    {
+                        <OlButton Disabled="@(!_form.CanPreview)" OnClick="Check">@L.T("Next: check the plan")</OlButton>
+                    }
+                </div>
             </div>
 
-            <aside class="ol-card editor__card new-batch__preview" aria-labelledby="preview-title" aria-live="polite" aria-busy="@(State.Value.Preview is Loadable<BatchPreview>.Loading ? "true" : "false")">
-                <h2 class="h3 editor__card-title" id="preview-title">@L.T("Plan preview")</h2>
-                <BatchPreviewPanel Preview="State.Value.Preview" CanPreview="_form.CanPreview" ReadyBy="_form.Mode == PlanMode.ReadyBy"
-                                   OnUseLoaves="UseLoaves" OnUseScale="UseScale" OnUseFull="UseFullRecipe" />
-                <OlButton Type="submit" Block="true" Large="true" Loading="@State.Value.Saving">@L.T("Save batch")</OlButton>
-            </aside>
+            @if (step == 3 && preview is not null)
+            {
+                <aside class="nb__side" aria-labelledby="nb-side">
+                    <h2 class="nb__title" id="nb-side">@L.T("Recipes in the batch")</h2>
+                    @foreach (var (item, number) in preview.Batch.Items.Select((item, index) => (item, index + 1)))
+                    {
+                        @* No key: the items of a preview are not saved yet, so they all have the empty id. *@
+                        <section class="nb__recipe">
+                            <p class="nb__recipe-head"><span class="nb__disc" aria-hidden="true">@number</span><b>@item.RecipeTitle · @DisplayFormat.Loaves(item.Loaves)</b></p>
+                            <dl class="nb__facts">
+                                <div>
+                                    <dt>@L.T("Starter")</dt>
+                                    <dd class="ol-num">@(item.StarterAmountG is { } starter ? DisplayFormat.Grams(starter) : L.T("No starter"))</dd>
+                                </div>
+                                <div>
+                                    <dt>@L.T("Kneading")</dt>
+                                    <dd>@(item.KneadingCycles switch { null => L.T("add a mixer in My kitchen"), { } n => L.N(n, "{0} knead", "{0} kneads") })</dd>
+                                </div>
+                                <div>
+                                    <dt>@L.T("Oven")</dt>
+                                    <dd>@(item.Stages.Where(s => s.Loaves is not null).Select(s => s.LoadCount ?? 1).DefaultIfEmpty(0).Max() switch { 0 => L.T("add an oven in My kitchen"), var n => L.N(n, "{0} oven load", "{0} oven loads") })</dd>
+                                </div>
+                                <div>
+                                    <dt>@L.T("Stages")</dt>
+                                    <dd class="ol-num">@item.Stages.Count</dd>
+                                </div>
+                            </dl>
+                        </section>
+                    }
+                </aside>
+            }
+            </div>
         </EditForm>
+
+        <OlDialog Open="_draft is not null" Title="@(_draftIndex is null ? L.T("Add recipe") : L.T("Change the recipe"))" OnClose="CloseItem">
+            <ChildContent>
+                @if (_draft is not null)
+                {
+                    <div class="nb__dialog">
+                        <OlSelect Label="@L.T("Recipe")" Options="RecipeOptions(data)" Placeholder="@L.T("Choose a recipe")" @bind-Value="_draft.RecipeId" />
+                        @if (_draftError is not null)
+                        {
+                            <p class="ol-field__error" role="alert">@_draftError</p>
+                        }
+                        <OlNumberStepper Label="@L.T("Loaves")" Value="_draft.Loaves" Min="1" Max="1000" DecreaseLabel="@L.T("Fewer loaves")" IncreaseLabel="@L.T("More loaves")"
+                                         ValueChanged="n => _draft.Loaves = n" />
+                    </div>
+                }
+            </ChildContent>
+            <Footer>
+                @if (_draftIndex is not null)
+                {
+                    <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Trash" OnClick="RemoveItem">@L.T("Remove")</OlButton>
+                }
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="CloseItem">@L.T("Cancel")</OlButton>
+                <OlButton OnClick="ApplyItem">@(_draftIndex is null ? L.T("Add") : L.T("Done"))</OlButton>
+            </Footer>
+        </OlDialog>
         break;
     default:
         <div class="ol-container editor" aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Row" Count="6" /></div>

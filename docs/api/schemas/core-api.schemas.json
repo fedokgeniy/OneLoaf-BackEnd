@@ -338,6 +338,44 @@
     },
     "description": "Statistics per recipe (mv_bake_statistics)."
   },
+  "BatchCommentDto": {
+    "required": [
+      "id",
+      "text",
+      "createdAt"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Comment id.",
+        "format": "uuid"
+      },
+      "text": {
+        "type": "string",
+        "description": "Text."
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "When it was written.",
+        "format": "date-time"
+      }
+    },
+    "description": "A note of the baker in the plan of a batch."
+  },
+  "BatchCommentRequest": {
+    "required": [
+      "text"
+    ],
+    "type": "object",
+    "properties": {
+      "text": {
+        "type": "string",
+        "description": "Text, up to 1000 characters."
+      }
+    },
+    "description": "Body of POST /batches/{id}/comments and PUT /batches/{id}/comments/{commentId}."
+  },
   "BatchDto": {
     "required": [
       "id",
@@ -464,6 +502,24 @@
             "$ref": "#/components/schemas/BatchStockDto"
           }
         ]
+      },
+      "pausedAt": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "When the batch was paused; null while its stages follow the clock.",
+        "format": "date-time"
+      },
+      "comments": {
+        "type": [
+          "null",
+          "array"
+        ],
+        "items": {
+          "$ref": "#/components/schemas/BatchCommentDto"
+        },
+        "description": "Notes of the baker in the plan, oldest first."
       }
     },
     "description": "A production batch with its plan (US-20) and progress (US-23)."
@@ -903,6 +959,12 @@
         ],
         "description": "Stage of the recipe the plan was built from; photos and videos are added to it.",
         "format": "uuid"
+      },
+      "pausedSeconds": {
+        "type": "integer",
+        "description": "Time the stage stood still while the batch was paused, seconds; not part of its duration.",
+        "format": "int32",
+        "default": 0
       }
     },
     "description": "Planned and actual data of a batch stage."

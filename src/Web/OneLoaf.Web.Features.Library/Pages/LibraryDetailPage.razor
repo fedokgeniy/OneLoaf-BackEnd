@@ -7,132 +7,233 @@
 @using OneLoaf.Web.Shared.State
 @using OneLoaf.Web.Features.Library.Components
 @using OneLoaf.Web.Shared.State.Photos
-@inject IState<OneLoaf.Web.Shared.State.Photos.PhotosState> Photos
+@inject IState<PhotosState> Photos
 
-<PageTitle>@(State.Value.Publication.Value?.Title ?? L.T("Library recipe")) · OneLoaf</PageTitle>
-<ShellTitle Text="@(State.Value.Publication.Value?.Title ?? L.T("Library recipe"))" BackHref="library" BackLabel="@L.T("Back to the library")" />
-
-<div class="ol-container publication">
-    @switch (State.Value.Publication)
-    {
-        case Loadable<PublishedRecipeDto>.Failed { Error: var error }:
-            <OlAlert Kind="AlertKind.Danger" Title="@(error.Kind == Shared.Api.ApiErrorKind.NotFound ? L.T("This recipe is no longer in the library.") : L.T("The recipe could not be loaded."))"
-                     CorrelationId="@error.CorrelationId">
-                <p>@error.Message</p>
-                <OlButton Href="library" Variant="ButtonVariant.Secondary">@L.T("Back to the library")</OlButton>
-            </OlAlert>
-            break;
-        case { Value: null }:
-            <div aria-busy="true"><OlSkeleton Variant="SkeletonVariant.Card" Count="2" /></div>
-            break;
-        case { Value: { } publication }:
-            @if (publication.HasPhoto)
+@switch (State.Value.Publication)
+{
+    case Loadable<PublishedRecipeDto>.Failed { Error: var error }:
+        <ShellTitle Text="@L.T("Library recipe")" BackHref="library" BackLabel="@L.T("Back to the library")" />
+        <div class="ol-container publication">
+            @if (error.Kind == Shared.Api.ApiErrorKind.NotFound)
             {
-                <div class="publication__photo">
-                    <OlCardPhoto Src="@Photos.Value.For(PhotoKeys.Publication(publication.Id))" Loading="true" />
-                </div>
+                <OlEmptyState Title="@L.T("This recipe is no longer in the library.")" Icon="IconName.Library" Text="@L.T("The author may have removed it.")">
+                    <Action><OlButton Href="library">@L.T("Back to the library")</OlButton></Action>
+                </OlEmptyState>
             }
-            <CopyRecipeDialog Open="_copyOpen" Ingredients="publication.Snapshot.Ingredients" MyIngredients="State.Value.MyIngredients"
-                              Busy="@(State.Value.Running == nameof(CopyPublication))"
-                              OnConfirm="request => Dispatcher.Dispatch(new CopyPublication(request))" OnClose="() => _copyOpen = false" />
-            <header class="publication__head">
-                <span class="ol-card__overline">@L.T("by {0} · published {1}", publication.AuthorName, DisplayFormat.Date(publication.PublishedAt))</span>
-                <h2 class="h2 publication__title">@publication.Title</h2>
-                <p class="publication__meta">
-                    @if (publication.Snapshot.YieldLoaves is { } loaves)
-                    {
-                        <span>@DisplayFormat.Loaves(loaves)</span>
-                    }
-                    @if (publication.Snapshot.LoafWeightG is { } weight)
-                    {
-                        <span> · @L.T("{0} per loaf", DisplayFormat.Grams(weight))</span>
-                    }
-                </p>
-                @if (!string.IsNullOrWhiteSpace(publication.Description))
-                {
-                    <p class="publication__description">@publication.Description</p>
-                }
-            </header>
-
-            <div class="publication__actions">
-                <div class="publication__reactions" role="group" aria-label="@L.T("Reactions")">
-                    @foreach (var code in LibraryCodes.Reactions)
-                    {
-                        var count = publication.Reactions.TryGetValue(code, out var n) ? n : 0;
-                        var mine = publication.MyReaction == code;
-                        <button type="button" class="ol-chip" aria-pressed="@(mine ? "true" : "false")"
-                                disabled="@(!_signedIn || State.Value.Running is not null)" @onclick="() => React(mine ? null : code)">
-                            @ReactionText(code) <span class="ol-num">@count</span>
-                        </button>
-                    }
-                </div>
+            else
+            {
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("The recipe could not be loaded.")" CorrelationId="@error.CorrelationId">
+                    <p>@error.Message</p>
+                    <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Dispatcher.Dispatch(new OpenPublication(Id))">@L.T("Try again")</OlButton>
+                </OlAlert>
+            }
+        </div>
+        break;
+    case { Value: null }:
+        <ShellTitle Text="@L.T("Library recipe")" BackHref="library" BackLabel="@L.T("Back to the library")" />
+        <div class="ol-container publication" aria-busy="true">
+            <div class="publication__top">
+                <div class="ol-skeleton publication__bone"></div>
+                <div class="ol-skeleton publication__bone"></div>
+            </div>
+            <OlSkeleton Variant="SkeletonVariant.Row" Count="6" />
+        </div>
+        break;
+    case { Value: { } publication }:
+        var byline = L.T("by {0}, published {1}", publication.AuthorName, DisplayFormat.Date(publication.PublishedAt));
+        var photo = Photos.Value.For(PhotoKeys.Publication(publication.Id));
+        var copying = State.Value.Running == nameof(CopyPublication);
+        <ShellTitle Text="@publication.Title" Large="true" Subtitle="@byline" BackHref="library" BackLabel="@L.T("Back to the library")">
+            <Actions>
                 <AuthorizeView>
                     <Authorized>
-                        <OlButton Icon="IconName.Plus" Loading="@(State.Value.Running == nameof(CopyPublication))" OnClick="OpenCopy">@L.T("Save to my recipes")</OlButton>
-                        @if (publication.IsMine)
-                        {
-                            <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _confirmUnpublish = true">@L.T("Remove from library")</OlButton>
-                        }
-                        else
-                        {
-                            <OlButton Variant="ButtonVariant.Ghost" OnClick="() => OpenReport(null)">@L.T("Report")</OlButton>
-                        }
+                        <OlPopover Menu="true" Label="@L.T("More: report or remove from the library")" ButtonClass="ol-icon-btn ol-icon-btn--outline">
+                            <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                            <ChildContent>
+                                @if (publication.IsMine)
+                                {
+                                    <button type="button" role="menuitem" @onclick="() => _confirmUnpublish = true">@L.T("Remove from library")</button>
+                                }
+                                else
+                                {
+                                    <button type="button" role="menuitem" @onclick="() => OpenReport(null)">@L.T("Report this recipe")</button>
+                                }
+                            </ChildContent>
+                        </OlPopover>
+                        <span class="publication__bar-save"><OlButton Icon="IconName.Copy" Loading="@copying" OnClick="OpenCopy">@L.T("Save to my recipes")</OlButton></span>
                     </Authorized>
-                    <NotAuthorized>
-                        <OlButton Href="@LoginHref" Variant="ButtonVariant.Secondary">@L.T("Sign in to copy and comment")</OlButton>
-                    </NotAuthorized>
                 </AuthorizeView>
+            </Actions>
+        </ShellTitle>
+        <CopyRecipeDialog Open="_copyOpen" Ingredients="publication.Snapshot.Ingredients" MyIngredients="State.Value.MyIngredients" Busy="@copying"
+                          LoadError="State.Value.MyIngredientsError" SaveError="@_copyError" OnRetry="() => Dispatcher.Dispatch(new PrepareCopy())"
+                          OnConfirm="Copy" OnClose="() => _copyOpen = false" />
+        <div class="ol-container publication">
+            @if (_signedIn)
+            {
+                <div class="app-show-compact">
+                    <p class="publication__title" aria-hidden="true">@publication.Title</p>
+                    <p class="publication__byline">@byline</p>
+                </div>
+            }
+            else
+            {
+                <div class="publication__head--guest">
+                    <a class="ol-icon-btn publication__back" href="library" aria-label="@L.T("Back to the library")"><OlIcon Name="IconName.ChevronLeft" /></a>
+                    <div class="publication__heading">
+                        <h1 class="publication__title">@publication.Title</h1>
+                        <p class="publication__byline">@byline</p>
+                    </div>
+                </div>
+            }
+
+            <div class="@(publication.HasPhoto ? "publication__top" : "publication__top publication__top--plain")">
+                @if (publication.HasPhoto)
+                {
+                    <div class="publication__photo">
+                        @if (photo is not null)
+                        {
+                            <img src="@photo" alt="@L.T("Photo of {0}", publication.Title)" decoding="async" />
+                        }
+                    </div>
+                }
+                <section class="pub-card summary" aria-label="@L.T("About this recipe")">
+                    <dl class="summary__facts">
+                        @if (publication.Snapshot.YieldLoaves is { } loaves)
+                        {
+                            <div>
+                                <dt>@L.T("Yield")</dt>
+                                <dd class="ol-num">@DisplayFormat.Loaves(loaves)</dd>
+                            </div>
+                        }
+                        @if (publication.Snapshot.LoafWeightG is { } weight)
+                        {
+                            <div>
+                                <dt>@L.T("Dough per loaf")</dt>
+                                <dd class="ol-num">@DisplayFormat.Grams(weight)</dd>
+                            </div>
+                        }
+                    </dl>
+                    @if (!string.IsNullOrWhiteSpace(publication.Description))
+                    {
+                        <p class="summary__text">@publication.Description</p>
+                    }
+                    @if (_signedIn)
+                    {
+                        <div class="summary__reactions" role="group" aria-label="@L.T("Your reaction")">
+                            @foreach (var code in LibraryCodes.Reactions)
+                            {
+                                var mine = publication.MyReaction == code;
+                                <button type="button" class="react" aria-pressed="@(mine ? "true" : "false")"
+                                        disabled="@(State.Value.Running is not null)" @onclick="() => React(mine ? null : code)">
+                                    <OlIcon Name="ReactionIcon(code)" Size="IconSize.Sm" />@ReactionText(code)<span class="react__count ol-num">@Count(publication, code)</span>
+                                </button>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <ul class="summary__reactions summary__reactions--plain" aria-label="@L.T("Reactions")">
+                            @foreach (var code in LibraryCodes.Reactions)
+                            {
+                                <li><OlIcon Name="ReactionIcon(code)" Size="IconSize.Sm" />@ReactionText(code) <span class="ol-num">@Count(publication, code)</span></li>
+                            }
+                        </ul>
+                    }
+                </section>
             </div>
 
-            <div class="publication__grid">
-                <section aria-labelledby="ingredients-title">
-                    <h3 class="h3" id="ingredients-title">@L.T("Ingredients")</h3>
-                    <div class="ol-table-wrap">
-                        <table class="ol-table">
-                            <caption class="ol-visually-hidden">@L.T("Ingredients for {0}", DisplayFormat.Loaves(publication.Snapshot.YieldLoaves ?? 1))</caption>
-                            <thead><tr><th scope="col">@L.T("Ingredient")</th><th scope="col" class="ol-num">@L.T("Amount")</th></tr></thead>
-                            <tbody>
-                                @foreach (var line in publication.Snapshot.Ingredients)
-                                {
-                                    <tr>
-                                        <td>@line.Name@(line.IsOptional ? " " + L.T("(optional)") : null)</td>
-                                        <td class="ol-num">@DisplayFormat.Quantity(line.Quantity, line.Unit)</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
+            <AuthorizeView>
+                <Authorized>
+                    <div class="publication__save"><OlButton Icon="IconName.Copy" Loading="@copying" OnClick="OpenCopy">@L.T("Save to my recipes")</OlButton></div>
+                </Authorized>
+            </AuthorizeView>
+
+            <div class="publication__body">
+                <section class="pub-card" aria-label="@L.T("Ingredients")">
+                    <table class="pub-table">
+                        <caption class="ol-visually-hidden">@L.T("Ingredients for {0}", DisplayFormat.Loaves(publication.Snapshot.YieldLoaves ?? 1))</caption>
+                        <thead><tr><th scope="col">@L.T("Ingredient")</th><th scope="col" class="pub-table__amount">@L.T("Amount")</th></tr></thead>
+                        <tbody>
+                            @foreach (var line in publication.Snapshot.Ingredients)
+                            {
+                                <tr>
+                                    <td>
+                                        @line.Name
+                                        @if (line.IsOptional)
+                                        {
+                                            <span class="pub-table__note">@L.T("optional")</span>
+                                        }
+                                    </td>
+                                    <td class="pub-table__amount ol-num">@DisplayFormat.Quantity(line.Quantity, line.Unit)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </section>
-                <section aria-labelledby="stages-title">
-                    <h3 class="h3" id="stages-title">@L.T("Stages")</h3>
-                    <ol class="publication__stages">
-                        @foreach (var stage in publication.Snapshot.Stages)
+                <section class="pub-card" aria-label="@L.T("Stages")">
+                    <div class="pub-stages__head" aria-hidden="true"><span>@L.T("Stage")</span><span>@L.T("Takes")</span></div>
+                    <ol class="pub-stages">
+                        @for (var i = 0; i < publication.Snapshot.Stages.Count; i++)
                         {
-                            <li>
-                                <span>@stage.Name@(stage.IsOptional ? " " + L.T("(optional)") : null)</span>
-                                <span class="ol-num">@DisplayFormat.DurationRange(stage.MinMinutes, stage.MaxMinutes)@(stage.TemperatureC is { } t ? $" · {DisplayFormat.Number(t, 0)} °C" : null)</span>
+                            var stage = publication.Snapshot.Stages[i];
+                            var lane = i == 0 ? "pub-stage__lane is-first" : "pub-stage__lane";
+                            <li class="pub-stage">
+                                <span class="@(i == publication.Snapshot.Stages.Count - 1 ? lane + " is-last" : lane)" aria-hidden="true"><span class="pub-stage__node"></span></span>
+                                <div class="pub-stage__row">
+                                    <span class="pub-stage__main">
+                                        <span class="pub-stage__name">@stage.Name</span>
+                                        <span class="pub-stage__meta">
+                                            @if (State.Value.StageTypes.TryGetValue(stage.StageType, out var type) && !string.Equals(L.T(type), stage.Name, StringComparison.CurrentCultureIgnoreCase))
+                                            {
+                                                <span>@L.T(type)</span>
+                                            }
+                                            @if (stage.TemperatureC is { } temperature)
+                                            {
+                                                <span class="pub-stage__cond"><OlIcon Name="IconName.Thermometer" Size="IconSize.Sm" />@DisplayFormat.Number(temperature, 1) °C</span>
+                                            }
+                                            @if (stage.ProofMode is { } mode)
+                                            {
+                                                <span>@(mode == "cold" ? L.T("Cold proof") : L.T("Warm proof"))</span>
+                                            }
+                                            @if (stage.IsOptional)
+                                            {
+                                                <span>@L.T("Optional")</span>
+                                            }
+                                        </span>
+                                    </span>
+                                    <span class="pub-stage__takes ol-num">@DisplayFormat.DurationRange(stage.MinMinutes, stage.MaxMinutes)</span>
+                                </div>
                             </li>
                         }
                     </ol>
                 </section>
             </div>
 
-            <section class="publication__comments" aria-labelledby="comments-title">
-                <h3 class="h3" id="comments-title">@L.T("Comments · {0}", publication.CommentCount)</h3>
-                <AuthorizeView>
-                    <Authorized>
-                        <form class="publication__comment-form" @onsubmit="SendComment" @onsubmit:preventDefault>
-                            <label class="ol-field__label" for="comment-body">@L.T("Comment")</label>
-                            <textarea id="comment-body" class="ol-textarea" rows="3" maxlength="2000" @bind="_comment" @bind:event="oninput"
-                                      aria-invalid="@(_commentError is null ? null : "true")" aria-describedby="@(_commentError is null ? null : "comment-error")"></textarea>
-                            @if (_commentError is not null)
-                            {
-                                <span id="comment-error" class="ol-field__error">@_commentError</span>
-                            }
-                            <div><OlButton Type="submit" Loading="@(State.Value.Running == nameof(AddComment))">@L.T("Post comment")</OlButton></div>
-                        </form>
-                    </Authorized>
-                </AuthorizeView>
+            <section class="comments" aria-labelledby="comments-title">
+                <h2 class="comments__title" id="comments-title">@L.T("Comments") <span class="comments__count ol-num">@(publication.CommentCount > 0 ? publication.CommentCount : null)</span></h2>
+                @if (_signedIn)
+                {
+                    <form class="comments__form" @onsubmit="SendComment" @onsubmit:preventDefault>
+                        <label class="ol-visually-hidden" for="comment-body">@L.T("Comment")</label>
+                        <textarea id="comment-body" class="ol-textarea" rows="3" maxlength="2000" placeholder="@L.T("Share how it went or ask the author")"
+                                  @bind="_comment" @bind:event="oninput"
+                                  aria-invalid="@(_commentError is null ? null : "true")" aria-describedby="@(_commentError is null ? null : "comment-error")"></textarea>
+                        @if (_commentError is not null)
+                        {
+                            <span id="comment-error" class="ol-field__error">@_commentError</span>
+                        }
+                        <div><OlButton Type="submit" Variant="ButtonVariant.Secondary" Loading="@(State.Value.Running == nameof(AddComment))">@L.T("Post comment")</OlButton></div>
+                    </form>
+                }
+                else
+                {
+                    <div class="pub-card comments__guest">
+                        <p class="comments__guest-title">@L.T("Sign in to copy and comment")</p>
+                        <p class="comments__guest-text">@L.T("Everyone can read the library. With an account you can copy a recipe, react and comment.")</p>
+                        <OlButton Href="@LoginHref">@L.T("Sign in")</OlButton>
+                    </div>
+                }
                 @switch (State.Value.Comments)
                 {
                     case Loadable<PagedList<CommentDto>>.Failed { Error: var commentsError }:
@@ -142,41 +243,47 @@
                         <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
                         break;
                     case { Value: { Items.Count: 0 } }:
-                        <p class="publication__help">@L.T("No comments yet.")</p>
+                        <p class="comments__empty">@L.T("No comments yet.")</p>
                         break;
                     case { Value: { } comments }:
-                        <ul class="publication__comment-list">
+                        <ol class="comments__list">
                             @foreach (var comment in comments.Items)
                             {
-                                <li @key="comment.Id">
-                                    <p class="publication__comment-meta"><strong>@comment.AuthorName</strong> · @DisplayFormat.Date(comment.CreatedAt)</p>
-                                    <p class="publication__comment-body">@comment.Body</p>
-                                    <AuthorizeView>
-                                        <Authorized>
-                                            @if (comment.IsMine)
-                                            {
-                                                <OlButton Variant="ButtonVariant.Ghost" OnClick="() => Dispatcher.Dispatch(new RemoveComment(comment.Id))">@L.T("Delete")</OlButton>
-                                            }
-                                            else
-                                            {
-                                                <OlButton Variant="ButtonVariant.Ghost" OnClick="() => OpenReport(comment.Id)">@L.T("Report")</OlButton>
-                                            }
-                                        </Authorized>
-                                    </AuthorizeView>
+                                <li @key="comment.Id" class="comment">
+                                    <p class="comment__meta"><span class="comment__author">@comment.AuthorName</span><span class="comment__date">@DisplayFormat.Date(comment.CreatedAt)</span></p>
+                                    <p class="comment__body">@comment.Body</p>
+                                    @if (_signedIn)
+                                    {
+                                        @if (comment.IsMine)
+                                        {
+                                            <button type="button" class="comment__action comment__action--danger" disabled="@(State.Value.Running is not null)"
+                                                    @onclick="() => DeleteComment(comment.Id)">
+                                                <OlIcon Name="IconName.Trash" Size="IconSize.Sm" />@L.T("Delete")
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="comment__action" @onclick="() => OpenReport(comment.Id)">
+                                                <OlIcon Name="IconName.Flag" Size="IconSize.Sm" />@L.T("Report")
+                                            </button>
+                                        }
+                                    }
                                 </li>
                             }
-                        </ul>
+                        </ol>
                         @if (comments.HasMore)
                         {
-                            <OlButton Variant="ButtonVariant.Secondary" Loading="@(State.Value.Running == nameof(LoadMoreComments))"
-                                      OnClick="() => Dispatcher.Dispatch(new LoadMoreComments())">@L.T("Show more comments")</OlButton>
+                            <div>
+                                <OlButton Variant="ButtonVariant.Secondary" Loading="@(State.Value.Running == nameof(LoadMoreComments))"
+                                          OnClick="() => Dispatcher.Dispatch(new LoadMoreComments())">@L.T("Show more comments")</OlButton>
+                            </div>
                         }
                         break;
                 }
             </section>
-            break;
-    }
-</div>
+        </div>
+        break;
+}
 
 <OlDialog Open="_reportOpen" Title="@(_reportComment is null ? L.T("Report this recipe") : L.T("Report this comment"))" OnClose="() => _reportOpen = false">
     <ChildContent>

@@ -57,6 +57,7 @@ namespace OneLoaf.Web.Shared.Api;
 [JsonSerializable(typeof(BatchIngredientsDto))]
 [JsonSerializable(typeof(StageActionRequest))]
 [JsonSerializable(typeof(ExtendStageRequest))]
+[JsonSerializable(typeof(BatchCommentRequest))]
 [JsonSerializable(typeof(StageDurationRequest))]
 [JsonSerializable(typeof(PagedResult<StarterDto>))]
 [JsonSerializable(typeof(StarterDto))]
@@ -100,5 +101,6 @@ namespace OneLoaf.Web.Shared.Api;
 [JsonSerializable(typeof(PagedResult<ReportDto>))]
 [JsonSerializable(typeof(ResolveReportRequest))]
 [JsonSerializable(typeof(RemovePublicationRequest))]
+[JsonSerializable(typeof(CopyPublicationRequest))]
 [JsonSerializable(typeof(DeleteAccountRequest))]
 internal sealed partial class SharedJsonContext : JsonSerializerContext;

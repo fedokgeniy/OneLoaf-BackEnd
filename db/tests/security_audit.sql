@@ -18,7 +18,7 @@ INSERT INTO policy VALUES
  ('users','W','-'), ('push_subscriptions','W','-'), ('refresh_tokens','W','-'), ('kitchen_settings','W','R'), ('kitchen_equipment','W','R'),
  ('flours','W','R'), ('ingredients','W','R'), ('ingredient_prices','W','R'), ('stock_movements','W','C'),
  ('recipes','W','R'), ('recipe_ingredients','W','R'), ('recipe_stages','W','R'), ('recipe_stage_media','W','-'),
- ('batches','W','R'), ('batch_items','W','R'), ('batch_stages','W','R'),
+ ('batches','W','R'), ('batch_items','W','R'), ('batch_stages','W','R'), ('batch_comments','W','-'),
  ('starters','W','R'), ('starter_feedings','W','R'), ('reminders','W','-'),
  ('bake_records','W','C'), ('bake_record_items','W','R'), ('bake_record_photos','W','-'),
  ('chat_conversations','W','-'), ('chat_messages','W','-'),

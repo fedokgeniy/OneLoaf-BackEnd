@@ -5,50 +5,76 @@
 @using OneLoaf.Web.Features.Assistant.State
 @using OneLoaf.Web.Shared.Formatting
 
-<section class="ol-plan" aria-labelledby="@TitleId">
+<section class="ol-plan plan" aria-labelledby="@TitleId">
     @if (Proposal.Batch is { } batch)
     {
-        <h3 class="ol-plan__title" id="@TitleId">@batch.Name</h3>
-        <dl class="ol-plan__rows">
-            <dt>@L.C("Start", "time")</dt>
-            <dd>@DisplayFormat.Date(batch.PlannedStartAt) @DisplayFormat.Time(batch.PlannedStartAt)</dd>
-            @foreach (var item in batch.Items)
-            {
-                <dt>@item.RecipeTitle</dt>
-                <dd>@DisplayFormat.Loaves(item.Loaves)</dd>
-                @if (item.StarterAmountG is { } starter)
-                {
-                    <dt>@L.T("Starter · prepare")</dt>
-                    <dd>@DisplayFormat.Grams(starter)</dd>
-                }
-                @if (item.KneadingCycles is { } cycles)
-                {
-                    <dt>@L.T("Kneading")</dt>
-                    <dd>@L.N(cycles, "{0} cycle", "{0} cycles")</dd>
-                }
-            }
+        <div class="plan__head">
+            <h3 class="ol-plan__title plan__title" id="@TitleId">@batch.Name</h3>
+            <span class="plan__kind">@L.T("Proposal")</span>
+        </div>
+        <dl class="plan__facts">
+            <div class="plan__fact">
+                <dt>@L.T("Loaves")</dt>
+                <dd class="ol-num">@batch.Items.Sum(i => i.Loaves)</dd>
+            </div>
+            <div class="plan__fact">
+                <dt>@L.C("Start", "time")</dt>
+                <dd class="ol-num">@DisplayFormat.DayTime(batch.PlannedStartAt)</dd>
+            </div>
             @if (batch.PlannedReadyFrom is { } from && batch.PlannedReadyTo is { } to)
             {
-                <dt>@L.C("Ready", "time")</dt>
-                <dd>@DisplayFormat.TimeWindow(from, to, batch.PlannedStartAt)</dd>
+                <div class="plan__fact">
+                    <dt>@L.C("Ready", "time")</dt>
+                    <dd class="ol-num">@DisplayFormat.DayWindow(from, to)</dd>
+                </div>
             }
             @if (batch.TotalCost is { } cost)
             {
-                <dt>@L.T("Total cost")</dt>
-                <dd>@DisplayFormat.Money(cost, batch.Currency)</dd>
+                <div class="plan__fact">
+                    <dt>@L.T("Cost")</dt>
+                    <dd class="ol-num">@DisplayFormat.Money(cost, batch.Currency)</dd>
+                </div>
             }
         </dl>
+        @if (batch.Items.Count > 1 || batch.Items.Any(i => i.StarterAmountG is not null || i.KneadingCycles is not null))
+        {
+            <dl class="plan__rows">
+                @foreach (var item in batch.Items)
+                {
+                    <div class="plan__row">
+                        <dt>@item.RecipeTitle</dt>
+                        <dd class="ol-num">@DisplayFormat.Loaves(item.Loaves)</dd>
+                    </div>
+                    @if (item.StarterAmountG is { } starter)
+                    {
+                        <div class="plan__row">
+                            <dt>@L.T("Starter · prepare")</dt>
+                            <dd class="ol-num">@DisplayFormat.Grams(starter)</dd>
+                        </div>
+                    }
+                    @if (item.KneadingCycles is { } cycles)
+                    {
+                        <div class="plan__row">
+                            <dt>@L.T("Kneading")</dt>
+                            <dd class="ol-num">@L.N(cycles, "{0} cycle", "{0} cycles")</dd>
+                        </div>
+                    }
+                }
+            </dl>
+        }
         @if (batch.Stock is { Shortages.Count: > 0 } stock)
         {
-            <OlAlert Kind="AlertKind.Warning" Title="@L.T("Not enough in stock")">
-                <ul class="plan-card__list">
+            <div class="plan__warn" role="note">
+                <OlIcon Name="IconName.Alert" />
+                <div>
+                    <p class="plan__warn-title">@L.T("Not enough in stock")</p>
                     @foreach (var shortage in stock.Shortages)
                     {
-                        <li>@L.T("{0}: {1} missing", shortage.Name, DisplayFormat.Quantity(shortage.Missing, shortage.UnitCode))</li>
+                        <p>@L.T("{0}: {1} missing", shortage.Name, DisplayFormat.Quantity(shortage.Missing, shortage.UnitCode))</p>
                     }
-                </ul>
-                <p>@L.T("Confirming plans the batch anyway. To bake less, decline and ask for fewer loaves, or plan it in the batch form.")</p>
-            </OlAlert>
+                    <p class="plan__warn-hint">@L.T("Confirming plans the batch anyway. To bake less, decline and ask for fewer loaves, or plan it in the batch form.")</p>
+                </div>
+            </div>
         }
         <details class="plan-card__stages">
             <summary>@L.T("Stages")</summary>
@@ -65,81 +91,106 @@
     }
     else if (Proposal.Recipe is { } recipe)
     {
-        <h3 class="ol-plan__title" id="@TitleId">@L.T("New recipe · {0}", recipe.Title)</h3>
+        <div class="plan__head">
+            <h3 class="ol-plan__title plan__title" id="@TitleId">@recipe.Title</h3>
+            <span class="plan__kind">@L.T("New recipe")</span>
+        </div>
         @if (!string.IsNullOrWhiteSpace(recipe.Description))
         {
-            <p class="plan-card__note">@recipe.Description</p>
+            <p class="plan__text">@recipe.Description</p>
         }
-        <dl class="ol-plan__rows">
-            <dt>@L.T("Makes")</dt>
-            <dd>@DisplayFormat.Loaves(recipe.YieldLoaves)</dd>
-            @foreach (var ingredient in recipe.Ingredients)
-            {
-                <dt>
-                    @ingredient.Name
-                    @if (ingredient.IsOptional)
-                    {
-                        <span class="plan-card__tag">@L.T("optional")</span>
-                    }
-                    @if (ingredient.IsNew)
-                    {
-                        <span class="ol-badge ol-badge--planned">@L.T("New ingredient")</span>
-                    }
-                </dt>
-                <dd>@DisplayFormat.Quantity(ingredient.Quantity, ingredient.UnitCode)</dd>
-            }
+        <dl class="plan__facts">
+            <div class="plan__fact">
+                <dt>@L.T("Makes")</dt>
+                <dd class="ol-num">@DisplayFormat.Loaves(recipe.YieldLoaves)</dd>
+            </div>
+            <div class="plan__fact">
+                <dt>@L.T("Stages")</dt>
+                <dd class="ol-num">@recipe.Stages.Count</dd>
+            </div>
         </dl>
-        <details class="plan-card__stages" open>
-            <summary>@L.T("Stages")</summary>
-            <ol>
-                @foreach (var stage in recipe.Stages)
+        @if (recipe.Ingredients.Count > 0)
+        {
+            <p class="plan__cols" aria-hidden="true"><span>@L.T("Ingredient")</span><span>@L.T("Amount")</span></p>
+            <ul class="plan__list">
+                @foreach (var ingredient in recipe.Ingredients)
                 {
                     <li>
-                        <span>@stage.Name</span>
-                        <span class="ol-num">@DisplayFormat.DurationRange(stage.MinDurationMinutes, stage.MaxDurationMinutes)</span>
+                        <span class="plan__name">
+                            @ingredient.Name
+                            @if (ingredient.IsOptional)
+                            {
+                                <span class="plan-card__tag"> @L.T("optional")</span>
+                            }
+                        </span>
+                        @if (ingredient.IsNew)
+                        {
+                            <span class="ol-badge ol-badge--planned">@L.T("New ingredient")</span>
+                        }
+                        <span class="plan__amount ol-num">@DisplayFormat.Quantity(ingredient.Quantity, ingredient.UnitCode)</span>
                     </li>
                 }
-            </ol>
-        </details>
-        <p class="plan-card__note">
-            @L.T("The quantities are the assistant's suggestion: check them and edit the recipe after saving.")
+            </ul>
+        }
+        @if (recipe.Stages.Count > 0)
+        {
+            <details class="plan-card__stages">
+                <summary>@string.Join(", ", recipe.Stages.Select(s => s.Name))</summary>
+                <ol>
+                    @foreach (var stage in recipe.Stages)
+                    {
+                        <li>
+                            <span>@stage.Name</span>
+                            <span class="ol-num">@DisplayFormat.DurationRange(stage.MinDurationMinutes, stage.MaxDurationMinutes)</span>
+                        </li>
+                    }
+                </ol>
+            </details>
+        }
+        <p class="plan__text">
             @if (recipe.Ingredients.Any(i => i.IsNew))
             {
-                <span>@L.T("New ingredients are added to your catalog without a price.")</span>
+                <span>@L.T("New ingredients are added to your catalog without a price.") </span>
             }
+            @L.T("The quantities are the assistant's suggestion: check them and edit the recipe after saving.")
         </p>
     }
     else
     {
-        <h3 class="ol-plan__title" id="@TitleId">@L.T("Proposal")</h3>
-        <p class="plan-card__note">@L.T("The assistant proposed an action this app cannot show. Decline it and ask again.")</p>
+        <div class="plan__head">
+            <h3 class="ol-plan__title plan__title" id="@TitleId">@L.T("Proposal")</h3>
+        </div>
+        <p class="plan__text">@L.T("The assistant proposed an action this app cannot show. Decline it and ask again.")</p>
     }
 
     @switch (Status)
     {
         case ProposalStatus.Confirmed when RecipeId is { } savedRecipe:
-            <p class="plan-card__result" role="status"><OlIcon Name="IconName.CheckCircle" /> @L.T("Saved as a recipe.")
-                <a class="ol-link" href="@($"recipes/{savedRecipe}")">@L.T("Open the recipe")</a>
-                <a class="ol-link" href="ingredients">@L.T("Add prices")</a>
+            <p class="plan__status" role="status">
+                <OlIcon Name="IconName.CheckCircle" />
+                <span class="plan__status-text">@L.T("Saved as a recipe.")</span>
+                <OlButton Variant="ButtonVariant.Secondary" Href="@($"recipes/{savedRecipe}")">@L.T("Open the recipe")</OlButton>
+                <OlButton Variant="ButtonVariant.Ghost" Href="ingredients">@L.T("Add prices")</OlButton>
             </p>
             break;
         case ProposalStatus.Confirmed:
-            <p class="plan-card__result" role="status"><OlIcon Name="IconName.CheckCircle" /> @L.T("Saved as a batch.")
+            <p class="plan__status" role="status">
+                <OlIcon Name="IconName.CheckCircle" />
+                <span class="plan__status-text">@L.T("Saved as a batch.")</span>
                 @if (BatchId is { } id)
                 {
-                    <a class="ol-link" href="@($"batches/{id}")">@L.T("Open the batch")</a>
+                    <OlButton Variant="ButtonVariant.Secondary" Href="@($"batches/{id}")">@L.T("Open the batch")</OlButton>
                 }
             </p>
             break;
         case ProposalStatus.Declined:
-            <p class="plan-card__result" role="status">@L.T("Declined. Tell the assistant what to change.")</p>
+            <p class="plan__status plan__status--muted" role="status">@L.T("Declined. Tell the assistant what to change.")</p>
             break;
         case ProposalStatus.Expired:
-            <p class="plan-card__result" role="status"><OlIcon Name="IconName.Alert" /> @L.T("This proposal has expired or was already used. Ask for a new one.")</p>
+            <p class="plan__status plan__status--expired" role="status"><OlIcon Name="IconName.Alert" /> <span class="plan__status-text">@L.T("This proposal has expired or was already used. Ask for a new one.")</span></p>
             break;
         default:
-            <p class="plan-card__note">@L.T("Nothing is saved until you confirm. Valid until {0}.", DisplayFormat.Time(Proposal.ExpiresAt))</p>
-            <div class="ol-plan__actions">
+            <div class="plan__actions">
                 @if (Proposal.Batch is not null)
                 {
                     <OlButton Icon="IconName.Check" Loading="Busy" Disabled="Busy" OnClick="OnConfirm">@L.T("Confirm plan")</OlButton>
@@ -149,6 +200,7 @@
                     <OlButton Icon="IconName.Check" Loading="Busy" Disabled="Busy" OnClick="OnConfirm">@L.T("Save recipe")</OlButton>
                 }
                 <OlButton Variant="ButtonVariant.Secondary" Disabled="Busy" OnClick="OnDecline">@L.T("Decline")</OlButton>
+                <span class="plan__valid">@L.T("Nothing is saved until you confirm. Valid until {0}.", DisplayFormat.DayTime(Proposal.ExpiresAt))</span>
             </div>
             break;
     }

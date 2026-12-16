@@ -6,7 +6,7 @@
 **Version:** `v1` (in the path) · **Format:** JSON, camelCase, enums as snake_case strings, times ISO 8601 with offset  
 **Errors:** RFC 9457 problem details — see [error taxonomy](../guides/errors.md). **Auth:** see [authentication](../guides/authentication.md).
 
-111 operations.
+116 operations.
 
 ## Contents
 
@@ -100,6 +100,11 @@
   - [`DELETE /api/v1/batches/{id}`](#deletebatch) — Delete a batch
   - [`POST /api/v1/batches/{id}/cancel`](#cancelbatch) — Cancel a batch
   - [`POST /api/v1/batches/{id}/complete`](#completebatch) — Complete a running batch
+  - [`POST /api/v1/batches/{id}/pause`](#pausebatch) — Pause a batch in progress
+  - [`POST /api/v1/batches/{id}/resume`](#resumebatch) — Resume a paused batch
+  - [`POST /api/v1/batches/{id}/comments`](#addbatchcomment) — Add a note to the plan of a batch
+  - [`PUT /api/v1/batches/{id}/comments/{commentId}`](#updatebatchcomment) — Change a note of a batch
+  - [`DELETE /api/v1/batches/{id}/comments/{commentId}`](#deletebatchcomment) — Delete a note of a batch
   - [`POST /api/v1/batches/{id}/save-as-variant`](#savebatchasvariant) — Save how the batch was baked as a recipe variant
   - [`GET /api/v1/batches/{id}/kneading-plan`](#getkneadingplan) — Merged kneads of the same dough
   - [`GET /api/v1/batches/{id}/ingredients`](#getbatchingredients) — Ingredients of every recipe in the quantities of the batch
@@ -163,7 +168,7 @@ Response `200` `application/json`:
   {
     "issueCode": "missing_price",
     "entityType": "ingredient",
-    "entityId": "989a1a20-6fd7-4338-b6a0-944fd8f61796",
+    "entityId": "ba523620-f858-4a04-9a2b-3715257f6de2",
     "details": "No price for \"Whole wheat flour\" used in \"Beginner sourdough\""
   }
 ]
@@ -203,7 +208,7 @@ Response `200` `application/json`:
   "laborRatePerHour": null,
   "currency": "EUR",
   "timeZone": "Europe/Vilnius",
-  "updatedAt": "2026-12-12T23:49:12.901199+00:00"
+  "updatedAt": "2026-12-16T23:14:01.832062+00:00"
 }
 ```
 
@@ -262,7 +267,7 @@ Response `200` `application/json`:
 {
   "ovens": [
     {
-      "id": "55f4e70c-c814-4625-8fa2-95363ca2bc09",
+      "id": "bfff126a-05b3-47a6-ade6-f983f4123cd1",
       "name": "Deck oven",
       "capacityLoaves": 4,
       "powerKw": 2.50,
@@ -271,7 +276,7 @@ Response `200` `application/json`:
   ],
   "mixers": [
     {
-      "id": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+      "id": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
       "name": "Spiral mixer",
       "bowlCapacityKg": 4.00
     }
@@ -282,7 +287,7 @@ Response `200` `application/json`:
   "laborRatePerHour": 12.00,
   "currency": "EUR",
   "timeZone": "Europe/Vilnius",
-  "updatedAt": "2026-12-12T23:49:13.13095+00:00"
+  "updatedAt": "2026-12-16T23:14:02.686845+00:00"
 }
 ```
 
@@ -332,8 +337,8 @@ Response `400` `application/problem+json`:
       "'Time Zone' must be an IANA time zone, for example Europe/Vilnius."
     ]
   },
-  "traceId": "00-7c9093ff27e2d30acc8a20ac222692f9-114ab9d5f3fb3458-02",
-  "correlationId": "edd067e1b0f24e3b8f85f985aec23830"
+  "traceId": "00-fd1730eb371b18bd8b3bd8b413702383-c5137f7efd6ca05f-02",
+  "correlationId": "e718b211c56d4671b4bcd3fe67fc11dd"
 }
 ```
 
@@ -361,7 +366,7 @@ US-39. Publishes an immutable snapshot of the effective recipe; later edits of t
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/publish
+POST /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/publish
 Authorization: Bearer <access token>
 ```
 
@@ -369,7 +374,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "publishedRecipeId": "7b774466-8200-4e7f-aba6-d7c2bd49eb44"
+  "publishedRecipeId": "9b1dc379-5575-4aea-b6dc-5092b54697b7"
 }
 ```
 
@@ -378,7 +383,7 @@ Response `201` `application/json`:
 <details><summary>Example — publish again (new snapshot) (201)</summary>
 
 ```http
-POST /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/publish
+POST /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/publish
 Authorization: Bearer <access token>
 ```
 
@@ -386,7 +391,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "publishedRecipeId": "99013fa3-930e-4843-8f41-cb4ec6fef74f"
+  "publishedRecipeId": "7e09a63b-eb05-4435-b9c5-e6bbec07f4a5"
 }
 ```
 
@@ -422,11 +427,11 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "7b774466-8200-4e7f-aba6-d7c2bd49eb44",
+      "id": "9b1dc379-5575-4aea-b6dc-5092b54697b7",
       "title": "Country sourdough",
       "description": "Open crumb, crisp crust.",
       "authorName": "Docs Baker",
-      "publishedAt": "2026-12-12T23:49:15.034881+00:00",
+      "publishedAt": "2026-12-16T23:14:06.529662+00:00",
       "yieldLoaves": 1,
       "ingredientCount": 4,
       "stageCount": 5,
@@ -462,19 +467,19 @@ US-40. Anonymous. Snapshot, author name, comment and reaction counts. Unpublishe
 <details><summary>Example — anonymous (200)</summary>
 
 ```http
-GET /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44
+GET /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7
 ```
 
 Response `200` `application/json`:
 
 ```json
 {
-  "id": "7b774466-8200-4e7f-aba6-d7c2bd49eb44",
+  "id": "9b1dc379-5575-4aea-b6dc-5092b54697b7",
   "title": "Country sourdough",
   "description": "Open crumb, crisp crust.",
   "authorName": "Docs Baker",
   "status": "published",
-  "publishedAt": "2026-12-12T23:49:15.034881+00:00",
+  "publishedAt": "2026-12-16T23:14:06.529662+00:00",
   "snapshot": {
     "stages": [
       {
@@ -541,8 +546,8 @@ Response `404` `application/problem+json`:
   "status": 404,
   "detail": "Publication not found.",
   "instance": "/api/v1/library/00000000-0000-4000-9999-000000000000",
-  "traceId": "00-8285bd2f3a4416a61a664240fb0b9d0a-2bb90e3bc4235617-02",
-  "correlationId": "0357257ff0e4437eba1f1d9a98ab4fe5"
+  "traceId": "00-7f7da8612b16ff83aa67db3a2de9b772-6a339d38d512e8a7-02",
+  "correlationId": "8ecf5b895cf24c35908d516b97114a00"
 }
 ```
 
@@ -567,7 +572,7 @@ Anonymous. The photo of the recipe the publication was made from; 404 without a 
 <details><summary>Example — recipe without a photo (404)</summary>
 
 ```http
-GET /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/photo
+GET /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/photo
 ```
 
 Response `404` `application/problem+json`:
@@ -578,9 +583,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "The photo was not found.",
-  "instance": "/api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/photo",
-  "traceId": "00-26a7ccdb13ed95d016ab4b292f636107-05b2611badffa040-02",
-  "correlationId": "71007982f64e4bb2a101cf79c2be5274"
+  "instance": "/api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/photo",
+  "traceId": "00-ebeed31275391bd80fdaf5902f772f4e-00a72ed47bbe2ffd-02",
+  "correlationId": "6b04361a0b164b30b0c548ac0993ced4"
 }
 ```
 
@@ -608,7 +613,7 @@ US-41. Anonymous. Oldest first; paged.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/comments?page=1&pageSize=20
+GET /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/comments?page=1&pageSize=20
 Authorization: Bearer <access token>
 ```
 
@@ -618,10 +623,10 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "5e2da548-38ec-4a1d-8a86-ec17d6c744df",
+      "id": "ae7f68fb-4b9e-4149-9ba3-4c29066d247a",
       "authorName": "Boris Novak",
       "body": "Baked it on Sunday, lovely crumb!",
-      "createdAt": "2026-12-12T23:49:15.054906+00:00",
+      "createdAt": "2026-12-16T23:14:06.656145+00:00",
       "editedAt": null,
       "isMine": true
     }
@@ -657,7 +662,7 @@ US-41. The comment is shown with the author's name.
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/comments
+POST /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/comments
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -670,10 +675,10 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "5e2da548-38ec-4a1d-8a86-ec17d6c744df",
+  "id": "ae7f68fb-4b9e-4149-9ba3-4c29066d247a",
   "authorName": "Boris Novak",
   "body": "Baked it on Sunday, lovely crumb!",
-  "createdAt": "2026-12-12T23:49:15.054906+00:00",
+  "createdAt": "2026-12-16T23:14:06.656145+00:00",
   "editedAt": null,
   "isMine": true
 }
@@ -684,7 +689,7 @@ Response `201` `application/json`:
 <details><summary>Example — empty body (400)</summary>
 
 ```http
-POST /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/comments
+POST /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/comments
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -700,15 +705,15 @@ Response `400` `application/problem+json`:
   "type": "https://oneloaf.app/problems/validation",
   "title": "One or more validation errors occurred.",
   "status": 400,
-  "instance": "/api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/comments",
+  "instance": "/api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/comments",
   "errors": {
     "body": [
       "'Body' должно быть заполнено.",
       "Не выполнено указанное условие для 'Body'."
     ]
   },
-  "traceId": "00-70989f5567d8fb2cbf0b6f7f0d927665-84423f42a674a6a5-02",
-  "correlationId": "aa2f117c4dc44c2cbbe5acae380ab9ea"
+  "traceId": "00-0520348c6d8a2cf3352297c60a57d326-65af4540cf92a704-02",
+  "correlationId": "2b0ae87af75a4195b4955ea6c8f7b43b"
 }
 ```
 
@@ -735,7 +740,7 @@ US-39. Only the author; idempotent. 409 when a moderator removed it.
 <details><summary>Example — not the author (404)</summary>
 
 ```http
-POST /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/unpublish
+POST /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/unpublish
 Authorization: Bearer <access token>
 ```
 
@@ -747,9 +752,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "Publication not found.",
-  "instance": "/api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/unpublish",
-  "traceId": "00-21d70ab87cb77773fcee418058ed3a03-4eff208ad450fa6f-02",
-  "correlationId": "b8a190c7b4464083a58d2ee87deb1d8e"
+  "instance": "/api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/unpublish",
+  "traceId": "00-23b865358ff113895d882b8e90219081-cb2a00b56f3adf1d-02",
+  "correlationId": "3ccaa9eaf16c4bbe91c3a18a16870ab1"
 }
 ```
 
@@ -758,7 +763,7 @@ Response `404` `application/problem+json`:
 <details><summary>Example — typical (204)</summary>
 
 ```http
-POST /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/unpublish
+POST /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/unpublish
 Authorization: Bearer <access token>
 ```
 
@@ -789,7 +794,7 @@ US-41. Soft remove; another user's comment gives 404.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/comments/5e2da548-38ec-4a1d-8a86-ec17d6c744df
+DELETE /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/comments/ae7f68fb-4b9e-4149-9ba3-4c29066d247a
 Authorization: Bearer <access token>
 ```
 
@@ -822,7 +827,7 @@ US-41. like, love or want_to_bake; replaces the previous one.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-PUT /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/reactions/me
+PUT /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/reactions/me
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -857,7 +862,7 @@ US-41. Idempotent.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/reactions/me
+DELETE /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/reactions/me
 Authorization: Bearer <access token>
 ```
 
@@ -890,7 +895,7 @@ US-42. Creates an independent recipe. The optional body says, per ingredient of 
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/copy
+POST /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/copy
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -898,7 +903,7 @@ Content-Type: application/json
   "ingredients": [
     {
       "name": "Bread flour",
-      "useIngredientId": "326996f6-b9e8-4736-a4dc-6c80bbe9a4e0",
+      "useIngredientId": "4c882e2e-b0ed-464e-a81e-23410c1819e0",
       "stockQuantity": null
     },
     {
@@ -914,7 +919,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "4b886d62-9e6f-4134-99c8-3ac6603b9540",
+  "id": "53899523-293d-4b8e-bdaa-fec362243d30",
   "parentRecipeId": null,
   "title": "Country sourdough",
   "description": "Open crumb, crisp crust.",
@@ -924,8 +929,8 @@ Response `201` `application/json`:
   "isArchived": false,
   "ingredients": [
     {
-      "lineId": "a82d91dd-2749-4a4c-9aaf-eb3fa9c5f5c9",
-      "ingredientId": "326996f6-b9e8-4736-a4dc-6c80bbe9a4e0",
+      "lineId": "c45afa15-702b-4ae0-8b0c-c50cb4cf6e5d",
+      "ingredientId": "4c882e2e-b0ed-464e-a81e-23410c1819e0",
       "ingredientName": "Strong white flour",
       "categoryCode": "flour",
       "unitCode": "g",
@@ -937,7 +942,7 @@ Response `201` `application/json`:
       "isInherited": false
     },
     {
-      "lineId": "98bc396b-8c2d-45c2-be7e-6652de06b754",
+      "lineId": "0ff79ad4-ea97-4ada-b097-61665572c9c2",
       "ingredientId": "00000000-0000-4000-1001-000000000012",
       "ingredientName": "Water",
       "categoryCode": "water",
@@ -952,7 +957,7 @@ Response `201` `application/json`:
   ],
   "stages": [
     {
-      "lineId": "235dc657-826a-4401-95c7-1fbbc667dbea",
+      "lineId": "798db72a-61b2-462d-af6b-91cf7a1bb9d6",
       "sortOrder": 1,
       "name": "Mix",
       "stageTypeCode": "mix",
@@ -969,7 +974,7 @@ Response `201` `application/json`:
       "media": []
     },
     {
-      "lineId": "9b228e7b-34a9-472b-a11f-459c21ee6005",
+      "lineId": "ddca6b20-80d9-4ed2-ae99-83e37b373631",
       "sortOrder": 2,
       "name": "Bulk fermentation",
       "stageTypeCode": "bulk_fermentation",
@@ -986,8 +991,8 @@ Response `201` `application/json`:
       "media": []
     }
   ],
-  "createdAt": "2026-12-12T23:49:15.077507+00:00",
-  "updatedAt": "2026-12-12T23:49:15.077507+00:00",
+  "createdAt": "2026-12-16T23:14:06.74798+00:00",
+  "updatedAt": "2026-12-16T23:14:06.74798+00:00",
   "hasPhoto": false
 }
 ```
@@ -1017,13 +1022,13 @@ LR-11. With commentId the comment is reported, otherwise the publication.
 <details><summary>Example — a comment (201)</summary>
 
 ```http
-POST /api/v1/library/7b774466-8200-4e7f-aba6-d7c2bd49eb44/reports
+POST /api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/reports
 Authorization: Bearer <access token>
 Content-Type: application/json
 
 {
   "reason": "Off-topic advertising link",
-  "commentId": "5e2da548-38ec-4a1d-8a86-ec17d6c744df"
+  "commentId": "ae7f68fb-4b9e-4149-9ba3-4c29066d247a"
 }
 ```
 
@@ -1031,7 +1036,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "reportId": "acdf680a-63d7-41be-886a-7ec71ca781da"
+  "reportId": "81fecfc4-86d6-4fa6-a876-9c0cfa8f135b"
 }
 ```
 
@@ -1066,11 +1071,11 @@ Content-Type: application/json
 {
   "items": [
     {
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "loaves": 3
     },
     {
-      "recipeId": "967bc063-9a9b-4c3f-984c-4e542490fc1f",
+      "recipeId": "37dcb80f-ff33-4322-8db9-1cdd447d1d86",
       "loaves": 2
     }
   ]
@@ -1091,12 +1096,12 @@ Response `200` `application/json`:
       "startOffsetMinutes": 0,
       "items": [
         {
-          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+          "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
           "title": "Country sourdough",
           "loaves": 3
         },
         {
-          "recipeId": "967bc063-9a9b-4c3f-984c-4e542490fc1f",
+          "recipeId": "37dcb80f-ff33-4322-8db9-1cdd447d1d86",
           "title": "Country sourdough, longer bulk",
           "loaves": 1
         }
@@ -1109,7 +1114,7 @@ Response `200` `application/json`:
       "startOffsetMinutes": 45,
       "items": [
         {
-          "recipeId": "967bc063-9a9b-4c3f-984c-4e542490fc1f",
+          "recipeId": "37dcb80f-ff33-4322-8db9-1cdd447d1d86",
           "title": "Country sourdough, longer bulk",
           "loaves": 1
         }
@@ -1145,7 +1150,7 @@ US-14, US-15, US-47, US-48, US-49. Lines from fn_recipe_cost; total = sum of the
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/cost?loaves=3
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/cost?loaves=3
 Authorization: Bearer <access token>
 ```
 
@@ -1153,16 +1158,16 @@ Response `200` `application/json`:
 
 ```json
 {
-  "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "loaves": 3,
-  "asOf": "2026-12-13",
+  "asOf": "2026-12-17",
   "currency": "EUR",
   "isComplete": true,
   "lines": [
     {
       "lineNo": 1,
       "type": "ingredient",
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "description": "Bread flour",
       "quantity": 1500.0000000000000000,
       "unit": "g",
@@ -1173,7 +1178,7 @@ Response `200` `application/json`:
     {
       "lineNo": 2,
       "type": "ingredient",
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "description": "Water",
       "quantity": 1050.0000000000000000,
       "unit": "g",
@@ -1192,7 +1197,7 @@ Response `200` `application/json`:
 <details><summary>Example — loaves out of range (400)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/cost?loaves=0
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/cost?loaves=0
 Authorization: Bearer <access token>
 ```
 
@@ -1203,14 +1208,14 @@ Response `400` `application/problem+json`:
   "type": "https://oneloaf.app/problems/validation",
   "title": "One or more validation errors occurred.",
   "status": 400,
-  "instance": "/api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/cost",
+  "instance": "/api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/cost",
   "errors": {
     "loaves": [
       "'Loaves' должно быть в диапазоне от 1 до 1000. Введенное значение: 0."
     ]
   },
-  "traceId": "00-660812b7d08b28bec5197b1c6258261a-357ebe47eb61a728-02",
-  "correlationId": "0ddb6f8a051d41e4be2ea0e1bf675896"
+  "traceId": "00-53a07f97242f7a43e7d8249eb76dc56d-2ea089bae6b010c2-02",
+  "correlationId": "9f7e809bebcb4df3a3bc395408d7a148"
 }
 ```
 
@@ -1238,7 +1243,7 @@ US-16. From fn_recipe_timeline and fn_recipe_ready_window.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/timeline?start=2026-12-14T08%3A00%3A00%2B02%3A00
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/timeline?start=2026-12-18T08%3A00%3A00%2B02%3A00
 Authorization: Bearer <access token>
 ```
 
@@ -1246,34 +1251,34 @@ Response `200` `application/json`:
 
 ```json
 {
-  "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
-  "start": "2026-12-14T08:00:00+02:00",
+  "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
+  "start": "2026-12-18T08:00:00+02:00",
   "stages": [
     {
-      "lineId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b",
+      "lineId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
       "sortOrder": 1,
       "name": "Mix",
       "stageTypeCode": "mix",
       "minMinutes": 15,
       "maxMinutes": 20,
-      "plannedStartAt": "2026-12-14T08:00:00+02:00",
-      "plannedEndMinAt": "2026-12-14T08:15:00+02:00",
-      "plannedEndMaxAt": "2026-12-14T08:20:00+02:00"
+      "plannedStartAt": "2026-12-18T08:00:00+02:00",
+      "plannedEndMinAt": "2026-12-18T08:15:00+02:00",
+      "plannedEndMaxAt": "2026-12-18T08:20:00+02:00"
     },
     {
-      "lineId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3",
+      "lineId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
       "sortOrder": 2,
       "name": "Bulk fermentation",
       "stageTypeCode": "bulk_fermentation",
       "minMinutes": 240,
       "maxMinutes": 300,
-      "plannedStartAt": "2026-12-14T08:15:00+02:00",
-      "plannedEndMinAt": "2026-12-14T12:15:00+02:00",
-      "plannedEndMaxAt": "2026-12-14T13:20:00+02:00"
+      "plannedStartAt": "2026-12-18T08:15:00+02:00",
+      "plannedEndMinAt": "2026-12-18T12:15:00+02:00",
+      "plannedEndMaxAt": "2026-12-18T13:20:00+02:00"
     }
   ],
-  "readyFrom": "2026-12-14T23:05:00+02:00",
-  "readyTo": "2026-12-15T02:20:00+02:00"
+  "readyFrom": "2026-12-18T23:05:00+02:00",
+  "readyTo": "2026-12-19T02:20:00+02:00"
 }
 ```
 
@@ -1301,7 +1306,7 @@ US-52. From fn_recipe_start_window.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/start-window?readyAt=2026-12-15T08%3A00%3A00%2B02%3A00
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/start-window?readyAt=2026-12-19T08%3A00%3A00%2B02%3A00
 Authorization: Bearer <access token>
 ```
 
@@ -1309,10 +1314,10 @@ Response `200` `application/json`:
 
 ```json
 {
-  "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
-  "readyAt": "2026-12-15T08:00:00+02:00",
-  "startFrom": "2026-12-14T13:40:00+02:00",
-  "startTo": "2026-12-14T16:55:00+02:00"
+  "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
+  "readyAt": "2026-12-19T08:00:00+02:00",
+  "startFrom": "2026-12-18T13:40:00+02:00",
+  "startTo": "2026-12-18T16:55:00+02:00"
 }
 ```
 
@@ -1340,7 +1345,7 @@ US-17, US-18. From fn_dough_weight_g, fn_kneading_cycles, fn_starter_amount_g.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/production-figures?loaves=3
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/production-figures?loaves=3
 Authorization: Bearer <access token>
 ```
 
@@ -1348,7 +1353,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "loaves": 3,
   "doughWeightG": 2880.0000000000000000,
   "kneadingCycles": 1,
@@ -1383,7 +1388,7 @@ POST /api/v1/auth/register
 Content-Type: application/json
 
 {
-  "email": "docs.baker.0c2a79af6@example.com",
+  "email": "docs.baker.c807de0d7@example.com",
   "password": "Rye-Bread-2026!",
   "displayName": "Docs Baker"
 }
@@ -1393,7 +1398,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "userId": "98b6a37c-c3be-42d0-a46e-853df5cce5de"
+  "userId": "0c214864-745b-4671-affb-dc9bfcdece2c"
 }
 ```
 
@@ -1406,7 +1411,7 @@ POST /api/v1/auth/register
 Content-Type: application/json
 
 {
-  "email": "docs.baker.0c2a79af6@example.com",
+  "email": "docs.baker.c807de0d7@example.com",
   "password": "Rye-Bread-2026!",
   "displayName": "Docs Baker"
 }
@@ -1421,8 +1426,8 @@ Response `409` `application/problem+json`:
   "status": 409,
   "detail": "An account with this e-mail already exists.",
   "instance": "/api/v1/auth/register",
-  "traceId": "00-fb6a2af41cc3ceea2e51e82b576a6484-147f6ce10662cfcc-02",
-  "correlationId": "2f966073dc76432d8ad8a8f63f39c202"
+  "traceId": "00-3c9b363918f39a564a8825a8dfba077c-d85298f73d21b12e-02",
+  "correlationId": "db102b41ddd0430993c813ed5455912a"
 }
 ```
 
@@ -1461,8 +1466,8 @@ Response `400` `application/problem+json`:
       "'Display Name' must not be blank."
     ]
   },
-  "traceId": "00-6942323a6e2bb9dac71f7f23a614b465-a12e2c62e9537c7d-02",
-  "correlationId": "035ce303e1c04b5aa645ca71aa0096fb"
+  "traceId": "00-93bf37bcc0654bd70f04a2ada6433511-65bcf6dce0f8cde1-02",
+  "correlationId": "a05bd2d466524076ab8c3615a28df561"
 }
 ```
 
@@ -1475,7 +1480,7 @@ POST /api/v1/auth/register
 Content-Type: application/json
 
 {
-  "email": "leaving.67fc1567@example.com",
+  "email": "leaving.d6a3be13@example.com",
   "password": "Rye-Bread-2026!",
   "displayName": "Leaving Baker"
 }
@@ -1485,7 +1490,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "userId": "a24f3908-107c-4630-88eb-f84389068fe3"
+  "userId": "cd7f026e-8bcf-4c9b-9f03-aa6eb3e4241f"
 }
 ```
 
@@ -1513,7 +1518,7 @@ POST /api/v1/auth/login
 Content-Type: application/json
 
 {
-  "email": "docs.baker.0c2a79af6@example.com",
+  "email": "docs.baker.c807de0d7@example.com",
   "password": "Rye-Bread-2026!"
 }
 ```
@@ -1523,14 +1528,14 @@ Response `200` `application/json`:
 ```json
 {
   "accessToken": "eyJhbGciOiJSUzI1NiIs...",
-  "expiresAt": "2026-12-13T00:49:12.9871322+00:00",
+  "expiresAt": "2026-12-17T00:14:02.1283165+00:00",
   "user": {
-    "id": "98b6a37c-c3be-42d0-a46e-853df5cce5de",
-    "email": "docs.baker.0c2a79af6@example.com",
+    "id": "0c214864-745b-4671-affb-dc9bfcdece2c",
+    "email": "docs.baker.c807de0d7@example.com",
     "displayName": "Docs Baker",
     "role": "user",
-    "createdAt": "2026-12-12T23:49:12.901199+00:00",
-    "lastLoginAt": "2026-12-12T23:49:12.984816+00:00"
+    "createdAt": "2026-12-16T23:14:01.832062+00:00",
+    "lastLoginAt": "2026-12-16T23:14:02.0989923+00:00"
   }
 }
 ```
@@ -1544,7 +1549,7 @@ POST /api/v1/auth/login
 Content-Type: application/json
 
 {
-  "email": "docs.baker.0c2a79af6@example.com",
+  "email": "docs.baker.c807de0d7@example.com",
   "password": "Wrong-Password-1"
 }
 ```
@@ -1557,8 +1562,8 @@ Response `401` `application/problem+json`:
   "title": "Invalid e-mail or password.",
   "status": 401,
   "instance": "/api/v1/auth/login",
-  "traceId": "00-b0a956eed975a5f3e4ca8202e1a9936b-6545530f9548ca70-02",
-  "correlationId": "9454267814534f9598f02ab551baec8b"
+  "traceId": "00-64121206d708be7274d296da594d80e1-7cd79a7c052815ec-02",
+  "correlationId": "3be3cbfc129d42b7b91a1841358505fc"
 }
 ```
 
@@ -1571,7 +1576,7 @@ POST /api/v1/auth/login
 Content-Type: application/json
 
 {
-  "email": "leaving.67fc1567@example.com",
+  "email": "leaving.d6a3be13@example.com",
   "password": "Rye-Bread-2026!"
 }
 ```
@@ -1581,14 +1586,14 @@ Response `200` `application/json`:
 ```json
 {
   "accessToken": "eyJhbGciOiJSUzI1NiIs...",
-  "expiresAt": "2026-12-13T00:49:15.3498729+00:00",
+  "expiresAt": "2026-12-17T00:14:07.2321054+00:00",
   "user": {
-    "id": "a24f3908-107c-4630-88eb-f84389068fe3",
-    "email": "leaving.67fc1567@example.com",
+    "id": "cd7f026e-8bcf-4c9b-9f03-aa6eb3e4241f",
+    "email": "leaving.d6a3be13@example.com",
     "displayName": "Leaving Baker",
     "role": "user",
-    "createdAt": "2026-12-12T23:49:15.287671+00:00",
-    "lastLoginAt": "2026-12-12T23:49:15.3476626+00:00"
+    "createdAt": "2026-12-16T23:14:07.160095+00:00",
+    "lastLoginAt": "2026-12-16T23:14:07.22941+00:00"
   }
 }
 ```
@@ -1622,8 +1627,8 @@ Response `401` `application/problem+json`:
   "title": "The session has ended. Sign in again.",
   "status": 401,
   "instance": "/api/v1/auth/refresh",
-  "traceId": "00-a7b12ca260a09f9be8eb27bdc1264556-25b8585aebc1c80f-02",
-  "correlationId": "98653203f40a44259f718d4cd553934d"
+  "traceId": "00-35d08ea415e2c35894c6002d7dd9f7c1-303477da1836dafb-02",
+  "correlationId": "3bd7a7b0167748a28beaf94a9b837377"
 }
 ```
 
@@ -1683,8 +1688,8 @@ Response `401` `application/problem+json`:
   "title": "A valid bearer token is required.",
   "status": 401,
   "instance": "/api/v1/me",
-  "traceId": "00-517ef648569b627d01ffe80dfb3658c1-60186d679018a11e-02",
-  "correlationId": "3148445381ea4427b412c5d450bb5387"
+  "traceId": "00-5fa805aad4795ea9bc78c420a83f98ae-14c9537de46243a3-02",
+  "correlationId": "d8db47eff7424f649e4734fba62b1101"
 }
 ```
 
@@ -1701,12 +1706,12 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "98b6a37c-c3be-42d0-a46e-853df5cce5de",
-  "email": "docs.baker.0c2a79af6@example.com",
+  "id": "0c214864-745b-4671-affb-dc9bfcdece2c",
+  "email": "docs.baker.c807de0d7@example.com",
   "displayName": "Docs Baker",
   "role": "user",
-  "createdAt": "2026-12-12T23:49:12.901199+00:00",
-  "lastLoginAt": "2026-12-12T23:49:12.984816+00:00"
+  "createdAt": "2026-12-16T23:14:01.832062+00:00",
+  "lastLoginAt": "2026-12-16T23:14:02.098992+00:00"
 }
 ```
 
@@ -1750,8 +1755,8 @@ Response `403` `application/problem+json`:
   "status": 403,
   "detail": "The password is incorrect.",
   "instance": "/api/v1/me",
-  "traceId": "00-34811de1bd8ba45988428c618fdc6274-4810bbb009dd4684-02",
-  "correlationId": "cfa3b200ab1f4dedaed7e6f7df9575a7"
+  "traceId": "00-65678fcf43a8c48326e33b15a0e4da71-5d8f3837c51b4fd8-02",
+  "correlationId": "7ba201e5b8924d6eba3e93ebcacc616d"
 }
 ```
 
@@ -1798,10 +1803,10 @@ Response `200` `text/csv`:
 
 ```text
 title,is_variant,yield_loaves,loaf_weight_g,ingredient_lines,stage_lines,is_archived,created_at,updated_at
-Beginner sourdough,false,1,900.0,2,2,false,2026-12-12T23:49:13.6400020+00:00,2026-12-12T23:49:13.6400020+00:00
-Country sourdough,false,1,900.0,4,5,false,2026-12-12T23:49:13.6028710+00:00,2026-12-12T23:49:13.8555860+00:00
-"Country sourdough, as baked",true,1,,0,4,false,2026-12-12T23:49:14.5781150+00:00,2026-12-12T23:49:14.5781150+00:00
-"Country sourdough, longer bulk",true,1,,8,10,false,2026-12-12T23:49:13.8892140+00:00,2026-12-12T23:49:14.1102790+00:00
+Beginner sourdough,false,1,900.0,2,2,false,2026-12-16T23:14:03.9081550+00:00,2026-12-16T23:14:03.9081550+00:00
+Country sourdough,false,1,900.0,4,5,false,2026-12-16T23:14:03.7611940+00:00,2026-12-16T23:14:04.1364740+00:00
+"Country sourdough, as baked",true,1,,0,4,false,2026-12-16T23:14:05.7394350+00:00,2026-12-16T23:14:05.7394350+00:00
+"Country sourdough, longer bulk",true,1,,8,10,false,2026-12-16T23:14:04.1674600+00:00,2026-12-16T23:14:04.4996060+00:00
 ```
 
 </details>
@@ -1829,7 +1834,7 @@ Response `200` `text/csv`:
 
 ```text
 baked_on,recipes,total_loaves,total_cost,currency,rating,comment
-2026-12-12,Country sourdough x3,3,9.30,EUR,4,"Good oven spring, crumb a bit tight."
+2026-12-16,Country sourdough x3,3,9.30,EUR,4,"Good oven spring, crumb a bit tight."
 ```
 
 </details>
@@ -2061,14 +2066,14 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+      "id": "4b5e0d09-e048-4974-aa53-59ac557da144",
       "name": "Bread flour T550",
       "flourTypeCode": "wheat",
       "proteinPercent": 12.5,
       "grind": "fine",
       "notes": null,
-      "createdAt": "2026-12-12T23:49:13.238823+00:00",
-      "updatedAt": "2026-12-12T23:49:13.238823+00:00"
+      "createdAt": "2026-12-16T23:14:02.787392+00:00",
+      "updatedAt": "2026-12-16T23:14:02.787392+00:00"
     }
   ],
   "page": 1,
@@ -2115,14 +2120,14 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "id": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "name": "Bread flour T550",
   "flourTypeCode": "wheat",
   "proteinPercent": 12.5,
   "grind": "fine",
   "notes": null,
-  "createdAt": "2026-12-12T23:49:13.238823+00:00",
-  "updatedAt": "2026-12-12T23:49:13.238823+00:00"
+  "createdAt": "2026-12-16T23:14:02.787392+00:00",
+  "updatedAt": "2026-12-16T23:14:02.787392+00:00"
 }
 ```
 
@@ -2153,8 +2158,8 @@ Response `409` `application/problem+json`:
   "status": 409,
   "detail": "A flour with this name already exists.",
   "instance": "/api/v1/flours",
-  "traceId": "00-0695f7edcd984a65726a76a43cde3efe-f9e95f7e0f96b82e-02",
-  "correlationId": "ea6fbd3517eb41b78bdb43331a5af297"
+  "traceId": "00-d01d2809dfdab2a7dbf78e3fd6b05387-0228d300b94a9d64-02",
+  "correlationId": "1a0d8b08d5f1469cafc75b03fa05db59"
 }
 ```
 
@@ -2180,14 +2185,14 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "cb2230e9-9038-431f-821d-46bbfaf47ff6",
+  "id": "6e149d97-de7d-4b65-9a57-b399398ad48b",
   "name": "Spare spelt",
   "flourTypeCode": "spelt",
   "proteinPercent": 11.0,
   "grind": null,
   "notes": null,
-  "createdAt": "2026-12-12T23:49:13.287229+00:00",
-  "updatedAt": "2026-12-12T23:49:13.287229+00:00"
+  "createdAt": "2026-12-16T23:14:02.872613+00:00",
+  "updatedAt": "2026-12-16T23:14:02.872613+00:00"
 }
 ```
 
@@ -2213,7 +2218,7 @@ US-11.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/flours/e4e9895d-e0d6-412f-928e-f372042b09c5
+GET /api/v1/flours/4b5e0d09-e048-4974-aa53-59ac557da144
 Authorization: Bearer <access token>
 ```
 
@@ -2221,14 +2226,14 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "id": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "name": "Bread flour T550",
   "flourTypeCode": "wheat",
   "proteinPercent": 12.5,
   "grind": "fine",
   "notes": null,
-  "createdAt": "2026-12-12T23:49:13.238823+00:00",
-  "updatedAt": "2026-12-12T23:49:13.238823+00:00"
+  "createdAt": "2026-12-16T23:14:02.787392+00:00",
+  "updatedAt": "2026-12-16T23:14:02.787392+00:00"
 }
 ```
 
@@ -2250,8 +2255,8 @@ Response `404` `application/problem+json`:
   "status": 404,
   "detail": "The flour was not found.",
   "instance": "/api/v1/flours/00000000-0000-4000-9999-000000000000",
-  "traceId": "00-cde7e86d358ad7a8b8fad54816a16189-f6ad8ab64a06e54e-02",
-  "correlationId": "cecc77293fa9401fa66e19c038afe533"
+  "traceId": "00-3da298f8d656ebb953cc5456452dd252-86c64c11e844e60e-02",
+  "correlationId": "13091119e7f24b29b36d0ef3ad141332"
 }
 ```
 
@@ -2281,7 +2286,7 @@ US-11.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-PUT /api/v1/flours/e4e9895d-e0d6-412f-928e-f372042b09c5
+PUT /api/v1/flours/4b5e0d09-e048-4974-aa53-59ac557da144
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -2298,14 +2303,14 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "id": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "name": "Bread flour T550",
   "flourTypeCode": "wheat",
   "proteinPercent": 12.8,
   "grind": "fine",
   "notes": "Local mill",
-  "createdAt": "2026-12-12T23:49:13.238823+00:00",
-  "updatedAt": "2026-12-12T23:49:13.281872+00:00"
+  "createdAt": "2026-12-16T23:14:02.787392+00:00",
+  "updatedAt": "2026-12-16T23:14:02.866921+00:00"
 }
 ```
 
@@ -2331,7 +2336,7 @@ US-11. Linked ingredients and starters keep existing without the flour.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/flours/cb2230e9-9038-431f-821d-46bbfaf47ff6
+DELETE /api/v1/flours/6e149d97-de7d-4b65-9a57-b399398ad48b
 Authorization: Bearer <access token>
 ```
 
@@ -2374,16 +2379,16 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "id": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "name": "Bread flour",
       "categoryCode": "flour",
       "unitCode": "g",
-      "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+      "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144",
       "flourName": "Bread flour T550",
       "proteinPercent": 12.8,
       "currentPrice": null,
-      "createdAt": "2026-12-12T23:49:13.299852+00:00",
-      "updatedAt": "2026-12-12T23:49:13.299852+00:00",
+      "createdAt": "2026-12-16T23:14:02.943637+00:00",
+      "updatedAt": "2026-12-16T23:14:02.943637+00:00",
       "trackStock": false,
       "stock": null,
       "reorderLevel": null,
@@ -2427,7 +2432,7 @@ Content-Type: application/json
   "name": "Bread flour",
   "categoryCode": "flour",
   "unitCode": "g",
-  "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5"
+  "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144"
 }
 ```
 
@@ -2435,16 +2440,16 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+  "id": "03953075-b511-4168-92fe-9c65b94aa9fd",
   "name": "Bread flour",
   "categoryCode": "flour",
   "unitCode": "g",
-  "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "flourName": "Bread flour T550",
   "proteinPercent": 12.8,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:13.299852+00:00",
-  "updatedAt": "2026-12-12T23:49:13.299852+00:00",
+  "createdAt": "2026-12-16T23:14:02.943637+00:00",
+  "updatedAt": "2026-12-16T23:14:02.943637+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2475,7 +2480,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+  "id": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
   "name": "Water",
   "categoryCode": "water",
   "unitCode": "g",
@@ -2483,8 +2488,8 @@ Response `201` `application/json`:
   "flourName": null,
   "proteinPercent": null,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:13.309713+00:00",
-  "updatedAt": "2026-12-12T23:49:13.309713+00:00",
+  "createdAt": "2026-12-16T23:14:03.074681+00:00",
+  "updatedAt": "2026-12-16T23:14:03.074681+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2515,7 +2520,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
+  "id": "be820ff1-a92c-4389-9f95-05e1f6380bc1",
   "name": "Salt",
   "categoryCode": "salt",
   "unitCode": "g",
@@ -2523,8 +2528,8 @@ Response `201` `application/json`:
   "flourName": null,
   "proteinPercent": null,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:13.316744+00:00",
-  "updatedAt": "2026-12-12T23:49:13.316744+00:00",
+  "createdAt": "2026-12-16T23:14:03.091301+00:00",
+  "updatedAt": "2026-12-16T23:14:03.091301+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2555,7 +2560,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
+  "id": "df73ac04-3eda-4a8d-ba2a-a2479c951098",
   "name": "Rye starter",
   "categoryCode": "starter",
   "unitCode": "g",
@@ -2563,8 +2568,8 @@ Response `201` `application/json`:
   "flourName": null,
   "proteinPercent": null,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:13.322384+00:00",
-  "updatedAt": "2026-12-12T23:49:13.322384+00:00",
+  "createdAt": "2026-12-16T23:14:03.097454+00:00",
+  "updatedAt": "2026-12-16T23:14:03.097454+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2604,8 +2609,8 @@ Response `400` `application/problem+json`:
       "Unknown unit 'spoon'."
     ]
   },
-  "traceId": "00-2e57c3c8c310196749f00d93a1bf4351-b6b7945f29eea096-02",
-  "correlationId": "8837d92d91c041a283acdfa196559248"
+  "traceId": "00-2b28ad81590015b8907f4bae43d97a4f-e38aaf5940e4e008-02",
+  "correlationId": "5c704e15acbb45768aa24748f56f97b7"
 }
 ```
 
@@ -2630,7 +2635,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "c1fd124b-a48a-4e0c-ac13-6227e0e22710",
+  "id": "47bcc5bd-a498-4762-81f2-c00351cd352d",
   "name": "Sesame",
   "categoryCode": "add_in",
   "unitCode": "g",
@@ -2638,8 +2643,8 @@ Response `201` `application/json`:
   "flourName": null,
   "proteinPercent": null,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:13.430907+00:00",
-  "updatedAt": "2026-12-12T23:49:13.430907+00:00",
+  "createdAt": "2026-12-16T23:14:03.272723+00:00",
+  "updatedAt": "2026-12-16T23:14:03.272723+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2670,7 +2675,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "496607ee-c792-4710-b51c-2fa45c57b48d",
+  "id": "ce903cfd-b934-4b0d-968f-cdf6c15a2324",
   "name": "Sunflower seeds",
   "categoryCode": "add_in",
   "unitCode": "g",
@@ -2678,8 +2683,8 @@ Response `201` `application/json`:
   "flourName": null,
   "proteinPercent": null,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:13.436281+00:00",
-  "updatedAt": "2026-12-12T23:49:13.436281+00:00",
+  "createdAt": "2026-12-16T23:14:03.279164+00:00",
+  "updatedAt": "2026-12-16T23:14:03.279164+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2710,7 +2715,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "326996f6-b9e8-4736-a4dc-6c80bbe9a4e0",
+  "id": "4c882e2e-b0ed-464e-a81e-23410c1819e0",
   "name": "Strong white flour",
   "categoryCode": "flour",
   "unitCode": "g",
@@ -2718,8 +2723,8 @@ Response `201` `application/json`:
   "flourName": null,
   "proteinPercent": null,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:15.066175+00:00",
-  "updatedAt": "2026-12-12T23:49:15.066175+00:00",
+  "createdAt": "2026-12-16T23:14:06.706297+00:00",
+  "updatedAt": "2026-12-16T23:14:06.706297+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2751,7 +2756,7 @@ US-10.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/ingredients/93555eab-c29a-49a4-a9d2-bf5b4bf43de7
+GET /api/v1/ingredients/be820ff1-a92c-4389-9f95-05e1f6380bc1
 Authorization: Bearer <access token>
 ```
 
@@ -2759,7 +2764,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
+  "id": "be820ff1-a92c-4389-9f95-05e1f6380bc1",
   "name": "Salt",
   "categoryCode": "salt",
   "unitCode": "g",
@@ -2767,8 +2772,8 @@ Response `200` `application/json`:
   "flourName": null,
   "proteinPercent": null,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:13.316744+00:00",
-  "updatedAt": "2026-12-12T23:49:13.316744+00:00",
+  "createdAt": "2026-12-16T23:14:03.091301+00:00",
+  "updatedAt": "2026-12-16T23:14:03.091301+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2783,7 +2788,7 @@ Response `200` `application/json`:
 <details><summary>Example — with kept stock (200)</summary>
 
 ```http
-GET /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d
+GET /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324
 Authorization: Bearer <access token>
 ```
 
@@ -2791,7 +2796,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "496607ee-c792-4710-b51c-2fa45c57b48d",
+  "id": "ce903cfd-b934-4b0d-968f-cdf6c15a2324",
   "name": "Sunflower seeds",
   "categoryCode": "add_in",
   "unitCode": "g",
@@ -2803,10 +2808,10 @@ Response `200` `application/json`:
     "perQuantity": 500.000,
     "unitPrice": 0.006400,
     "currency": "EUR",
-    "effectiveFrom": "2026-12-10"
+    "effectiveFrom": "2026-12-14"
   },
-  "createdAt": "2026-12-12T23:49:13.436281+00:00",
-  "updatedAt": "2026-12-12T23:49:13.480237+00:00",
+  "createdAt": "2026-12-16T23:14:03.279164+00:00",
+  "updatedAt": "2026-12-16T23:14:03.363886+00:00",
   "trackStock": true,
   "stock": 500.000,
   "reorderLevel": null,
@@ -2842,7 +2847,7 @@ US-10.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-PUT /api/v1/ingredients/93555eab-c29a-49a4-a9d2-bf5b4bf43de7
+PUT /api/v1/ingredients/be820ff1-a92c-4389-9f95-05e1f6380bc1
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -2858,7 +2863,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
+  "id": "be820ff1-a92c-4389-9f95-05e1f6380bc1",
   "name": "Sea salt",
   "categoryCode": "salt",
   "unitCode": "g",
@@ -2866,8 +2871,8 @@ Response `200` `application/json`:
   "flourName": null,
   "proteinPercent": null,
   "currentPrice": null,
-  "createdAt": "2026-12-12T23:49:13.316744+00:00",
-  "updatedAt": "2026-12-12T23:49:13.349615+00:00",
+  "createdAt": "2026-12-16T23:14:03.091301+00:00",
+  "updatedAt": "2026-12-16T23:14:03.14296+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -2900,7 +2905,7 @@ US-10. An ingredient used in a recipe cannot be deleted (409).
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/ingredients/c1fd124b-a48a-4e0c-ac13-6227e0e22710
+DELETE /api/v1/ingredients/47bcc5bd-a498-4762-81f2-c00351cd352d
 Authorization: Bearer <access token>
 ```
 
@@ -2913,7 +2918,7 @@ _(no body)_
 <details><summary>Example — used in a recipe (409)</summary>
 
 ```http
-DELETE /api/v1/ingredients/102716e2-23a8-443e-b9eb-578b4c5f54e7
+DELETE /api/v1/ingredients/03953075-b511-4168-92fe-9c65b94aa9fd
 Authorization: Bearer <access token>
 ```
 
@@ -2925,9 +2930,9 @@ Response `409` `application/problem+json`:
   "title": "The request conflicts with existing data.",
   "status": 409,
   "detail": "The ingredient is used in recipes and cannot be deleted.",
-  "instance": "/api/v1/ingredients/102716e2-23a8-443e-b9eb-578b4c5f54e7",
-  "traceId": "00-b5e9b81006e9dfbf86d74274f92ef75c-dd73293f49e702f0-02",
-  "correlationId": "cfae7fc0897a4159aed4a2feeb901553"
+  "instance": "/api/v1/ingredients/03953075-b511-4168-92fe-9c65b94aa9fd",
+  "traceId": "00-4d722a75fb4845a311a3df4baa43ad8f-a7abd2b318eee122-02",
+  "correlationId": "2bc3187d30324795a90b347bccb6fd68"
 }
 ```
 
@@ -2953,7 +2958,7 @@ US-12. Newest first, with the change against the previous price.
 <details><summary>Example — history with change percent (200)</summary>
 
 ```http
-GET /api/v1/ingredients/102716e2-23a8-443e-b9eb-578b4c5f54e7/prices
+GET /api/v1/ingredients/03953075-b511-4168-92fe-9c65b94aa9fd/prices
 Authorization: Bearer <access token>
 ```
 
@@ -2962,21 +2967,21 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "id": "48c8935e-deab-410a-89fd-c4f714e86793",
+    "id": "dde8e918-faa4-4058-8f31-a5af435e8962",
     "price": 1.3500,
     "perQuantity": 1000.000,
     "unitPrice": 0.00135,
     "currency": "EUR",
-    "effectiveFrom": "2026-12-11",
+    "effectiveFrom": "2026-12-15",
     "changePercent": 12.5
   },
   {
-    "id": "98710c17-4392-4b06-a57f-30f13043eacb",
+    "id": "40f4def9-512d-4f9f-9dfb-15cb0bb39733",
     "price": 1.2000,
     "perQuantity": 1000.000,
     "unitPrice": 0.0012,
     "currency": "EUR",
-    "effectiveFrom": "2026-11-12",
+    "effectiveFrom": "2026-11-16",
     "changePercent": null
   }
 ]
@@ -3008,7 +3013,7 @@ US-12. Older prices are kept; a second price on the same date is a 409.
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/ingredients/102716e2-23a8-443e-b9eb-578b4c5f54e7/prices
+POST /api/v1/ingredients/03953075-b511-4168-92fe-9c65b94aa9fd/prices
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3016,7 +3021,7 @@ Content-Type: application/json
   "price": 1.20,
   "perQuantity": 1000,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12"
+  "effectiveFrom": "2026-11-16"
 }
 ```
 
@@ -3024,12 +3029,12 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "98710c17-4392-4b06-a57f-30f13043eacb",
+  "id": "40f4def9-512d-4f9f-9dfb-15cb0bb39733",
   "price": 1.2000,
   "perQuantity": 1000.000,
   "unitPrice": 0.0012,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12",
+  "effectiveFrom": "2026-11-16",
   "changePercent": null
 }
 ```
@@ -3039,7 +3044,7 @@ Response `201` `application/json`:
 <details><summary>Example — price change (201)</summary>
 
 ```http
-POST /api/v1/ingredients/102716e2-23a8-443e-b9eb-578b4c5f54e7/prices
+POST /api/v1/ingredients/03953075-b511-4168-92fe-9c65b94aa9fd/prices
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3047,7 +3052,7 @@ Content-Type: application/json
   "price": 1.35,
   "perQuantity": 1000,
   "currency": "EUR",
-  "effectiveFrom": "2026-12-11"
+  "effectiveFrom": "2026-12-15"
 }
 ```
 
@@ -3055,12 +3060,12 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "48c8935e-deab-410a-89fd-c4f714e86793",
+  "id": "dde8e918-faa4-4058-8f31-a5af435e8962",
   "price": 1.3500,
   "perQuantity": 1000.000,
   "unitPrice": 0.00135,
   "currency": "EUR",
-  "effectiveFrom": "2026-12-11",
+  "effectiveFrom": "2026-12-15",
   "changePercent": 12.5
 }
 ```
@@ -3070,7 +3075,7 @@ Response `201` `application/json`:
 <details><summary>Example — other ingredient (201)</summary>
 
 ```http
-POST /api/v1/ingredients/1ff0acc2-085f-438a-b391-8d0682f535b0/prices
+POST /api/v1/ingredients/d46e3120-fc3a-4a1a-adc0-de014efe6146/prices
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3078,7 +3083,7 @@ Content-Type: application/json
   "price": 0.01,
   "perQuantity": 1000,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12"
+  "effectiveFrom": "2026-11-16"
 }
 ```
 
@@ -3086,12 +3091,12 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "54ead1d4-d537-46bd-9f3d-76ed000b6a5e",
+  "id": "4e3ed0da-6abd-42ec-9b5a-8ec6350913c0",
   "price": 0.0100,
   "perQuantity": 1000.000,
   "unitPrice": 0.00001,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12",
+  "effectiveFrom": "2026-11-16",
   "changePercent": null
 }
 ```
@@ -3101,7 +3106,7 @@ Response `201` `application/json`:
 <details><summary>Example — price entered by mistake (201)</summary>
 
 ```http
-POST /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/prices
+POST /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/prices
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3109,7 +3114,7 @@ Content-Type: application/json
   "price": 45,
   "perQuantity": 1000,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12"
+  "effectiveFrom": "2026-11-16"
 }
 ```
 
@@ -3117,12 +3122,12 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "69895cde-332f-462a-997d-10b61b737627",
+  "id": "fe006c17-acec-4636-851e-06f938b2afc3",
   "price": 45.0000,
   "perQuantity": 1000.000,
   "unitPrice": 0.045,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12",
+  "effectiveFrom": "2026-11-16",
   "changePercent": null
 }
 ```
@@ -3154,7 +3159,7 @@ US-12. Corrects a price entered by mistake; another price on the new date is a 4
 <details><summary>Example — typical (200)</summary>
 
 ```http
-PUT /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/prices/69895cde-332f-462a-997d-10b61b737627
+PUT /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/prices/fe006c17-acec-4636-851e-06f938b2afc3
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3162,7 +3167,7 @@ Content-Type: application/json
   "price": 4.5,
   "perQuantity": 1000,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12"
+  "effectiveFrom": "2026-11-16"
 }
 ```
 
@@ -3170,12 +3175,12 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "69895cde-332f-462a-997d-10b61b737627",
+  "id": "fe006c17-acec-4636-851e-06f938b2afc3",
   "price": 4.5000,
   "perQuantity": 1000.000,
   "unitPrice": 0.0045,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12",
+  "effectiveFrom": "2026-11-16",
   "changePercent": null
 }
 ```
@@ -3185,7 +3190,7 @@ Response `200` `application/json`:
 <details><summary>Example — price not found (404)</summary>
 
 ```http
-PUT /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/prices/00000000-0000-4000-9999-000000000000
+PUT /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/prices/00000000-0000-4000-9999-000000000000
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3193,7 +3198,7 @@ Content-Type: application/json
   "price": 4.5,
   "perQuantity": 1000,
   "currency": "EUR",
-  "effectiveFrom": "2026-11-12"
+  "effectiveFrom": "2026-11-16"
 }
 ```
 
@@ -3205,9 +3210,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "The price was not found.",
-  "instance": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/prices/00000000-0000-4000-9999-000000000000",
-  "traceId": "00-26f08029506aff9287e4babf116ccf6b-a8a4f75511e8e543-02",
-  "correlationId": "143e9436f2584a4387125b537e6cf5b1"
+  "instance": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/prices/00000000-0000-4000-9999-000000000000",
+  "traceId": "00-d871ed9ed5fc15bd15f28f4ab60175f6-9d5ee7b87693eb10-02",
+  "correlationId": "fbda9ef06ed4407587a6e9e3dc434c03"
 }
 ```
 
@@ -3234,7 +3239,7 @@ US-12. Costs on the dates of the deleted price fall back to the previous price.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/prices/69895cde-332f-462a-997d-10b61b737627
+DELETE /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/prices/fe006c17-acec-4636-851e-06f938b2afc3
 Authorization: Bearer <access token>
 ```
 
@@ -3247,7 +3252,7 @@ _(no body)_
 <details><summary>Example — already deleted (404)</summary>
 
 ```http
-DELETE /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/prices/69895cde-332f-462a-997d-10b61b737627
+DELETE /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/prices/fe006c17-acec-4636-851e-06f938b2afc3
 Authorization: Bearer <access token>
 ```
 
@@ -3259,9 +3264,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "The price was not found.",
-  "instance": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/prices/69895cde-332f-462a-997d-10b61b737627",
-  "traceId": "00-d18226aaad7d7791ea624489e2627c12-663c1b91ce06a1ea-02",
-  "correlationId": "7139029346624a0ca8c5c8101b0e3816"
+  "instance": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/prices/fe006c17-acec-4636-851e-06f938b2afc3",
+  "traceId": "00-9fa24289d63153d0b8ce1e3369a3a6ff-bd7802c5cdec1c84-02",
+  "correlationId": "f2d97b0372384d50a0f7b4e75bce5303"
 }
 ```
 
@@ -3290,7 +3295,7 @@ Purchases, batch consumption and returns, starter feedings and corrections; newe
 <details><summary>Example — purchase and correction (200)</summary>
 
 ```http
-GET /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/stock-movements?page=1&pageSize=20
+GET /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/stock-movements?page=1&pageSize=20
 Authorization: Bearer <access token>
 ```
 
@@ -3300,10 +3305,10 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "34101e84-059b-4df1-80ed-f477abb5b6c2",
+      "id": "bd0355f2-4692-40fd-83d9-9aa6d34d6afa",
       "type": "adjustment",
       "quantity": -70.000,
-      "occurredOn": "2026-12-13",
+      "occurredOn": "2026-12-17",
       "batchId": null,
       "batchName": null,
       "packCount": null,
@@ -3311,13 +3316,13 @@ Response `200` `application/json`:
       "totalCost": null,
       "currency": null,
       "note": "Counted the shelf",
-      "createdAt": "2026-12-12T23:49:13.535421+00:00"
+      "createdAt": "2026-12-16T23:14:03.510419+00:00"
     },
     {
-      "id": "2e205787-8061-4fc4-a2b0-649bcd3b26a5",
+      "id": "962c771a-3fb2-43f5-a47a-e950177c6d00",
       "type": "purchase",
       "quantity": 500.000,
-      "occurredOn": "2026-12-10",
+      "occurredOn": "2026-12-14",
       "batchId": null,
       "batchName": null,
       "packCount": 2,
@@ -3325,7 +3330,7 @@ Response `200` `application/json`:
       "totalCost": 3.2000,
       "currency": "EUR",
       "note": "Market",
-      "createdAt": "2026-12-12T23:49:13.480237+00:00"
+      "createdAt": "2026-12-16T23:14:03.363886+00:00"
     }
   ],
   "page": 1,
@@ -3359,7 +3364,7 @@ Packs of a size bought for an amount: the price of the date is created or replac
 <details><summary>Example — two packs of 250 g (200)</summary>
 
 ```http
-POST /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/records
+POST /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/records
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3368,7 +3373,7 @@ Content-Type: application/json
   "packSize": 250,
   "totalCost": 3.20,
   "currency": "EUR",
-  "date": "2026-12-10",
+  "date": "2026-12-14",
   "note": "Market",
   "priceOnly": false
 }
@@ -3378,7 +3383,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "496607ee-c792-4710-b51c-2fa45c57b48d",
+  "id": "ce903cfd-b934-4b0d-968f-cdf6c15a2324",
   "name": "Sunflower seeds",
   "categoryCode": "add_in",
   "unitCode": "g",
@@ -3390,10 +3395,10 @@ Response `200` `application/json`:
     "perQuantity": 500.000,
     "unitPrice": 0.006400,
     "currency": "EUR",
-    "effectiveFrom": "2026-12-10"
+    "effectiveFrom": "2026-12-14"
   },
-  "createdAt": "2026-12-12T23:49:13.436281+00:00",
-  "updatedAt": "2026-12-12T23:49:13.480237+00:00",
+  "createdAt": "2026-12-16T23:14:03.279164+00:00",
+  "updatedAt": "2026-12-16T23:14:03.363886+00:00",
   "trackStock": true,
   "stock": 500.000,
   "reorderLevel": null,
@@ -3408,7 +3413,7 @@ Response `200` `application/json`:
 <details><summary>Example — price only (200)</summary>
 
 ```http
-POST /api/v1/ingredients/93555eab-c29a-49a4-a9d2-bf5b4bf43de7/records
+POST /api/v1/ingredients/be820ff1-a92c-4389-9f95-05e1f6380bc1/records
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3417,7 +3422,7 @@ Content-Type: application/json
   "packSize": 1000,
   "totalCost": 0.85,
   "currency": "EUR",
-  "date": "2026-12-09",
+  "date": "2026-12-13",
   "note": null,
   "priceOnly": true
 }
@@ -3427,7 +3432,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
+  "id": "be820ff1-a92c-4389-9f95-05e1f6380bc1",
   "name": "Sea salt",
   "categoryCode": "salt",
   "unitCode": "g",
@@ -3439,10 +3444,10 @@ Response `200` `application/json`:
     "perQuantity": 1000.000,
     "unitPrice": 0.000850,
     "currency": "EUR",
-    "effectiveFrom": "2026-12-09"
+    "effectiveFrom": "2026-12-13"
   },
-  "createdAt": "2026-12-12T23:49:13.316744+00:00",
-  "updatedAt": "2026-12-12T23:49:13.349615+00:00",
+  "createdAt": "2026-12-16T23:14:03.091301+00:00",
+  "updatedAt": "2026-12-16T23:14:03.14296+00:00",
   "trackStock": false,
   "stock": null,
   "reorderLevel": null,
@@ -3457,7 +3462,7 @@ Response `200` `application/json`:
 <details><summary>Example — no packs (400)</summary>
 
 ```http
-POST /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/records
+POST /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/records
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3466,7 +3471,7 @@ Content-Type: application/json
   "packSize": 250,
   "totalCost": 3.20,
   "currency": "EUR",
-  "date": "2026-11-12",
+  "date": "2026-11-16",
   "note": null,
   "priceOnly": false
 }
@@ -3479,14 +3484,14 @@ Response `400` `application/problem+json`:
   "type": "https://oneloaf.app/problems/validation",
   "title": "One or more validation errors occurred.",
   "status": 400,
-  "instance": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/records",
+  "instance": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/records",
   "errors": {
     "packCount": [
       "'Pack Count' должно быть в диапазоне от 1 до 10000. Введенное значение: 0."
     ]
   },
-  "traceId": "00-22ee07181d06d8d9daaa320e02394a20-cea9692b28af3dbb-02",
-  "correlationId": "347ebfb2d8924a218b6c8622d0e9ada8"
+  "traceId": "00-b4311ea23bfd299207c0a94e286544f1-d374730352b4ceb1-02",
+  "correlationId": "b6ea7ea71bc14a7ea262ea11af6d3264"
 }
 ```
 
@@ -3512,7 +3517,7 @@ Only the owner; 404 without a photo.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo
+GET /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/photo
 Authorization: Bearer <access token>
 ```
 
@@ -3527,7 +3532,7 @@ Response `200` `image/png`:
 <details><summary>Example — no photo (404)</summary>
 
 ```http
-GET /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo
+GET /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/photo
 Authorization: Bearer <access token>
 ```
 
@@ -3539,9 +3544,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "The photo was not found.",
-  "instance": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo",
-  "traceId": "00-eb7b7c0d46ebbca6d99862685e8bf67c-7f5894b31f093ff0-02",
-  "correlationId": "1a423ccefe284e9bb039f7141232e09b"
+  "instance": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/photo",
+  "traceId": "00-60d2beeae56010ea1ef35a022ff8c5e5-f93dafbb7b385c14-02",
+  "correlationId": "d7109ec5303744f08106db65fe9bd93b"
 }
 ```
 
@@ -3568,7 +3573,7 @@ multipart/form-data with the image in the field 'file'; JPEG, PNG or WebP (check
 <details><summary>Example — typical (204)</summary>
 
 ```http
-PUT /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo
+PUT /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/photo
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3588,7 +3593,7 @@ _(no body)_
 <details><summary>Example — not an image (422)</summary>
 
 ```http
-PUT /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo
+PUT /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/photo
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3607,9 +3612,9 @@ Response `422` `application/problem+json`:
   "title": "The request violates a business rule.",
   "status": 422,
   "detail": "Only JPEG, PNG and WebP images are accepted.",
-  "instance": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo",
-  "traceId": "00-6ee5645e132a38a9e92690799d344c66-33b2d502b7e22f53-02",
-  "correlationId": "d0a84ec3e46b40df84d49d6ad967132b"
+  "instance": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/photo",
+  "traceId": "00-fdd289c5e300306208044ab8212212d9-4ba496ee5c4703fb-02",
+  "correlationId": "a0762406e29e4b71bfde2d0a9ac30018"
 }
 ```
 
@@ -3635,7 +3640,7 @@ Response `422` `application/problem+json`:
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/photo
+DELETE /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/photo
 Authorization: Bearer <access token>
 ```
 
@@ -3668,7 +3673,7 @@ Writes the difference between the counted quantity and the stock to the ledger; 
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/stock-adjustments
+POST /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/stock-adjustments
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3682,10 +3687,10 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "34101e84-059b-4df1-80ed-f477abb5b6c2",
+  "id": "bd0355f2-4692-40fd-83d9-9aa6d34d6afa",
   "type": "adjustment",
   "quantity": -70.000,
-  "occurredOn": "2026-12-13",
+  "occurredOn": "2026-12-17",
   "batchId": null,
   "batchName": null,
   "packCount": null,
@@ -3693,7 +3698,7 @@ Response `201` `application/json`:
   "totalCost": null,
   "currency": null,
   "note": "Counted the shelf",
-  "createdAt": "2026-12-12T23:49:13.535421+00:00"
+  "createdAt": "2026-12-16T23:14:03.510419+00:00"
 }
 ```
 
@@ -3702,7 +3707,7 @@ Response `201` `application/json`:
 <details><summary>Example — stock already equals the quantity (400)</summary>
 
 ```http
-POST /api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/stock-adjustments
+POST /api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/stock-adjustments
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -3719,14 +3724,14 @@ Response `400` `application/problem+json`:
   "type": "https://oneloaf.app/problems/validation",
   "title": "One or more validation errors occurred.",
   "status": 400,
-  "instance": "/api/v1/ingredients/496607ee-c792-4710-b51c-2fa45c57b48d/stock-adjustments",
+  "instance": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/stock-adjustments",
   "errors": {
     "actualQuantity": [
       "The stock already equals this quantity."
     ]
   },
-  "traceId": "00-83e1489601e7909ab0fc16332972f098-4673152003d0f60b-02",
-  "correlationId": "643b42b55bdc4176b0a2a56db587c822"
+  "traceId": "00-a134e6fd8a9276c9d363c78f35b17477-6c04bd74cc29ede4-02",
+  "correlationId": "f77f489553f54edead5727df8d7c049a"
 }
 ```
 
@@ -3768,12 +3773,12 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "title": "Country sourdough",
       "parentRecipeId": null,
       "yieldLoaves": 1,
       "isArchived": false,
-      "updatedAt": "2026-12-12T23:49:13.602871+00:00",
+      "updatedAt": "2026-12-16T23:14:03.761194+00:00",
       "hasPhoto": false
     }
   ],
@@ -3798,12 +3803,12 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "title": "Country sourdough",
       "parentRecipeId": null,
       "yieldLoaves": 1,
       "isArchived": false,
-      "updatedAt": "2026-12-12T23:49:13.602871+00:00",
+      "updatedAt": "2026-12-16T23:14:03.761194+00:00",
       "hasPhoto": false
     }
   ],
@@ -3845,19 +3850,19 @@ Content-Type: application/json
   "notes": null,
   "ingredients": [
     {
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "quantity": 500
     },
     {
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "quantity": 350
     },
     {
-      "ingredientId": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
+      "ingredientId": "be820ff1-a92c-4389-9f95-05e1f6380bc1",
       "quantity": 10
     },
     {
-      "ingredientId": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
+      "ingredientId": "df73ac04-3eda-4a8d-ba2a-a2479c951098",
       "quantity": 100
     }
   ],
@@ -3906,7 +3911,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "id": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "parentRecipeId": null,
   "title": "Country sourdough",
   "description": "Open crumb, crisp crust.",
@@ -3916,8 +3921,8 @@ Response `201` `application/json`:
   "isArchived": false,
   "ingredients": [
     {
-      "lineId": "8e4b8d22-0ae8-4223-9971-04eda8d2c8e3",
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "lineId": "6dbaa01d-0671-4613-9c54-c5ae37a1c1fe",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "ingredientName": "Bread flour",
       "categoryCode": "flour",
       "unitCode": "g",
@@ -3929,8 +3934,8 @@ Response `201` `application/json`:
       "isInherited": false
     },
     {
-      "lineId": "a2a55e48-f451-41af-a987-c6e9eed543ce",
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "lineId": "4db8d452-67ad-4eee-933a-1fc346b88026",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "ingredientName": "Water",
       "categoryCode": "water",
       "unitCode": "g",
@@ -3944,7 +3949,7 @@ Response `201` `application/json`:
   ],
   "stages": [
     {
-      "lineId": "d606321f-db7e-4f7e-918c-b5175c28d5e1",
+      "lineId": "4ccb2c4e-4773-456c-b5b3-39dc8761125a",
       "sortOrder": 1,
       "name": "Mix",
       "stageTypeCode": "mix",
@@ -3961,7 +3966,7 @@ Response `201` `application/json`:
       "media": []
     },
     {
-      "lineId": "3d72334c-e65e-488c-9e44-6938155694a5",
+      "lineId": "789e99f2-fb8b-4bf7-81b6-ef7458815f3e",
       "sortOrder": 2,
       "name": "Bulk fermentation",
       "stageTypeCode": "bulk_fermentation",
@@ -3978,8 +3983,8 @@ Response `201` `application/json`:
       "media": []
     }
   ],
-  "createdAt": "2026-12-12T23:49:13.602871+00:00",
-  "updatedAt": "2026-12-12T23:49:13.602871+00:00",
+  "createdAt": "2026-12-16T23:14:03.761194+00:00",
+  "updatedAt": "2026-12-16T23:14:03.761194+00:00",
   "hasPhoto": false
 }
 ```
@@ -4001,7 +4006,7 @@ Content-Type: application/json
   "notes": null,
   "ingredients": [
     {
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "quantity": 100
     }
   ],
@@ -4029,8 +4034,8 @@ Response `400` `application/problem+json`:
       "'Max Duration Minutes' должно быть больше или равно '30'."
     ]
   },
-  "traceId": "00-ad76a28ee579bda1232ba42549ef5224-37759508ca34e65a-02",
-  "correlationId": "6f3ed92a8c67481aab1839dc60a3c31e"
+  "traceId": "00-2cbd8131048a0944f82541e758d1e313-0ac40acf0442abbf-02",
+  "correlationId": "e75145253f4e46ba83d24b88e1db4ebe"
 }
 ```
 
@@ -4104,7 +4109,7 @@ Response `201` `application/json`:
 ```json
 {
   "recipe": {
-    "id": "0e06b87b-3559-44df-a490-358b3ee7548e",
+    "id": "1942ce17-1e63-4fb1-9198-d16e766d713c",
     "parentRecipeId": null,
     "title": "Beginner sourdough",
     "description": "A simple first loaf.",
@@ -4114,8 +4119,8 @@ Response `201` `application/json`:
     "isArchived": false,
     "ingredients": [
       {
-        "lineId": "1ec82312-2f11-4c18-afb1-34255dbe73cc",
-        "ingredientId": "989a1a20-6fd7-4338-b6a0-944fd8f61796",
+        "lineId": "bf68fb0f-8dd3-46e2-a8f8-ef73c6d22c7c",
+        "ingredientId": "ba523620-f858-4a04-9a2b-3715257f6de2",
         "ingredientName": "Whole wheat flour",
         "categoryCode": "flour",
         "unitCode": "g",
@@ -4127,8 +4132,8 @@ Response `201` `application/json`:
         "isInherited": false
       },
       {
-        "lineId": "72d9633c-84d8-4f89-afff-3bd935b95e0c",
-        "ingredientId": "6e3c2d58-9e66-42f0-8cb7-1880a3e797dd",
+        "lineId": "303e1de8-332c-465d-aa4f-8cd009af6be6",
+        "ingredientId": "8ea0876f-7e3b-4ba1-b710-ad0e18058661",
         "ingredientName": "Honey",
         "categoryCode": "sweetener",
         "unitCode": "g",
@@ -4142,7 +4147,7 @@ Response `201` `application/json`:
     ],
     "stages": [
       {
-        "lineId": "e0609a01-eb38-4f0f-81fe-b3f86fc726c8",
+        "lineId": "8b09bbac-1cba-4c4c-b834-372de4cab358",
         "sortOrder": 1,
         "name": "Mix",
         "stageTypeCode": "mix",
@@ -4159,7 +4164,7 @@ Response `201` `application/json`:
         "media": []
       },
       {
-        "lineId": "9103e33b-b893-4d3f-9c15-39958296e5c2",
+        "lineId": "b75e939a-01ee-4582-bb6d-669a52a15613",
         "sortOrder": 2,
         "name": "Bake",
         "stageTypeCode": "bake",
@@ -4176,8 +4181,8 @@ Response `201` `application/json`:
         "media": []
       }
     ],
-    "createdAt": "2026-12-12T23:49:13.640002+00:00",
-    "updatedAt": "2026-12-12T23:49:13.640002+00:00",
+    "createdAt": "2026-12-16T23:14:03.908155+00:00",
+    "updatedAt": "2026-12-16T23:14:03.908155+00:00",
     "hasPhoto": false
   },
   "createdIngredients": [
@@ -4236,8 +4241,8 @@ Response `400` `application/problem+json`:
       "Unknown stage type 'nap'."
     ]
   },
-  "traceId": "00-e84fdac56c3d0ed3f0d4570b12b1878c-4d54bd1473433291-02",
-  "correlationId": "2737894984ee4bc3a5f9de76a7452545"
+  "traceId": "00-8af7e64178c76d420d2bfe780b629820-898373a354204782-02",
+  "correlationId": "caec2aac65d84830ae357e5c107ee51b"
 }
 ```
 
@@ -4263,7 +4268,7 @@ US-05, US-07. A variant is shown with the inherited content resolved (isInherite
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce
 Authorization: Bearer <access token>
 ```
 
@@ -4271,7 +4276,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "id": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "parentRecipeId": null,
   "title": "Country sourdough",
   "description": "Open crumb, crisp crust.",
@@ -4281,8 +4286,8 @@ Response `200` `application/json`:
   "isArchived": false,
   "ingredients": [
     {
-      "lineId": "8e4b8d22-0ae8-4223-9971-04eda8d2c8e3",
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "lineId": "6dbaa01d-0671-4613-9c54-c5ae37a1c1fe",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "ingredientName": "Bread flour",
       "categoryCode": "flour",
       "unitCode": "g",
@@ -4294,8 +4299,8 @@ Response `200` `application/json`:
       "isInherited": false
     },
     {
-      "lineId": "a2a55e48-f451-41af-a987-c6e9eed543ce",
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "lineId": "4db8d452-67ad-4eee-933a-1fc346b88026",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "ingredientName": "Water",
       "categoryCode": "water",
       "unitCode": "g",
@@ -4309,7 +4314,7 @@ Response `200` `application/json`:
   ],
   "stages": [
     {
-      "lineId": "d606321f-db7e-4f7e-918c-b5175c28d5e1",
+      "lineId": "4ccb2c4e-4773-456c-b5b3-39dc8761125a",
       "sortOrder": 1,
       "name": "Mix",
       "stageTypeCode": "mix",
@@ -4326,7 +4331,7 @@ Response `200` `application/json`:
       "media": []
     },
     {
-      "lineId": "3d72334c-e65e-488c-9e44-6938155694a5",
+      "lineId": "789e99f2-fb8b-4bf7-81b6-ef7458815f3e",
       "sortOrder": 2,
       "name": "Bulk fermentation",
       "stageTypeCode": "bulk_fermentation",
@@ -4343,8 +4348,8 @@ Response `200` `application/json`:
       "media": []
     }
   ],
-  "createdAt": "2026-12-12T23:49:13.602871+00:00",
-  "updatedAt": "2026-12-12T23:49:13.602871+00:00",
+  "createdAt": "2026-12-16T23:14:03.761194+00:00",
+  "updatedAt": "2026-12-16T23:14:03.761194+00:00",
   "hasPhoto": false
 }
 ```
@@ -4354,7 +4359,7 @@ Response `200` `application/json`:
 <details><summary>Example — stages with their ids (200)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce
 Authorization: Bearer <access token>
 ```
 
@@ -4362,7 +4367,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "id": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "parentRecipeId": null,
   "title": "Country sourdough",
   "description": "Open crumb, crisp crust.",
@@ -4372,8 +4377,8 @@ Response `200` `application/json`:
   "isArchived": false,
   "ingredients": [
     {
-      "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "lineId": "8d8f0dbf-82b4-4d73-b074-9290d1c237f6",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "ingredientName": "Bread flour",
       "categoryCode": "flour",
       "unitCode": "g",
@@ -4385,8 +4390,8 @@ Response `200` `application/json`:
       "isInherited": false
     },
     {
-      "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "lineId": "372ee28c-9ab1-4423-8a72-d14fb6bf4b38",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "ingredientName": "Water",
       "categoryCode": "water",
       "unitCode": "g",
@@ -4400,7 +4405,7 @@ Response `200` `application/json`:
   ],
   "stages": [
     {
-      "lineId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b",
+      "lineId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
       "sortOrder": 1,
       "name": "Mix",
       "stageTypeCode": "mix",
@@ -4417,7 +4422,7 @@ Response `200` `application/json`:
       "media": []
     },
     {
-      "lineId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3",
+      "lineId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
       "sortOrder": 2,
       "name": "Bulk fermentation",
       "stageTypeCode": "bulk_fermentation",
@@ -4434,8 +4439,8 @@ Response `200` `application/json`:
       "media": []
     }
   ],
-  "createdAt": "2026-12-12T23:49:13.602871+00:00",
-  "updatedAt": "2026-12-12T23:49:15.184795+00:00",
+  "createdAt": "2026-12-16T23:14:03.761194+00:00",
+  "updatedAt": "2026-12-16T23:14:06.99446+00:00",
   "hasPhoto": false
 }
 ```
@@ -4466,7 +4471,7 @@ US-05, US-07. For a variant only the differences from the parent are stored.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-PUT /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f
+PUT /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -4478,19 +4483,19 @@ Content-Type: application/json
   "notes": "Feed the starter the evening before.",
   "ingredients": [
     {
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "quantity": 500
     },
     {
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "quantity": 350
     },
     {
-      "ingredientId": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
+      "ingredientId": "be820ff1-a92c-4389-9f95-05e1f6380bc1",
       "quantity": 10
     },
     {
-      "ingredientId": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
+      "ingredientId": "df73ac04-3eda-4a8d-ba2a-a2479c951098",
       "quantity": 100
     }
   ],
@@ -4539,7 +4544,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "id": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "parentRecipeId": null,
   "title": "Country sourdough",
   "description": "Open crumb, crisp crust.",
@@ -4549,8 +4554,8 @@ Response `200` `application/json`:
   "isArchived": false,
   "ingredients": [
     {
-      "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "lineId": "8d8f0dbf-82b4-4d73-b074-9290d1c237f6",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "ingredientName": "Bread flour",
       "categoryCode": "flour",
       "unitCode": "g",
@@ -4562,8 +4567,8 @@ Response `200` `application/json`:
       "isInherited": false
     },
     {
-      "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "lineId": "372ee28c-9ab1-4423-8a72-d14fb6bf4b38",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "ingredientName": "Water",
       "categoryCode": "water",
       "unitCode": "g",
@@ -4577,7 +4582,7 @@ Response `200` `application/json`:
   ],
   "stages": [
     {
-      "lineId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b",
+      "lineId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
       "sortOrder": 1,
       "name": "Mix",
       "stageTypeCode": "mix",
@@ -4594,7 +4599,7 @@ Response `200` `application/json`:
       "media": []
     },
     {
-      "lineId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3",
+      "lineId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
       "sortOrder": 2,
       "name": "Bulk fermentation",
       "stageTypeCode": "bulk_fermentation",
@@ -4611,8 +4616,8 @@ Response `200` `application/json`:
       "media": []
     }
   ],
-  "createdAt": "2026-12-12T23:49:13.602871+00:00",
-  "updatedAt": "2026-12-12T23:49:13.855586+00:00",
+  "createdAt": "2026-12-16T23:14:03.761194+00:00",
+  "updatedAt": "2026-12-16T23:14:04.136474+00:00",
   "hasPhoto": false
 }
 ```
@@ -4622,7 +4627,7 @@ Response `200` `application/json`:
 <details><summary>Example — variant (only differences are stored) (200)</summary>
 
 ```http
-PUT /api/v1/recipes/967bc063-9a9b-4c3f-984c-4e542490fc1f
+PUT /api/v1/recipes/37dcb80f-ff33-4322-8db9-1cdd447d1d86
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -4634,19 +4639,19 @@ Content-Type: application/json
   "notes": null,
   "ingredients": [
     {
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "quantity": 500
     },
     {
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "quantity": 350
     },
     {
-      "ingredientId": "93555eab-c29a-49a4-a9d2-bf5b4bf43de7",
+      "ingredientId": "be820ff1-a92c-4389-9f95-05e1f6380bc1",
       "quantity": 10
     },
     {
-      "ingredientId": "8ee6c756-ee70-470b-af4a-a9c6a3ec8224",
+      "ingredientId": "df73ac04-3eda-4a8d-ba2a-a2479c951098",
       "quantity": 100
     }
   ],
@@ -4695,8 +4700,8 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "967bc063-9a9b-4c3f-984c-4e542490fc1f",
-  "parentRecipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "id": "37dcb80f-ff33-4322-8db9-1cdd447d1d86",
+  "parentRecipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "title": "Country sourdough, longer bulk",
   "description": "Open crumb, crisp crust.",
   "yieldLoaves": 1,
@@ -4705,8 +4710,8 @@ Response `200` `application/json`:
   "isArchived": false,
   "ingredients": [
     {
-      "lineId": "ee6b5669-5b9b-4ea5-b860-2488c5e3e2cd",
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "lineId": "ce525c87-0fb4-43d9-8433-27ec5517f923",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "ingredientName": "Bread flour",
       "categoryCode": "flour",
       "unitCode": "g",
@@ -4718,8 +4723,8 @@ Response `200` `application/json`:
       "isInherited": false
     },
     {
-      "lineId": "ae8d14ec-5308-485d-95a9-4bcf52f8622e",
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "lineId": "abab7f8b-c30c-44a9-8c9a-6f258653e307",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "ingredientName": "Water",
       "categoryCode": "water",
       "unitCode": "g",
@@ -4733,7 +4738,7 @@ Response `200` `application/json`:
   ],
   "stages": [
     {
-      "lineId": "f7eaf53e-d860-4b26-8e7d-537f1c684d7c",
+      "lineId": "e13c36a4-3795-4bdc-9ed0-e0d4f691bb4f",
       "sortOrder": 1,
       "name": "Mix",
       "stageTypeCode": "mix",
@@ -4750,7 +4755,7 @@ Response `200` `application/json`:
       "media": []
     },
     {
-      "lineId": "81afcf83-d065-491d-988c-31274e64c79e",
+      "lineId": "13a2f58a-42ec-4685-b875-4041013a0aa5",
       "sortOrder": 2,
       "name": "Bulk fermentation",
       "stageTypeCode": "bulk_fermentation",
@@ -4767,8 +4772,8 @@ Response `200` `application/json`:
       "media": []
     }
   ],
-  "createdAt": "2026-12-12T23:49:13.889214+00:00",
-  "updatedAt": "2026-12-12T23:49:13.92064+00:00",
+  "createdAt": "2026-12-16T23:14:04.16746+00:00",
+  "updatedAt": "2026-12-16T23:14:04.211643+00:00",
   "hasPhoto": false
 }
 ```
@@ -4796,7 +4801,7 @@ US-05. A recipe with variants or used in batches cannot be deleted (409); archiv
 <details><summary>Example — has variants (409)</summary>
 
 ```http
-DELETE /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f
+DELETE /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce
 Authorization: Bearer <access token>
 ```
 
@@ -4808,9 +4813,9 @@ Response `409` `application/problem+json`:
   "title": "The request conflicts with existing data.",
   "status": 409,
   "detail": "The recipe has variants or is used in batches; archive it instead.",
-  "instance": "/api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
-  "traceId": "00-12781815cb54e730671a69d72ebbd899-27ddf8586aafdb6a-02",
-  "correlationId": "e6e925d7b5f44a73a3c304eedaab6e1f"
+  "instance": "/api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce",
+  "traceId": "00-cf4619f3f2c72e28b1c720a3ecd5464e-75ed5d9aec2b7603-02",
+  "correlationId": "177caa378cc34d1f906b1238c9be3ca6"
 }
 ```
 
@@ -4836,7 +4841,7 @@ Only the owner; 404 without a photo.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/photo
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/photo
 Authorization: Bearer <access token>
 ```
 
@@ -4851,7 +4856,7 @@ Response `200` `image/png`:
 <details><summary>Example — no photo (404)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/photo
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/photo
 Authorization: Bearer <access token>
 ```
 
@@ -4863,9 +4868,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "The photo was not found.",
-  "instance": "/api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/photo",
-  "traceId": "00-5621b1131c6ecb1464323768343ce6c2-e36518cfcb5b1510-02",
-  "correlationId": "be80a1308b5e4ca79bf4113de586afdd"
+  "instance": "/api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/photo",
+  "traceId": "00-db1eaf11dee28f2f0775e7d7c6c91b91-9b299cf9a2848122-02",
+  "correlationId": "ff27606ea4c1476aa284d13a890360a1"
 }
 ```
 
@@ -4892,7 +4897,7 @@ multipart/form-data with the image in the field 'file'; JPEG, PNG or WebP (check
 <details><summary>Example — typical (204)</summary>
 
 ```http
-PUT /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/photo
+PUT /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/photo
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -4929,7 +4934,7 @@ _(no body)_
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/photo
+DELETE /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/photo
 Authorization: Bearer <access token>
 ```
 
@@ -4959,7 +4964,7 @@ US-05. Hidden from the default list.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-POST /api/v1/recipes/967bc063-9a9b-4c3f-984c-4e542490fc1f/archive
+POST /api/v1/recipes/37dcb80f-ff33-4322-8db9-1cdd447d1d86/archive
 Authorization: Bearer <access token>
 ```
 
@@ -4989,7 +4994,7 @@ US-05.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-POST /api/v1/recipes/967bc063-9a9b-4c3f-984c-4e542490fc1f/unarchive
+POST /api/v1/recipes/37dcb80f-ff33-4322-8db9-1cdd447d1d86/unarchive
 Authorization: Bearer <access token>
 ```
 
@@ -5022,7 +5027,7 @@ US-07. The variant inherits everything; change it with PUT.
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/variants
+POST /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/variants
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -5035,8 +5040,8 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "967bc063-9a9b-4c3f-984c-4e542490fc1f",
-  "parentRecipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "id": "37dcb80f-ff33-4322-8db9-1cdd447d1d86",
+  "parentRecipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "title": "Country sourdough, longer bulk",
   "description": "Open crumb, crisp crust.",
   "yieldLoaves": 1,
@@ -5045,8 +5050,8 @@ Response `201` `application/json`:
   "isArchived": false,
   "ingredients": [
     {
-      "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "lineId": "8d8f0dbf-82b4-4d73-b074-9290d1c237f6",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "ingredientName": "Bread flour",
       "categoryCode": "flour",
       "unitCode": "g",
@@ -5058,8 +5063,8 @@ Response `201` `application/json`:
       "isInherited": true
     },
     {
-      "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "lineId": "372ee28c-9ab1-4423-8a72-d14fb6bf4b38",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "ingredientName": "Water",
       "categoryCode": "water",
       "unitCode": "g",
@@ -5073,7 +5078,7 @@ Response `201` `application/json`:
   ],
   "stages": [
     {
-      "lineId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b",
+      "lineId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
       "sortOrder": 1,
       "name": "Mix",
       "stageTypeCode": "mix",
@@ -5090,7 +5095,7 @@ Response `201` `application/json`:
       "media": []
     },
     {
-      "lineId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3",
+      "lineId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
       "sortOrder": 2,
       "name": "Bulk fermentation",
       "stageTypeCode": "bulk_fermentation",
@@ -5107,8 +5112,8 @@ Response `201` `application/json`:
       "media": []
     }
   ],
-  "createdAt": "2026-12-12T23:49:13.889214+00:00",
-  "updatedAt": "2026-12-12T23:49:13.889214+00:00",
+  "createdAt": "2026-12-16T23:14:04.16746+00:00",
+  "updatedAt": "2026-12-16T23:14:04.16746+00:00",
   "hasPhoto": false
 }
 ```
@@ -5136,7 +5141,7 @@ US-08. Unchanged, changed, added and removed lines.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipes/967bc063-9a9b-4c3f-984c-4e542490fc1f/comparison
+GET /api/v1/recipes/37dcb80f-ff33-4322-8db9-1cdd447d1d86/comparison
 Authorization: Bearer <access token>
 ```
 
@@ -5144,8 +5149,8 @@ Response `200` `application/json`:
 
 ```json
 {
-  "recipeId": "967bc063-9a9b-4c3f-984c-4e542490fc1f",
-  "parentRecipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "recipeId": "37dcb80f-ff33-4322-8db9-1cdd447d1d86",
+  "parentRecipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "changedFields": [
     "title",
     "notes"
@@ -5154,8 +5159,8 @@ Response `200` `application/json`:
     {
       "change": "removed",
       "parent": {
-        "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
-        "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+        "lineId": "8d8f0dbf-82b4-4d73-b074-9290d1c237f6",
+        "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
         "ingredientName": "Bread flour",
         "categoryCode": "flour",
         "unitCode": "g",
@@ -5171,8 +5176,8 @@ Response `200` `application/json`:
     {
       "change": "removed",
       "parent": {
-        "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
-        "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+        "lineId": "372ee28c-9ab1-4423-8a72-d14fb6bf4b38",
+        "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
         "ingredientName": "Water",
         "categoryCode": "water",
         "unitCode": "g",
@@ -5190,7 +5195,7 @@ Response `200` `application/json`:
     {
       "change": "removed",
       "parent": {
-        "lineId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b",
+        "lineId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
         "sortOrder": 1,
         "name": "Mix",
         "stageTypeCode": "mix",
@@ -5211,7 +5216,7 @@ Response `200` `application/json`:
     {
       "change": "removed",
       "parent": {
-        "lineId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3",
+        "lineId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
         "sortOrder": 2,
         "name": "Bulk fermentation",
         "stageTypeCode": "bulk_fermentation",
@@ -5238,7 +5243,7 @@ Response `200` `application/json`:
 <details><summary>Example — not a variant (422)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/comparison
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/comparison
 Authorization: Bearer <access token>
 ```
 
@@ -5250,9 +5255,9 @@ Response `422` `application/problem+json`:
   "title": "The request violates a business rule.",
   "status": 422,
   "detail": "Only a variant can be compared with its parent recipe.",
-  "instance": "/api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/comparison",
-  "traceId": "00-58246946d1625ba8aece74b449562487-993705cb45eb8fdd-02",
-  "correlationId": "0487c6d667fc493f9c3223a710a2bcff"
+  "instance": "/api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/comparison",
+  "traceId": "00-6c50dc0399033b5e63f98fa12609b2a1-9227d5a3273d810c-02",
+  "correlationId": "54d2d884735f4af7b2c360dac6925572"
 }
 ```
 
@@ -5280,7 +5285,7 @@ US-06.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/scaled?loaves=3
+GET /api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/scaled?loaves=3
 Authorization: Bearer <access token>
 ```
 
@@ -5288,21 +5293,21 @@ Response `200` `application/json`:
 
 ```json
 {
-  "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+  "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
   "yieldLoaves": 1,
   "loaves": 3,
   "ingredients": [
     {
-      "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
-      "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+      "lineId": "8d8f0dbf-82b4-4d73-b074-9290d1c237f6",
+      "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
       "ingredientName": "Bread flour",
       "unitCode": "g",
       "quantity": 1500.000,
       "isOptional": false
     },
     {
-      "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
-      "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+      "lineId": "372ee28c-9ab1-4423-8a72-d14fb6bf4b38",
+      "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
       "ingredientName": "Water",
       "unitCode": "g",
       "quantity": 1050.000,
@@ -5334,7 +5339,7 @@ Oldest first.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/recipe-stages/d8d19e25-b16b-4245-8582-ee678f6f1e2b/media
+GET /api/v1/recipe-stages/0269f7ed-1f6e-405a-9200-afa10bf114c9/media
 Authorization: Bearer <access token>
 ```
 
@@ -5343,12 +5348,12 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "id": "6dde6c6d-3efd-4c43-b3bd-8df196862355",
+    "id": "dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71",
     "kind": "video",
     "contentType": "video/mp4",
     "caption": null,
-    "url": "/api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355",
-    "createdAt": "2026-12-12T23:49:15.195684+00:00"
+    "url": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71",
+    "createdAt": "2026-12-16T23:14:07.031099+00:00"
   }
 ]
 ```
@@ -5376,7 +5381,7 @@ multipart/form-data with the file in the field 'file' and an optional 'caption' 
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/recipe-stages/d8d19e25-b16b-4245-8582-ee678f6f1e2b/media
+POST /api/v1/recipe-stages/0269f7ed-1f6e-405a-9200-afa10bf114c9/media
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -5391,12 +5396,12 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "6dde6c6d-3efd-4c43-b3bd-8df196862355",
+  "id": "dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71",
   "kind": "video",
   "contentType": "video/mp4",
   "caption": null,
-  "url": "/api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355",
-  "createdAt": "2026-12-12T23:49:15.195684+00:00"
+  "url": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71",
+  "createdAt": "2026-12-16T23:14:07.031099+00:00"
 }
 ```
 
@@ -5405,7 +5410,7 @@ Response `201` `application/json`:
 <details><summary>Example — not a photo or a video (422)</summary>
 
 ```http
-POST /api/v1/recipe-stages/d8d19e25-b16b-4245-8582-ee678f6f1e2b/media
+POST /api/v1/recipe-stages/0269f7ed-1f6e-405a-9200-afa10bf114c9/media
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -5424,9 +5429,9 @@ Response `422` `application/problem+json`:
   "title": "The request violates a business rule.",
   "status": 422,
   "detail": "Only JPEG, PNG and WebP images and MP4 and WebM videos are accepted.",
-  "instance": "/api/v1/recipe-stages/d8d19e25-b16b-4245-8582-ee678f6f1e2b/media",
-  "traceId": "00-9916de4f6ad055fd0fa447f138936c4e-5b8e2a210b0022f0-02",
-  "correlationId": "84fd6cc4614942ca804345ed07cf4dda"
+  "instance": "/api/v1/recipe-stages/0269f7ed-1f6e-405a-9200-afa10bf114c9/media",
+  "traceId": "00-0da49846634bd6f3538ab2dbbd96c19a-2c247ca94e71762e-02",
+  "correlationId": "880ff16597d84f928703bbe38793452e"
 }
 ```
 
@@ -5452,7 +5457,7 @@ Only the owner of the recipe.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355
+GET /api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71
 Authorization: Bearer <access token>
 ```
 
@@ -5484,7 +5489,7 @@ Only the owner of the recipe. The file is deleted with the row.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355
+DELETE /api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71
 Authorization: Bearer <access token>
 ```
 
@@ -5514,7 +5519,7 @@ A video element cannot send the bearer token: it plays the file through this lin
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355/link
+POST /api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71/link
 Authorization: Bearer <access token>
 ```
 
@@ -5522,8 +5527,8 @@ Response `200` `application/json`:
 
 ```json
 {
-  "url": "/api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355/stream?expires=1797121155&signature=0e901d5dbc0256c2fd2fb229f2cc4c2f5fb098b432b150f154e8f8c1d4134495",
-  "expiresAt": "2026-12-13T00:19:15.21695+00:00"
+  "url": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71/stream?expires=1797464647&signature=1c5462fbbc2f7960b428e4b1ab36a82b8f3339db0ab5b9e45b74eb8efbae7e09",
+  "expiresAt": "2026-12-16T23:44:07.0703707+00:00"
 }
 ```
 
@@ -5550,7 +5555,7 @@ No bearer token: the link is signed and expires. Supports Range requests, so a p
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355/stream?expires=1797121155&signature=0e901d5dbc0256c2fd2fb229f2cc4c2f5fb098b432b150f154e8f8c1d4134495
+GET /api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71/stream?expires=1797464647&signature=1c5462fbbc2f7960b428e4b1ab36a82b8f3339db0ab5b9e45b74eb8efbae7e09
 Authorization: Bearer <access token>
 ```
 
@@ -5565,7 +5570,7 @@ Response `200` `video/mp4`:
 <details><summary>Example — wrong or expired signature (404)</summary>
 
 ```http
-GET /api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355/stream?expires=0&signature=0
+GET /api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71/stream?expires=0&signature=0
 Authorization: Bearer <access token>
 ```
 
@@ -5577,9 +5582,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "The photo or video was not found.",
-  "instance": "/api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355/stream",
-  "traceId": "00-3c75ade204ca85f275e3e1958bfea8ab-0779dc174e8ca3fe-02",
-  "correlationId": "576baa14bc9d499e8b06af6cc52fba88"
+  "instance": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71/stream",
+  "traceId": "00-199c4f5bb286dfffed461730faf9b42a-7e8d9b12ed240d19-02",
+  "correlationId": "fa5cd8799d2843b2b5985bc5faef3e4b"
 }
 ```
 
@@ -5621,12 +5626,12 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+      "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
       "name": "Weekend bake",
       "status": "planned",
-      "plannedStartAt": "2026-12-14T06:00:00+00:00",
-      "plannedReadyFrom": "2026-12-14T21:05:00+00:00",
-      "plannedReadyTo": "2026-12-15T00:20:00+00:00",
+      "plannedStartAt": "2026-12-18T06:00:00+00:00",
+      "plannedReadyFrom": "2026-12-18T21:05:00+00:00",
+      "plannedReadyTo": "2026-12-19T00:20:00+00:00",
       "totalLoaves": 3
     }
   ],
@@ -5658,8 +5663,8 @@ Response `400` `application/problem+json`:
       "status must be one of: planned, in_progress, done, cancelled."
     ]
   },
-  "traceId": "00-93848da96782fa908a13a3a3649b1f5d-c1b7e08f9a07fadc-02",
-  "correlationId": "b4621b84f29f4cd8b1b1504d741fd75a"
+  "traceId": "00-8189eb27841f31dc22df4d539b28a211-57340cc8e8bf532d-02",
+  "correlationId": "6e330ee8931343189040867d0e7011d6"
 }
 ```
 
@@ -5668,7 +5673,7 @@ Response `400` `application/problem+json`:
 <details><summary>Example — calendar range (200)</summary>
 
 ```http
-GET /api/v1/batches?from=2026-12-13T08%3A00%3A00.0000000%2B02%3A00&page=1&pageSize=20
+GET /api/v1/batches?from=2026-12-17T08%3A00%3A00.0000000%2B02%3A00&page=1&pageSize=20
 Authorization: Bearer <access token>
 ```
 
@@ -5678,12 +5683,12 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+      "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
       "name": "Weekend bake",
       "status": "planned",
-      "plannedStartAt": "2026-12-14T06:00:00+00:00",
-      "plannedReadyFrom": "2026-12-14T21:05:00+00:00",
-      "plannedReadyTo": "2026-12-15T00:20:00+00:00",
+      "plannedStartAt": "2026-12-18T06:00:00+00:00",
+      "plannedReadyFrom": "2026-12-18T21:05:00+00:00",
+      "plannedReadyTo": "2026-12-19T00:20:00+00:00",
       "totalLoaves": 3
     }
   ],
@@ -5719,13 +5724,13 @@ Content-Type: application/json
 
 {
   "name": "Weekend bake",
-  "plannedStartAt": "2026-12-14T08:00:00+02:00",
+  "plannedStartAt": "2026-12-18T08:00:00+02:00",
   "source": "manual",
   "items": [
     {
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "remindToFeedStarter": true
     }
   ]
@@ -5736,41 +5741,41 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "name": "Weekend bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-14T06:00:00+00:00",
-  "plannedReadyFrom": "2026-12-14T21:05:00+00:00",
-  "plannedReadyTo": "2026-12-15T00:20:00+00:00",
+  "plannedStartAt": "2026-12-18T06:00:00+00:00",
+  "plannedReadyFrom": "2026-12-18T21:05:00+00:00",
+  "plannedReadyTo": "2026-12-19T00:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "f268e28b-75ad-4083-9d13-730b4c7129de",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "7e3321e6-7148-4920-b1a6-ce5505d2db55",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "53389278-16d2-4d34-9c96-9bf5dfbc2d92",
+          "id": "1b98b107-6d42-4ea9-806f-bb628a155677",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-14T06:00:00+00:00",
-          "plannedEndMinAt": "2026-12-14T06:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T06:20:00+00:00",
+          "plannedStartAt": "2026-12-18T06:00:00+00:00",
+          "plannedEndMinAt": "2026-12-18T06:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T06:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -5779,7 +5784,7 @@ Response `201` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -5789,18 +5794,19 @@ Response `201` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "63b5d537-07f0-4beb-bb75-7b6d5fa090a6",
+          "id": "3d27894d-3e24-459e-b1e6-ee7889060a6d",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-14T06:15:00+00:00",
-          "plannedEndMinAt": "2026-12-14T10:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T11:20:00+00:00",
+          "plannedStartAt": "2026-12-18T06:15:00+00:00",
+          "plannedEndMinAt": "2026-12-18T10:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T11:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -5819,14 +5825,17 @@ Response `201` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -5841,7 +5850,7 @@ Content-Type: application/json
 
 {
   "name": "Weekend bake",
-  "plannedStartAt": "2026-12-14T08:00:00+02:00",
+  "plannedStartAt": "2026-12-18T08:00:00+02:00",
   "source": "manual",
   "items": []
 }
@@ -5860,8 +5869,8 @@ Response `400` `application/problem+json`:
       "'Items' должно быть заполнено."
     ]
   },
-  "traceId": "00-d64f8628bf4a1ba6a2b10b372e55a2ea-430782800b52b185-02",
-  "correlationId": "24a2d32eb04948229e6f222c58745358"
+  "traceId": "00-5aa6c1ab07892ef3e4d0903a89ec1378-3ce28098bc84b152-02",
+  "correlationId": "e41ace2b7f574c669d1d8190b7fe0bc6"
 }
 ```
 
@@ -5876,13 +5885,13 @@ Content-Type: application/json
 
 {
   "name": "Untouched bake",
-  "plannedStartAt": "2026-12-19T08:00:00+02:00",
+  "plannedStartAt": "2026-12-23T08:00:00+02:00",
   "source": "manual",
   "items": [
     {
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "remindToFeedStarter": true
     }
   ]
@@ -5893,41 +5902,41 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "11161ade-9453-457c-af04-6eb1bf84d29a",
+  "id": "e0237cad-d212-411f-ab77-c6bf779b8c8b",
   "name": "Untouched bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-19T06:00:00+00:00",
-  "plannedReadyFrom": "2026-12-19T21:05:00+00:00",
-  "plannedReadyTo": "2026-12-20T00:20:00+00:00",
+  "plannedStartAt": "2026-12-23T06:00:00+00:00",
+  "plannedReadyFrom": "2026-12-23T21:05:00+00:00",
+  "plannedReadyTo": "2026-12-24T00:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "bae3b465-2a96-49b0-806e-d9332f4903c3",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "e70bdfe7-0520-4841-bcb9-f10bc73c3c48",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "ab16dbe4-5b78-42fb-9ac5-e8aee3339c1b",
+          "id": "6d0b6033-9f71-4d69-992f-df1751ef0b7a",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-19T06:00:00+00:00",
-          "plannedEndMinAt": "2026-12-19T06:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-19T06:20:00+00:00",
+          "plannedStartAt": "2026-12-23T06:00:00+00:00",
+          "plannedEndMinAt": "2026-12-23T06:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-23T06:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -5936,7 +5945,7 @@ Response `201` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -5946,18 +5955,19 @@ Response `201` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "e9c1c82d-77fc-4e65-9768-18d30fe5bc33",
+          "id": "67d7c20d-b81b-4a87-b4c8-417873dc9966",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-19T06:15:00+00:00",
-          "plannedEndMinAt": "2026-12-19T10:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-19T11:20:00+00:00",
+          "plannedStartAt": "2026-12-23T06:15:00+00:00",
+          "plannedEndMinAt": "2026-12-23T10:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-23T11:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -5976,14 +5986,17 @@ Response `201` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -5998,13 +6011,13 @@ Content-Type: application/json
 
 {
   "name": "Weekday bake",
-  "plannedStartAt": "2026-12-17T08:00:00+02:00",
+  "plannedStartAt": "2026-12-21T08:00:00+02:00",
   "source": "manual",
   "items": [
     {
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "remindToFeedStarter": true
     }
   ]
@@ -6015,41 +6028,41 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
   "name": "Weekday bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-17T06:00:00+00:00",
-  "plannedReadyFrom": "2026-12-17T21:05:00+00:00",
-  "plannedReadyTo": "2026-12-18T00:20:00+00:00",
+  "plannedStartAt": "2026-12-21T06:00:00+00:00",
+  "plannedReadyFrom": "2026-12-21T21:05:00+00:00",
+  "plannedReadyTo": "2026-12-22T00:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-17T06:00:00+00:00",
-          "plannedEndMinAt": "2026-12-17T06:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-17T06:20:00+00:00",
+          "plannedStartAt": "2026-12-21T06:00:00+00:00",
+          "plannedEndMinAt": "2026-12-21T06:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-21T06:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6058,7 +6071,7 @@ Response `201` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -6068,18 +6081,19 @@ Response `201` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-17T06:15:00+00:00",
-          "plannedEndMinAt": "2026-12-17T10:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-17T11:20:00+00:00",
+          "plannedStartAt": "2026-12-21T06:15:00+00:00",
+          "plannedEndMinAt": "2026-12-21T10:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-21T11:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6098,14 +6112,17 @@ Response `201` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -6135,13 +6152,13 @@ Content-Type: application/json
 
 {
   "name": "Weekend bake",
-  "plannedStartAt": "2026-12-14T08:00:00+02:00",
+  "plannedStartAt": "2026-12-18T08:00:00+02:00",
   "source": "manual",
   "items": [
     {
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "remindToFeedStarter": true
     }
   ]
@@ -6156,22 +6173,22 @@ Response `200` `application/json`:
   "name": "Weekend bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-14T06:00:00+00:00",
-  "plannedReadyFrom": "2026-12-14T21:05:00+00:00",
-  "plannedReadyTo": "2026-12-15T00:20:00+00:00",
+  "plannedStartAt": "2026-12-18T06:00:00+00:00",
+  "plannedReadyFrom": "2026-12-18T21:05:00+00:00",
+  "plannedReadyTo": "2026-12-19T00:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
       "id": "00000000-0000-0000-0000-000000000000",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
@@ -6184,9 +6201,9 @@ Response `200` `application/json`:
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-14T06:00:00+00:00",
-          "plannedEndMinAt": "2026-12-14T06:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T06:20:00+00:00",
+          "plannedStartAt": "2026-12-18T06:00:00+00:00",
+          "plannedEndMinAt": "2026-12-18T06:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T06:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6195,7 +6212,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -6205,7 +6222,8 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
           "id": "00000000-0000-0000-0000-000000000000",
@@ -6214,9 +6232,9 @@ Response `200` `application/json`:
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-14T06:15:00+00:00",
-          "plannedEndMinAt": "2026-12-14T10:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T11:20:00+00:00",
+          "plannedStartAt": "2026-12-18T06:15:00+00:00",
+          "plannedEndMinAt": "2026-12-18T10:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T11:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6235,14 +6253,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -6268,7 +6289,7 @@ US-20, US-23.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05
+GET /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e
 Authorization: Bearer <access token>
 ```
 
@@ -6276,41 +6297,41 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "name": "Weekend bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-14T06:00:00+00:00",
-  "plannedReadyFrom": "2026-12-14T21:05:00+00:00",
-  "plannedReadyTo": "2026-12-15T00:20:00+00:00",
+  "plannedStartAt": "2026-12-18T06:00:00+00:00",
+  "plannedReadyFrom": "2026-12-18T21:05:00+00:00",
+  "plannedReadyTo": "2026-12-19T00:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "f268e28b-75ad-4083-9d13-730b4c7129de",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "7e3321e6-7148-4920-b1a6-ce5505d2db55",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "53389278-16d2-4d34-9c96-9bf5dfbc2d92",
+          "id": "1b98b107-6d42-4ea9-806f-bb628a155677",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-14T06:00:00+00:00",
-          "plannedEndMinAt": "2026-12-14T06:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T06:20:00+00:00",
+          "plannedStartAt": "2026-12-18T06:00:00+00:00",
+          "plannedEndMinAt": "2026-12-18T06:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T06:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6319,7 +6340,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -6329,18 +6350,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "63b5d537-07f0-4beb-bb75-7b6d5fa090a6",
+          "id": "3d27894d-3e24-459e-b1e6-ee7889060a6d",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-14T06:15:00+00:00",
-          "plannedEndMinAt": "2026-12-14T10:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T11:20:00+00:00",
+          "plannedStartAt": "2026-12-18T06:15:00+00:00",
+          "plannedEndMinAt": "2026-12-18T10:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T11:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6359,14 +6381,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -6375,7 +6400,7 @@ Response `200` `application/json`:
 <details><summary>Example — after replanning (200)</summary>
 
 ```http
-GET /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05
+GET /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e
 Authorization: Bearer <access token>
 ```
 
@@ -6383,41 +6408,41 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "name": "Weekend bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-14T07:00:00+00:00",
-  "plannedReadyFrom": "2026-12-14T22:05:00+00:00",
-  "plannedReadyTo": "2026-12-15T01:20:00+00:00",
+  "plannedStartAt": "2026-12-18T07:00:00+00:00",
+  "plannedReadyFrom": "2026-12-18T22:05:00+00:00",
+  "plannedReadyTo": "2026-12-19T01:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "d6297aff-695b-45c4-aac7-9af973a593f5",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "1da3fa63-cfe8-4e49-9f14-fdb2c128df3c",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "9b8cad50-d29e-413a-ab2e-e03ff9f2f27a",
+          "id": "083d492b-7b6e-4553-a0fb-b45c97634344",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-14T07:00:00+00:00",
-          "plannedEndMinAt": "2026-12-14T07:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T07:20:00+00:00",
+          "plannedStartAt": "2026-12-18T07:00:00+00:00",
+          "plannedEndMinAt": "2026-12-18T07:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T07:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6426,7 +6451,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -6436,18 +6461,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "f30f6eeb-d6dc-45a0-a916-07b5627c96e7",
+          "id": "3b3c9249-b341-4949-bf6a-bc5621314438",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-14T07:15:00+00:00",
-          "plannedEndMinAt": "2026-12-14T11:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T12:20:00+00:00",
+          "plannedStartAt": "2026-12-18T07:15:00+00:00",
+          "plannedEndMinAt": "2026-12-18T11:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T12:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6466,14 +6492,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -6482,7 +6511,7 @@ Response `200` `application/json`:
 <details><summary>Example — second batch (200)</summary>
 
 ```http
-GET /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef
+GET /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db
 Authorization: Bearer <access token>
 ```
 
@@ -6490,41 +6519,41 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
   "name": "Weekday bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-17T06:00:00+00:00",
-  "plannedReadyFrom": "2026-12-17T21:05:00+00:00",
-  "plannedReadyTo": "2026-12-18T00:20:00+00:00",
+  "plannedStartAt": "2026-12-21T06:00:00+00:00",
+  "plannedReadyFrom": "2026-12-21T21:05:00+00:00",
+  "plannedReadyTo": "2026-12-22T00:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-17T06:00:00+00:00",
-          "plannedEndMinAt": "2026-12-17T06:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-17T06:20:00+00:00",
+          "plannedStartAt": "2026-12-21T06:00:00+00:00",
+          "plannedEndMinAt": "2026-12-21T06:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-21T06:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6533,7 +6562,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -6543,18 +6572,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-17T06:15:00+00:00",
-          "plannedEndMinAt": "2026-12-17T10:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-17T11:20:00+00:00",
+          "plannedStartAt": "2026-12-21T06:15:00+00:00",
+          "plannedEndMinAt": "2026-12-21T10:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-21T11:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6573,14 +6603,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -6610,19 +6643,19 @@ US-20. Only a batch that has not started can be changed (409 otherwise).
 <details><summary>Example — move the start (200)</summary>
 
 ```http
-PUT /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05
+PUT /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e
 Authorization: Bearer <access token>
 Content-Type: application/json
 
 {
   "name": "Weekend bake",
-  "plannedStartAt": "2026-12-14T09:00:00+02:00",
+  "plannedStartAt": "2026-12-18T09:00:00+02:00",
   "source": "manual",
   "items": [
     {
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "remindToFeedStarter": true
     }
   ]
@@ -6633,41 +6666,41 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "name": "Weekend bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-14T07:00:00+00:00",
-  "plannedReadyFrom": "2026-12-14T22:05:00+00:00",
-  "plannedReadyTo": "2026-12-15T01:20:00+00:00",
+  "plannedStartAt": "2026-12-18T07:00:00+00:00",
+  "plannedReadyFrom": "2026-12-18T22:05:00+00:00",
+  "plannedReadyTo": "2026-12-19T01:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "d6297aff-695b-45c4-aac7-9af973a593f5",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "1da3fa63-cfe8-4e49-9f14-fdb2c128df3c",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "9b8cad50-d29e-413a-ab2e-e03ff9f2f27a",
+          "id": "083d492b-7b6e-4553-a0fb-b45c97634344",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-14T07:00:00+00:00",
-          "plannedEndMinAt": "2026-12-14T07:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T07:20:00+00:00",
+          "plannedStartAt": "2026-12-18T07:00:00+00:00",
+          "plannedEndMinAt": "2026-12-18T07:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T07:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6676,7 +6709,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -6686,18 +6719,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "f30f6eeb-d6dc-45a0-a916-07b5627c96e7",
+          "id": "3b3c9249-b341-4949-bf6a-bc5621314438",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-14T07:15:00+00:00",
-          "plannedEndMinAt": "2026-12-14T11:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-14T12:20:00+00:00",
+          "plannedStartAt": "2026-12-18T07:15:00+00:00",
+          "plannedEndMinAt": "2026-12-18T11:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-18T12:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -6716,14 +6750,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -6751,7 +6788,7 @@ A running batch cannot be deleted (409). The history record of a completed batch
 <details><summary>Example — cancelled batch (204)</summary>
 
 ```http
-DELETE /api/v1/batches/11161ade-9453-457c-af04-6eb1bf84d29a?ingredientsUsed=false
+DELETE /api/v1/batches/e0237cad-d212-411f-ab77-c6bf779b8c8b?ingredientsUsed=false
 Authorization: Bearer <access token>
 ```
 
@@ -6764,7 +6801,7 @@ _(no body)_
 <details><summary>Example — running batch (409)</summary>
 
 ```http
-DELETE /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef
+DELETE /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db
 Authorization: Bearer <access token>
 ```
 
@@ -6776,9 +6813,9 @@ Response `409` `application/problem+json`:
   "title": "The request conflicts with existing data.",
   "status": 409,
   "detail": "Complete or cancel the running batch before deleting it.",
-  "instance": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef",
-  "traceId": "00-113035d15a70ad35ac9366ad9e225c7c-3a5e45a13a2dd577-02",
-  "correlationId": "67673e174e5f4fb98330aa65db0ced0d"
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db",
+  "traceId": "00-2723327c96a0b9662c664e65c082bad5-a8a8c3dbbdc986b5-02",
+  "correlationId": "2e0deb286bf941ba900c5ca2b80b1ae7"
 }
 ```
 
@@ -6806,7 +6843,7 @@ Scheduled reminders of the batch are cancelled. ingredientsUsed=false returns th
 <details><summary>Example — untouched batch, ingredients returned to the stock (204)</summary>
 
 ```http
-POST /api/v1/batches/11161ade-9453-457c-af04-6eb1bf84d29a/cancel?ingredientsUsed=false
+POST /api/v1/batches/e0237cad-d212-411f-ab77-c6bf779b8c8b/cancel?ingredientsUsed=false
 Authorization: Bearer <access token>
 ```
 
@@ -6819,7 +6856,7 @@ _(no body)_
 <details><summary>Example — typical (204)</summary>
 
 ```http
-POST /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/cancel
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/cancel
 Authorization: Bearer <access token>
 ```
 
@@ -6845,8 +6882,8 @@ Response `404` `application/problem+json`:
   "status": 404,
   "detail": "The batch was not found.",
   "instance": "/api/v1/batches/00000000-0000-4000-9999-000000000000/cancel",
-  "traceId": "00-ac79797b040485151aca97c3a98b6c71-c520439a6e926a4b-02",
-  "correlationId": "15c55f61e6694422ba9bc680de992ac8"
+  "traceId": "00-6a5646416ecf01f30ddad9cff17a7492-b66eac95fc100501-02",
+  "correlationId": "a634337820514d3dbc4bace20a046cde"
 }
 ```
 
@@ -6873,7 +6910,7 @@ US-31. The database creates the history record with the cost on the bake date.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/complete
+POST /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/complete
 Authorization: Bearer <access token>
 ```
 
@@ -6881,7 +6918,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "bakeRecordId": "b8de7d03-2ad9-4135-b7f7-12808e5b1984"
+  "bakeRecordId": "5b86fac1-627a-4744-a4ca-bee6c05b29ed"
 }
 ```
 
@@ -6890,7 +6927,7 @@ Response `200` `application/json`:
 <details><summary>Example — already completed (409)</summary>
 
 ```http
-POST /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/complete
+POST /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/complete
 Authorization: Bearer <access token>
 ```
 
@@ -6902,9 +6939,524 @@ Response `409` `application/problem+json`:
   "title": "The request conflicts with existing data.",
   "status": 409,
   "detail": "The batch is already finished.",
-  "instance": "/api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/complete",
-  "traceId": "00-a91d1659db4dfbd43965c3f67aba2f80-d35a32526b92179a-02",
-  "correlationId": "d6910defc8f046c5aa80eb3869bb0375"
+  "instance": "/api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/complete",
+  "traceId": "00-ff1dac2af5122730005045e58bf425f6-d14bb9f58e83924a-02",
+  "correlationId": "d7d8d253f04f47f5a769e5d364856805"
+}
+```
+
+</details>
+
+<a id="pausebatch"></a>
+### Pause a batch in progress
+
+`POST /api/v1/batches/{id}/pause` · operation id `PauseBatch` · auth: bearer token
+
+The stages stop following the clock: nothing ends or starts until the batch is resumed, and stage actions answer 409. pausedAt tells when the batch was paused.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string (uuid) | yes | Id of the resource (UUID). |
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | OK | [BatchDto](#model-batchdto) |
+| 401 | Missing, invalid or expired bearer token | [ProblemDetails](#model-problemdetails) |
+| 404 | Not found, or it belongs to another user | [ProblemDetails](#model-problemdetails) |
+| 409 | Conflict with the current state (duplicate, in use, already decided) | [ProblemDetails](#model-problemdetails) |
+
+<details><summary>Example — typical (200)</summary>
+
+```http
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/pause
+Authorization: Bearer <access token>
+```
+
+Response `200` `application/json`:
+
+```json
+{
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
+  "name": "Weekday bake",
+  "status": "in_progress",
+  "source": "manual",
+  "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+  "plannedReadyFrom": "2026-12-17T14:49:06.005507+00:00",
+  "plannedReadyTo": "2026-12-17T18:04:06.005507+00:00",
+  "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
+  "completedAt": null,
+  "priceDate": "2026-12-17",
+  "totalCost": 9.30,
+  "currency": "EUR",
+  "notes": null,
+  "items": [
+    {
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
+      "recipeTitle": "Country sourdough",
+      "loaves": 3,
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
+      "starterAmountG": 300.0,
+      "kneadingCycles": 1,
+      "starterReminderMinutes": 480,
+      "sortOrder": 1,
+      "stages": [
+        {
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
+          "sortOrder": 1,
+          "name": "Mix",
+          "stageTypeCode": "mix",
+          "plannedMinMinutes": 15,
+          "plannedMaxMinutes": 20,
+          "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+          "plannedEndMinAt": "2026-12-16T23:59:06.005507+00:00",
+          "plannedEndMaxAt": "2026-12-17T00:04:06.005507+00:00",
+          "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
+          "actualEndAt": null,
+          "status": "running",
+          "extendedMinutes": 30,
+          "isOverridden": false,
+          "actualTemperatureC": null,
+          "note": null,
+          "stepNo": 1,
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
+          "equipmentName": "Spiral mixer",
+          "loadNo": 1,
+          "loadCount": 1,
+          "loaves": null,
+          "doughWeightG": 2880.0,
+          "preheatStartAt": null,
+          "instructions": null,
+          "temperatureC": null,
+          "media": [],
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
+        },
+        {
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
+          "sortOrder": 2,
+          "name": "Bulk fermentation",
+          "stageTypeCode": "bulk_fermentation",
+          "plannedMinMinutes": 240,
+          "plannedMaxMinutes": 300,
+          "plannedStartAt": "2026-12-16T23:59:06.005507+00:00",
+          "plannedEndMinAt": "2026-12-17T03:59:06.005507+00:00",
+          "plannedEndMaxAt": "2026-12-17T05:04:06.005507+00:00",
+          "actualStartAt": null,
+          "actualEndAt": null,
+          "status": "pending",
+          "extendedMinutes": 0,
+          "isOverridden": false,
+          "actualTemperatureC": null,
+          "note": null,
+          "stepNo": 2,
+          "equipmentId": null,
+          "equipmentName": null,
+          "loadNo": null,
+          "loadCount": null,
+          "loaves": null,
+          "doughWeightG": null,
+          "preheatStartAt": null,
+          "instructions": null,
+          "temperatureC": 24.0,
+          "media": [],
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
+        }
+      ]
+    }
+  ],
+  "bakeRecordId": null,
+  "ingredientScale": 1.0000,
+  "stock": null,
+  "pausedAt": "2026-12-16T23:14:06.066077+00:00",
+  "comments": []
+}
+```
+
+</details>
+
+<details><summary>Example — already paused (409)</summary>
+
+```http
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/pause
+Authorization: Bearer <access token>
+```
+
+Response `409` `application/problem+json`:
+
+```json
+{
+  "type": "https://oneloaf.app/problems/conflict",
+  "title": "The request conflicts with existing data.",
+  "status": 409,
+  "detail": "The batch is paused. Resume it first.",
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/pause",
+  "traceId": "00-a65c677060c5d99f5b6ae05be473e5cc-3ec19772ae133d50-02",
+  "correlationId": "e82dee41a967488b98d66542da317061"
+}
+```
+
+</details>
+
+<a id="resumebatch"></a>
+### Resume a paused batch
+
+`POST /api/v1/batches/{id}/resume` · operation id `ResumeBatch` · auth: bearer token
+
+The running stages end later by the time of the pause; the following stages, the ready window and the reminders move with them.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string (uuid) | yes | Id of the resource (UUID). |
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | OK | [BatchDto](#model-batchdto) |
+| 401 | Missing, invalid or expired bearer token | [ProblemDetails](#model-problemdetails) |
+| 404 | Not found, or it belongs to another user | [ProblemDetails](#model-problemdetails) |
+| 409 | Conflict with the current state (duplicate, in use, already decided) | [ProblemDetails](#model-problemdetails) |
+
+<details><summary>Example — typical (200)</summary>
+
+```http
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/resume
+Authorization: Bearer <access token>
+```
+
+Response `200` `application/json`:
+
+```json
+{
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
+  "name": "Weekday bake",
+  "status": "in_progress",
+  "source": "manual",
+  "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+  "plannedReadyFrom": "2026-12-17T14:49:06.065132+00:00",
+  "plannedReadyTo": "2026-12-17T18:04:06.065132+00:00",
+  "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
+  "completedAt": null,
+  "priceDate": "2026-12-17",
+  "totalCost": 9.30,
+  "currency": "EUR",
+  "notes": null,
+  "items": [
+    {
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
+      "recipeTitle": "Country sourdough",
+      "loaves": 3,
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
+      "starterAmountG": 300.0,
+      "kneadingCycles": 1,
+      "starterReminderMinutes": 480,
+      "sortOrder": 1,
+      "stages": [
+        {
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
+          "sortOrder": 1,
+          "name": "Mix",
+          "stageTypeCode": "mix",
+          "plannedMinMinutes": 15,
+          "plannedMaxMinutes": 20,
+          "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+          "plannedEndMinAt": "2026-12-16T23:59:06.065132+00:00",
+          "plannedEndMaxAt": "2026-12-17T00:04:06.065132+00:00",
+          "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
+          "actualEndAt": null,
+          "status": "running",
+          "extendedMinutes": 30,
+          "isOverridden": false,
+          "actualTemperatureC": null,
+          "note": null,
+          "stepNo": 1,
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
+          "equipmentName": "Spiral mixer",
+          "loadNo": 1,
+          "loadCount": 1,
+          "loaves": null,
+          "doughWeightG": 2880.0,
+          "preheatStartAt": null,
+          "instructions": null,
+          "temperatureC": null,
+          "media": [],
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
+        },
+        {
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
+          "sortOrder": 2,
+          "name": "Bulk fermentation",
+          "stageTypeCode": "bulk_fermentation",
+          "plannedMinMinutes": 240,
+          "plannedMaxMinutes": 300,
+          "plannedStartAt": "2026-12-16T23:59:06.065132+00:00",
+          "plannedEndMinAt": "2026-12-17T03:59:06.065132+00:00",
+          "plannedEndMaxAt": "2026-12-17T05:04:06.065132+00:00",
+          "actualStartAt": null,
+          "actualEndAt": null,
+          "status": "pending",
+          "extendedMinutes": 0,
+          "isOverridden": false,
+          "actualTemperatureC": null,
+          "note": null,
+          "stepNo": 2,
+          "equipmentId": null,
+          "equipmentName": null,
+          "loadNo": null,
+          "loadCount": null,
+          "loaves": null,
+          "doughWeightG": null,
+          "preheatStartAt": null,
+          "instructions": null,
+          "temperatureC": 24.0,
+          "media": [],
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
+        }
+      ]
+    }
+  ],
+  "bakeRecordId": null,
+  "ingredientScale": 1.0000,
+  "stock": null,
+  "pausedAt": null,
+  "comments": [
+    {
+      "id": "889f4606-0ba4-408a-b1e5-110e78d7c23f",
+      "text": "The dough is slow today: 21 °C in the kitchen",
+      "createdAt": "2026-12-16T23:14:06.092314+00:00"
+    }
+  ]
+}
+```
+
+</details>
+
+<details><summary>Example — not paused (409)</summary>
+
+```http
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/resume
+Authorization: Bearer <access token>
+```
+
+Response `409` `application/problem+json`:
+
+```json
+{
+  "type": "https://oneloaf.app/problems/conflict",
+  "title": "The request conflicts with existing data.",
+  "status": 409,
+  "detail": "The batch is not paused.",
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/resume",
+  "traceId": "00-e65f9676e1c29890c0162ae59f5da672-e4f763619cb58086-02",
+  "correlationId": "b0de98d6063f4a65a25b49739db172c5"
+}
+```
+
+</details>
+
+<a id="addbatchcomment"></a>
+### Add a note to the plan of a batch
+
+`POST /api/v1/batches/{id}/comments` · operation id `AddBatchComment` · auth: bearer token
+
+The note keeps the moment it was written and is returned with the batch, oldest first. 409 for a batch that is not started yet.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string (uuid) | yes | Id of the resource (UUID). |
+
+**Request body:** [BatchCommentRequest](#model-batchcommentrequest)
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | OK | [BatchCommentDto](#model-batchcommentdto) |
+| 400 | Validation failed; `errors` lists the invalid fields | [HttpValidationProblemDetails](#model-httpvalidationproblemdetails) |
+| 401 | Missing, invalid or expired bearer token | [ProblemDetails](#model-problemdetails) |
+| 404 | Not found, or it belongs to another user | [ProblemDetails](#model-problemdetails) |
+| 409 | Conflict with the current state (duplicate, in use, already decided) | [ProblemDetails](#model-problemdetails) |
+
+<details><summary>Example — typical (200)</summary>
+
+```http
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments
+Authorization: Bearer <access token>
+Content-Type: application/json
+
+{
+  "text": "The dough is slow today, the kitchen is cold"
+}
+```
+
+Response `200` `application/json`:
+
+```json
+{
+  "id": "889f4606-0ba4-408a-b1e5-110e78d7c23f",
+  "text": "The dough is slow today, the kitchen is cold",
+  "createdAt": "2026-12-16T23:14:06.092314+00:00"
+}
+```
+
+</details>
+
+<details><summary>Example — blank text (400)</summary>
+
+```http
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments
+Authorization: Bearer <access token>
+Content-Type: application/json
+
+{
+  "text": " "
+}
+```
+
+Response `400` `application/problem+json`:
+
+```json
+{
+  "type": "https://oneloaf.app/problems/validation",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments",
+  "errors": {
+    "text": [
+      "'Text' должно быть заполнено.",
+      "Не выполнено указанное условие для 'Text'."
+    ]
+  },
+  "traceId": "00-19d1df566c8cfbf3f4c2a2fc9251b862-36e2f0c98dced2b0-02",
+  "correlationId": "7d834ac7fc1b42a384711e45d1b2b867"
+}
+```
+
+</details>
+
+<a id="updatebatchcomment"></a>
+### Change a note of a batch
+
+`PUT /api/v1/batches/{id}/comments/{commentId}` · operation id `UpdateBatchComment` · auth: bearer token
+
+Changes the text; the moment the note was written stays.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string (uuid) | yes | Id of the resource (UUID). |
+| `commentId` | path | string (uuid) | yes | Id of the resource (UUID). |
+
+**Request body:** [BatchCommentRequest](#model-batchcommentrequest)
+
+| Status | Meaning | Body |
+|---|---|---|
+| 200 | OK | [BatchCommentDto](#model-batchcommentdto) |
+| 400 | Validation failed; `errors` lists the invalid fields | [HttpValidationProblemDetails](#model-httpvalidationproblemdetails) |
+| 401 | Missing, invalid or expired bearer token | [ProblemDetails](#model-problemdetails) |
+| 404 | Not found, or it belongs to another user | [ProblemDetails](#model-problemdetails) |
+
+<details><summary>Example — typical (200)</summary>
+
+```http
+PUT /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/889f4606-0ba4-408a-b1e5-110e78d7c23f
+Authorization: Bearer <access token>
+Content-Type: application/json
+
+{
+  "text": "The dough is slow today: 21 °C in the kitchen"
+}
+```
+
+Response `200` `application/json`:
+
+```json
+{
+  "id": "889f4606-0ba4-408a-b1e5-110e78d7c23f",
+  "text": "The dough is slow today: 21 °C in the kitchen",
+  "createdAt": "2026-12-16T23:14:06.092314+00:00"
+}
+```
+
+</details>
+
+<details><summary>Example — not found (404)</summary>
+
+```http
+PUT /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/00000000-0000-4000-9999-000000000000
+Authorization: Bearer <access token>
+Content-Type: application/json
+
+{
+  "text": "Lost"
+}
+```
+
+Response `404` `application/problem+json`:
+
+```json
+{
+  "type": "https://oneloaf.app/problems/not-found",
+  "title": "The requested resource was not found.",
+  "status": 404,
+  "detail": "The comment was not found.",
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/00000000-0000-4000-9999-000000000000",
+  "traceId": "00-96ea375ca78bd5bdf90a067b7d9851d5-6f9276cf3582dddc-02",
+  "correlationId": "0b2a3bce63b546738c544790c30549c3"
+}
+```
+
+</details>
+
+<a id="deletebatchcomment"></a>
+### Delete a note of a batch
+
+`DELETE /api/v1/batches/{id}/comments/{commentId}` · operation id `DeleteBatchComment` · auth: bearer token
+
+The note leaves the plan of the batch.
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string (uuid) | yes | Id of the resource (UUID). |
+| `commentId` | path | string (uuid) | yes | Id of the resource (UUID). |
+
+| Status | Meaning | Body |
+|---|---|---|
+| 204 | No content | — |
+| 401 | Missing, invalid or expired bearer token | [ProblemDetails](#model-problemdetails) |
+| 404 | Not found, or it belongs to another user | [ProblemDetails](#model-problemdetails) |
+
+<details><summary>Example — typical (204)</summary>
+
+```http
+DELETE /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/889f4606-0ba4-408a-b1e5-110e78d7c23f
+Authorization: Bearer <access token>
+```
+
+Response `204`:
+
+_(no body)_
+
+</details>
+
+<details><summary>Example — not found (404)</summary>
+
+```http
+DELETE /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/889f4606-0ba4-408a-b1e5-110e78d7c23f
+Authorization: Bearer <access token>
+```
+
+Response `404` `application/problem+json`:
+
+```json
+{
+  "type": "https://oneloaf.app/problems/not-found",
+  "title": "The requested resource was not found.",
+  "status": 404,
+  "detail": "The comment was not found.",
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/889f4606-0ba4-408a-b1e5-110e78d7c23f",
+  "traceId": "00-d060e0f7b69554bede9bcfa1c1aa5ee6-723c1fdb999cda09-02",
+  "correlationId": "3719d86d7078494683c7c6c31086d4d0"
 }
 ```
 
@@ -6934,7 +7486,7 @@ US-25. Finished stages take their measured duration, changed or extended stages 
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/save-as-variant
+POST /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/save-as-variant
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -6949,8 +7501,8 @@ Response `201` `application/json`:
 ```json
 {
   "recipe": {
-    "id": "2cd44d83-e644-4c5d-85b6-009a0b50a08a",
-    "parentRecipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+    "id": "3a992703-b755-4d49-8155-98598de4c5c5",
+    "parentRecipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
     "title": "Country sourdough, as baked",
     "description": "Open crumb, crisp crust.",
     "yieldLoaves": 1,
@@ -6959,8 +7511,8 @@ Response `201` `application/json`:
     "isArchived": false,
     "ingredients": [
       {
-        "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
-        "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+        "lineId": "8d8f0dbf-82b4-4d73-b074-9290d1c237f6",
+        "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
         "ingredientName": "Bread flour",
         "categoryCode": "flour",
         "unitCode": "g",
@@ -6972,8 +7524,8 @@ Response `201` `application/json`:
         "isInherited": true
       },
       {
-        "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
-        "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+        "lineId": "372ee28c-9ab1-4423-8a72-d14fb6bf4b38",
+        "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
         "ingredientName": "Water",
         "categoryCode": "water",
         "unitCode": "g",
@@ -6987,7 +7539,7 @@ Response `201` `application/json`:
     ],
     "stages": [
       {
-        "lineId": "f31f3dfb-0f35-4813-a5c0-824e3cda72a9",
+        "lineId": "59a6a8ac-d6d7-4c47-aeb4-28e3f93389a5",
         "sortOrder": 1,
         "name": "Mix",
         "stageTypeCode": "mix",
@@ -7004,7 +7556,7 @@ Response `201` `application/json`:
         "media": []
       },
       {
-        "lineId": "f8bb87b7-6791-4888-a02a-c48ed923015b",
+        "lineId": "e3bff55f-841f-41dc-be2f-7bb3c17ec0b0",
         "sortOrder": 2,
         "name": "Bulk fermentation",
         "stageTypeCode": "bulk_fermentation",
@@ -7021,8 +7573,8 @@ Response `201` `application/json`:
         "media": []
       }
     ],
-    "createdAt": "2026-12-12T23:49:14.578115+00:00",
-    "updatedAt": "2026-12-12T23:49:14.578115+00:00",
+    "createdAt": "2026-12-16T23:14:05.739435+00:00",
+    "updatedAt": "2026-12-16T23:14:05.739435+00:00",
     "hasPhoto": false
   },
   "changes": [
@@ -7051,7 +7603,7 @@ Response `201` `application/json`:
 <details><summary>Example — batch followed the recipe (422)</summary>
 
 ```http
-POST /api/v1/batches/11161ade-9453-457c-af04-6eb1bf84d29a/save-as-variant
+POST /api/v1/batches/e0237cad-d212-411f-ab77-c6bf779b8c8b/save-as-variant
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -7069,9 +7621,9 @@ Response `422` `application/problem+json`:
   "title": "The request violates a business rule.",
   "status": 422,
   "detail": "The batch followed the recipe; there is nothing to save as a variant.",
-  "instance": "/api/v1/batches/11161ade-9453-457c-af04-6eb1bf84d29a/save-as-variant",
-  "traceId": "00-001c50d16c634739f4b26fa7584f02d9-5b62e745b976c277-02",
-  "correlationId": "ad5526d3ae3c40cd9a4c9d34eb3e8277"
+  "instance": "/api/v1/batches/e0237cad-d212-411f-ab77-c6bf779b8c8b/save-as-variant",
+  "traceId": "00-0380cb7028191380808599fc8cc2dede-6aaf8a566e9b6d69-02",
+  "correlationId": "f2b5ffd0183a43d4abd2896728aa92f7"
 }
 ```
 
@@ -7097,7 +7649,7 @@ US-22.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/kneading-plan
+GET /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/kneading-plan
 Authorization: Bearer <access token>
 ```
 
@@ -7105,13 +7657,13 @@ Response `200` `application/json`:
 
 ```json
 {
-  "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "groups": [
     {
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "itemIds": [
-        "f268e28b-75ad-4083-9d13-730b4c7129de"
+        "7e3321e6-7148-4920-b1a6-ce5505d2db55"
       ],
       "loaves": 3,
       "doughWeightG": 2880.0000000000000000,
@@ -7147,7 +7699,7 @@ US-06, US-23. The recipe scaled to the loaves of the item and the ingredient sca
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/ingredients
+GET /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/ingredients
 Authorization: Bearer <access token>
 ```
 
@@ -7155,25 +7707,25 @@ Response `200` `application/json`:
 
 ```json
 {
-  "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "items": [
     {
-      "itemId": "f268e28b-75ad-4083-9d13-730b4c7129de",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "itemId": "7e3321e6-7148-4920-b1a6-ce5505d2db55",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
       "ingredients": [
         {
-          "lineId": "9fd4098e-9ba2-48cd-a8b6-c78dcdfe99ca",
-          "ingredientId": "102716e2-23a8-443e-b9eb-578b4c5f54e7",
+          "lineId": "8d8f0dbf-82b4-4d73-b074-9290d1c237f6",
+          "ingredientId": "03953075-b511-4168-92fe-9c65b94aa9fd",
           "ingredientName": "Bread flour",
           "unitCode": "g",
           "quantity": 1500.000,
           "isOptional": false
         },
         {
-          "lineId": "e935c9c1-f808-4d56-8d64-44e6b2938adb",
-          "ingredientId": "1ff0acc2-085f-438a-b391-8d0682f535b0",
+          "lineId": "372ee28c-9ab1-4423-8a72-d14fb6bf4b38",
+          "ingredientId": "d46e3120-fc3a-4a1a-adc0-de014efe6146",
           "ingredientName": "Water",
           "unitCode": "g",
           "quantity": 1050.000,
@@ -7212,7 +7764,7 @@ US-23. Starts the batch: the first stage of every recipe in it begins and the ba
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/stages/9b8cad50-d29e-413a-ab2e-e03ff9f2f27a/start
+POST /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/stages/083d492b-7b6e-4553-a0fb-b45c97634344/start
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -7226,42 +7778,42 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "name": "Weekend bake",
   "status": "in_progress",
   "source": "manual",
-  "plannedStartAt": "2026-12-12T23:49:14.415988+00:00",
-  "plannedReadyFrom": "2026-12-13T14:54:14.415988+00:00",
-  "plannedReadyTo": "2026-12-13T18:09:14.415988+00:00",
-  "actualStartAt": "2026-12-12T23:49:14.415988+00:00",
+  "plannedStartAt": "2026-12-16T23:14:05.503743+00:00",
+  "plannedReadyFrom": "2026-12-17T14:19:05.503743+00:00",
+  "plannedReadyTo": "2026-12-17T17:34:05.503743+00:00",
+  "actualStartAt": "2026-12-16T23:14:05.503743+00:00",
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "d6297aff-695b-45c4-aac7-9af973a593f5",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "1da3fa63-cfe8-4e49-9f14-fdb2c128df3c",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "9b8cad50-d29e-413a-ab2e-e03ff9f2f27a",
+          "id": "083d492b-7b6e-4553-a0fb-b45c97634344",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-12T23:49:14.415988+00:00",
-          "plannedEndMinAt": "2026-12-13T00:04:14.415988+00:00",
-          "plannedEndMaxAt": "2026-12-13T00:09:14.415988+00:00",
-          "actualStartAt": "2026-12-12T23:49:14.415988+00:00",
+          "plannedStartAt": "2026-12-16T23:14:05.503743+00:00",
+          "plannedEndMinAt": "2026-12-16T23:29:05.503743+00:00",
+          "plannedEndMaxAt": "2026-12-16T23:34:05.503743+00:00",
+          "actualStartAt": "2026-12-16T23:14:05.503743+00:00",
           "actualEndAt": null,
           "status": "running",
           "extendedMinutes": 0,
@@ -7269,7 +7821,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -7279,18 +7831,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "f30f6eeb-d6dc-45a0-a916-07b5627c96e7",
+          "id": "3b3c9249-b341-4949-bf6a-bc5621314438",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-13T00:04:14.415988+00:00",
-          "plannedEndMinAt": "2026-12-13T04:04:14.415988+00:00",
-          "plannedEndMaxAt": "2026-12-13T05:09:14.415988+00:00",
+          "plannedStartAt": "2026-12-16T23:29:05.503743+00:00",
+          "plannedEndMinAt": "2026-12-17T03:29:05.503743+00:00",
+          "plannedEndMaxAt": "2026-12-17T04:34:05.503743+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -7309,14 +7862,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -7325,7 +7881,7 @@ Response `200` `application/json`:
 <details><summary>Example — stage already running (409)</summary>
 
 ```http
-POST /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/stages/9b8cad50-d29e-413a-ab2e-e03ff9f2f27a/start
+POST /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/stages/083d492b-7b6e-4553-a0fb-b45c97634344/start
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -7343,9 +7899,9 @@ Response `409` `application/problem+json`:
   "title": "The request conflicts with existing data.",
   "status": 409,
   "detail": "The action is not allowed for the stage in its current state.",
-  "instance": "/api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/stages/9b8cad50-d29e-413a-ab2e-e03ff9f2f27a/start",
-  "traceId": "00-408784f7c7556ad89eec73b6d580c791-5a276ffb94b159a3-02",
-  "correlationId": "9d88a9e25a5a42dc9b77650888569535"
+  "instance": "/api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/stages/083d492b-7b6e-4553-a0fb-b45c97634344/start",
+  "traceId": "00-e198b86aa247a3ffa7253ea653b3e373-f1047f1d272af47a-02",
+  "correlationId": "e8d40100960b45d58ab14df2527e6a37"
 }
 ```
 
@@ -7354,7 +7910,7 @@ Response `409` `application/problem+json`:
 <details><summary>Example — first stage of the second batch (200)</summary>
 
 ```http
-POST /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/94591402-fd8e-4e3e-852e-09f770f4f7d9/start
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/30cabc8c-f5fc-40e4-a680-2da849bb8001/start
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -7368,42 +7924,42 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
   "name": "Weekday bake",
   "status": "in_progress",
   "source": "manual",
-  "plannedStartAt": "2026-12-12T23:49:14.801937+00:00",
-  "plannedReadyFrom": "2026-12-13T14:54:14.801937+00:00",
-  "plannedReadyTo": "2026-12-13T18:09:14.801937+00:00",
-  "actualStartAt": "2026-12-12T23:49:14.801937+00:00",
+  "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+  "plannedReadyFrom": "2026-12-17T14:19:06.005507+00:00",
+  "plannedReadyTo": "2026-12-17T17:34:06.005507+00:00",
+  "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-12T23:49:14.801937+00:00",
-          "plannedEndMinAt": "2026-12-13T00:04:14.801937+00:00",
-          "plannedEndMaxAt": "2026-12-13T00:09:14.801937+00:00",
-          "actualStartAt": "2026-12-12T23:49:14.801937+00:00",
+          "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+          "plannedEndMinAt": "2026-12-16T23:29:06.005507+00:00",
+          "plannedEndMaxAt": "2026-12-16T23:34:06.005507+00:00",
+          "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
           "actualEndAt": null,
           "status": "running",
           "extendedMinutes": 0,
@@ -7411,7 +7967,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -7421,18 +7977,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-13T00:04:14.801937+00:00",
-          "plannedEndMinAt": "2026-12-13T04:04:14.801937+00:00",
-          "plannedEndMaxAt": "2026-12-13T05:09:14.801937+00:00",
+          "plannedStartAt": "2026-12-16T23:29:06.005507+00:00",
+          "plannedEndMinAt": "2026-12-17T03:29:06.005507+00:00",
+          "plannedEndMaxAt": "2026-12-17T04:34:06.005507+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -7451,14 +8008,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -7489,7 +8049,7 @@ US-23. The next stage starts at once; after the last stage the batch is complete
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/stages/9b8cad50-d29e-413a-ab2e-e03ff9f2f27a/complete
+POST /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/stages/083d492b-7b6e-4553-a0fb-b45c97634344/complete
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -7503,50 +8063,50 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "name": "Weekend bake",
   "status": "in_progress",
   "source": "manual",
-  "plannedStartAt": "2026-12-12T23:49:14.415988+00:00",
-  "plannedReadyFrom": "2026-12-13T14:39:14.441466+00:00",
-  "plannedReadyTo": "2026-12-13T17:49:14.441466+00:00",
-  "actualStartAt": "2026-12-12T23:49:14.415988+00:00",
+  "plannedStartAt": "2026-12-16T23:14:05.503743+00:00",
+  "plannedReadyFrom": "2026-12-17T14:04:05.55283+00:00",
+  "plannedReadyTo": "2026-12-17T17:14:05.55283+00:00",
+  "actualStartAt": "2026-12-16T23:14:05.503743+00:00",
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "d6297aff-695b-45c4-aac7-9af973a593f5",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "1da3fa63-cfe8-4e49-9f14-fdb2c128df3c",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "9b8cad50-d29e-413a-ab2e-e03ff9f2f27a",
+          "id": "083d492b-7b6e-4553-a0fb-b45c97634344",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-12T23:49:14.415988+00:00",
-          "plannedEndMinAt": "2026-12-13T00:04:14.415988+00:00",
-          "plannedEndMaxAt": "2026-12-13T00:09:14.415988+00:00",
-          "actualStartAt": "2026-12-12T23:49:14.415988+00:00",
-          "actualEndAt": "2026-12-12T23:49:14.441466+00:00",
+          "plannedStartAt": "2026-12-16T23:14:05.503743+00:00",
+          "plannedEndMinAt": "2026-12-16T23:29:05.503743+00:00",
+          "plannedEndMaxAt": "2026-12-16T23:34:05.503743+00:00",
+          "actualStartAt": "2026-12-16T23:14:05.503743+00:00",
+          "actualEndAt": "2026-12-16T23:14:05.55283+00:00",
           "status": "done",
           "extendedMinutes": 0,
           "isOverridden": false,
           "actualTemperatureC": 24.5,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -7556,19 +8116,20 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "f30f6eeb-d6dc-45a0-a916-07b5627c96e7",
+          "id": "3b3c9249-b341-4949-bf6a-bc5621314438",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-12T23:49:14.441466+00:00",
-          "plannedEndMinAt": "2026-12-13T03:49:14.441466+00:00",
-          "plannedEndMaxAt": "2026-12-13T04:49:14.441466+00:00",
-          "actualStartAt": "2026-12-12T23:49:14.441466+00:00",
+          "plannedStartAt": "2026-12-16T23:14:05.55283+00:00",
+          "plannedEndMinAt": "2026-12-17T03:14:05.55283+00:00",
+          "plannedEndMaxAt": "2026-12-17T04:14:05.55283+00:00",
+          "actualStartAt": "2026-12-16T23:14:05.55283+00:00",
           "actualEndAt": null,
           "status": "running",
           "extendedMinutes": 0,
@@ -7586,14 +8147,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -7602,7 +8166,7 @@ Response `200` `application/json`:
 <details><summary>Example — next stage (200)</summary>
 
 ```http
-POST /api/v1/batches/a4851d50-8e0b-44bb-9f6e-0298b091fd05/stages/f30f6eeb-d6dc-45a0-a916-07b5627c96e7/complete
+POST /api/v1/batches/9ddf2a92-373b-4679-9e64-3751f263728e/stages/3b3c9249-b341-4949-bf6a-bc5621314438/complete
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -7616,50 +8180,50 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
+  "id": "9ddf2a92-373b-4679-9e64-3751f263728e",
   "name": "Weekend bake",
   "status": "in_progress",
   "source": "manual",
-  "plannedStartAt": "2026-12-12T23:49:14.415988+00:00",
-  "plannedReadyFrom": "2026-12-13T10:39:14.461667+00:00",
-  "plannedReadyTo": "2026-12-13T12:49:14.461667+00:00",
-  "actualStartAt": "2026-12-12T23:49:14.415988+00:00",
+  "plannedStartAt": "2026-12-16T23:14:05.503743+00:00",
+  "plannedReadyFrom": "2026-12-17T10:04:05.583937+00:00",
+  "plannedReadyTo": "2026-12-17T12:14:05.583937+00:00",
+  "actualStartAt": "2026-12-16T23:14:05.503743+00:00",
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "d6297aff-695b-45c4-aac7-9af973a593f5",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "1da3fa63-cfe8-4e49-9f14-fdb2c128df3c",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "9b8cad50-d29e-413a-ab2e-e03ff9f2f27a",
+          "id": "083d492b-7b6e-4553-a0fb-b45c97634344",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-12T23:49:14.415988+00:00",
-          "plannedEndMinAt": "2026-12-13T00:04:14.415988+00:00",
-          "plannedEndMaxAt": "2026-12-13T00:09:14.415988+00:00",
-          "actualStartAt": "2026-12-12T23:49:14.415988+00:00",
-          "actualEndAt": "2026-12-12T23:49:14.441466+00:00",
+          "plannedStartAt": "2026-12-16T23:14:05.503743+00:00",
+          "plannedEndMinAt": "2026-12-16T23:29:05.503743+00:00",
+          "plannedEndMaxAt": "2026-12-16T23:34:05.503743+00:00",
+          "actualStartAt": "2026-12-16T23:14:05.503743+00:00",
+          "actualEndAt": "2026-12-16T23:14:05.55283+00:00",
           "status": "done",
           "extendedMinutes": 0,
           "isOverridden": false,
           "actualTemperatureC": 24.5,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -7669,20 +8233,21 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "f30f6eeb-d6dc-45a0-a916-07b5627c96e7",
+          "id": "3b3c9249-b341-4949-bf6a-bc5621314438",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-12T23:49:14.441466+00:00",
-          "plannedEndMinAt": "2026-12-13T03:49:14.441466+00:00",
-          "plannedEndMaxAt": "2026-12-13T04:49:14.441466+00:00",
-          "actualStartAt": "2026-12-12T23:49:14.441466+00:00",
-          "actualEndAt": "2026-12-12T23:49:14.461667+00:00",
+          "plannedStartAt": "2026-12-16T23:14:05.55283+00:00",
+          "plannedEndMinAt": "2026-12-17T03:14:05.55283+00:00",
+          "plannedEndMaxAt": "2026-12-17T04:14:05.55283+00:00",
+          "actualStartAt": "2026-12-16T23:14:05.55283+00:00",
+          "actualEndAt": "2026-12-16T23:14:05.583937+00:00",
           "status": "done",
           "extendedMinutes": 0,
           "isOverridden": false,
@@ -7699,14 +8264,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -7737,7 +8305,7 @@ US-09, US-23.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/65fa9fd3-180f-4af7-a616-d5fa85c53b60/skip
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/fa72ec3b-c65a-406b-a9de-e7c3845eb370/skip
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -7751,42 +8319,42 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
   "name": "Weekday bake",
   "status": "in_progress",
   "source": "manual",
-  "plannedStartAt": "2026-12-12T23:49:14.801937+00:00",
-  "plannedReadyFrom": "2026-12-13T15:14:14.801937+00:00",
-  "plannedReadyTo": "2026-12-13T18:24:14.801937+00:00",
-  "actualStartAt": "2026-12-12T23:49:14.801937+00:00",
+  "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+  "plannedReadyFrom": "2026-12-17T14:39:06.065132+00:00",
+  "plannedReadyTo": "2026-12-17T17:49:06.065132+00:00",
+  "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-12T23:49:14.801937+00:00",
-          "plannedEndMinAt": "2026-12-13T00:34:14.801937+00:00",
-          "plannedEndMaxAt": "2026-12-13T00:39:14.801937+00:00",
-          "actualStartAt": "2026-12-12T23:49:14.801937+00:00",
+          "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+          "plannedEndMinAt": "2026-12-16T23:59:06.065132+00:00",
+          "plannedEndMaxAt": "2026-12-17T00:04:06.065132+00:00",
+          "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
           "actualEndAt": null,
           "status": "running",
           "extendedMinutes": 30,
@@ -7794,7 +8362,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -7804,18 +8372,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-13T00:34:14.801937+00:00",
-          "plannedEndMinAt": "2026-12-13T04:34:14.801937+00:00",
-          "plannedEndMaxAt": "2026-12-13T05:39:14.801937+00:00",
+          "plannedStartAt": "2026-12-16T23:59:06.065132+00:00",
+          "plannedEndMinAt": "2026-12-17T03:59:06.065132+00:00",
+          "plannedEndMaxAt": "2026-12-17T05:04:06.065132+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -7834,14 +8403,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -7872,7 +8444,7 @@ US-24. Following stages, reminders and the ready window shift (sp_extend_batch_s
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/94591402-fd8e-4e3e-852e-09f770f4f7d9/extend
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/30cabc8c-f5fc-40e4-a680-2da849bb8001/extend
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -7885,42 +8457,42 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
   "name": "Weekday bake",
   "status": "in_progress",
   "source": "manual",
-  "plannedStartAt": "2026-12-12T23:49:14.801937+00:00",
-  "plannedReadyFrom": "2026-12-13T15:24:14.801937+00:00",
-  "plannedReadyTo": "2026-12-13T18:39:14.801937+00:00",
-  "actualStartAt": "2026-12-12T23:49:14.801937+00:00",
+  "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+  "plannedReadyFrom": "2026-12-17T14:49:06.005507+00:00",
+  "plannedReadyTo": "2026-12-17T18:04:06.005507+00:00",
+  "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-12T23:49:14.801937+00:00",
-          "plannedEndMinAt": "2026-12-13T00:34:14.801937+00:00",
-          "plannedEndMaxAt": "2026-12-13T00:39:14.801937+00:00",
-          "actualStartAt": "2026-12-12T23:49:14.801937+00:00",
+          "plannedStartAt": "2026-12-16T23:14:06.005507+00:00",
+          "plannedEndMinAt": "2026-12-16T23:59:06.005507+00:00",
+          "plannedEndMaxAt": "2026-12-17T00:04:06.005507+00:00",
+          "actualStartAt": "2026-12-16T23:14:06.005507+00:00",
           "actualEndAt": null,
           "status": "running",
           "extendedMinutes": 30,
@@ -7928,7 +8500,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -7938,18 +8510,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-13T00:34:14.801937+00:00",
-          "plannedEndMinAt": "2026-12-13T04:34:14.801937+00:00",
-          "plannedEndMaxAt": "2026-12-13T05:39:14.801937+00:00",
+          "plannedStartAt": "2026-12-16T23:59:06.005507+00:00",
+          "plannedEndMinAt": "2026-12-17T03:59:06.005507+00:00",
+          "plannedEndMaxAt": "2026-12-17T05:04:06.005507+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -7968,14 +8541,45 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
+}
+```
+
+</details>
+
+<details><summary>Example — batch is paused (409)</summary>
+
+```http
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/30cabc8c-f5fc-40e4-a680-2da849bb8001/extend
+Authorization: Bearer <access token>
+Content-Type: application/json
+
+{
+  "minutes": 30
+}
+```
+
+Response `409` `application/problem+json`:
+
+```json
+{
+  "type": "https://oneloaf.app/problems/conflict",
+  "title": "The request conflicts with existing data.",
+  "status": 409,
+  "detail": "The batch is paused. Resume it first.",
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/30cabc8c-f5fc-40e4-a680-2da849bb8001/extend",
+  "traceId": "00-e0b9e12d9904dd71a56dda7fbea9e145-08f6ecbca41eec67-02",
+  "correlationId": "1a74cb3a8379491798765a200fd83473"
 }
 ```
 
@@ -8006,7 +8610,7 @@ US-21.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-PATCH /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6
+PATCH /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/bb883b3b-ddec-4aa2-a4a4-f3feca792a46
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -8020,41 +8624,41 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
   "name": "Weekday bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-17T06:00:00+00:00",
-  "plannedReadyFrom": "2026-12-17T21:35:00+00:00",
-  "plannedReadyTo": "2026-12-18T00:50:00+00:00",
+  "plannedStartAt": "2026-12-21T06:00:00+00:00",
+  "plannedReadyFrom": "2026-12-21T21:35:00+00:00",
+  "plannedReadyTo": "2026-12-22T00:50:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-17T06:00:00+00:00",
-          "plannedEndMinAt": "2026-12-17T06:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-17T06:20:00+00:00",
+          "plannedStartAt": "2026-12-21T06:00:00+00:00",
+          "plannedEndMinAt": "2026-12-21T06:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-21T06:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -8063,7 +8667,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -8073,18 +8677,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 270,
           "plannedMaxMinutes": 330,
-          "plannedStartAt": "2026-12-17T06:15:00+00:00",
-          "plannedEndMinAt": "2026-12-17T10:45:00+00:00",
-          "plannedEndMaxAt": "2026-12-17T11:50:00+00:00",
+          "plannedStartAt": "2026-12-21T06:15:00+00:00",
+          "plannedEndMinAt": "2026-12-21T10:45:00+00:00",
+          "plannedEndMaxAt": "2026-12-21T11:50:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -8103,14 +8708,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -8119,7 +8727,7 @@ Response `200` `application/json`:
 <details><summary>Example — minimum longer than maximum (400)</summary>
 
 ```http
-PATCH /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6
+PATCH /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/bb883b3b-ddec-4aa2-a4a4-f3feca792a46
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -8136,14 +8744,14 @@ Response `400` `application/problem+json`:
   "type": "https://oneloaf.app/problems/validation",
   "title": "One or more validation errors occurred.",
   "status": 400,
-  "instance": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
   "errors": {
     "plannedMaxMinutes": [
       "'Planned Max Minutes' должно быть больше или равно '400'."
     ]
   },
-  "traceId": "00-82671093942cbc31f4b4ecf3be172e9b-aabb01bed657209a-02",
-  "correlationId": "afca1e6f64af4af0848703dad6c7e6fe"
+  "traceId": "00-a44301329fa24089fb3957a35032d933-8645a174673a5ba7-02",
+  "correlationId": "fe076d4067d443aea6e64e42c8c153ab"
 }
 ```
 
@@ -8171,7 +8779,7 @@ US-21.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-POST /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6/reset
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/bb883b3b-ddec-4aa2-a4a4-f3feca792a46/reset
 Authorization: Bearer <access token>
 ```
 
@@ -8179,41 +8787,41 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
+  "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
   "name": "Weekday bake",
   "status": "planned",
   "source": "manual",
-  "plannedStartAt": "2026-12-17T06:00:00+00:00",
-  "plannedReadyFrom": "2026-12-17T21:05:00+00:00",
-  "plannedReadyTo": "2026-12-18T00:20:00+00:00",
+  "plannedStartAt": "2026-12-21T06:00:00+00:00",
+  "plannedReadyFrom": "2026-12-21T21:05:00+00:00",
+  "plannedReadyTo": "2026-12-22T00:20:00+00:00",
   "actualStartAt": null,
   "completedAt": null,
-  "priceDate": "2026-12-13",
+  "priceDate": "2026-12-17",
   "totalCost": 9.30,
   "currency": "EUR",
   "notes": null,
   "items": [
     {
-      "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "05120060-2077-402b-8057-375d6b07acda",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
-      "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "starterAmountG": 300.0,
       "kneadingCycles": 1,
       "starterReminderMinutes": 480,
       "sortOrder": 1,
       "stages": [
         {
-          "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
+          "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
           "plannedMinMinutes": 15,
           "plannedMaxMinutes": 20,
-          "plannedStartAt": "2026-12-17T06:00:00+00:00",
-          "plannedEndMinAt": "2026-12-17T06:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-17T06:20:00+00:00",
+          "plannedStartAt": "2026-12-21T06:00:00+00:00",
+          "plannedEndMinAt": "2026-12-21T06:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-21T06:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -8222,7 +8830,7 @@ Response `200` `application/json`:
           "actualTemperatureC": null,
           "note": null,
           "stepNo": 1,
-          "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+          "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
           "equipmentName": "Spiral mixer",
           "loadNo": 1,
           "loadCount": 1,
@@ -8232,18 +8840,19 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": null,
           "media": [],
-          "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+          "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+          "pausedSeconds": 0
         },
         {
-          "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+          "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
           "plannedMinMinutes": 240,
           "plannedMaxMinutes": 300,
-          "plannedStartAt": "2026-12-17T06:15:00+00:00",
-          "plannedEndMinAt": "2026-12-17T10:15:00+00:00",
-          "plannedEndMaxAt": "2026-12-17T11:20:00+00:00",
+          "plannedStartAt": "2026-12-21T06:15:00+00:00",
+          "plannedEndMinAt": "2026-12-21T10:15:00+00:00",
+          "plannedEndMaxAt": "2026-12-21T11:20:00+00:00",
           "actualStartAt": null,
           "actualEndAt": null,
           "status": "pending",
@@ -8262,14 +8871,17 @@ Response `200` `application/json`:
           "instructions": null,
           "temperatureC": 24.0,
           "media": [],
-          "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+          "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+          "pausedSeconds": 0
         }
       ]
     }
   ],
   "bakeRecordId": null,
   "ingredientScale": 1.0000,
-  "stock": null
+  "stock": null,
+  "pausedAt": null,
+  "comments": []
 }
 ```
 
@@ -8278,7 +8890,7 @@ Response `200` `application/json`:
 <details><summary>Example — stage already running (409)</summary>
 
 ```http
-POST /api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/94591402-fd8e-4e3e-852e-09f770f4f7d9/reset
+POST /api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/30cabc8c-f5fc-40e4-a680-2da849bb8001/reset
 Authorization: Bearer <access token>
 ```
 
@@ -8290,9 +8902,9 @@ Response `409` `application/problem+json`:
   "title": "The request conflicts with existing data.",
   "status": 409,
   "detail": "The action is not allowed for the stage in its current state.",
-  "instance": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/94591402-fd8e-4e3e-852e-09f770f4f7d9/reset",
-  "traceId": "00-e7392bfedbcd86a3d19bdf80e04171b3-0d0acff16c510c2c-02",
-  "correlationId": "d0f569b4bbbc41a48a03ceb1c58bc8b1"
+  "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/30cabc8c-f5fc-40e4-a680-2da849bb8001/reset",
+  "traceId": "00-8e11108b84428fad9a0e89d82d2898f4-ae7a0f691ab99dfa-02",
+  "correlationId": "40a49f3b2e5c4b0a969d8245bebb3195"
 }
 ```
 
@@ -8331,9 +8943,9 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "d643accc-4da2-4056-b09a-dc6b4562c534",
+      "id": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
       "name": "Rye mother",
-      "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+      "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144",
       "hydrationPercent": 100.0,
       "feedingMode": "regular",
       "feedingIntervalHours": 24,
@@ -8343,12 +8955,12 @@ Response `200` `application/json`:
       "lastFedAt": null,
       "nextFeedingAt": null,
       "expectedPeakAt": null,
-      "createdAt": "2026-12-12T23:49:14.13114+00:00",
-      "updatedAt": "2026-12-12T23:49:14.13114+00:00",
+      "createdAt": "2026-12-16T23:14:04.617614+00:00",
+      "updatedAt": "2026-12-16T23:14:04.617614+00:00",
       "flourIngredientId": null,
       "waterIngredientId": null,
       "amountG": null,
-      "ingredientId": "15bcab66-5a4d-4b32-b8d5-dee4dabe7e23",
+      "ingredientId": "8e850172-041d-48f6-a707-667113d649ff",
       "usableShare": 0.667,
       "usableG": 0.0,
       "suggestedKeptG": null
@@ -8390,7 +9002,7 @@ Content-Type: application/json
   "hydrationPercent": 100,
   "feedingMode": "regular",
   "feedingIntervalHours": 24,
-  "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "riseHours": 8
 }
 ```
@@ -8399,9 +9011,9 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "d643accc-4da2-4056-b09a-dc6b4562c534",
+  "id": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
   "name": "Rye mother",
-  "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "hydrationPercent": 100.0,
   "feedingMode": "regular",
   "feedingIntervalHours": 24,
@@ -8411,12 +9023,12 @@ Response `201` `application/json`:
   "lastFedAt": null,
   "nextFeedingAt": null,
   "expectedPeakAt": null,
-  "createdAt": "2026-12-12T23:49:14.13114+00:00",
-  "updatedAt": "2026-12-12T23:49:14.13114+00:00",
+  "createdAt": "2026-12-16T23:14:04.617614+00:00",
+  "updatedAt": "2026-12-16T23:14:04.617614+00:00",
   "flourIngredientId": null,
   "waterIngredientId": null,
   "amountG": null,
-  "ingredientId": "15bcab66-5a4d-4b32-b8d5-dee4dabe7e23",
+  "ingredientId": "8e850172-041d-48f6-a707-667113d649ff",
   "usableShare": 0.667,
   "usableG": 0.0,
   "suggestedKeptG": null
@@ -8446,7 +9058,7 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "460b01d0-e8cb-462d-80c9-f5e4168f8119",
+  "id": "e72eae34-9a88-40c2-b32c-080d82eaf018",
   "name": "Fridge levain",
   "flourId": null,
   "hydrationPercent": 80.0,
@@ -8458,12 +9070,12 @@ Response `201` `application/json`:
   "lastFedAt": null,
   "nextFeedingAt": null,
   "expectedPeakAt": null,
-  "createdAt": "2026-12-12T23:49:14.210801+00:00",
-  "updatedAt": "2026-12-12T23:49:14.210801+00:00",
+  "createdAt": "2026-12-16T23:14:04.929329+00:00",
+  "updatedAt": "2026-12-16T23:14:04.929329+00:00",
   "flourIngredientId": null,
   "waterIngredientId": null,
   "amountG": null,
-  "ingredientId": "aafa7435-07c6-41dd-ac6f-c588d99e2cb6",
+  "ingredientId": "503ef14d-4d50-44d5-941e-7448017c38e8",
   "usableShare": 0.500,
   "usableG": 0.0,
   "suggestedKeptG": null
@@ -8492,7 +9104,7 @@ US-27.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/starters/d643accc-4da2-4056-b09a-dc6b4562c534
+GET /api/v1/starters/e0f19434-3afb-4b62-ac27-e77e71a4d354
 Authorization: Bearer <access token>
 ```
 
@@ -8500,9 +9112,9 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "d643accc-4da2-4056-b09a-dc6b4562c534",
+  "id": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
   "name": "Rye mother",
-  "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "hydrationPercent": 100.0,
   "feedingMode": "regular",
   "feedingIntervalHours": 24,
@@ -8512,12 +9124,12 @@ Response `200` `application/json`:
   "lastFedAt": null,
   "nextFeedingAt": null,
   "expectedPeakAt": null,
-  "createdAt": "2026-12-12T23:49:14.13114+00:00",
-  "updatedAt": "2026-12-12T23:49:14.13114+00:00",
+  "createdAt": "2026-12-16T23:14:04.617614+00:00",
+  "updatedAt": "2026-12-16T23:14:04.617614+00:00",
   "flourIngredientId": null,
   "waterIngredientId": null,
   "amountG": null,
-  "ingredientId": "15bcab66-5a4d-4b32-b8d5-dee4dabe7e23",
+  "ingredientId": "8e850172-041d-48f6-a707-667113d649ff",
   "usableShare": 0.667,
   "usableG": 0.0,
   "suggestedKeptG": null
@@ -8550,7 +9162,7 @@ US-27.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-PUT /api/v1/starters/d643accc-4da2-4056-b09a-dc6b4562c534
+PUT /api/v1/starters/e0f19434-3afb-4b62-ac27-e77e71a4d354
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -8559,7 +9171,7 @@ Content-Type: application/json
   "hydrationPercent": 100,
   "feedingMode": "regular",
   "feedingIntervalHours": 12,
-  "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "riseHours": 8,
   "notes": "Kitchen counter"
 }
@@ -8569,9 +9181,9 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "d643accc-4da2-4056-b09a-dc6b4562c534",
+  "id": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
   "name": "Rye mother",
-  "flourId": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+  "flourId": "4b5e0d09-e048-4974-aa53-59ac557da144",
   "hydrationPercent": 100.0,
   "feedingMode": "regular",
   "feedingIntervalHours": 12,
@@ -8581,12 +9193,12 @@ Response `200` `application/json`:
   "lastFedAt": null,
   "nextFeedingAt": null,
   "expectedPeakAt": null,
-  "createdAt": "2026-12-12T23:49:14.13114+00:00",
-  "updatedAt": "2026-12-12T23:49:14.185718+00:00",
+  "createdAt": "2026-12-16T23:14:04.617614+00:00",
+  "updatedAt": "2026-12-16T23:14:04.704272+00:00",
   "flourIngredientId": null,
   "waterIngredientId": null,
   "amountG": null,
-  "ingredientId": "15bcab66-5a4d-4b32-b8d5-dee4dabe7e23",
+  "ingredientId": "8e850172-041d-48f6-a707-667113d649ff",
   "usableShare": 0.667,
   "usableG": 0.0,
   "suggestedKeptG": null
@@ -8615,7 +9227,7 @@ US-27. Batches keep their items without it.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/starters/460b01d0-e8cb-462d-80c9-f5e4168f8119
+DELETE /api/v1/starters/e72eae34-9a88-40c2-b32c-080d82eaf018
 Authorization: Bearer <access token>
 ```
 
@@ -8648,7 +9260,7 @@ US-28.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/starters/d643accc-4da2-4056-b09a-dc6b4562c534/feedings
+GET /api/v1/starters/e0f19434-3afb-4b62-ac27-e77e71a4d354/feedings
 Authorization: Bearer <access token>
 ```
 
@@ -8658,14 +9270,14 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "21fe43c9-89de-4f07-ab12-ef274b2f038e",
-      "fedAt": "2026-12-12T22:49:14.188875+00:00",
+      "id": "63941843-8bed-479a-a2e7-a5007377f7ee",
+      "fedAt": "2026-12-16T22:14:04.708465+00:00",
       "flourG": 50.0,
       "waterG": 50.0,
       "starterKeptG": 20.0,
       "temperatureC": 24.0,
-      "nextFeedingAt": "2026-12-13T10:49:14.188875+00:00",
-      "expectedPeakAt": "2026-12-13T06:49:14.188875+00:00",
+      "nextFeedingAt": "2026-12-17T10:14:04.708465+00:00",
+      "expectedPeakAt": "2026-12-17T06:14:04.708465+00:00",
       "note": null,
       "flourIngredientId": null,
       "waterIngredientId": null
@@ -8702,12 +9314,12 @@ US-28, US-29, US-30. The next feeding, the peak and the feeding reminder are set
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/starters/d643accc-4da2-4056-b09a-dc6b4562c534/feedings
+POST /api/v1/starters/e0f19434-3afb-4b62-ac27-e77e71a4d354/feedings
 Authorization: Bearer <access token>
 Content-Type: application/json
 
 {
-  "fedAt": "2026-12-12T22:49:14.188875+00:00",
+  "fedAt": "2026-12-16T22:14:04.7084651+00:00",
   "flourG": 50,
   "waterG": 50,
   "starterKeptG": 20,
@@ -8719,14 +9331,14 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "21fe43c9-89de-4f07-ab12-ef274b2f038e",
-  "fedAt": "2026-12-12T22:49:14.188875+00:00",
+  "id": "63941843-8bed-479a-a2e7-a5007377f7ee",
+  "fedAt": "2026-12-16T22:14:04.708465+00:00",
   "flourG": 50.0,
   "waterG": 50.0,
   "starterKeptG": 20.0,
   "temperatureC": 24.0,
-  "nextFeedingAt": "2026-12-13T10:49:14.188875+00:00",
-  "expectedPeakAt": "2026-12-13T06:49:14.188875+00:00",
+  "nextFeedingAt": "2026-12-17T10:14:04.708465+00:00",
+  "expectedPeakAt": "2026-12-17T06:14:04.708465+00:00",
   "note": null,
   "flourIngredientId": null,
   "waterIngredientId": null
@@ -8772,9 +9384,9 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "b8de7d03-2ad9-4135-b7f7-12808e5b1984",
-      "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
-      "bakedOn": "2026-12-12",
+      "id": "5b86fac1-627a-4744-a4ca-bee6c05b29ed",
+      "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
+      "bakedOn": "2026-12-16",
       "totalLoaves": 3,
       "totalCost": 9.30,
       "currency": "EUR",
@@ -8819,15 +9431,15 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+    "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
     "recipeTitle": "Country sourdough",
     "bakesCount": 1,
     "loavesTotal": 3,
     "avgRating": null,
     "ratedCount": 0,
     "avgCostPerLoaf": 3.10,
-    "firstBakedOn": "2026-12-12",
-    "lastBakedOn": "2026-12-12"
+    "firstBakedOn": "2026-12-16",
+    "lastBakedOn": "2026-12-16"
   }
 ]
 ```
@@ -8854,7 +9466,7 @@ US-31.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984
+GET /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed
 Authorization: Bearer <access token>
 ```
 
@@ -8862,9 +9474,9 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "b8de7d03-2ad9-4135-b7f7-12808e5b1984",
-  "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
-  "bakedOn": "2026-12-12",
+  "id": "5b86fac1-627a-4744-a4ca-bee6c05b29ed",
+  "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
+  "bakedOn": "2026-12-16",
   "totalLoaves": 3,
   "totalCost": 9.30,
   "currency": "EUR",
@@ -8874,15 +9486,15 @@ Response `200` `application/json`:
   "analysisAt": null,
   "items": [
     {
-      "id": "5cf00d58-eb5b-4cde-9ee1-88563fd3a673",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "bdddc184-ecf8-4b7b-83f1-57f906c582d4",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
       "cost": 9.30
     }
   ],
-  "createdAt": "2026-12-12T23:49:14.526219+00:00",
-  "updatedAt": "2026-12-12T23:49:14.526219+00:00",
+  "createdAt": "2026-12-16T23:14:05.669183+00:00",
+  "updatedAt": "2026-12-16T23:14:05.669183+00:00",
   "photos": []
 }
 ```
@@ -8892,7 +9504,7 @@ Response `200` `application/json`:
 <details><summary>Example — with a photo (200)</summary>
 
 ```http
-GET /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984
+GET /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed
 Authorization: Bearer <access token>
 ```
 
@@ -8900,33 +9512,33 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "b8de7d03-2ad9-4135-b7f7-12808e5b1984",
-  "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
-  "bakedOn": "2026-12-12",
+  "id": "5b86fac1-627a-4744-a4ca-bee6c05b29ed",
+  "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
+  "bakedOn": "2026-12-16",
   "totalLoaves": 3,
   "totalCost": 9.30,
   "currency": "EUR",
   "rating": 4,
   "comment": "Good oven spring, crumb a bit tight.",
   "assistantAnalysis": "Bulk fermentation ended early; give the dough more time next bake.",
-  "analysisAt": "2026-12-12T23:49:14.917879+00:00",
+  "analysisAt": "2026-12-16T23:14:06.333611+00:00",
   "items": [
     {
-      "id": "5cf00d58-eb5b-4cde-9ee1-88563fd3a673",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "bdddc184-ecf8-4b7b-83f1-57f906c582d4",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
       "cost": 9.30
     }
   ],
-  "createdAt": "2026-12-12T23:49:14.526219+00:00",
-  "updatedAt": "2026-12-12T23:49:14.918611+00:00",
+  "createdAt": "2026-12-16T23:14:05.669183+00:00",
+  "updatedAt": "2026-12-16T23:14:06.337367+00:00",
   "photos": [
     {
-      "id": "b736c9e8-6d9b-4d9d-b219-466cceec764b",
+      "id": "2cad62d4-736b-4f79-825d-eba68af6e606",
       "contentType": "image/png",
-      "url": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/b736c9e8-6d9b-4d9d-b219-466cceec764b",
-      "createdAt": "2026-12-12T23:49:14.94358+00:00"
+      "url": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/2cad62d4-736b-4f79-825d-eba68af6e606",
+      "createdAt": "2026-12-16T23:14:06.401794+00:00"
     }
   ]
 }
@@ -8957,7 +9569,7 @@ US-32.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-PATCH /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984
+PATCH /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -8971,9 +9583,9 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "b8de7d03-2ad9-4135-b7f7-12808e5b1984",
-  "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
-  "bakedOn": "2026-12-12",
+  "id": "5b86fac1-627a-4744-a4ca-bee6c05b29ed",
+  "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
+  "bakedOn": "2026-12-16",
   "totalLoaves": 3,
   "totalCost": 9.30,
   "currency": "EUR",
@@ -8983,15 +9595,15 @@ Response `200` `application/json`:
   "analysisAt": null,
   "items": [
     {
-      "id": "5cf00d58-eb5b-4cde-9ee1-88563fd3a673",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "bdddc184-ecf8-4b7b-83f1-57f906c582d4",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
       "cost": 9.30
     }
   ],
-  "createdAt": "2026-12-12T23:49:14.526219+00:00",
-  "updatedAt": "2026-12-12T23:49:14.908614+00:00",
+  "createdAt": "2026-12-16T23:14:05.669183+00:00",
+  "updatedAt": "2026-12-16T23:14:06.295966+00:00",
   "photos": []
 }
 ```
@@ -9001,7 +9613,7 @@ Response `200` `application/json`:
 <details><summary>Example — rating out of range (400)</summary>
 
 ```http
-PATCH /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984
+PATCH /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -9018,14 +9630,14 @@ Response `400` `application/problem+json`:
   "type": "https://oneloaf.app/problems/validation",
   "title": "One or more validation errors occurred.",
   "status": 400,
-  "instance": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984",
+  "instance": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed",
   "errors": {
     "rating": [
       "'Rating' должно быть в диапазоне от 1 до 5. Введенное значение: 9."
     ]
   },
-  "traceId": "00-303d41e3ad3d99970b8485570b01a389-932edef5bcb19b0a-02",
-  "correlationId": "f134068ce6334bc48b3da33e00a74df0"
+  "traceId": "00-254c9e8a7f4fa5615587bdfcb1fc8a58-cf7c51a7d996f600-02",
+  "correlationId": "4f323421d03745839a0bdf04b940e95c"
 }
 ```
 
@@ -9064,8 +9676,8 @@ Response `404` `application/problem+json`:
   "status": 404,
   "detail": "The bake record was not found.",
   "instance": "/api/v1/bake-records/00000000-0000-0000-0000-00000000dead",
-  "traceId": "00-a114cbce1d40929adaf1cc6a617e76c0-b0e2f705c484738d-02",
-  "correlationId": "fd6f522e0aa840f289ec85771df66c7e"
+  "traceId": "00-a8f84f5f83927b7dea544025b339956d-7881a36310fe14b6-02",
+  "correlationId": "1f8d24d2153243e2ad9e726900c9cf14"
 }
 ```
 
@@ -9091,7 +9703,7 @@ US-36. Start delays and deviations from the planned windows (v_batch_stage_log).
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/stage-log
+GET /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/stage-log
 Authorization: Bearer <access token>
 ```
 
@@ -9100,18 +9712,18 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "batchItemId": "d6297aff-695b-45c4-aac7-9af973a593f5",
+    "batchItemId": "1da3fa63-cfe8-4e49-9f14-fdb2c128df3c",
     "recipeTitle": "Country sourdough",
-    "batchStageId": "9b8cad50-d29e-413a-ab2e-e03ff9f2f27a",
+    "batchStageId": "083d492b-7b6e-4553-a0fb-b45c97634344",
     "sortOrder": 1,
     "stageName": "Mix",
     "stageTypeCode": "mix",
     "stageStatus": "done",
-    "plannedStartAt": "2026-12-12T23:49:14.415988+00:00",
-    "plannedEndMinAt": "2026-12-13T00:04:14.415988+00:00",
-    "plannedEndMaxAt": "2026-12-13T00:09:14.415988+00:00",
-    "actualStartAt": "2026-12-12T23:49:14.415988+00:00",
-    "actualEndAt": "2026-12-12T23:49:14.441466+00:00",
+    "plannedStartAt": "2026-12-16T23:14:05.503743+00:00",
+    "plannedEndMinAt": "2026-12-16T23:29:05.503743+00:00",
+    "plannedEndMaxAt": "2026-12-16T23:34:05.503743+00:00",
+    "actualStartAt": "2026-12-16T23:14:05.503743+00:00",
+    "actualEndAt": "2026-12-16T23:14:05.55283+00:00",
     "extendedMinutes": 0,
     "actualTemperatureC": 24.5,
     "startDelayMinutes": 0,
@@ -9121,18 +9733,18 @@ Response `200` `application/json`:
     "deviationMinutes": -15
   },
   {
-    "batchItemId": "d6297aff-695b-45c4-aac7-9af973a593f5",
+    "batchItemId": "1da3fa63-cfe8-4e49-9f14-fdb2c128df3c",
     "recipeTitle": "Country sourdough",
-    "batchStageId": "f30f6eeb-d6dc-45a0-a916-07b5627c96e7",
+    "batchStageId": "3b3c9249-b341-4949-bf6a-bc5621314438",
     "sortOrder": 2,
     "stageName": "Bulk fermentation",
     "stageTypeCode": "bulk_fermentation",
     "stageStatus": "done",
-    "plannedStartAt": "2026-12-12T23:49:14.441466+00:00",
-    "plannedEndMinAt": "2026-12-13T03:49:14.441466+00:00",
-    "plannedEndMaxAt": "2026-12-13T04:49:14.441466+00:00",
-    "actualStartAt": "2026-12-12T23:49:14.441466+00:00",
-    "actualEndAt": "2026-12-12T23:49:14.461667+00:00",
+    "plannedStartAt": "2026-12-16T23:14:05.55283+00:00",
+    "plannedEndMinAt": "2026-12-17T03:14:05.55283+00:00",
+    "plannedEndMaxAt": "2026-12-17T04:14:05.55283+00:00",
+    "actualStartAt": "2026-12-16T23:14:05.55283+00:00",
+    "actualEndAt": "2026-12-16T23:14:05.583937+00:00",
     "extendedMinutes": 0,
     "actualTemperatureC": 24.5,
     "startDelayMinutes": 0,
@@ -9166,7 +9778,7 @@ US-51. Oldest first.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos
+GET /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos
 Authorization: Bearer <access token>
 ```
 
@@ -9175,10 +9787,10 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "id": "b736c9e8-6d9b-4d9d-b219-466cceec764b",
+    "id": "2cad62d4-736b-4f79-825d-eba68af6e606",
     "contentType": "image/png",
-    "url": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/b736c9e8-6d9b-4d9d-b219-466cceec764b",
-    "createdAt": "2026-12-12T23:49:14.94358+00:00"
+    "url": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/2cad62d4-736b-4f79-825d-eba68af6e606",
+    "createdAt": "2026-12-16T23:14:06.401794+00:00"
   }
 ]
 ```
@@ -9206,7 +9818,7 @@ US-51. multipart/form-data with the image in the field 'file'; JPEG, PNG or WebP
 <details><summary>Example — typical (201)</summary>
 
 ```http
-POST /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos
+POST /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -9221,10 +9833,10 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "b736c9e8-6d9b-4d9d-b219-466cceec764b",
+  "id": "2cad62d4-736b-4f79-825d-eba68af6e606",
   "contentType": "image/png",
-  "url": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/b736c9e8-6d9b-4d9d-b219-466cceec764b",
-  "createdAt": "2026-12-12T23:49:14.94358+00:00"
+  "url": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/2cad62d4-736b-4f79-825d-eba68af6e606",
+  "createdAt": "2026-12-16T23:14:06.401794+00:00"
 }
 ```
 
@@ -9233,7 +9845,7 @@ Response `201` `application/json`:
 <details><summary>Example — not an image (422)</summary>
 
 ```http
-POST /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos
+POST /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -9252,9 +9864,9 @@ Response `422` `application/problem+json`:
   "title": "The request violates a business rule.",
   "status": 422,
   "detail": "Only JPEG, PNG and WebP images are accepted.",
-  "instance": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos",
-  "traceId": "00-95e4b9dd1d29de9af8c77673db5356b9-42076bcafb8109f0-02",
-  "correlationId": "3c394efc91164f27a60d48f8d6456c3e"
+  "instance": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos",
+  "traceId": "00-de84bf01a6e307e9043b295b76b44de4-6bb1cd66c66cf5cb-02",
+  "correlationId": "fd2ed5642ffc4420aa83101f08c4c549"
 }
 ```
 
@@ -9263,7 +9875,7 @@ Response `422` `application/problem+json`:
 <details><summary>Example — second photo (201)</summary>
 
 ```http
-POST /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos
+POST /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -9278,10 +9890,10 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "7d99b746-b499-4ac2-ac99-ab80af32b45b",
+  "id": "8da9f717-f0b7-4afc-b570-519c2199c9d5",
   "contentType": "image/png",
-  "url": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/7d99b746-b499-4ac2-ac99-ab80af32b45b",
-  "createdAt": "2026-12-12T23:49:14.980975+00:00"
+  "url": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/8da9f717-f0b7-4afc-b570-519c2199c9d5",
+  "createdAt": "2026-12-16T23:14:06.455437+00:00"
 }
 ```
 
@@ -9308,7 +9920,7 @@ US-51. Only the owner of the record.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-GET /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/b736c9e8-6d9b-4d9d-b219-466cceec764b
+GET /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/2cad62d4-736b-4f79-825d-eba68af6e606
 Authorization: Bearer <access token>
 ```
 
@@ -9341,7 +9953,7 @@ US-51.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/7d99b746-b499-4ac2-ac99-ab80af32b45b
+DELETE /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/8da9f717-f0b7-4afc-b570-519c2199c9d5
 Authorization: Bearer <access token>
 ```
 
@@ -9354,7 +9966,7 @@ _(no body)_
 <details><summary>Example — not found or another user's (404)</summary>
 
 ```http
-DELETE /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/7d99b746-b499-4ac2-ac99-ab80af32b45b
+DELETE /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/8da9f717-f0b7-4afc-b570-519c2199c9d5
 Authorization: Bearer <access token>
 ```
 
@@ -9366,9 +9978,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "The photo was not found.",
-  "instance": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/7d99b746-b499-4ac2-ac99-ab80af32b45b",
-  "traceId": "00-428947112ceb472bad8490698b9cf689-c3995b0f739ecccb-02",
-  "correlationId": "8175cd1be963412f9fa76e1a07e0e9a9"
+  "instance": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/8da9f717-f0b7-4afc-b570-519c2199c9d5",
+  "traceId": "00-2833c5c68f24549cd14f8c01a60246c4-d1ac7b563a7289b6-02",
+  "correlationId": "2d970c31805a41258cb94c52a58b3ef8"
 }
 ```
 
@@ -9397,7 +10009,7 @@ US-36. Called by the AI Assistant with the user's token.
 <details><summary>Example — typical (200)</summary>
 
 ```http
-PUT /api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/analysis
+PUT /api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/analysis
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -9410,27 +10022,27 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "b8de7d03-2ad9-4135-b7f7-12808e5b1984",
-  "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
-  "bakedOn": "2026-12-12",
+  "id": "5b86fac1-627a-4744-a4ca-bee6c05b29ed",
+  "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
+  "bakedOn": "2026-12-16",
   "totalLoaves": 3,
   "totalCost": 9.30,
   "currency": "EUR",
   "rating": 4,
   "comment": "Good oven spring, crumb a bit tight.",
   "assistantAnalysis": "Bulk fermentation ended early; give the dough more time next bake.",
-  "analysisAt": "2026-12-12T23:49:14.917879+00:00",
+  "analysisAt": "2026-12-16T23:14:06.333611+00:00",
   "items": [
     {
-      "id": "5cf00d58-eb5b-4cde-9ee1-88563fd3a673",
-      "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+      "id": "bdddc184-ecf8-4b7b-83f1-57f906c582d4",
+      "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
       "recipeTitle": "Country sourdough",
       "loaves": 3,
       "cost": 9.30
     }
   ],
-  "createdAt": "2026-12-12T23:49:14.526219+00:00",
-  "updatedAt": "2026-12-12T23:49:14.918611+00:00",
+  "createdAt": "2026-12-16T23:14:05.669183+00:00",
+  "updatedAt": "2026-12-16T23:14:06.337367+00:00",
   "photos": []
 }
 ```
@@ -9474,8 +10086,8 @@ Response `403` `application/problem+json`:
   "title": "You are not allowed to perform this action.",
   "status": 403,
   "instance": "/api/v1/admin/reports",
-  "traceId": "00-0c015878ea1fbe04cd95112cbe5e49d9-659b00f866a1f1b4-02",
-  "correlationId": "60f0006e0d4e4db485ed18c393662e9a"
+  "traceId": "00-9047e9c047e6df4a1abb4890454ed34e-ffec503f9abe4bcf-02",
+  "correlationId": "a571633ff9994baa9db370b28f3b39c8"
 }
 ```
 
@@ -9494,25 +10106,25 @@ Response `200` `application/json`:
 {
   "items": [
     {
-      "id": "edfcfd21-4d09-47ac-bfb4-ce54d0e96331",
-      "publishedRecipeId": "4b85340d-6a7c-4634-9a02-b5709aeca123",
+      "id": "93f2b627-800b-45b6-9bb9-03c4f8a4cc06",
+      "publishedRecipeId": "c92efb84-29f2-4715-b043-839d7053de05",
       "publicationTitle": "White loaf with rye",
       "commentId": null,
       "commentBody": null,
       "reason": "Quantities look wrong",
       "status": "open",
-      "createdAt": "2026-12-12T23:49:06.108954+00:00",
+      "createdAt": "2026-12-16T23:13:58.506914+00:00",
       "resolvedAt": null
     },
     {
-      "id": "acdf680a-63d7-41be-886a-7ec71ca781da",
-      "publishedRecipeId": "7b774466-8200-4e7f-aba6-d7c2bd49eb44",
+      "id": "81fecfc4-86d6-4fa6-a876-9c0cfa8f135b",
+      "publishedRecipeId": "9b1dc379-5575-4aea-b6dc-5092b54697b7",
       "publicationTitle": "Country sourdough",
-      "commentId": "5e2da548-38ec-4a1d-8a86-ec17d6c744df",
+      "commentId": "ae7f68fb-4b9e-4149-9ba3-4c29066d247a",
       "commentBody": "Baked it on Sunday, lovely crumb!",
       "reason": "Off-topic advertising link",
       "status": "open",
-      "createdAt": "2026-12-12T23:49:15.101402+00:00",
+      "createdAt": "2026-12-16T23:14:06.829457+00:00",
       "resolvedAt": null
     }
   ],
@@ -9549,7 +10161,7 @@ LR-11. remove hides the reported comment or removes the publication with the rea
 <details><summary>Example — reject (204)</summary>
 
 ```http
-POST /api/v1/admin/reports/acdf680a-63d7-41be-886a-7ec71ca781da/resolve
+POST /api/v1/admin/reports/81fecfc4-86d6-4fa6-a876-9c0cfa8f135b/resolve
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -9568,7 +10180,7 @@ _(no body)_
 <details><summary>Example — already decided (409)</summary>
 
 ```http
-POST /api/v1/admin/reports/acdf680a-63d7-41be-886a-7ec71ca781da/resolve
+POST /api/v1/admin/reports/81fecfc4-86d6-4fa6-a876-9c0cfa8f135b/resolve
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -9586,9 +10198,9 @@ Response `409` `application/problem+json`:
   "title": "The request conflicts with existing data.",
   "status": 409,
   "detail": "The report was already decided.",
-  "instance": "/api/v1/admin/reports/acdf680a-63d7-41be-886a-7ec71ca781da/resolve",
-  "traceId": "00-763c017fe8577f4e9c1c3c2f952c766c-47ae9e90f244da84-02",
-  "correlationId": "7e42f4ae80864387a7afe01712b1b0f8"
+  "instance": "/api/v1/admin/reports/81fecfc4-86d6-4fa6-a876-9c0cfa8f135b/resolve",
+  "traceId": "00-6bfc07a259e7c8791c30e3d11acdf68d-3a183092e63be87f-02",
+  "correlationId": "5e5ab613c047467987ec56948959b429"
 }
 ```
 
@@ -9618,7 +10230,7 @@ LR-11. The publication cannot be published again. Requires the admin role.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-POST /api/v1/admin/library/99013fa3-930e-4843-8f41-cb4ec6fef74f/remove
+POST /api/v1/admin/library/7e09a63b-eb05-4435-b9c5-e6bbec07f4a5/remove
 Authorization: Bearer <access token>
 Content-Type: application/json
 
@@ -9718,6 +10330,26 @@ Statistics per recipe (mv_bake_statistics).
 | `firstBakedOn` | string (date) | yes | First bake. |
 | `lastBakedOn` | string (date) | yes | Last bake. |
 
+<a id="model-batchcommentdto"></a>
+### BatchCommentDto
+
+A note of the baker in the plan of a batch.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string (uuid) | yes | Comment id. |
+| `text` | string | yes | Text. |
+| `createdAt` | string (date-time) | yes | When it was written. |
+
+<a id="model-batchcommentrequest"></a>
+### BatchCommentRequest
+
+Body of POST /batches/{id}/comments and PUT /batches/{id}/comments/{commentId}.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `text` | string | yes | Text, up to 1000 characters. |
+
 <a id="model-batchdto"></a>
 ### BatchDto
 
@@ -9742,6 +10374,8 @@ A production batch with its plan (US-20) and progress (US-23).
 | `bakeRecordId` | string (uuid), nullable | yes | History record of a completed batch. |
 | `ingredientScale` | number (double) | no | Share of the recipe quantities that is used, 0-1. |
 | `stock` | null or [BatchStockDto](#model-batchstockdto) | no |  |
+| `pausedAt` | string (date-time), nullable | no | When the batch was paused; null while its stages follow the clock. |
+| `comments` | array of [BatchCommentDto](#model-batchcommentdto), nullable | no | Notes of the baker in the plan, oldest first. |
 
 <a id="model-batchingredientsdto"></a>
 ### BatchIngredientsDto
@@ -9853,6 +10487,7 @@ Planned and actual data of a batch stage.
 | `temperatureC` | number (double), nullable | no | Temperature of the stage in the recipe. |
 | `media` | array of [StageMediaDto](#model-stagemediadto), nullable | no | Photos and videos of the stage, from the recipe as it is now. |
 | `recipeStageId` | string (uuid), nullable | no | Stage of the recipe the plan was built from; photos and videos are added to it. |
+| `pausedSeconds` | integer (int32) | no | Time the stage stood still while the batch was paused, seconds; not part of its duration. |
 
 <a id="model-batchstatus"></a>
 ### BatchStatus

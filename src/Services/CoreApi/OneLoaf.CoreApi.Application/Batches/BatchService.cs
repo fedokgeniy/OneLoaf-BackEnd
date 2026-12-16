@@ -30,6 +30,9 @@ public static class BatchLimits
     /// <summary>Largest number of items in a batch.</summary>
     public const int MaxItems = 20;
 
+    /// <summary><c>batch_comments.body</c>.</summary>
+    public const int CommentMaxLength = 1000;
+
     /// <summary>Longest starter reminder and stage extension, minutes (one day).</summary>
     public const int MaxMinutes = 24 * 60;
 }
@@ -77,6 +80,14 @@ public sealed class StageActionRequestValidator : AbstractValidator<StageActionR
         RuleFor(x => x.ActualTemperatureC).InclusiveBetween(RecipeLimits.MinTemperatureC, RecipeLimits.MaxTemperatureC);
         RuleFor(x => x.Note).MaximumLength(BatchLimits.StageNoteMaxLength);
     }
+}
+
+/// <summary>Validates <see cref="BatchCommentRequest"/>.</summary>
+public sealed class BatchCommentRequestValidator : AbstractValidator<BatchCommentRequest>
+{
+    /// <summary>Creates the rules.</summary>
+    public BatchCommentRequestValidator() =>
+        RuleFor(x => x.Text).NotEmpty().Must(t => !string.IsNullOrWhiteSpace(t)).MaximumLength(BatchLimits.CommentMaxLength);
 }
 
 /// <summary>Validates <see cref="ExtendStageRequest"/>.</summary>
@@ -129,6 +140,21 @@ public sealed partial class BatchService(
 
     /// <summary>Message for a stage action not allowed in the stage's state.</summary>
     public const string StageStateMessage = "The action is not allowed for the stage in its current state.";
+
+    /// <summary>Message when a batch that is not running is paused or resumed.</summary>
+    public const string NotRunningMessage = "Only a batch in progress can be paused or resumed.";
+
+    /// <summary>Message for an action that needs the clock while the batch is paused.</summary>
+    public const string PausedMessage = "The batch is paused. Resume it first.";
+
+    /// <summary>Message when a batch that is not paused is resumed.</summary>
+    public const string NotPausedMessage = "The batch is not paused.";
+
+    /// <summary>Comment on a batch that is not started yet.</summary>
+    public const string CommentBeforeStartMessage = "Comments are written once the batch is started.";
+
+    /// <summary>Message for a missing comment.</summary>
+    public const string CommentNotFoundMessage = "The comment was not found.";
 
     /// <summary>Message when a running batch is deleted.</summary>
     public const string RunningMessage = "Complete or cancel the running batch before deleting it.";
@@ -218,6 +244,78 @@ public sealed partial class BatchService(
 
         await batches.SetStatusAsync(currentUser.Id, id, BatchStatus.Done, cancellationToken);
         return new CompleteBatchResponse(await AnnounceCompletedAsync(id, cancellationToken));
+    }
+
+    /// <summary>
+    /// Pauses a batch in progress: its stages stop following the clock until it is resumed. The reminders to heat the
+    /// oven are withdrawn.
+    /// </summary>
+    public async Task<BatchDto> PauseAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var state = await batches.GetStateAsync(currentUser.Id, id, cancellationToken) ?? throw new NotFoundException(NotFoundMessage);
+        if (state.Status != BatchStatus.InProgress)
+        {
+            throw new ConflictException(NotRunningMessage);
+        }
+
+        if (state.Paused)
+        {
+            throw new ConflictException(PausedMessage);
+        }
+
+        await batches.PauseAsync(id, timeProvider.GetUtcNow(), cancellationToken);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    /// <summary>
+    /// Resumes a paused batch: the running stages end later by the time of the pause, and the following stages, the
+    /// ready window and the reminders move with them.
+    /// </summary>
+    public async Task<BatchDto> ResumeAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var state = await batches.GetStateAsync(currentUser.Id, id, cancellationToken) ?? throw new NotFoundException(NotFoundMessage);
+        if (state.Status != BatchStatus.InProgress)
+        {
+            throw new ConflictException(NotRunningMessage);
+        }
+
+        if (!state.Paused)
+        {
+            throw new ConflictException(NotPausedMessage);
+        }
+
+        await batches.ResumeAsync(id, timeProvider.GetUtcNow(), cancellationToken);
+        return await GetAsync(id, cancellationToken);
+    }
+
+    /// <summary>Adds a note of the baker to the plan of a batch; it keeps the moment it was written.</summary>
+    public async Task<BatchCommentDto> AddCommentAsync(Guid id, BatchCommentRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        var status = await batches.GetStatusAsync(currentUser.Id, id, cancellationToken) ?? throw new NotFoundException(NotFoundMessage);
+        if (status == BatchStatus.Planned)
+        {
+            throw new ConflictException(CommentBeforeStartMessage);
+        }
+
+        return await batches.AddCommentAsync(id, request.Text.Trim(), timeProvider.GetUtcNow(), cancellationToken);
+    }
+
+    /// <summary>Changes the text of a comment.</summary>
+    public async Task<BatchCommentDto> UpdateCommentAsync(Guid id, Guid commentId, BatchCommentRequest request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await batches.UpdateCommentAsync(currentUser.Id, id, commentId, request.Text.Trim(), cancellationToken)
+            ?? throw new NotFoundException(CommentNotFoundMessage);
+    }
+
+    /// <summary>Deletes a comment.</summary>
+    public async Task DeleteCommentAsync(Guid id, Guid commentId, CancellationToken cancellationToken)
+    {
+        if (!await batches.DeleteCommentAsync(currentUser.Id, id, commentId, cancellationToken))
+        {
+            throw new NotFoundException(CommentNotFoundMessage);
+        }
     }
 
     /// <summary>
@@ -372,6 +470,11 @@ public sealed partial class BatchService(
         if (stage.BatchStatus is not (BatchStatus.Planned or BatchStatus.InProgress))
         {
             throw new ConflictException(NotActiveMessage);
+        }
+
+        if (stage.BatchPaused)
+        {
+            throw new ConflictException(PausedMessage);
         }
 
         return stage;

@@ -1,12 +1,280 @@
-.kitchen__hint { margin: 0; color: var(--ink-muted); }
-
-::deep .kitchen__fields { align-items: start; }
-
-@media (min-width: 37.5em) {
-  ::deep .kitchen__fields { grid-template-columns: minmax(0, 2fr) minmax(8rem, 1fr); }
-  ::deep .kitchen__fields--oven { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kitchen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-4) var(--space-6);
 }
 
-@media (min-width: 64em) {
-  ::deep .kitchen__fields--oven { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(7rem, 1fr)); }
+
+.kitchen__alerts {
+    display: contents;
+}
+
+.kitchen__cols,
+.kitchen__equipment {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.kcard {
+    min-width: 0;
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+
+.kcard__head {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+}
+
+.kcard__title {
+    margin: 0;
+    font: 600 1.5rem/1.2 var(--font-display);
+}
+
+.kcard__hint {
+    margin: var(--space-1) 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+}
+
+.kcard__empty {
+    margin: 0;
+    padding: var(--space-4);
+    border-top: 1px solid var(--border-hairline);
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+}
+
+.kcard__foot {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border-top: 1px solid var(--border-hairline);
+}
+
+.krows__head {
+    display: none;
+}
+
+.krows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.krow {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) var(--target-min);
+    align-items: start;
+    gap: 0 var(--space-1);
+    padding: var(--space-2) var(--space-2) var(--space-3);
+    border-top: 1px solid var(--border-hairline);
+    border-bottom: 0;
+}
+
+.krow__name {
+    grid-area: 1 / 2;
+    min-width: 0;
+}
+
+.krow__fields {
+    grid-area: 2 / 2 / 3 / 4;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+    padding-right: var(--space-2);
+}
+
+.krow ::deep .ol-popover {
+    grid-area: 1 / 3;
+}
+
+.krow__num {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.krow__num--loaves {
+    flex-grow: 1.5;
+}
+
+.krow__num ::deep .ol-field__label {
+    font-weight: 400;
+    letter-spacing: 0;
+    text-align: right;
+    text-transform: none;
+    padding-right: var(--space-2);
+}
+
+.krow__name ::deep .ol-input {
+    padding-inline: var(--space-2);
+    font-weight: 400;
+    text-overflow: ellipsis;
+}
+
+.krow__num ::deep .ol-input {
+    padding-left: var(--space-2);
+    padding-right: 2.5rem;
+    text-align: right;
+}
+
+.krow__num--loaves ::deep .ol-input {
+    padding-right: 4.5rem;
+}
+
+.krow__num ::deep .ol-field__suffix {
+    right: var(--space-2);
+}
+
+.krow ::deep .ol-input:not(:hover, :focus-visible, [aria-invalid="true"]) {
+    border-color: transparent;
+    border-bottom: 1px dashed var(--border-control);
+    border-radius: 0;
+}
+
+.krow ::deep .ol-input::placeholder {
+    color: var(--ink-muted);
+    font-weight: 400;
+}
+
+.kcosts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    overflow: hidden;
+    border-top: 1px solid var(--border-hairline);
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: var(--border-hairline);
+}
+
+.kcosts__cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--surface);
+}
+
+.kcosts__cell:focus {
+    outline: none;
+}
+
+.kcosts__cell:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+}
+
+.kcosts__cell ::deep .ol-num {
+    text-align: right;
+}
+
+.kcosts__cell ::deep .ol-input--suffixed {
+    padding-right: 6rem;
+}
+
+@media (min-width: 37.5em) {
+    .kitchen {
+        gap: var(--space-5);
+        padding: var(--space-5) var(--space-5) var(--space-7);
+    }
+
+    .kitchen__cols,
+    .kitchen__equipment {
+        gap: var(--space-5);
+    }
+
+    .kcard__head {
+        padding: var(--space-4) var(--space-5) var(--space-3);
+    }
+
+    .kcard__title {
+        font-size: 1.625rem;
+    }
+
+    .krows__head,
+    .krow {
+        display: grid;
+        gap: 0 var(--space-2);
+        padding-inline: var(--space-2);
+    }
+
+    .krows__head--oven,
+    .krow--oven {
+        grid-template-columns: 1.75rem minmax(7rem, 1fr) 8.5rem 6.5rem 6.5rem var(--target-min);
+    }
+
+    .krows__head--mixer,
+    .krow--mixer {
+        grid-template-columns: 1.75rem minmax(7rem, 1fr) 8.5rem var(--target-min);
+    }
+
+    .krows__head {
+        padding-bottom: var(--space-2);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+        text-align: right;
+    }
+
+    .krows__head span {
+        padding-right: var(--space-2);
+    }
+
+    .krows__head-name {
+        grid-column: 2;
+        padding-left: var(--space-2);
+        text-align: left;
+    }
+
+    .krow {
+        padding-block: var(--space-1);
+    }
+
+    .krow__name,
+    .krow ::deep .ol-popover {
+        grid-area: auto;
+    }
+
+    .krow__fields {
+        display: contents;
+    }
+
+    .krow__num ::deep .ol-field__label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+
+    .kcosts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 80em) {
+    .kitchen {
+        padding: var(--space-5) var(--space-6) var(--space-7);
+    }
+
+    .kitchen__cols {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: var(--space-6);
+    }
+
+    .kitchen__equipment {
+        flex: 1;
+        gap: var(--space-6);
+    }
+
+    .kitchen__costs {
+        flex: none;
+        width: 29rem;
+    }
 }

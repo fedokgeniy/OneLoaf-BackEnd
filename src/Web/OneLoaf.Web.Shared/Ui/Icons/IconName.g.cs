@@ -12,6 +12,8 @@ public enum IconName
     Batches,
     /// <summary>icons/bell.svg</summary>
     Bell,
+    /// <summary>icons/books.svg</summary>
+    Books,
     /// <summary>icons/calculator.svg</summary>
     Calculator,
     /// <summary>icons/calendar.svg</summary>
@@ -32,14 +34,22 @@ public enum IconName
     Clock,
     /// <summary>icons/close.svg</summary>
     Close,
+    /// <summary>icons/comment.svg</summary>
+    Comment,
     /// <summary>icons/copy.svg</summary>
     Copy,
     /// <summary>icons/edit.svg</summary>
     Edit,
+    /// <summary>icons/flag.svg</summary>
+    Flag,
     /// <summary>icons/flame.svg</summary>
     Flame,
+    /// <summary>icons/grid.svg</summary>
+    Grid,
     /// <summary>icons/grip.svg</summary>
     Grip,
+    /// <summary>icons/heart.svg</summary>
+    Heart,
     /// <summary>icons/help.svg</summary>
     Help,
     /// <summary>icons/history.svg</summary>
@@ -82,6 +92,10 @@ public enum IconName
     Send,
     /// <summary>icons/settings.svg</summary>
     Settings,
+    /// <summary>icons/sparkle.svg</summary>
+    Sparkle,
+    /// <summary>icons/star.svg</summary>
+    Star,
     /// <summary>icons/starter.svg</summary>
     Starter,
     /// <summary>icons/sun.svg</summary>
@@ -90,10 +104,14 @@ public enum IconName
     TextSize,
     /// <summary>icons/thermometer.svg</summary>
     Thermometer,
+    /// <summary>icons/thumb-up.svg</summary>
+    ThumbUp,
     /// <summary>icons/timer-plus.svg</summary>
     TimerPlus,
     /// <summary>icons/trash.svg</summary>
     Trash,
     /// <summary>icons/user.svg</summary>
     User,
+    /// <summary>icons/wheat.svg</summary>
+    Wheat,
 }

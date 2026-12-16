@@ -46,6 +46,18 @@ public interface IProductionApi
     /// <summary><c>POST …/extend</c> (US-24).</summary>
     Task<ApiResult<BatchDto>> ExtendStageAsync(Guid batchId, Guid stageId, int minutes, CancellationToken ct = default);
 
+    /// <summary><c>POST batches/{id}/pause</c> or <c>…/resume</c>.</summary>
+    Task<ApiResult<BatchDto>> SetPausedAsync(Guid batchId, bool paused, CancellationToken ct = default);
+
+    /// <summary><c>POST batches/{id}/comments</c>.</summary>
+    Task<ApiResult<BatchCommentDto>> AddCommentAsync(Guid batchId, string text, CancellationToken ct = default);
+
+    /// <summary><c>PUT batches/{id}/comments/{commentId}</c>.</summary>
+    Task<ApiResult<BatchCommentDto>> UpdateCommentAsync(Guid batchId, Guid commentId, string text, CancellationToken ct = default);
+
+    /// <summary><c>DELETE batches/{id}/comments/{commentId}</c>.</summary>
+    Task<ApiResult> DeleteCommentAsync(Guid batchId, Guid commentId, CancellationToken ct = default);
+
     /// <summary><c>PATCH …/stages/{stageId}</c> (US-21).</summary>
     Task<ApiResult<BatchDto>> ChangeDurationsAsync(Guid batchId, Guid stageId, StageDurationRequest request, CancellationToken ct = default);
 
@@ -139,6 +151,22 @@ public sealed class ProductionApi(ApiClientFactory api) : IProductionApi
     /// <inheritdoc />
     public Task<ApiResult<BatchDto>> ExtendStageAsync(Guid batchId, Guid stageId, int minutes, CancellationToken ct = default) =>
         api.Core.PostAsync<ExtendStageRequest, BatchDto>($"api/v1/batches/{batchId}/stages/{stageId}/extend", new ExtendStageRequest(minutes), ct);
+
+    /// <inheritdoc />
+    public Task<ApiResult<BatchDto>> SetPausedAsync(Guid batchId, bool paused, CancellationToken ct = default) =>
+        api.Core.PostEmptyAsync<BatchDto>($"api/v1/batches/{batchId}/{(paused ? "pause" : "resume")}", ct);
+
+    /// <inheritdoc />
+    public Task<ApiResult<BatchCommentDto>> AddCommentAsync(Guid batchId, string text, CancellationToken ct = default) =>
+        api.Core.PostAsync<BatchCommentRequest, BatchCommentDto>($"api/v1/batches/{batchId}/comments", new BatchCommentRequest(text), ct);
+
+    /// <inheritdoc />
+    public Task<ApiResult<BatchCommentDto>> UpdateCommentAsync(Guid batchId, Guid commentId, string text, CancellationToken ct = default) =>
+        api.Core.PutAsync<BatchCommentRequest, BatchCommentDto>($"api/v1/batches/{batchId}/comments/{commentId}", new BatchCommentRequest(text), ct);
+
+    /// <inheritdoc />
+    public Task<ApiResult> DeleteCommentAsync(Guid batchId, Guid commentId, CancellationToken ct = default) =>
+        api.Core.DeleteAsync($"api/v1/batches/{batchId}/comments/{commentId}", ct);
 
     /// <inheritdoc />
     public Task<ApiResult<BatchDto>> ChangeDurationsAsync(Guid batchId, Guid stageId, StageDurationRequest request, CancellationToken ct = default) =>

@@ -1,6 +1,7 @@
 @* Dialog shown before a published recipe is saved to the own recipes (US-42). Another baker names the same flour
    differently, so every ingredient of the recipe is matched here: use an own ingredient instead, or add it to the
    catalog, optionally with what is on the shelf. The page sends the choices to the API. *@
+@using OneLoaf.Web.Shared.Api
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.Forms
@@ -12,7 +13,14 @@
             <p class="copy__intro">
                 @L.T("Match the ingredients of this recipe to yours. An ingredient you already have under another name is used as it is; the others are added to your ingredients.")
             </p>
-            @if (MyIngredients is null)
+            @if (LoadError is not null)
+            {
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("Your ingredients could not be loaded.")" CorrelationId="@LoadError.CorrelationId">
+                    <p>@LoadError.Message</p>
+                    <OlButton Variant="ButtonVariant.Secondary" OnClick="OnRetry">@L.T("Try again")</OlButton>
+                </OlAlert>
+            }
+            else if (MyIngredients is null)
             {
                 <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
             }
@@ -39,6 +47,10 @@
                         </li>
                     }
                 </ul>
+                @if (SaveError is not null)
+                {
+                    <OlAlert Kind="AlertKind.Danger">@SaveError</OlAlert>
+                }
             }
         }
     </ChildContent>
@@ -60,6 +72,15 @@
 
     /// <summary>The own catalog; null while it loads.</summary>
     [Parameter] public IReadOnlyList<IngredientDto>? MyIngredients { get; set; }
+
+    /// <summary>Why the own catalog could not be loaded; null otherwise.</summary>
+    [Parameter] public ApiError? LoadError { get; set; }
+
+    /// <summary>Why the recipe could not be saved; null otherwise.</summary>
+    [Parameter] public string? SaveError { get; set; }
+
+    /// <summary>Raised to load the own catalog again.</summary>
+    [Parameter] public EventCallback OnRetry { get; set; }
 
     /// <summary>True while the page saves the recipe.</summary>
     [Parameter] public bool Busy { get; set; }

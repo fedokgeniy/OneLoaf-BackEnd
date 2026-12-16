@@ -2,6 +2,7 @@
 // ES module imported by DeviceContext (OneLoaf.Web.Shared/Device). No third-party code, no network access.
 
 const DISPLAY_KEY = "oneloaf.display";
+const NAV_KEY = "oneloaf.nav";
 const queries = {
     watch: "(max-width: 17.49em)",
     medium: "(min-width: 37.5em)",
@@ -87,7 +88,7 @@ export function start(dotnetRef) {
     if (window.visualViewport) listen(window.visualViewport, "resize", updateKeyboardInset);
     updateKeyboardInset();
     const prefs = readDisplay();
-    dotnet.invokeMethodAsync("OnDisplayLoaded", prefs.theme, prefs.scale, prefs.reduceMotion);
+    dotnet.invokeMethodAsync("OnDisplayLoaded", prefs.theme, prefs.scale, prefs.reduceMotion, readNavCollapsed());
     report();
     reportConnectivity();
 }
@@ -122,6 +123,22 @@ export function applyDisplay(theme, scale, reduceMotion) {
     applyThemeColor();
     try {
         localStorage.setItem(DISPLAY_KEY, JSON.stringify(prefs));
+    } catch {
+        // Storage can be unavailable (private mode); the setting then lasts for this page only.
+    }
+}
+
+function readNavCollapsed() {
+    try {
+        return localStorage.getItem(NAV_KEY) === "collapsed";
+    } catch {
+        return false;
+    }
+}
+
+export function storeNavCollapsed(collapsed) {
+    try {
+        localStorage.setItem(NAV_KEY, collapsed ? "collapsed" : "expanded");
     } catch {
         // Storage can be unavailable (private mode); the setting then lasts for this page only.
     }

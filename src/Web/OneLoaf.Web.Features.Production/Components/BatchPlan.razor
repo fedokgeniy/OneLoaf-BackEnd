@@ -76,17 +76,23 @@
                             <summary class="plan-row__head">
                                 <span class="plan-row__time ol-num">@DisplayFormat.Time(stage.PlannedStartAt)</span>
                                 <span class="plan-row__name"><b>@stage.Name</b>@(stage is { LoadNo: { } load, LoadCount: > 1 } ? " · " + L.T("load {0} of {1}", load, stage.LoadCount) : null)</span>
-                                <span class="plan-row__sub">@Sub(stage)</span>
+                                <span class="plan-row__sub">
+                                    @if (ByTime && Items.Count > 1)
+                                    {
+                                        <span>@row.Recipe</span>
+                                    }
+                                    <span>@Sub(stage)</span>
+                                    @if (stage is { PreheatStartAt: { } heat, Status: StageStatuses.Pending })
+                                    {
+                                        <span class="plan-row__heat"><OlIcon Name="IconName.Flame" Size="IconSize.Sm" />@L.T("Heat the oven from") @DisplayFormat.Time(heat)</span>
+                                    }
+                                </span>
                                 <span class="ol-visually-hidden">@StageText.Status(stage.Status)</span>
                                 <span class="plan-row__mark"><OlIcon Name="IconName.ChevronDown" /></span>
                             </summary>
                             <div class="plan-row__more">
                                 <p class="plan-row__facts">
                                     <span>@L.C("Planned", "time") <b class="ol-num">@StageText.Planned(stage)</b> · @DisplayFormat.DurationRange(stage.PlannedMinMinutes, stage.PlannedMaxMinutes)@(stage.IsOverridden ? " · " + L.T("adjusted") : null)</span>
-                                    @if (ByTime && Items.Count > 1)
-                                    {
-                                        <span>@row.Recipe</span>
-                                    }
                                     @if (stage.ActualStartAt is { } started)
                                     {
                                         <span>@L.T("Actual") <span class="ol-num">@(stage.ActualEndAt is { } ended ? $"{DisplayFormat.Time(started)}–{DisplayFormat.Time(ended)}" : L.T("from {0}", DisplayFormat.Time(started)))</span>@(stage.ExtendedMinutes > 0 ? $" · +{DisplayFormat.Duration(stage.ExtendedMinutes)}" : null)</span>
@@ -94,10 +100,6 @@
                                     @if (StageText.Load(stage) is { } loadText)
                                     {
                                         <span>@loadText</span>
-                                    }
-                                    @if (stage is { PreheatStartAt: { } preheat, Status: StageStatuses.Pending })
-                                    {
-                                        <span>@L.T("Heat the oven from") <span class="ol-num">@DisplayFormat.Time(preheat)</span></span>
                                     }
                                 </p>
                                 @if (stage.Instructions is { Length: > 0 } instructions)
@@ -126,6 +128,7 @@
         </button>
     }
     </div>
+    @Footer
 </section>
 
 @code {
@@ -145,6 +148,9 @@
 
     /// <summary>The tabs of the panel, shown in place of its title.</summary>
     [Parameter] public RenderFragment? Tabs { get; set; }
+
+    /// <summary>Content under the rows of the plan.</summary>
+    [Parameter] public RenderFragment? Footer { get; set; }
 
     /// <summary>The switch of the order, shown in the head of the plan.</summary>
     [Parameter] public RenderFragment? Switch { get; set; }

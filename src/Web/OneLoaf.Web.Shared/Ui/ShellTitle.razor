@@ -9,6 +9,10 @@
     else if (Large)
     {
         <span class="app-title-lg">@Text</span>
+        @if (Subtitle is not null)
+        {
+            <span class="app-title-sub">@Subtitle</span>
+        }
     }
     else
     {
@@ -41,6 +45,9 @@
 
     /// <summary>The title is the name of one item (a recipe): larger from desktop up, shown by the page itself on phones.</summary>
     [Parameter] public bool Large { get; set; }
+
+    /// <summary>Line under a large title, e.g. the author of a published recipe.</summary>
+    [Parameter] public string? Subtitle { get; set; }
 
     /// <summary>Content of the heading instead of the text, e.g. a title field; the text still names the browser tab.</summary>
     [Parameter] public RenderFragment? TitleContent { get; set; }

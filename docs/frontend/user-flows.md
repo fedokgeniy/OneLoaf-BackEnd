@@ -20,7 +20,9 @@ flowchart TB
       starters[/starters/]
       assistant[/assistant/]
       library
+      ingredients[/ingredients/]
       history[/history/]
+      kitchen[/settings/kitchen/]
       settings[/settings/]
     end
 
@@ -185,9 +187,9 @@ assistant's suggestion and are labelled so; the cost stays incomplete until the 
 
 ## 7. Flow — public library (US-39–US-42, LR-11)
 
-Visitor: `/library` (search) → `/library/:id` → actions show "Sign in to copy, react and comment" → `/login?returnUrl=…`.
-Baker: react (toggle), comment, **Save to my recipes** → dialog that matches the ingredients of the recipe to the own ones (use an own ingredient instead, or add it with what is on the shelf) → navigate to the new `/recipes/:id`; **Report** → dialog with a
-reason. Owner on their publication: **Unpublish**. Admin: `/admin/reports` → open report → Resolve (keep) or Remove
+Visitor: `/library` (search) → `/library/:id` → a "Sign in to copy and comment" card replaces the comment form → `/login?returnUrl=…`.
+Baker: react (toggle), comment, **Save to my recipes** → dialog that matches the ingredients of the recipe to the own ones (use an own ingredient instead, or add it with what is on the shelf) → message with an **Open** link to the new `/recipes/:id`; **Report** → dialog with a
+reason. Owner on their publication: **Remove from library** in the More menu. Admin: `/admin/reports` → open report → Resolve (keep) or Remove
 publication.
 
 ## 8. Flow — session and errors

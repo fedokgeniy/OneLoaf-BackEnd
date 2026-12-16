@@ -31,7 +31,7 @@ BLOCKS = [
      ["recipes", "recipe_ingredients", "recipe_stages", "recipe_stage_media"],
      "Recipe knowledge base. A variant references its parent and stores only the differences: replacing lines and variant_overrides."),
     ("prod", "E5 Production", "#dc2626", "#fef2f2",
-     ["batches", "batch_items", "batch_stages"],
+     ["batches", "batch_items", "batch_stages", "batch_comments"],
      "Batch - items (recipe x loaves) - stage log with plan and actual times."),
     ("start", "E6 Starters and reminders", "#7c3aed", "#f5f3ff",
      ["starters", "starter_feedings", "reminders"],
@@ -69,7 +69,7 @@ LAYOUT_BLOCKS = {
     "rec": [["recipe_ingredients", "recipe_stage_media"], ["recipes", "recipe_stages"]],
     "start": [["starters", "starter_feedings"], ["reminders"]],
     "hist": [["bake_record_photos", "bake_record_items"], ["bake_records"]],
-    "prod": [["batches", "batch_items", "batch_stages"]],
+    "prod": [["batches", "batch_items", "batch_stages"], ["batch_comments"]],
 }
 
 TYPE_SHORT = [(r"^character varying.*", "varchar"), (r"^character\(.*", "char"), (r"^numeric.*", "numeric"),

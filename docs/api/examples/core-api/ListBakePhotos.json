@@ -2,16 +2,16 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos",
+    "path": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "b736c9e8-6d9b-4d9d-b219-466cceec764b",
+        "id": "2cad62d4-736b-4f79-825d-eba68af6e606",
         "contentType": "image/png",
-        "url": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984/photos/b736c9e8-6d9b-4d9d-b219-466cceec764b",
-        "createdAt": "2026-12-12T23:49:14.94358+00:00"
+        "url": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed/photos/2cad62d4-736b-4f79-825d-eba68af6e606",
+        "createdAt": "2026-12-16T23:14:06.401794+00:00"
       }
     ]
   }
