@@ -55,8 +55,11 @@ h1[tabindex="-1"]:focus-visible { outline: none; }
 @media (max-width: 37.49em) {
   .app-title-lg { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
+@media (min-width: 80em) {
+  .ol-topbar:has(.editor-title) { min-height: 4.5rem; }
+}
 @media (min-width: 64em) {
-  .ol-topbar:has(.app-title-lg), .ol-topbar:has(.editor-title) { min-height: 4.5rem; }
+  .ol-topbar:has(.app-title-lg) { min-height: 4.5rem; }
   .app-title-lg { font-size: 2.125rem; line-height: 1.1; }
 }
 .ol-topbar .ol-icon-btn--outline { border: 1px solid var(--border-control); }

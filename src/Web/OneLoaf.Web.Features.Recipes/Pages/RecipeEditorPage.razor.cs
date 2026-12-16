@@ -2,6 +2,7 @@ using Fluxor;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
 using OneLoaf.Web.Features.Recipes.Models;
 using OneLoaf.Web.Features.Recipes.State;
 using OneLoaf.Web.Shared.Api;
@@ -44,7 +45,11 @@ public sealed partial class RecipeEditorPage
     private bool _dirty;
     private bool _leaving;
     private string? _leaveTo;
-    private object? _dragged;
+    private ElementReference _ingredientList;
+    private ElementReference _stageList;
+    private IJSObjectReference? _reorder;
+    private DotNetObjectReference<RecipeEditorPage>? _self;
+    private bool _reorderAttached;
     private ElementReference _barTitle;
     private ElementReference _pageTitle;
     private bool _confirmDelete;
@@ -72,6 +77,17 @@ public sealed partial class RecipeEditorPage
 
     [Inject]
     private NavigationManager Navigation { get; set; } = default!;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+
+    /// <summary>An ingredient row was dragged from one position to another.</summary>
+    [JSInvokable]
+    public void ReorderIngredients(int from, int to) => Reorder(_form?.Ingredients, from, to);
+
+    /// <summary>A stage was dragged from one position to another.</summary>
+    [JSInvokable]
+    public void ReorderStages(int from, int to) => Reorder(_form?.Stages, from, to);
 
     /// <summary>Recipe id; null for a new recipe.</summary>
     [Parameter]
@@ -164,6 +180,7 @@ public sealed partial class RecipeEditorPage
             _leaving = false;
             _issues = [];
             _saveError = null;
+            _reorderAttached = false;
             _ingredientRows.Clear();
             _stageRows.Clear();
             _formReady = false;
@@ -257,18 +274,60 @@ public sealed partial class RecipeEditorPage
         _dirty = true;
     }
 
-    private void Drop<T>(List<T> list, T target)
-        where T : class
+    private void Reorder<T>(List<T>? list, int from, int to)
     {
-        if (_dragged is T line && !ReferenceEquals(line, target) && list.Contains(line))
+        if (list is null || from == to || from < 0 || to < 0 || from >= list.Count || to >= list.Count)
         {
-            var index = list.IndexOf(target);
-            list.Remove(line);
-            list.Insert(index, line);
-            _dirty = true;
+            return;
         }
 
-        _dragged = null;
+        var line = list[from];
+        list.RemoveAt(from);
+        list.Insert(to, line);
+        _dirty = true;
+        StateHasChanged();
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        await base.OnAfterRenderAsync(firstRender);
+        if (_reorderAttached || _form is null || _context is null || State.Value.Data is not Loadable<EditorData>.Loaded)
+        {
+            return;
+        }
+
+        _reorderAttached = true;
+        try
+        {
+            _reorder ??= await JS.InvokeAsync<IJSObjectReference>("import", "./_content/OneLoaf.Web.Features.Recipes/reorder.js");
+            _self ??= DotNetObjectReference.Create(this);
+            await _reorder.InvokeVoidAsync("attach", _ingredientList, _self, nameof(ReorderIngredients));
+            await _reorder.InvokeVoidAsync("attach", _stageList, _self, nameof(ReorderStages));
+        }
+        catch (JSException)
+        {
+            // Dragging is an extra: the menu of every row still moves it.
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async ValueTask DisposeAsyncCore(bool disposing)
+    {
+        _self?.Dispose();
+        if (_reorder is not null)
+        {
+            try
+            {
+                await _reorder.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The page is gone with the circuit.
+            }
+        }
+
+        await base.DisposeAsyncCore(disposing);
     }
 
     private void SetTitle(string? title)

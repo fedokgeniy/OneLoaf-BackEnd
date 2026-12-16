@@ -242,7 +242,6 @@
     .recipe__top {
         grid-template-columns: minmax(0, 1fr) 29rem;
         gap: var(--space-7);
-        align-items: stretch;
     }
 
     .recipe__top--plain {

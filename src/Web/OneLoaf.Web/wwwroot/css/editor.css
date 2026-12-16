@@ -67,9 +67,12 @@
 /* Recipe editor (RecipeEditorPage, IngredientLineEditor, StageLineEditor). Global for the same reason as the rows
    above; the title field and the status stand in the top bar, outside the page. */
 .editor-title { display: none; }
-.editor-status { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 0.875rem; color: var(--ink-muted); white-space: nowrap; }
+.editor-status { display: none; align-items: center; gap: var(--space-2); font-size: 0.875rem; color: var(--ink-muted); white-space: nowrap; }
 .editor-status::before { content: ""; box-sizing: border-box; width: 0.625rem; height: 0.625rem; border: 0.125rem solid var(--primary); border-radius: 50%; }
-@media (min-width: 64em) {
+@media (min-width: 90em) {
+  .editor-status { display: inline-flex; }
+}
+@media (min-width: 80em) {
   .editor-title__page { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .editor-title { display: block; box-sizing: border-box; width: 100%; min-width: 12rem; min-height: var(--target-min); padding: 0; border: 0; border-bottom: 1px dashed var(--border-control); border-radius: 0; background: transparent; color: var(--ink); font: 600 2.125rem/1.1 var(--font-display); text-overflow: ellipsis; }
   .editor-title:hover { border-bottom-color: var(--ink-muted); }
@@ -104,13 +107,18 @@
 .rline:focus, .rstage:focus { outline: none; }
 .rline:focus-visible, .rstage:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 .rline { display: flex; align-items: flex-start; gap: var(--space-1); padding: var(--space-1) var(--space-2); }
-.rline__grip { flex: none; display: grid; place-items: center; width: 1.75rem; height: var(--target-min); color: var(--ink-muted); cursor: grab; }
+.rline__grip { flex: none; display: grid; place-items: center; width: 1.75rem; height: var(--target-min); color: var(--ink-muted); cursor: grab; touch-action: none; user-select: none; }
+.rline.is-dragging, .rstage.is-dragging { opacity: 0.55; }
+.rline.is-drop-before, .rstage.is-drop-before { box-shadow: inset 0 0.1875rem 0 var(--primary); }
+.rline.is-drop-after, .rstage.is-drop-after { box-shadow: inset 0 -0.1875rem 0 var(--primary); }
 .rline__name { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); }
 .rline__name .ol-field { flex: 1 1 9rem; }
 .rline__note { font-size: 0.875rem; color: var(--ink-muted); }
-.rline__amount { flex: none; width: 7.5rem; }
+.rline__amount { flex: none; width: 6.25rem; }
+.rline__amount .ol-input { padding-left: var(--space-2); }
 .rline .ol-select, .rline .ol-input, .rstage__title .ol-input { background-color: transparent; font-weight: 600; }
 .rline .ol-select { padding-left: var(--space-2); text-overflow: ellipsis; }
+.rline .ol-select:not(:hover, :focus-visible) { padding-right: var(--space-2); }
 .rline__amount .ol-input { text-align: right; }
 .rline .ol-select:not(:hover, :focus-visible, [aria-invalid="true"]) { border-color: transparent; background-image: none; }
 .rstage__title .ol-input:not(:hover, :focus-visible, [aria-invalid="true"]) { border-color: transparent; }
@@ -154,8 +162,9 @@
 @media (min-width: 37.5em) {
   .redit { padding-block: var(--space-5) var(--space-8); }
   .redit__photo { height: 18.125rem; }
-  .redit__top { grid-template-columns: minmax(0, 21.125rem) minmax(0, 1fr); gap: var(--space-5); align-items: stretch; }
-  .redit__general { grid-template-columns: 18.75rem minmax(0, 1fr); gap: var(--space-5); padding: var(--space-5); }
+  .rline__amount { width: 7.5rem; }
+  .redit__top { grid-template-columns: minmax(0, 21.125rem) minmax(0, 1fr); gap: var(--space-5); }
+  .redit__general { padding: var(--space-5); }
   .redit__head-takes, .rstage__takes { display: block; }
   .rstage__takes-inline { display: none; }
   .rstage__tools--closed { display: flex; }
@@ -165,5 +174,8 @@
 }
 @media (min-width: 80em) {
   .redit__body { grid-template-columns: 28.75rem minmax(0, 1fr); gap: var(--space-5); }
+  .redit__general { grid-template-columns: 18.75rem minmax(0, 1fr); gap: var(--space-5); }
+  .redit__top { align-items: stretch; }
+  .redit__photo { display: grid; height: auto; min-height: 18.125rem; }
 }
 .rline__check { display: inline-flex; width: var(--icon-md); }

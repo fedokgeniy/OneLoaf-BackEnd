@@ -3,8 +3,8 @@
 @using OneLoaf.Web.Features.Recipes.Models
 @using OneLoaf.Web.Shared.Contracts.Core
 
-<li class="rline" tabindex="-1" @ref="_row" @ondragover:preventDefault="true" @ondrop="OnDrop">
-    <span class="rline__grip" draggable="true" aria-hidden="true" @ondragstart="OnDragStart"><OlIcon Name="IconName.Grip" Size="IconSize.Sm" /></span>
+<li class="rline" tabindex="-1" @ref="_row">
+    <span class="rline__grip" aria-hidden="true"><OlIcon Name="IconName.Grip" Size="IconSize.Sm" /></span>
     <div class="rline__name">
         <OlSelect Label="@(Selected is null && SelectedOption is null ? L.T("Ingredient {0}", Index + 1) : L.T("Ingredient: {0}, change", Name))"
                   HideLabel="true" Options="Options" Placeholder="@L.T("Choose an ingredient")" @bind-Value="Line.IngredientId" />
@@ -68,12 +68,6 @@
 
     /// <summary>Remove.</summary>
     [Parameter] public EventCallback OnRemove { get; set; }
-
-    /// <summary>The row starts being dragged.</summary>
-    [Parameter] public EventCallback OnDragStart { get; set; }
-
-    /// <summary>A dragged row is dropped on this one.</summary>
-    [Parameter] public EventCallback OnDrop { get; set; }
 
     /// <summary>Name of the ingredient, or its position while none is chosen.</summary>
     public string Name => Selected?.Name ?? SelectedOption?.Text.Split(" (")[0] ?? L.T("ingredient {0}", Index + 1);

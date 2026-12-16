@@ -158,7 +158,7 @@
                             </OlAlert>
                         </div>
                     }
-                    <ol class="redit__list">
+                    <ol class="redit__list" @ref="_ingredientList">
                         @for (var i = 0; i < _form.Ingredients.Count; i++)
                         {
                             var index = i;
@@ -166,8 +166,7 @@
                             <IngredientLineEditor @key="line" @ref="_ingredientRows[line]" Line="line" Index="index" Count="_form.Ingredients.Count"
                                                   Ingredients="data.Ingredients" Options="_ingredientOptions"
                                                   OnMoveUp="() => Move(_form.Ingredients, index, -1)" OnMoveDown="() => Move(_form.Ingredients, index, 1)"
-                                                  OnRemove="() => Remove(_form.Ingredients, line)"
-                                                  OnDragStart="() => _dragged = line" OnDrop="() => Drop(_form.Ingredients, line)" />
+                                                  OnRemove="() => Remove(_form.Ingredients, line)" />
                         }
                     </ol>
                     <div class="redit__foot">
@@ -188,7 +187,7 @@
                     {
                         <p class="redit__hint">@L.T("Usual stages of a loaf. Change or remove what this recipe does not need.")</p>
                     }
-                    <ol class="redit__list">
+                    <ol class="redit__list" @ref="_stageList">
                         @for (var i = 0; i < _form.Stages.Count; i++)
                         {
                             var index = i;
@@ -198,8 +197,7 @@
                                              StageTypes="data.StageTypes" Options="_stageTypeOptions" MediaCount="items.Count + stage.PendingMedia.Count"
                                              OnMoveUp="() => Move(_form.Stages, index, -1)" OnMoveDown="() => Move(_form.Stages, index, 1)"
                                              OnRemove="() => Remove(_form.Stages, stage)"
-                                             OnCopy="() => Insert(_form.Stages, index + 1, stage.Copy())"
-                                             OnDragStart="() => _dragged = stage" OnDrop="() => Drop(_form.Stages, stage)">
+                                             OnCopy="() => Insert(_form.Stages, index + 1, stage.Copy())">
                                 <Media>
                                     <StageMediaEditor StageName="@stage.Name" Pending="stage.PendingMedia" OnRemovePending="upload => stage.PendingMedia.Remove(upload)"
                                                       Items="items" Photos="Photos.Value"

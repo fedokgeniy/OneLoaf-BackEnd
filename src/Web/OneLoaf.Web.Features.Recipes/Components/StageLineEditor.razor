@@ -5,11 +5,11 @@
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 
-<li class="@(Line.Expanded ? "rstage is-open" : "rstage")" tabindex="-1" @ref="_row" @ondragover:preventDefault="true" @ondrop="OnDrop">
+<li class="@(Line.Expanded ? "rstage is-open" : "rstage")" tabindex="-1" @ref="_row">
     <span class="rstage__lane" aria-hidden="true"><span class="rstage__node"></span></span>
     <div class="rstage__main">
         <div class="rstage__row">
-            <span class="rline__grip" draggable="true" aria-hidden="true" @ondragstart="OnDragStart"><OlIcon Name="IconName.Grip" Size="IconSize.Sm" /></span>
+            <span class="rline__grip" aria-hidden="true"><OlIcon Name="IconName.Grip" Size="IconSize.Sm" /></span>
             @if (Line.Expanded)
             {
                 <div class="rstage__title"><OlTextField Label="@L.T("Stage name")" HideLabel="true" @bind-Value="Line.Name" /></div>
@@ -154,12 +154,6 @@
 
     /// <summary>Raised to add a copy of the stage after it.</summary>
     [Parameter] public EventCallback OnCopy { get; set; }
-
-    /// <summary>The row starts being dragged.</summary>
-    [Parameter] public EventCallback OnDragStart { get; set; }
-
-    /// <summary>A dragged row is dropped on this one.</summary>
-    [Parameter] public EventCallback OnDrop { get; set; }
 
     /// <summary>Moves the keyboard focus to the stage.</summary>
     public ValueTask FocusAsync() => _row.FocusAsync();
