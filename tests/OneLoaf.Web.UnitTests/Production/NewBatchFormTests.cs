@@ -16,15 +16,18 @@ public sealed class NewBatchFormTests : BunitContext
     public NewBatchFormTests() => this.AddProductionFakes(_api, _time);
 
     [Fact]
-    public void Submit_WithoutRecipe_ShowsFieldErrorAndSendsNothing()
+    public void Submit_WithoutNameAndRecipe_ShowsWhatIsMissingAndSendsNothing()
     {
         var cut = Render<NewBatchPage>();
         cut.WaitForAssertion(() => cut.Find("form#batch-form"));
 
         cut.Find("form#batch-form").Submit();
-
-        Assert.Contains("Choose a recipe.", cut.Markup);
         Assert.Contains("Enter a name.", cut.Markup);
+
+        SetName("Saturday market");
+        cut.Find("form#batch-form").Submit();
+
+        Assert.Contains("Add a recipe and set the time first.", cut.Markup);
         Assert.Null(_api.Created);
     }
 
@@ -51,66 +54,87 @@ public sealed class NewBatchFormTests : BunitContext
     {
         var cut = Render<NewBatchPage>();
         cut.WaitForAssertion(() => cut.Find("form#batch-form"));
-        cut.FindAll("select")[0].Change(ProductionApiStub.Country.Id.ToString());
-
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Add recipe", StringComparison.Ordinal)).Click();
-        Assert.Equal(2, cut.FindAll(".new-batch__item").Count);
+        SetName("Saturday market");
+        AddRecipe(cut);
+        AddRecipe(cut);
+        Assert.Equal(2, cut.FindAll(".nb__chip").Count);
 
         // The preview of two recipes: its items are not saved yet and share the empty id.
-        cut.FindAll(".new-batch__item")[1].QuerySelector("select")!.Change(ProductionApiStub.Country.Id.ToString());
         _time.Advance(NewBatchEffects.PreviewDelay);
-        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".preview__item").Count));
+        cut.WaitForAssertion(() => Assert.Contains("8.94 EUR", cut.Find(".nb__bar").TextContent));
+        Button(cut, "Next: check the plan").Click();
+        Assert.Equal(2, cut.FindAll(".nb__recipe").Count);
 
-        cut.FindAll(".new-batch__item-head button")[1].Click();
+        cut.FindAll(".nb__chip-edit")[1].Click();
+        Button(cut, "Remove").Click();
 
-        Assert.Single(cut.FindAll(".new-batch__item"));
-        Assert.Equal(ProductionApiStub.Country.Id.ToString(), cut.FindAll("select")[0].GetAttribute("value"));
+        Assert.Single(cut.FindAll(".nb__chip"));
     }
 
     [Fact]
-    public void ChangeRecipe_PreviewsAfterTheDelayAndShowsApiFigures()
+    public void AddRecipe_PreviewsAfterTheDelayAndShowsApiFigures()
     {
         var cut = Render<NewBatchPage>();
         cut.WaitForAssertion(() => cut.Find("form#batch-form"));
 
-        cut.FindAll("select")[0].Change(ProductionApiStub.Country.Id.ToString());
+        AddRecipe(cut);
         Assert.Equal(0, _api.Previews);
         _time.Advance(NewBatchEffects.PreviewDelay);
 
-        cut.WaitForAssertion(() => Assert.Contains("8.94 EUR", cut.Find(".new-batch__preview").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("8.94 EUR", cut.Find(".nb__bar").TextContent));
         Assert.Equal(1, _api.Previews);
     }
 
     [Fact]
-    public void Save_ServerRejectsLoaves_ShowsMessageUnderTheItem()
+    public void Save_ServerRejectsLoaves_ShowsMessageUnderTheRecipes()
     {
         _api.CreateError = ApiError.FromProblem(new ProblemDetailsDto("https://oneloaf.app/problems/validation", "Invalid", 400, null, null,
             new Dictionary<string, string[]> { ["items[0].loaves"] = ["Too many loaves for the oven."] }, null, null), 400, null, null);
         var cut = Render<NewBatchPage>();
         cut.WaitForAssertion(() => cut.Find("form#batch-form"));
-        cut.Find("input[placeholder='Saturday market']").Change("Saturday market");
-        cut.FindAll("select")[0].Change(ProductionApiStub.Country.Id.ToString());
+        SetName("Saturday market");
+        AddRecipe(cut);
+        _time.Advance(NewBatchEffects.PreviewDelay);
+        cut.WaitForAssertion(() => Assert.Contains("8.94 EUR", cut.Find(".nb__bar").TextContent));
+        Button(cut, "Next: check the plan").Click();
+        Assert.Null(_api.Created);
 
         cut.Find("form#batch-form").Submit();
 
-        cut.WaitForAssertion(() => Assert.Contains("Too many loaves for the oven.", cut.Find(".new-batch__item").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("Too many loaves for the oven.", cut.Find(".nb__step").TextContent));
         Assert.Equal("Saturday market", _api.Created!.Name);
         Assert.Equal(1, _api.Created.Items[0].Loaves);
     }
 
     [Fact]
-    public void ReadyBy_TwoRecipes_PlansAtTheLatestCommonStart()
+    public void ReadyBy_PlansAtTheLatestCommonStart()
     {
         var cut = Render<NewBatchPage>();
         cut.WaitForAssertion(() => cut.Find("form#batch-form"));
-        cut.FindAll("select")[0].Change(ProductionApiStub.Country.Id.ToString());
+        AddRecipe(cut);
 
         cut.FindAll(".ol-segmented__opt")[1].Click();
         _time.Advance(NewBatchEffects.PreviewDelay);
 
-        cut.WaitForAssertion(() => Assert.Contains("Possible start", cut.Find(".new-batch__preview").TextContent));
+        cut.WaitForAssertion(() => Assert.NotNull(_api.LastReadyAt));
         // The stub's window for the ready-by time is [readyAt − 18 h, readyAt − 15 h]: the latest start is readyAt − 15 h.
-        Assert.Equal(_api.LastReadyAt!.Value.AddHours(-15), _api.LastPreview!.PlannedStartAt);
+        cut.WaitForAssertion(() => Assert.Equal(_api.LastReadyAt!.Value.AddHours(-15), _api.LastPreview!.PlannedStartAt));
+    }
+
+    private static AngleSharp.Dom.IElement Button(IRenderedComponent<NewBatchPage> cut, string text) =>
+        cut.FindAll("button").Single(b => b.TextContent.Trim() == text);
+
+    private static void AddRecipe(IRenderedComponent<NewBatchPage> cut)
+    {
+        Button(cut, "Add recipe").Click();
+        cut.Find("dialog select").Change(ProductionApiStub.Country.Id.ToString());
+        Button(cut, "Add").Click();
+    }
+
+    private void SetName(string name)
+    {
+        var title = Render<Microsoft.AspNetCore.Components.Sections.SectionOutlet>(p => p.Add(x => x.SectionName, OneLoaf.Web.Shared.Ui.PageTitleSection.Name));
+        title.Find("input.batch-name").Change(name);
     }
 
     private sealed class Api : ProductionApiStub

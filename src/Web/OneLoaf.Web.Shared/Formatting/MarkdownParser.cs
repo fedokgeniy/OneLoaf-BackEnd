@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace OneLoaf.Web.Features.Assistant.Services;
+namespace OneLoaf.Web.Shared.Formatting;
 
 /// <summary>A piece of inline text of an assistant reply.</summary>
 /// <param name="Text">Text as written (never HTML).</param>
@@ -99,7 +99,12 @@ public static class MarkdownParser
             if (trimmed.Length == 0)
             {
                 FlushParagraph();
-                FlushList();
+                var next = Array.FindIndex(lines, i + 1, l => !string.IsNullOrWhiteSpace(l));
+                if (list is null || next < 0 || ListItem(lines[next].Trim(), out var nextKind) is null || nextKind != listKind)
+                {
+                    FlushList();
+                }
+
                 continue;
             }
 

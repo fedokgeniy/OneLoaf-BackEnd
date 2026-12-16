@@ -10,18 +10,25 @@ namespace OneLoaf.Notification.Infrastructure;
 public sealed class ReminderRepository(OneLoafDbContext db) : IReminderRepository
 {
     /// <inheritdoc />
+    /// <remarks>A reminder of a paused batch waits: it is neither sent nor listed until the batch is resumed.</remarks>
     public async Task<int> ProcessDueAsync(
         DateTimeOffset now, int limit, Func<DueReminder, CancellationToken, Task<bool>> process, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(process);
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         var due = await db.Database.SqlQuery<DueRow>($"""
-            SELECT id AS "Id", owner_id AS "OwnerId", due_at AS "DueAt"
-            FROM reminders
-            WHERE status = 'scheduled' AND due_at <= {now}
-            ORDER BY due_at
+            SELECT r.id AS "Id", r.owner_id AS "OwnerId", r.due_at AS "DueAt"
+            FROM reminders r
+            WHERE r.status = 'scheduled' AND r.due_at <= {now}
+              AND NOT EXISTS (SELECT 1
+                              FROM batch_items bi
+                              JOIN batches b ON b.id = bi.batch_id
+                              WHERE b.paused_at IS NOT NULL
+                                AND bi.id = coalesce(r.batch_item_id,
+                                                     (SELECT bs.batch_item_id FROM batch_stages bs WHERE bs.id = r.batch_stage_id)))
+            ORDER BY r.due_at
             LIMIT {limit}
-            FOR UPDATE SKIP LOCKED
+            FOR UPDATE OF r SKIP LOCKED
             """).ToListAsync(cancellationToken);
 
         var accepted = 0;
@@ -68,7 +75,10 @@ public sealed class ReminderRepository(OneLoafDbContext db) : IReminderRepositor
     public async Task<IReadOnlyList<ReminderDto>> ListAsync(Guid ownerId, ReminderListQuery query, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(query);
-        var reminders = db.Reminders.AsNoTracking().Where(r => r.OwnerId == ownerId);
+        var reminders = db.Reminders.AsNoTracking().Where(r => r.OwnerId == ownerId)
+            .Where(r => r.Status != ReminderStatus.Scheduled
+                || !((r.BatchItem != null && r.BatchItem.Batch.PausedAt != null)
+                     || (r.BatchStage != null && r.BatchStage.BatchItem.Batch.PausedAt != null)));
         if (WireEnumNames.ParseOrNull<ReminderStatus>(query.Status) is { } status)
         {
             reminders = reminders.Where(r => r.Status == status);

@@ -1,7 +1,7 @@
 .ol-rating {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     border: 0;
@@ -11,7 +11,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: 0.125rem;
 }
 
 .ol-rating__option {
@@ -20,13 +20,13 @@
     place-items: center;
     width: var(--target-min);
     height: var(--target-min);
-    border: 2px solid var(--border-control);
     border-radius: 50%;
-    font-weight: 600;
+    color: var(--border-control);
     cursor: pointer;
 }
 
-.ol-rating__option input {
+.ol-rating__option input,
+.ol-rating__none input {
     position: absolute;
     inset: 0;
     margin: 0;
@@ -34,18 +34,38 @@
     cursor: pointer;
 }
 
-.ol-rating__option:has(input:focus-visible) {
+.ol-rating__option:has(input:focus-visible),
+.ol-rating__none:has(input:focus-visible) {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
 }
 
 .ol-rating__option.is-filled {
-    background: var(--brand-terra);
-    border-color: var(--brand-terra);
-    color: var(--ink-on-primary);
+    color: var(--primary-strong);
+}
+
+.ol-rating__option.is-filled ::deep svg {
+    fill: currentColor;
+}
+
+.ol-rating__value {
+    margin-left: 0.625rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
 }
 
 .ol-rating__none {
-    margin-left: var(--space-2);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--target-min);
+    margin-left: auto;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-sm);
+    color: var(--ink-muted);
     font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 0.1875rem;
+    cursor: pointer;
 }

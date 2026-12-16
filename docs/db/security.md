@@ -35,7 +35,7 @@ W - `SELECT/INSERT/UPDATE/DELETE`, R - `SELECT` only, C - `SELECT` on some colum
 | `stock_movements` | W | C (without `note`) |
 | `recipes`, `recipe_ingredients`, `recipe_stages` | W | R |
 | `batches`, `batch_items`, `batch_stages`, `starters`, `starter_feedings` | W | R |
-| `reminders`, `bake_record_photos`, `recipe_stage_media` | W | - |
+| `reminders`, `bake_record_photos`, `recipe_stage_media`, `batch_comments` | W | - |
 | `bake_records` | W | C (without `comment` and `assistant_analysis`) |
 | `bake_record_items`, `published_recipes`, `recipe_reactions` | W | R |
 | `chat_conversations`, `chat_messages`, `recipe_comments`, `content_reports` (free text) | W | - |

@@ -37,6 +37,7 @@ public class OneLoafDbContext : DbContext
     public DbSet<Batch> Batches => Set<Batch>();
     public DbSet<BatchItem> BatchItems => Set<BatchItem>();
     public DbSet<BatchStage> BatchStages => Set<BatchStage>();
+    public DbSet<BatchComment> BatchComments => Set<BatchComment>();
 
     // E6 Starters and reminders
     public DbSet<Starter> Starters => Set<Starter>();

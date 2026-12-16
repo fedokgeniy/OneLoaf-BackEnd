@@ -14,14 +14,14 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "e4e9895d-e0d6-412f-928e-f372042b09c5",
+      "id": "4b5e0d09-e048-4974-aa53-59ac557da144",
       "name": "Bread flour T550",
       "flourTypeCode": "wheat",
       "proteinPercent": 12.5,
       "grind": "fine",
       "notes": null,
-      "createdAt": "2026-12-12T23:49:13.238823+00:00",
-      "updatedAt": "2026-12-12T23:49:13.238823+00:00"
+      "createdAt": "2026-12-16T23:14:02.787392+00:00",
+      "updatedAt": "2026-12-16T23:14:02.787392+00:00"
     }
   },
   {
@@ -44,8 +44,8 @@
       "status": 409,
       "detail": "A flour with this name already exists.",
       "instance": "/api/v1/flours",
-      "traceId": "00-0695f7edcd984a65726a76a43cde3efe-f9e95f7e0f96b82e-02",
-      "correlationId": "ea6fbd3517eb41b78bdb43331a5af297"
+      "traceId": "00-d01d2809dfdab2a7dbf78e3fd6b05387-0228d300b94a9d64-02",
+      "correlationId": "1a0d8b08d5f1469cafc75b03fa05db59"
     }
   },
   {
@@ -63,14 +63,14 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "cb2230e9-9038-431f-821d-46bbfaf47ff6",
+      "id": "6e149d97-de7d-4b65-9a57-b399398ad48b",
       "name": "Spare spelt",
       "flourTypeCode": "spelt",
       "proteinPercent": 11.0,
       "grind": null,
       "notes": null,
-      "createdAt": "2026-12-12T23:49:13.287229+00:00",
-      "updatedAt": "2026-12-12T23:49:13.287229+00:00"
+      "createdAt": "2026-12-16T23:14:02.872613+00:00",
+      "updatedAt": "2026-12-16T23:14:02.872613+00:00"
     }
   }
 ]

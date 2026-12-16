@@ -1,6 +1,8 @@
 using OneLoaf.Web.Features.Assistant.Components;
 using OneLoaf.Web.Features.Assistant.Services;
 using OneLoaf.Web.Shared.Contracts.Assistant;
+using OneLoaf.Web.Shared.Formatting;
+using OneLoaf.Web.Shared.Ui;
 
 namespace OneLoaf.Web.UnitTests.Assistant;
 
@@ -41,6 +43,15 @@ public sealed class MarkdownTests : BunitContext
         Assert.Equal(text, inline.Text);
         Assert.False(inline.Bold || inline.Italic || inline.Code);
         Assert.Null(inline.Href);
+    }
+
+    [Fact]
+    public void Parse_NumberedItemsSeparatedByBlankLines_GivesOneList()
+    {
+        var blocks = MarkdownParser.Parse("**Causes:**\n\n1. **Short rest.** Too fast.\n\n2. Cold kitchen.\n\nNext time wait.");
+
+        Assert.Equal([MarkdownBlockKind.Paragraph, MarkdownBlockKind.NumberedList, MarkdownBlockKind.Paragraph], blocks.Select(b => b.Kind));
+        Assert.Equal(2, blocks[1].Items!.Count);
     }
 
     [Fact]
@@ -86,7 +97,7 @@ public sealed class MarkdownTests : BunitContext
             .Add(x => x.Status, OneLoaf.Web.Features.Assistant.State.ProposalStatus.Confirmed)
             .Add(x => x.RecipeId, recipeId));
 
-        Assert.Equal($"recipes/{recipeId}", cut.Find(".plan-card__result a").GetAttribute("href"));
+        Assert.Equal($"recipes/{recipeId}", cut.Find(".plan__status a").GetAttribute("href"));
         Assert.Empty(cut.FindAll("button"));
     }
 }

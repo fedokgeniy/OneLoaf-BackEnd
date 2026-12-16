@@ -7,6 +7,15 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
 
 ### Added
 
+- **Pause of a batch**: `POST /batches/{id}/pause` stops the clock of a batch in progress and `POST /batches/{id}/resume`
+  starts it again; the running stages, the following stages, the ready window and the reminders move by the time of
+  the pause. A batch carries `pausedAt`; stage actions on a paused batch answer `409`, and its reminders are neither
+  sent nor listed by `GET /reminders` until it is resumed.
+- **Comments of a batch**: `POST /batches/{id}/comments` and `PUT /batches/{id}/comments/{commentId}` answer with the
+  comment, `DELETE` with `204`; a batch carries its `comments` (text and the moment it was written), oldest first.
+  Comments are written once the batch is started (`409` before).
+- A stage carries `pausedSeconds`, the time it stood still while its batch was paused; the stage log and a variant saved
+  from the batch leave it out of the actual duration.
 - **Session refresh** (US-02): the sign-in sets a rotating refresh token as an `HttpOnly`, `SameSite=Strict` cookie;
   `POST /auth/refresh` exchanges it for a new access token. A token used again more than 30 seconds after its exchange
   revokes the whole sign-in. CORS allows credentials for the configured origins.

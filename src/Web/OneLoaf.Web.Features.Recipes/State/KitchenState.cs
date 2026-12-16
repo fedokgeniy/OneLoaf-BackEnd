@@ -98,7 +98,7 @@ public sealed class KitchenEffects(ICatalogApi api, IReferenceApi reference)
         {
             case ApiResult<KitchenSettingsDto>.Success { Value: var settings }:
                 dispatcher.Dispatch(new KitchenSaved(settings));
-                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("My kitchen saved"))));
+                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Settings saved"))));
                 break;
             case ApiResult<KitchenSettingsDto>.Failure { Error: var error }:
                 dispatcher.Dispatch(new KitchenSaveFailed(error));

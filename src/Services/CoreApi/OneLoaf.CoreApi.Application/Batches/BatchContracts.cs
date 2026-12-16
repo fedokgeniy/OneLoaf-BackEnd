@@ -89,6 +89,7 @@ public sealed record BatchStockRow(Guid IngredientId, string Name, string UnitCo
 /// <param name="TemperatureC">Temperature of the stage in the recipe.</param>
 /// <param name="Media">Photos and videos of the stage, from the recipe as it is now.</param>
 /// <param name="RecipeStageId">Stage of the recipe the plan was built from; photos and videos are added to it.</param>
+/// <param name="PausedSeconds">Time the stage stood still while the batch was paused, seconds; not part of its duration.</param>
 public sealed record BatchStageDto(
     Guid Id, int SortOrder, string Name, string StageTypeCode, int PlannedMinMinutes, int PlannedMaxMinutes,
     DateTimeOffset PlannedStartAt, DateTimeOffset PlannedEndMinAt, DateTimeOffset PlannedEndMaxAt,
@@ -96,7 +97,7 @@ public sealed record BatchStageDto(
     decimal? ActualTemperatureC, string? Note, int StepNo = 0, Guid? EquipmentId = null, string? EquipmentName = null,
     int? LoadNo = null, int? LoadCount = null, int? Loaves = null, decimal? DoughWeightG = null,
     DateTimeOffset? PreheatStartAt = null, string? Instructions = null, decimal? TemperatureC = null,
-    IReadOnlyList<StageMediaDto>? Media = null, Guid? RecipeStageId = null);
+    IReadOnlyList<StageMediaDto>? Media = null, Guid? RecipeStageId = null, int PausedSeconds = 0);
 
 /// <summary>Ingredients of the recipes of a batch in the quantities of the batch.</summary>
 /// <param name="BatchId">Batch.</param>
@@ -145,11 +146,24 @@ public sealed record BatchItemDto(
 /// <param name="BakeRecordId">History record of a completed batch.</param>
 /// <param name="IngredientScale">Share of the recipe quantities that is used, 0-1.</param>
 /// <param name="Stock">Stock check, returned by preview, create and re-plan when a stock-kept ingredient is used.</param>
+/// <param name="PausedAt">When the batch was paused; null while its stages follow the clock.</param>
+/// <param name="Comments">Notes of the baker in the plan, oldest first.</param>
 public sealed record BatchDto(
     Guid Id, string Name, BatchStatus Status, BatchSource Source, DateTimeOffset PlannedStartAt,
     DateTimeOffset? PlannedReadyFrom, DateTimeOffset? PlannedReadyTo, DateTimeOffset? ActualStartAt,
     DateTimeOffset? CompletedAt, DateOnly PriceDate, decimal? TotalCost, string Currency, string? Notes,
-    IReadOnlyList<BatchItemDto> Items, Guid? BakeRecordId, decimal IngredientScale = 1m, BatchStockDto? Stock = null);
+    IReadOnlyList<BatchItemDto> Items, Guid? BakeRecordId, decimal IngredientScale = 1m, BatchStockDto? Stock = null,
+    DateTimeOffset? PausedAt = null, IReadOnlyList<BatchCommentDto>? Comments = null);
+
+/// <summary>A note of the baker in the plan of a batch.</summary>
+/// <param name="Id">Comment id.</param>
+/// <param name="Text">Text.</param>
+/// <param name="CreatedAt">When it was written.</param>
+public sealed record BatchCommentDto(Guid Id, string Text, DateTimeOffset CreatedAt);
+
+/// <summary>Body of <c>POST /batches/{id}/comments</c> and <c>PUT /batches/{id}/comments/{commentId}</c>.</summary>
+/// <param name="Text">Text, up to 1000 characters.</param>
+public sealed record BatchCommentRequest(string Text);
 
 /// <summary>Batch in the calendar (US-26).</summary>
 /// <param name="Id">Batch id.</param>
@@ -231,8 +245,15 @@ public sealed record NewBatch(
 /// <param name="RecipeStageId">Recipe stage the plan was built from.</param>
 /// <param name="PlannedMinMinutes">Planned minimum.</param>
 /// <param name="PlannedMaxMinutes">Planned maximum.</param>
+/// <param name="BatchPaused">True while the batch is paused.</param>
 public sealed record StageState(
-    Guid StageId, StageStatus Status, BatchStatus BatchStatus, Guid? RecipeStageId, int PlannedMinMinutes, int PlannedMaxMinutes);
+    Guid StageId, StageStatus Status, BatchStatus BatchStatus, Guid? RecipeStageId, int PlannedMinMinutes, int PlannedMaxMinutes,
+    bool BatchPaused = false);
+
+/// <summary>Where a batch is in its life cycle.</summary>
+/// <param name="Status">Status.</param>
+/// <param name="Paused">True while the batch is paused.</param>
+public sealed record BatchState(BatchStatus Status, bool Paused);
 
 /// <summary>A batch completed by the clock tick.</summary>
 /// <param name="BatchId">Batch.</param>
@@ -269,6 +290,24 @@ public interface IBatchRepository
 
     /// <summary>Status of the batch, or null.</summary>
     Task<BatchStatus?> GetStatusAsync(Guid ownerId, Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Status of a batch and whether it is paused.</summary>
+    Task<BatchState?> GetStateAsync(Guid ownerId, Guid id, CancellationToken cancellationToken);
+
+    /// <summary>Pauses a batch in progress with <c>sp_pause_batch</c>.</summary>
+    Task PauseAsync(Guid id, DateTimeOffset at, CancellationToken cancellationToken);
+
+    /// <summary>Resumes a paused batch with <c>sp_resume_batch</c>: what is left moves by the time of the pause.</summary>
+    Task ResumeAsync(Guid id, DateTimeOffset at, CancellationToken cancellationToken);
+
+    /// <summary>Adds a comment to a batch.</summary>
+    Task<BatchCommentDto> AddCommentAsync(Guid batchId, string text, DateTimeOffset at, CancellationToken cancellationToken);
+
+    /// <summary>Changes the text of a comment; null when the user's batch has no such comment.</summary>
+    Task<BatchCommentDto?> UpdateCommentAsync(Guid ownerId, Guid batchId, Guid commentId, string text, CancellationToken cancellationToken);
+
+    /// <summary>Deletes a comment; false when the user's batch has no such comment.</summary>
+    Task<bool> DeleteCommentAsync(Guid ownerId, Guid batchId, Guid commentId, CancellationToken cancellationToken);
 
     /// <summary>Changes the status (the database checks the life cycle and creates the history record on done).</summary>
     Task SetStatusAsync(Guid ownerId, Guid id, BatchStatus status, CancellationToken cancellationToken);

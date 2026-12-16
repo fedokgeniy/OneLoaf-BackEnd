@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PATCH",
-    "path": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984",
+    "path": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed",
     "authenticated": true,
     "requestBody": {
       "rating": 4,
@@ -11,9 +11,9 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "b8de7d03-2ad9-4135-b7f7-12808e5b1984",
-      "batchId": "a4851d50-8e0b-44bb-9f6e-0298b091fd05",
-      "bakedOn": "2026-12-12",
+      "id": "5b86fac1-627a-4744-a4ca-bee6c05b29ed",
+      "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
+      "bakedOn": "2026-12-16",
       "totalLoaves": 3,
       "totalCost": 9.30,
       "currency": "EUR",
@@ -23,22 +23,22 @@
       "analysisAt": null,
       "items": [
         {
-          "id": "5cf00d58-eb5b-4cde-9ee1-88563fd3a673",
-          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+          "id": "bdddc184-ecf8-4b7b-83f1-57f906c582d4",
+          "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
           "cost": 9.30
         }
       ],
-      "createdAt": "2026-12-12T23:49:14.526219+00:00",
-      "updatedAt": "2026-12-12T23:49:14.908614+00:00",
+      "createdAt": "2026-12-16T23:14:05.669183+00:00",
+      "updatedAt": "2026-12-16T23:14:06.295966+00:00",
       "photos": []
     }
   },
   {
     "case": "rating out of range",
     "method": "PATCH",
-    "path": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984",
+    "path": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed",
     "authenticated": true,
     "requestBody": {
       "rating": 9,
@@ -50,14 +50,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/bake-records/b8de7d03-2ad9-4135-b7f7-12808e5b1984",
+      "instance": "/api/v1/bake-records/5b86fac1-627a-4744-a4ca-bee6c05b29ed",
       "errors": {
         "rating": [
           "'Rating' должно быть в диапазоне от 1 до 5. Введенное значение: 9."
         ]
       },
-      "traceId": "00-303d41e3ad3d99970b8485570b01a389-932edef5bcb19b0a-02",
-      "correlationId": "f134068ce6334bc48b3da33e00a74df0"
+      "traceId": "00-254c9e8a7f4fa5615587bdfcb1fc8a58-cf7c51a7d996f600-02",
+      "correlationId": "4f323421d03745839a0bdf04b940e95c"
     }
   }
 ]

@@ -10,6 +10,9 @@ public interface ILibraryApi
     /// <summary>Page size of the library and the comments.</summary>
     const int PageSize = 20;
 
+    /// <summary>Largest page the Core API returns.</summary>
+    const int MaxPageSize = 100;
+
     /// <summary><c>GET library?search=&amp;page=</c> (anonymous).</summary>
     Task<ApiResult<PagedResult<LibraryItemDto>>> SearchAsync(string? search, int page, CancellationToken ct = default);
 
@@ -34,8 +37,8 @@ public interface ILibraryApi
     /// <summary><c>GET library/{id}/photo</c>: the photo of a published recipe.</summary>
     Task<ApiResult<FileDownload>> GetPhotoAsync(Guid id, CancellationToken ct = default);
 
-    /// <summary><c>GET ingredients</c>: the own catalog, to choose what replaces an ingredient of a published recipe.</summary>
-    Task<ApiResult<PagedResult<IngredientDto>>> ListIngredientsAsync(CancellationToken ct = default);
+    /// <summary><c>GET ingredients</c>, every page: the own catalog, to choose what replaces an ingredient of a published recipe.</summary>
+    Task<ApiResult<IReadOnlyList<IngredientDto>>> ListIngredientsAsync(CancellationToken ct = default);
 
     /// <summary><c>POST library/{id}/reports</c> (LR-11).</summary>
     Task<ApiResult<ReportCreatedResponse>> ReportAsync(Guid id, ReportRequest request, CancellationToken ct = default);
@@ -95,8 +98,29 @@ public sealed class LibraryApi(ApiClientFactory api) : ILibraryApi
         api.Core.DownloadAsync($"api/v1/library/{id}/photo", ct);
 
     /// <inheritdoc />
-    public Task<ApiResult<PagedResult<IngredientDto>>> ListIngredientsAsync(CancellationToken ct = default) =>
-        api.Core.GetAsync<PagedResult<IngredientDto>>("api/v1/ingredients?page=1&pageSize=100", ct);
+    public async Task<ApiResult<IReadOnlyList<IngredientDto>>> ListIngredientsAsync(CancellationToken ct = default)
+    {
+        List<IngredientDto> ingredients = [];
+        for (var page = 1; ; page++)
+        {
+            switch (await api.Core.GetAsync<PagedResult<IngredientDto>>(
+                Url.Build("api/v1/ingredients", ("page", page), ("pageSize", ILibraryApi.MaxPageSize)), ct))
+            {
+                case ApiResult<PagedResult<IngredientDto>>.Success { Value: var result }:
+                    ingredients.AddRange(result.Items);
+                    if (!result.HasMore || result.Items.Count == 0)
+                    {
+                        return new ApiResult<IReadOnlyList<IngredientDto>>.Success(ingredients);
+                    }
+
+                    break;
+                case ApiResult<PagedResult<IngredientDto>>.Failure { Error: var error }:
+                    return new ApiResult<IReadOnlyList<IngredientDto>>.Failure(error);
+                default:
+                    throw new InvalidOperationException();
+            }
+        }
+    }
 
     /// <inheritdoc />
     public Task<ApiResult<ReportCreatedResponse>> ReportAsync(Guid id, ReportRequest request, CancellationToken ct = default) =>

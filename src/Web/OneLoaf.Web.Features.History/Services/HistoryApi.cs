@@ -39,8 +39,8 @@ public interface IHistoryApi
     /// <summary><c>GET bake-records/{id}/stage-log</c>.</summary>
     Task<ApiResult<IReadOnlyList<StageLogEntryDto>>> GetStageLogAsync(Guid id, CancellationToken ct = default);
 
-    /// <summary>Photo bytes from the authenticated photo URL.</summary>
-    Task<ApiResult<FileDownload>> GetPhotoAsync(string url, CancellationToken ct = default);
+    /// <summary><c>GET bake-records/{id}/photos/{photoId}</c>: the photo bytes.</summary>
+    Task<ApiResult<FileDownload>> GetPhotoAsync(Guid id, Guid photoId, CancellationToken ct = default);
 
     /// <summary><c>POST bake-records/{id}/photos</c> (US-51): 422 for a file that is not JPEG, PNG or WebP.</summary>
     Task<ApiResult<BakeRecordPhotoDto>> UploadPhotoAsync(Guid id, Stream file, string fileName, string contentType, CancellationToken ct = default);
@@ -85,8 +85,8 @@ public sealed class HistoryApi(ApiClientFactory api) : IHistoryApi
         api.Core.GetAsync<IReadOnlyList<StageLogEntryDto>>($"api/v1/bake-records/{id}/stage-log", ct);
 
     /// <inheritdoc />
-    public Task<ApiResult<FileDownload>> GetPhotoAsync(string url, CancellationToken ct = default) =>
-        api.Core.DownloadAsync(url, ct);
+    public Task<ApiResult<FileDownload>> GetPhotoAsync(Guid id, Guid photoId, CancellationToken ct = default) =>
+        api.Core.DownloadAsync($"api/v1/bake-records/{id}/photos/{photoId}", ct);
 
     /// <inheritdoc />
     public Task<ApiResult<BakeRecordPhotoDto>> UploadPhotoAsync(Guid id, Stream file, string fileName, string contentType, CancellationToken ct = default) =>

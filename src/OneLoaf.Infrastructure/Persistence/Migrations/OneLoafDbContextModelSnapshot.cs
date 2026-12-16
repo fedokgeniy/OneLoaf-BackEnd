@@ -255,6 +255,10 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
 
+                    b.Property<DateTime?>("PausedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_at");
+
                     b.Property<DateTime?>("PlannedReadyFrom")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("planned_ready_from");
@@ -318,6 +322,8 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_batches_name_not_blank", "length(btrim(name)) > 0");
 
+                            t.HasCheckConstraint("ck_batches_paused_in_progress", "paused_at IS NULL OR status = 'in_progress'");
+
                             t.HasCheckConstraint("ck_batches_ready_after_start", "planned_ready_from >= planned_start_at");
 
                             t.HasCheckConstraint("ck_batches_ready_window", "planned_ready_to >= planned_ready_from");
@@ -327,6 +333,44 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_batches_status", "status IN ('planned', 'in_progress', 'done', 'cancelled')");
 
                             t.HasCheckConstraint("ck_batches_total_cost", "total_cost >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("OneLoaf.Domain.Entities.BatchComment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("body");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_batch_comments");
+
+                    b.HasIndex("BatchId", "CreatedAt")
+                        .HasDatabaseName("ix_batch_comments_batch_id_created_at");
+
+                    b.ToTable("batch_comments", null, t =>
+                        {
+                            t.HasComment("E5. Notes of the baker in the plan of a batch, with the moment they were written.");
+
+                            t.HasCheckConstraint("ck_batch_comments_body_not_blank", "length(btrim(body)) > 0");
                         });
                 });
 
@@ -462,6 +506,10 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("note");
 
+                    b.Property<int>("PausedSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("paused_seconds");
+
                     b.Property<DateTime>("PlannedEndMaxAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("planned_end_max_at");
@@ -543,6 +591,8 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_batch_stages_load", "num_nonnulls(load_no, load_count) IN (0, 2) AND load_no BETWEEN 1 AND load_count");
 
                             t.HasCheckConstraint("ck_batch_stages_load_amount", "num_nonnulls(loaves, dough_weight_g) <= 1 AND loaves > 0 AND dough_weight_g > 0");
+
+                            t.HasCheckConstraint("ck_batch_stages_paused_seconds", "paused_seconds >= 0");
 
                             t.HasCheckConstraint("ck_batch_stages_planned_minutes", "planned_min_minutes >= 0 AND planned_max_minutes >= planned_min_minutes");
 
@@ -2777,6 +2827,18 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("OneLoaf.Domain.Entities.BatchComment", b =>
+                {
+                    b.HasOne("OneLoaf.Domain.Entities.Batch", "Batch")
+                        .WithMany("Comments")
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_batch_comments_batches_batch_id");
+
+                    b.Navigation("Batch");
+                });
+
             modelBuilder.Entity("OneLoaf.Domain.Entities.BatchItem", b =>
                 {
                     b.HasOne("OneLoaf.Domain.Entities.Batch", "Batch")
@@ -3336,6 +3398,8 @@ namespace OneLoaf.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("OneLoaf.Domain.Entities.Batch", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("Items");
                 });
 

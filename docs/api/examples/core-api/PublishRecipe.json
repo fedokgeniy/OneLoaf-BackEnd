@@ -2,23 +2,23 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/publish",
+    "path": "/api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/publish",
     "authenticated": true,
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "publishedRecipeId": "7b774466-8200-4e7f-aba6-d7c2bd49eb44"
+      "publishedRecipeId": "9b1dc379-5575-4aea-b6dc-5092b54697b7"
     }
   },
   {
     "case": "publish again (new snapshot)",
     "method": "POST",
-    "path": "/api/v1/recipes/da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f/publish",
+    "path": "/api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/publish",
     "authenticated": true,
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "publishedRecipeId": "99013fa3-930e-4843-8f41-cb4ec6fef74f"
+      "publishedRecipeId": "7e09a63b-eb05-4435-b9c5-e6bbec07f4a5"
     }
   }
 ]

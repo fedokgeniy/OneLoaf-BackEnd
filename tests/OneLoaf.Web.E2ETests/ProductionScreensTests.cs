@@ -41,13 +41,20 @@ public sealed class ProductionScreensTests(WebAppFixture app) : IClassFixture<We
         await page.GetByLabel("E-mail").FillAsync("docs.baker.f71fcafd8@example.com");
         await page.GetByLabel("Password").FillAsync("Rye-Bread-2026!");
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Recent bakes" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Next 24 hours" })).ToBeVisibleAsync();
         await Shot(page, "home", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "home");
 
         await page.GotoAsync("/batches/new");
-        await page.GetByLabel("Recipe 1").SelectOptionAsync(new SelectOptionValue { Index = 1 });
-        await Assertions.Expect(page.Locator(".new-batch__preview .ol-stats")).ToBeVisibleAsync();
+        await page.GetByLabel("Batch name").FillAsync("Saturday market");
+        await page.GetByLabel("Batch name").PressAsync("Tab");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add recipe" }).ClickAsync();
+        await page.Locator("dialog select").SelectOptionAsync(new SelectOptionValue { Index = 1 });
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add", Exact = true }).ClickAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Next: check the plan" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".preview__stats")).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Show the plan" }).ClickAsync();
+        await Assertions.Expect(page.Locator(".plan-row").First).ToBeVisibleAsync();
         await Shot(page, "new-batch", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "new-batch");
 

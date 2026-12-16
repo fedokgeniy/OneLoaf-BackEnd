@@ -1,7 +1,10 @@
-@* Conversations of the user, newest first, with the open one marked; delete raises OnDelete. *@
+@* Conversations of the user, newest first, with the open one marked, under the New chat button. *@
 @using OneLoaf.Web.Shared.Contracts.Assistant
+@using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.State
+@inject TimeProvider Time
 
+<OlButton Href="assistant" Icon="IconName.Plus" Variant="ButtonVariant.Secondary" Block="true">@L.T("New chat")</OlButton>
 @switch (Conversations)
 {
     case Loadable<IReadOnlyList<ConversationDto>>.Failed { Error: var error }:
@@ -17,13 +20,12 @@
         <ul class="convs">
             @foreach (var conversation in conversations)
             {
-                var title = string.IsNullOrWhiteSpace(conversation.Title) ? L.T("New conversation") : conversation.Title;
-                <li @key="conversation.Id" class="convs__item @(conversation.Id == CurrentId ? "is-current" : null)">
-                    <a href="@($"assistant/{conversation.Id}")" aria-current="@(conversation.Id == CurrentId ? "page" : null)">
-                        <span class="convs__title">@title</span>
-                        <span class="convs__date">@DisplayFormatDate(conversation.UpdatedAt)</span>
+                var current = conversation.Id == CurrentId;
+                <li @key="conversation.Id">
+                    <a class="convs__item @(current ? "is-current" : null)" href="@($"assistant/{conversation.Id}")" aria-current="@(current ? "page" : null)">
+                        <span class="convs__title">@(string.IsNullOrWhiteSpace(conversation.Title) ? L.T("New conversation") : conversation.Title)</span>
+                        <span class="convs__date">@When(conversation.UpdatedAt)</span>
                     </a>
-                    <OlIconButton Icon="IconName.Trash" Label="@L.T("Delete conversation {0}", title)" OnClick="() => OnDelete.InvokeAsync(conversation.Id)" />
                 </li>
             }
         </ul>
@@ -37,8 +39,10 @@
     /// <summary>Open conversation.</summary>
     [Parameter] public Guid? CurrentId { get; set; }
 
-    /// <summary>Delete pressed.</summary>
-    [Parameter] public EventCallback<Guid> OnDelete { get; set; }
-
-    private static string DisplayFormatDate(DateTimeOffset value) => Shared.Formatting.DisplayFormat.Date(value);
+    private string When(DateTimeOffset value)
+    {
+        var today = Time.GetLocalNow().Date;
+        var day = value.ToLocalTime().Date;
+        return day == today ? L.T("Today") : day.Year == today.Year ? DisplayFormat.ShortDate(value) : DisplayFormat.Date(value);
+    }
 }

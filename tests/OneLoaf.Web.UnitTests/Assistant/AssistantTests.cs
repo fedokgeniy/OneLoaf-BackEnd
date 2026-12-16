@@ -102,7 +102,7 @@ public sealed class AssistantTests : BunitContext
         var batch = reply.Proposal?.Batch;
         Assert.NotNull(batch);
         Assert.Equal("Saturday bake", batch.Name);
-        Assert.Equal(7.98m, batch.TotalCost);
+        Assert.Equal(8.32m, batch.TotalCost);
         Assert.Equal(200m, batch.Items[0].StarterAmountG);
     }
 

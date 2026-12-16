@@ -47,7 +47,7 @@ immediately, so it is already clean. Instead of data marts there is a layer of v
 
 | Layer | Objects | Used by |
 |---|---|---|
-| Storage (3NF) | 31 tables | Core API, AI Assistant, Notification service (role `app_write`) |
+| Storage (3NF) | 32 tables | Core API, AI Assistant, Notification service (role `app_write`) |
 | Logic | functions, procedures, triggers | all services; calculations for the assistant tools |
 | Views | `v_recipe_effective_ingredients`, `v_ingredient_current_prices`, `v_batch_stage_log`, `v_batch_log_completeness`, `v_public_catalog`, `v_data_quality_issues`, `v_users_masked` | application screens, assistant, reports (`app_read`) |
 | Aggregates | `mv_bake_statistics` (materialized) | history screen, analysis by the assistant, reports |
@@ -174,6 +174,7 @@ descriptions is in the [data dictionary](data-dictionary.md#functions-and-proced
 | Integrity triggers | 12 triggers for workspace isolation and variant consistency | US-03, NFR-03, US-07 |
 | Process triggers | life cycle of batches and stages, automatic history record, feeding schedule, publication rules, `updated_at` | US-20, US-23, US-28 - US-31, US-39 |
 | Procedures | `sp_build_batch_plan`, `sp_extend_batch_stage`, `sp_publish_recipe`, `sp_anonymize_user` | US-16 - US-20, US-24, US-29, US-39, GDPR |
+| Pause of a batch | `sp_pause_batch`, `sp_resume_batch`, column `batches.paused_at` | The baker stops the clock of a batch in progress: the tick, the start of ready stages and the oven reminders leave a paused batch alone, and the stage procedures refuse to start, complete or extend its stages; resuming moves the running stages, and with them everything that follows, by the time of the pause, which is kept in `batch_stages.paused_seconds` and left out of the actual duration (`v_batch_stage_log`). Other batches of the kitchen keep the equipment times planned before the pause and are re-planned when the batch is resumed |
 | Stage clock | `sp_start_batch_stage`, `sp_start_batch`, `sp_complete_batch_stage`, `fn_advance_batches`, partial index `ix_batch_stages_planned_end_max_at` | US-23, US-31. A started batch follows the clock: a stage ends at its latest planned end, the next one starts at the same moment, the last one completes the batch |
 | Equipment queue | `kitchen_equipment`, `fn_equipment_loads`, `sp_schedule_equipment`, `sp_start_ready_stages`, `sp_begin_batch_stage`, `sp_replan_planned_batches` | US-13, US-17, US-19, US-20. A stage that uses an oven or a mixer is planned once per load; a load starts when an oven or mixer that holds it is free and, for an oven with a heat-up time, hot. All planned and running batches of a kitchen share one queue, so every change of one batch re-plans the pending stages of the others |
 | Views | 8 views and `mv_bake_statistics` | US-07, US-12, US-23, US-33, US-36, US-40, KPI-1, data quality, low stock, masking |

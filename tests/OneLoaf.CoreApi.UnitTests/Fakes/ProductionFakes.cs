@@ -96,6 +96,33 @@ internal sealed class FakeBatchRepository : IBatchRepository
     public Task<BatchStatus?> GetStatusAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Batches.TryGetValue(id, out var b) && b.Owner == ownerId ? b.Batch.Status : (BatchStatus?)null);
 
+    public Task<BatchState?> GetStateAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Batches.TryGetValue(id, out var b) && b.Owner == ownerId
+            ? new BatchState(b.Batch.Status, b.Batch.PausedAt is not null)
+            : null);
+
+    public Task PauseAsync(Guid id, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        Batches[id] = (Batches[id].Owner, Batches[id].Batch with { PausedAt = at });
+        return Task.CompletedTask;
+    }
+
+    public Task ResumeAsync(Guid id, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        Batches[id] = (Batches[id].Owner, Batches[id].Batch with { PausedAt = null });
+        return Task.CompletedTask;
+    }
+
+    public Task<BatchCommentDto> AddCommentAsync(Guid batchId, string text, DateTimeOffset at, CancellationToken cancellationToken) =>
+        Task.FromResult(new BatchCommentDto(Guid.NewGuid(), text, at));
+
+    public Task<BatchCommentDto?> UpdateCommentAsync(
+        Guid ownerId, Guid batchId, Guid commentId, string text, CancellationToken cancellationToken) =>
+        Task.FromResult<BatchCommentDto?>(null);
+
+    public Task<bool> DeleteCommentAsync(Guid ownerId, Guid batchId, Guid commentId, CancellationToken cancellationToken) =>
+        Task.FromResult(false);
+
     public Task SetStatusAsync(Guid ownerId, Guid id, BatchStatus status, CancellationToken cancellationToken)
     {
         Batches[id] = (ownerId, Batches[id].Batch with { Status = status });

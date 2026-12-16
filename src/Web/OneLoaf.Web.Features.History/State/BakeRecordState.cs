@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Fluxor;
 using OneLoaf.Web.Features.History.Services;
 using OneLoaf.Web.Shared.Api;
@@ -6,16 +5,16 @@ using OneLoaf.Web.Shared.Contracts.Assistant;
 using OneLoaf.Web.Shared.Contracts.Core;
 using OneLoaf.Web.Shared.State;
 using OneLoaf.Web.Shared.State.Notifications;
+using OneLoaf.Web.Shared.State.Photos;
 
 namespace OneLoaf.Web.Features.History.State;
 
-/// <summary>Bake record slice (US-32, US-36, US-51): record, stage log, photos as data URLs, analysis.</summary>
+/// <summary>Bake record slice (US-32, US-36, US-51): record, stage log, analysis; the photos are in <see cref="PhotosState"/>.</summary>
 [FeatureState(Name = "BakeRecord")]
 public sealed record BakeRecordState(
     Guid? RecordId,
     Loadable<BakeRecordDto> Record,
     Loadable<IReadOnlyList<StageLogEntryDto>> StageLog,
-    ImmutableDictionary<Guid, string> PhotoUrls,
     bool Saving,
     bool Analysing,
     bool Uploading,
@@ -23,8 +22,7 @@ public sealed record BakeRecordState(
     bool Deleting = false)
 {
     private BakeRecordState()
-        : this(null, Loadable<BakeRecordDto>.Idle, Loadable<IReadOnlyList<StageLogEntryDto>>.Idle, ImmutableDictionary<Guid, string>.Empty,
-            false, false, false, [])
+        : this(null, Loadable<BakeRecordDto>.Idle, Loadable<IReadOnlyList<StageLogEntryDto>>.Idle, false, false, false, [])
     {
     }
 }
@@ -35,8 +33,8 @@ public sealed record OpenBakeRecord(Guid Id);
 /// <summary>Result: record and stage log.</summary>
 public sealed record BakeRecordLoaded(Guid Id, Loadable<BakeRecordDto> Record, Loadable<IReadOnlyList<StageLogEntryDto>> StageLog);
 
-/// <summary>Result: a photo's bytes arrived.</summary>
-public sealed record PhotoLoaded(Guid RecordId, Guid PhotoId, string DataUrl);
+/// <summary>Result: a photo was added to the record or deleted from it.</summary>
+public sealed record BakePhotosChanged(Guid Id);
 
 /// <summary>Intent: save rating and comment (US-32).</summary>
 public sealed record RateBake(Guid Id, UpdateBakeRecordRequest Request);
@@ -74,17 +72,12 @@ public static class BakeRecordReducers
         state.RecordId == action.Id
             ? state with { Record = state.Record.Reload() }
             : new BakeRecordState(action.Id, new Loadable<BakeRecordDto>.Loading(null), Loadable<IReadOnlyList<StageLogEntryDto>>.Idle,
-                ImmutableDictionary<Guid, string>.Empty, false, false, false, []);
+                false, false, false, []);
 
     /// <summary>Loaded.</summary>
     [ReducerMethod]
     public static BakeRecordState OnLoaded(BakeRecordState state, BakeRecordLoaded action) =>
         action.Id == state.RecordId ? state with { Record = action.Record, StageLog = action.StageLog } : state;
-
-    /// <summary>Photo bytes.</summary>
-    [ReducerMethod]
-    public static BakeRecordState OnPhoto(BakeRecordState state, PhotoLoaded action) =>
-        action.RecordId == state.RecordId ? state with { PhotoUrls = state.PhotoUrls.SetItem(action.PhotoId, action.DataUrl) } : state;
 
     /// <summary>Saving.</summary>
     [ReducerMethod(typeof(RateBake))]
@@ -115,6 +108,11 @@ public static class BakeRecordReducers
     [ReducerMethod(typeof(UploadPhoto))]
     public static BakeRecordState OnUpload(BakeRecordState state) => state with { Uploading = true };
 
+    /// <summary>The upload ended; the record reloads with its photos.</summary>
+    [ReducerMethod]
+    public static BakeRecordState OnPhotosChanged(BakeRecordState state, BakePhotosChanged action) =>
+        action.Id == state.RecordId ? state with { Uploading = false } : state;
+
     /// <summary>Deleting.</summary>
     [ReducerMethod(typeof(DeleteBakeRecord))]
     public static BakeRecordState OnDelete(BakeRecordState state) => state with { Deleting = true };
@@ -123,8 +121,7 @@ public static class BakeRecordReducers
     [ReducerMethod]
     public static BakeRecordState OnDeleted(BakeRecordState state, BakeRecordDeleted action) =>
         action.Id == state.RecordId
-            ? new BakeRecordState(null, Loadable<BakeRecordDto>.Idle, Loadable<IReadOnlyList<StageLogEntryDto>>.Idle,
-                ImmutableDictionary<Guid, string>.Empty, false, false, false, [])
+            ? new BakeRecordState(null, Loadable<BakeRecordDto>.Idle, Loadable<IReadOnlyList<StageLogEntryDto>>.Idle, false, false, false, [])
             : state with { Deleting = false };
 
     /// <summary>A command failed.</summary>
@@ -141,10 +138,14 @@ public static class BakeRecordReducers
     [ReducerMethod(typeof(BakeRated))]
     public static HistoryState ListAfterRating(HistoryState state) =>
         state with { List = Loadable<HistoryList>.Idle, Statistics = Loadable<IReadOnlyList<BakeStatisticsDto>>.Idle };
+
+    /// <summary>The list shows the new cover and photo count after a reload.</summary>
+    [ReducerMethod(typeof(BakePhotosChanged))]
+    public static HistoryState ListAfterPhotos(HistoryState state) => state with { List = Loadable<HistoryList>.Idle };
 }
 
 /// <summary>Side effects of the bake record.</summary>
-public sealed class BakeRecordEffects(IHistoryApi api)
+public sealed class BakeRecordEffects(IHistoryApi api, IState<PhotosState> photos)
 {
     /// <summary>Record and stage log in parallel, then the photos one by one.</summary>
     [EffectMethod]
@@ -226,6 +227,7 @@ public sealed class BakeRecordEffects(IHistoryApi api)
         switch (await api.UploadPhotoAsync(action.Id, stream, action.FileName, action.ContentType))
         {
             case ApiResult<BakeRecordPhotoDto>.Success:
+                dispatcher.Dispatch(new BakePhotosChanged(action.Id));
                 dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Photo added"))));
                 dispatcher.Dispatch(new OpenBakeRecord(action.Id));
                 break;
@@ -245,9 +247,10 @@ public sealed class BakeRecordEffects(IHistoryApi api)
         {
             case ApiResult.Failure { Error: var error }:
                 dispatcher.Dispatch(new BakeRecordCommandFailed(nameof(DeletePhoto), error));
-                dispatcher.Dispatch(new ShowToast(Toast.Error(error)));
                 break;
             default:
+                dispatcher.Dispatch(new PhotoCached(PhotoKeys.BakePhoto(action.PhotoId), null));
+                dispatcher.Dispatch(new BakePhotosChanged(action.Id));
                 dispatcher.Dispatch(new OpenBakeRecord(action.Id));
                 break;
         }
@@ -257,9 +260,10 @@ public sealed class BakeRecordEffects(IHistoryApi api)
     {
         foreach (var photo in record.Photos)
         {
-            if (await api.GetPhotoAsync(photo.Url) is ApiResult<FileDownload>.Success { Value: var file })
+            var key = PhotoKeys.BakePhoto(photo.Id);
+            if (photos.Value.For(key) is null && await api.GetPhotoAsync(record.Id, photo.Id) is ApiResult<FileDownload>.Success { Value: var file })
             {
-                dispatcher.Dispatch(new PhotoLoaded(record.Id, photo.Id, file.ToDataUrl()));
+                dispatcher.Dispatch(new PhotoCached(key, file.ToDataUrl()));
             }
         }
     }

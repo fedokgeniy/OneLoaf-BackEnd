@@ -2,7 +2,7 @@
 @implements IDisposable
 @inject NavigationManager Navigation
 
-<a class="ol-nav__item" href="@Destination.Href" aria-current="@(IsCurrent ? "page" : null)">
+<a class="ol-nav__item" href="@Destination.Href" title="@(IconOnly ? Destination.Text : null)" aria-current="@(IsCurrent ? "page" : null)">
     <OlIcon Name="Destination.Icon" />
     <span class="ol-nav__label">@Destination.Text</span>
 </a>
@@ -10,6 +10,9 @@
 @code {
     /// <summary>Where the link goes.</summary>
     [Parameter, EditorRequired] public NavDestination Destination { get; set; } = NavDestinations.Home;
+
+    /// <summary>The label is hidden visually, so the link gets a tooltip.</summary>
+    [Parameter] public bool IconOnly { get; set; }
 
     private bool IsCurrent => IsCurrentPath(Navigation.ToBaseRelativePath(Navigation.Uri), Destination.Href);
 

@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using OneLoaf.CoreApi.Application.Batches;
 using OneLoaf.IntegrationTests.Infrastructure;
 using OneLoaf.Messaging;
 using OneLoaf.Notification.Application.Push;
@@ -83,6 +84,39 @@ public sealed class NotificationTests(ApiFixture fixture)
     }
 
     [Fact]
+    public async Task PausedBatch_DueReminder_WaitsUntilTheBatchIsResumed()
+    {
+        var notification = fixture.Notification;
+        await notification.WaitUntilConsumingAsync();
+        using var core = fixture.CreateClientAs(Seed.Anna);
+        using var anna = Authorized(Seed.Anna);
+        var request = new BatchRequest("Paused reminders", DateTimeOffset.UtcNow.AddDays(400), [new(Seed.R1, 2, null, false)], new DateOnly(2026, 11, 15));
+        var batch = await (await core.PostAsJsonAsync("/api/v1/batches", request, CoreApiFactory.Json, Ct)).ReadAsync<BatchDto>();
+        var stage = batch.Items[0].Stages[0].Id;
+        (await core.PostAsJsonAsync($"/api/v1/batches/{batch.Id}/stages/{stage}/start", new StageActionRequest(), CoreApiFactory.Json, Ct)).EnsureSuccessStatusCode();
+        (await core.PostAsync($"/api/v1/batches/{batch.Id}/pause", null, Ct)).EnsureSuccessStatusCode();
+        var reminderId = await InsertDueReminderAsync("Shape the loaves now.", stage);
+
+        await RunSchedulerAsync(notification);
+
+        await using (var connection = await fixture.OpenAppConnectionAsync())
+        {
+            await using var waiting = new NpgsqlCommand("SELECT status::text || ' ' || attempts FROM reminders WHERE id = @id", connection);
+            waiting.Parameters.AddWithValue("id", reminderId);
+            Assert.Equal("scheduled 0", (string)(await waiting.ExecuteScalarAsync(Ct))!);
+        }
+
+        var listed = await (await anna.GetAsync("/api/v1/reminders?limit=200&from=2000-01-01T00:00:00Z", Ct)).ReadAsync<List<ReminderDto>>();
+        Assert.DoesNotContain(listed, r => r.Id == reminderId);
+
+        (await core.PostAsync($"/api/v1/batches/{batch.Id}/resume", null, Ct)).EnsureSuccessStatusCode();
+        await RunSchedulerAsync(notification);
+
+        Assert.Equal("sent", await WaitForStatusAsync(reminderId, "sent"));
+        (await core.PostAsync($"/api/v1/batches/{batch.Id}/cancel", null, Ct)).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
     public async Task US03_Reminders_OnlyOwnAreListed()
     {
         var reminderId = await InsertDueReminderAsync("Anna's private reminder.");
@@ -110,16 +144,17 @@ public sealed class NotificationTests(ApiFixture fixture)
         return await scope.ServiceProvider.GetRequiredService<ReminderScheduler>().RunOnceAsync(Ct);
     }
 
-    private async Task<Guid> InsertDueReminderAsync(string message)
+    private async Task<Guid> InsertDueReminderAsync(string message, Guid? stageId = null)
     {
         await using var connection = await fixture.OpenAppConnectionAsync();
         await using var insert = new NpgsqlCommand("""
-            INSERT INTO reminders (owner_id, kind, starter_id, due_at, channel, status, message, attempts)
-            VALUES (@owner, 'stage_start', @starter, now() - interval '1 minute', 'push', 'scheduled', @message, 0)
+            INSERT INTO reminders (owner_id, kind, starter_id, batch_stage_id, due_at, channel, status, message, attempts)
+            VALUES (@owner, 'stage_start', @starter, @stage, now() - interval '1 minute', 'push', 'scheduled', @message, 0)
             RETURNING id
             """, connection);
         insert.Parameters.AddWithValue("owner", Seed.Anna);
-        insert.Parameters.AddWithValue("starter", AnnaRyeStarter);
+        insert.Parameters.AddWithValue("starter", stageId is null ? AnnaRyeStarter : DBNull.Value);
+        insert.Parameters.Add(new NpgsqlParameter("stage", NpgsqlTypes.NpgsqlDbType.Uuid) { Value = stageId ?? (object)DBNull.Value });
         insert.Parameters.AddWithValue("message", message);
         return (Guid)(await insert.ExecuteScalarAsync(Ct))!;
     }

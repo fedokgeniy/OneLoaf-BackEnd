@@ -1,27 +1,139 @@
 .assistant {
-    display: grid;
-    gap: var(--space-5);
-    padding-top: var(--space-4);
+    display: flex;
+    min-height: calc(100dvh - var(--topbar-height) - var(--bottom-nav-height) - env(safe-area-inset-bottom) - var(--space-4));
 }
 
 .assistant__aside {
     display: none;
 }
 
-.assistant__aside h2 {
-    margin: 0 0 var(--space-3);
-}
-
 .assistant__main {
     display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
-    min-height: calc(100dvh - var(--topbar-height) - var(--space-4) - var(--bottom-nav-height) - env(safe-area-inset-bottom) - var(--space-4));
+    padding-inline: var(--space-4);
 }
 
-.assistant__main .ol-chat {
+
+.assistant__feed {
     flex: 1 1 auto;
+    gap: 1.75rem;
     width: 100%;
+    max-width: 45rem;
+    padding: 1.25rem 0 var(--space-4);
+    box-sizing: border-box;
+}
+
+.msg {
+    min-width: 0;
+}
+
+.msg__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+}
+
+.msg__avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--primary-tint);
+    color: var(--primary-strong);
+}
+
+.msg__name {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.msg__tag {
+    display: inline-flex;
+    align-items: center;
+    height: 1.25rem;
+    padding: 0 0.4375rem;
+    border: 1px solid var(--border-hairline);
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+}
+
+.msg__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-left: 2.25rem;
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.msg__body ::deep .markdown {
+    gap: var(--space-3);
+}
+
+.msg__body ::deep .markdown__heading {
+    margin-top: var(--space-2);
+}
+
+.msg__hello {
+    margin: 0;
+}
+
+.msg__disclaimer {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+}
+
+.msg__typing {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.5rem;
+}
+
+.msg__typing span {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    animation: ol-pulse 1.2s infinite;
+}
+
+.msg__typing span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.msg__typing span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .msg__typing span {
+        animation: none;
+    }
+}
+
+.bubble {
+    align-self: flex-end;
+    max-width: min(100% - 2.5rem, 32.5rem);
+    padding: var(--space-3) var(--space-4);
+    box-sizing: border-box;
+    border-radius: 1rem 1rem 0.25rem 1rem;
+    background: var(--surface-sunken);
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+[data-theme="dark"] .bubble {
+    background: var(--surface-raised);
 }
 
 .assistant__text {
@@ -32,32 +144,92 @@
     height: 1px;
 }
 
-.assistant__main .ol-composer {
+.chat-bone {
+    display: block;
+    width: 55%;
+    height: 3.5rem;
+    border-radius: var(--radius-lg);
+}
+
+.chat-bone--wide {
+    width: 80%;
+}
+
+.chat-bone--user {
+    align-self: flex-end;
+    width: 45%;
+}
+
+.assistant__dock {
+    position: sticky;
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
     width: 100%;
-    max-width: var(--reading-max);
+    max-width: 45rem;
     margin-inline: auto;
+    padding-bottom: var(--space-3);
+    background: linear-gradient(to top, var(--bg) 85%, transparent);
 }
 
-.assistant__main .ol-composer textarea {
+.composer {
+    position: static;
+    align-items: flex-end;
+    gap: 0.625rem;
+    padding: 0.625rem 0.625rem 0.625rem 1.125rem;
+    border: 1px solid var(--border-control);
+    border-radius: 1.375rem;
+    background: var(--bg);
+}
+
+.composer:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.composer__input {
     flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--target-min);
+    max-height: 9rem;
+    padding: 0.625rem 0;
+    box-sizing: border-box;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: 400 1rem/1.5 var(--font-sans);
+    resize: none;
 }
 
-.assistant__main ::deep .assistant__send:not(:disabled) {
+.composer__input::placeholder {
+    overflow: hidden;
+    color: var(--ink-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.composer ::deep .assistant__send {
+    flex: none;
+}
+
+.composer ::deep .assistant__send:not(:disabled) {
     background: var(--primary);
     color: var(--ink-on-primary);
 }
 
-.assistant__main ::deep .assistant__send:not(:disabled):hover {
+.composer ::deep .assistant__send:not(:disabled):hover {
     background: var(--primary-strong);
 }
 
+.composer ::deep .assistant__send:disabled {
+    background: var(--surface-sunken);
+}
+
 .assistant__help {
-    width: 100%;
-    max-width: var(--reading-max);
-    margin: 0 auto var(--space-4);
     display: flex;
     justify-content: space-between;
     gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-2) 1.125rem 0;
     font-size: 0.8125rem;
     color: var(--ink-muted);
 }
@@ -67,20 +239,37 @@
 }
 
 @media (min-width: 37.5em) {
+    .assistant {
+        min-height: calc(100dvh - 4rem - var(--space-6));
+    }
+
     .assistant__main {
-        min-height: calc(100dvh - 4rem - var(--space-4) - var(--space-6));
+        padding-inline: var(--space-5);
+    }
+
+    .assistant__feed {
+        padding: var(--space-6) 0 var(--space-5);
+    }
+
+    .assistant__dock {
+        bottom: 0;
+        padding-bottom: var(--space-2);
     }
 }
 
 @media (min-width: 64em) {
-    .assistant {
-        grid-template-columns: 16rem minmax(0, 1fr);
-        align-items: start;
+    .assistant__aside {
+        display: flex;
+        flex: none;
+        flex-direction: column;
+        gap: var(--space-4);
+        width: 17.5rem;
+        padding: 1.25rem var(--space-4);
+        box-sizing: border-box;
+        border-right: 1px solid var(--border-hairline);
     }
 
-    .assistant__aside {
-        display: block;
-        position: sticky;
-        top: var(--space-4);
+    .msg {
+        max-width: 40rem;
     }
 }

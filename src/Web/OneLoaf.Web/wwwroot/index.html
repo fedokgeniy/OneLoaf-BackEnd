@@ -22,6 +22,7 @@
             root.setAttribute("data-theme", theme);
             root.setAttribute("data-scale", [90, 100, 125, 150].indexOf(prefs.scale) >= 0 ? String(prefs.scale) : "100");
             if (prefs.reduceMotion === true) { root.setAttribute("data-motion", "reduce"); }
+            try { if (localStorage.getItem("oneloaf.nav") === "collapsed") { root.setAttribute("data-nav", "collapsed"); } } catch (e) { }
             var meta = document.querySelector("meta[name=theme-color]");
             if (meta) { meta.setAttribute("content", theme === "dark" ? "#1a0f06" : "#faf7f2"); }
         })();

@@ -6,43 +6,15 @@
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.State.Photos
 
-<article class="now-card @(Running ? "now-card--running" : "now-card--planned") @(Over ? "now-card--over" : null)" aria-labelledby="@TitleId">
-    <header class="now-card__head">
-        @if (RecipeNo is { } recipeNo)
+<article class="now-card @(Running ? "now-card--running" : "now-card--planned") @(Over ? "now-card--over" : null) @(Paused ? "now-card--paused" : null)" aria-labelledby="@TitleId">
+    <div class="now-card__top">
+        <span class="now-card__recipe">@Recipe</span>
+        <span class="ol-badge @(Paused ? "ol-badge--neutral" : Running ? "ol-badge--running" : "ol-badge--planned")">@(Paused ? L.T("Paused") : StageText.Status(Stage.Status))</span>
+    </div>
+    <h3 class="now-card__name" id="@TitleId">@Stage.Name@if (Stage is { LoadNo: { } loadNo, LoadCount: > 1 })
         {
-            <span class="now-card__disc" role="img" aria-label="@L.T("Recipe {0}: {1}", recipeNo, Recipe)">@recipeNo</span>
-        }
-        <h3 class="now-card__name" id="@TitleId">@Stage.Name@if (Stage is { LoadNo: { } loadNo, LoadCount: > 1 })
-            {
-                <span class="now-card__load"> · @L.T("load {0} of {1}", loadNo, Stage.LoadCount)</span>
-            }</h3>
-        <OlPopover Label="@L.T("Stage times and how the stages run")" ButtonClass="ol-icon-btn now-card__help">
-            <Trigger><OlIcon Name="IconName.Help" /></Trigger>
-            <ChildContent>
-                <p class="now-card__ref-title">@L.T("Stage times")</p>
-                <dl class="now-card__ref">
-                    <dt>@L.C("Planned", "time")</dt>
-                    <dd><b class="ol-num">@StageText.Planned(Stage)</b> · @DisplayFormat.DurationRange(Stage.PlannedMinMinutes, Stage.PlannedMaxMinutes)@(Stage.IsOverridden ? " · " + L.T("adjusted") : null)</dd>
-                    @if (Stage.ActualStartAt is { } started)
-                    {
-                        <dt>@L.T("Actual")</dt>
-                        <dd>@L.T("from") <b class="ol-num">@DisplayFormat.Time(started)</b></dd>
-                        <dt>@L.T("Added")</dt>
-                        <dd>@(Stage.ExtendedMinutes > 0 ? $"+{DisplayFormat.Duration(Stage.ExtendedMinutes)}" : L.T("none"))</dd>
-                    }
-                </dl>
-                <p class="now-card__ref-title">@L.T("How the stages run")</p>
-                @if (Running)
-                {
-                    <p class="now-card__tip">@L.T("The stage ends by itself when the time is over, and the next one starts. Ready ends it now; Add time moves the following stages and the ready time.")</p>
-                }
-                else
-                {
-                    <p class="now-card__tip">@L.T("Start begins the batch. After that every stage counts down and the next one starts by itself; you only step in to finish a stage early or to give it more time.")</p>
-                }
-            </ChildContent>
-        </OlPopover>
-    </header>
+            <span class="now-card__load"> · @L.T("load {0} of {1}", loadNo, Stage.LoadCount)</span>
+        }</h3>
 
     @if (Running)
     {
@@ -50,36 +22,40 @@
         {
             <div class="now-card__time">
                 <div class="now-card__timer">
-                    <span class="now-card__label">
-                        @if (Over)
-                        {
-                            <OlIcon Name="IconName.Alert" Size="IconSize.Sm" />
-                        }
-                        else
-                        {
-                            <span class="now-card__dot" aria-hidden="true"></span>
-                        }
-                        @(Over ? L.T("Time is over") : L.T("Ends in"))
-                    </span>
-                    <span class="now-card__count ol-num" role="timer" aria-label="@L.T("Time left")">@DisplayFormat.Countdown(left)</span>
-                    <span class="now-card__until">
-                        <span>@L.T("until") <b class="ol-num">@DisplayFormat.Time(Stage.PlannedEndMaxAt)</b></span>
-                        @if (Stage.ExtendedMinutes > 0)
-                        {
-                            <span class="now-card__added">@L.T("+{0} added", DisplayFormat.Duration(Stage.ExtendedMinutes))</span>
-                        }
-                    </span>
-                </div>
-                <div class="now-card__bar" aria-hidden="true">
-                    <span class="now-card__bar-lead"></span>
-                    @* Widths and the place of the mark show where the clock stands between the two ends the API sent:
-                       computed values that cannot be classes. *@
-                    <span class="now-card__bar-window"><span class="now-card__bar-fill" style="width: @Percent(WindowShare * 100)"></span></span>
-                    <span class="now-card__bar-pos" style="width: @Percent(MarkAt)"><span class="now-card__bar-now @(Over ? "now-card__bar-now--end" : null)"></span></span>
-                    @if (HasWindow)
+                    <div class="now-card__clock">
+                        <span class="now-card__label">
+                            @if (Over)
+                            {
+                                <OlIcon Name="IconName.Alert" Size="IconSize.Sm" />
+                            }
+                            @(Over ? L.T("Time is over") : Paused ? L.T("Time left") : L.T("Ends in"))
+                        </span>
+                        <span class="now-card__count ol-num" role="timer" aria-label="@L.T("Time left")">@DisplayFormat.Countdown(left)</span>
+                    </div>
+                    @if (Stage.ExtendedMinutes > 0)
                     {
-                        <span class="now-card__bar-from">@L.T("from") <b class="ol-num">@DisplayFormat.Time(Stage.PlannedEndMinAt)</b></span>
+                        <span class="now-card__added">@L.T("+{0} added", DisplayFormat.Duration(Stage.ExtendedMinutes))</span>
                     }
+                </div>
+                <div aria-hidden="true">
+                    @* Widths and the place of the mark show where the clock stands between the start and the two ends
+                       the API sent: computed values that cannot be classes. *@
+                    <div class="now-card__bar">
+                        <span class="now-card__bar-lead" style="width: @Percent(LeadPercent)"><span class="now-card__bar-fill" style="width: @Percent(LeadShare * 100)"></span></span>
+                        @if (HasWindow)
+                        {
+                            <span class="now-card__bar-window" style="left: @Percent(LeadPercent)"><span class="now-card__bar-fill" style="width: @Percent(WindowShare * 100)"></span></span>
+                        }
+                        <span class="now-card__bar-pos" style="width: @Percent(MarkAt)"><span class="now-card__bar-now @(Over ? "now-card__bar-now--end" : null)"></span></span>
+                    </div>
+                    <div class="now-card__marks ol-num">
+                        <span>@DisplayFormat.Time(StartedAt)</span>
+                        @if (HasWindow)
+                        {
+                            <b class="now-card__mark-from" style="right: @Percent(100 - LeadPercent)">@DisplayFormat.Time(Stage.PlannedEndMinAt)</b>
+                        }
+                        <b class="now-card__mark-end">@DisplayFormat.Time(Stage.PlannedEndMaxAt)</b>
+                    </div>
                 </div>
                 <span class="ol-visually-hidden">@TimerHint(left)</span>
             </div>
@@ -87,23 +63,28 @@
     }
     else
     {
-        <p class="now-card__window"><span class="ol-visually-hidden">@(L.C("Planned", "time") + " ")</span><span class="ol-num">@StageText.Planned(Stage)</span></p>
+        <div class="now-card__clock">
+            <span class="now-card__label">@L.C("Planned", "time")</span>
+            <span class="now-card__count ol-num">@DisplayFormat.Time(Stage.PlannedStartAt)</span>
+            <span class="ol-visually-hidden">@L.T("until") @DisplayFormat.Time(Stage.PlannedEndMaxAt)</span>
+        </div>
         @if (Stage.PreheatStartAt is { } preheat)
         {
             <p class="now-card__preheat" role="note"><OlIcon Name="IconName.Flame" /><span>@L.T("Heat the oven from") <b class="ol-num">@DisplayFormat.Time(preheat)</b></span></p>
         }
+        <p class="now-card__tip">@L.T("Start begins the batch. After that every stage counts down and the next one starts by itself; you only step in to finish a stage early or to give it more time.")</p>
     }
 
     @if (StageText.Equipment(Stage) is not null || StageText.Temperature(Stage) is not null)
     {
-        <ul class="now-card__chips">
-            @if (StageText.Equipment(Stage) is { } equipment)
-            {
-                <li class="now-card__chip"><OlIcon Name="@(Stage.Loaves is not null ? IconName.Oven : IconName.Mixer)" /><span><b>@equipment</b>@(StageText.Amount(Stage) is { } amount ? $" · {amount}" : null)</span></li>
-            }
+        <ul class="now-card__facts">
             @if (StageText.Temperature(Stage) is { } temperature)
             {
-                <li class="now-card__chip"><OlIcon Name="IconName.Thermometer" /><span><b>@temperature</b></span></li>
+                <li><OlIcon Name="IconName.Thermometer" Size="IconSize.Sm" /><span>@temperature</span></li>
+            }
+            @if (StageText.Equipment(Stage) is { } equipment)
+            {
+                <li><OlIcon Name="@(Stage.Loaves is not null ? IconName.Oven : IconName.Mixer)" Size="IconSize.Sm" /><span>@equipment@(StageText.Amount(Stage) is { } amount ? $" · {amount}" : null)</span></li>
             }
         </ul>
     }
@@ -144,17 +125,19 @@
         </div>
     }
 
+    @if (!Paused)
+    {
     <div class="now-card__actions">
         @if (Running)
         {
-            <OlButton Large="true" Loading="Busy" Icon="IconName.Check" class="now-card__main" OnClick="() => OnComplete.InvokeAsync(Stage)">@L.C("Ready", "action")</OlButton>
+            <OlButton Loading="Busy" Icon="IconName.Check" OnClick="() => OnComplete.InvokeAsync(Stage)">@L.C("Ready", "action")</OlButton>
         }
         else
         {
-            <OlButton Large="true" Loading="Busy" Icon="IconName.Play" class="now-card__main" OnClick="() => OnStart.InvokeAsync(Stage)">@L.C("Start", "verb")</OlButton>
+            <OlButton Loading="Busy" Icon="IconName.Play" OnClick="() => OnStart.InvokeAsync(Stage)">@L.C("Start", "verb")</OlButton>
         }
-        <OlPopover @ref="_adjust" ButtonClass="ol-btn ol-btn--secondary ol-btn--lg" Above="true" Disabled="Busy" PanelLabel="@(Running ? L.T("Add time") : L.T("Adjust the time"))">
-            <Trigger><OlIcon Name="IconName.TimerPlus" /> @(Running ? L.T("Add time") : L.T("Adjust"))</Trigger>
+        <OlPopover @ref="_adjust" ButtonClass="ol-btn ol-btn--secondary" Above="true" Disabled="Busy" PanelLabel="@(Running ? L.T("Add time") : L.T("Adjust the time"))">
+            <Trigger><OlIcon Name="@(Running ? IconName.Plus : IconName.TimerPlus)" /> @(Running ? L.T("Add time") : L.T("Adjust"))</Trigger>
             <ChildContent>
                 <div class="stage-adjust">
                     <label class="stage-adjust__label" for="@SliderId">@(Running ? L.T("Add") : L.T("Change the time by")) <output class="stage-adjust__value" for="@SliderId">@DeltaText</output></label>
@@ -175,7 +158,7 @@
                     </div>
                     <p class="now-card__tip">@L.T("The following stages and the ready time move with it.")</p>
                     <div class="stage-adjust__buttons">
-                        <OlButton Disabled="@(Busy || _minutes == 0)" class="stage-adjust__apply" OnClick="Adjust">@(Running ? L.T("Add {0}", DeltaText.TrimStart('+')) : L.T("Apply"))</OlButton>
+                        <OlButton Disabled="@(Busy || _minutes == 0)" OnClick="Adjust">@(Running ? L.T("Add {0}", DeltaText.TrimStart('+')) : L.T("Apply"))</OlButton>
                         @if (Stage.IsOverridden)
                         {
                             <OlButton Variant="ButtonVariant.Ghost" Disabled="Busy" OnClick="Reset">@L.T("Reset to recipe")</OlButton>
@@ -187,17 +170,17 @@
         @if (!Running)
         {
             <OlPopover Label="@L.T("More actions for {0}", Stage.Name)" ButtonClass="ol-icon-btn now-card__more" Menu="true" Above="true" Disabled="Busy">
-                <Trigger><span class="now-card__dots" aria-hidden="true">⋯</span></Trigger>
+                <Trigger><OlIcon Name="IconName.More" /></Trigger>
                 <ChildContent>
                     <button type="button" role="menuitem" @onclick="() => OnSkip.InvokeAsync(Stage)">@L.T("Skip this stage")</button>
                 </ChildContent>
             </OlPopover>
         }
     </div>
+    }
 </article>
 
 @code {
-    private const double LeadPercent = 22;
     private const int MaxMinutes = 180;
     private const int StepMinutes = 5;
 
@@ -214,14 +197,14 @@
     /// <summary>The stage.</summary>
     [Parameter, EditorRequired] public BatchStageDto Stage { get; set; } = default!;
 
-    /// <summary>Recipe the stage belongs to; named by its number when the batch has several recipes.</summary>
+    /// <summary>The recipe of the stage with its loaves, shown above the name of the stage.</summary>
     [Parameter] public string? Recipe { get; set; }
-
-    /// <summary>Number of the recipe on the lanes of the plan; shown in a disc before the name of the stage.</summary>
-    [Parameter] public int? RecipeNo { get; set; }
 
     /// <summary>A request for this stage runs.</summary>
     [Parameter] public bool Busy { get; set; }
+
+    /// <summary>The batch is paused: the time stands still and the stage takes no actions.</summary>
+    [Parameter] public bool Paused { get; set; }
 
     /// <summary>
     /// The current time, supplied by the page every second; without it a running stage shows no countdown. The time
@@ -269,11 +252,23 @@
         : now >= Stage.PlannedEndMaxAt || !HasWindow ? 1
         : (now - Stage.PlannedEndMinAt) / (Stage.PlannedEndMaxAt - Stage.PlannedEndMinAt);
 
+    /// <summary>When the stage began: the actual start, or the planned one until the API reports it.</summary>
+    private DateTimeOffset StartedAt => Stage.ActualStartAt ?? Stage.PlannedStartAt;
+
     /// <summary>
-    /// Where the mark of the current time stands on the bar, in percent. The part before the window is not to scale:
-    /// it only says "too early", so the mark waits in the middle of it.
+    /// Share of the bar before the earliest end, in percent: the time from the start to the earliest end against the
+    /// whole stage, kept between 30 and 80 so the three times under the bar never meet.
     /// </summary>
-    private double MarkAt => Over ? 100 : Now >= Stage.PlannedEndMinAt && HasWindow ? LeadPercent + (WindowShare * (100 - LeadPercent)) : LeadPercent * 0.64;
+    private double LeadPercent => !HasWindow || Stage.PlannedEndMaxAt <= StartedAt ? 100
+        : Math.Clamp((Stage.PlannedEndMinAt - StartedAt) / (Stage.PlannedEndMaxAt - StartedAt) * 100, 30, 80);
+
+    /// <summary>How much of the time before the earliest end has passed, from 0 to 1.</summary>
+    private double LeadShare => Now is not { } now || now <= StartedAt ? 0
+        : now >= Stage.PlannedEndMinAt || Stage.PlannedEndMinAt <= StartedAt ? 1
+        : (now - StartedAt) / (Stage.PlannedEndMinAt - StartedAt);
+
+    /// <summary>Where the mark of the current time stands on the bar, in percent.</summary>
+    private double MarkAt => Over ? 100 : (LeadShare * LeadPercent) + (WindowShare * (100 - LeadPercent));
 
     private static string Percent(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
 

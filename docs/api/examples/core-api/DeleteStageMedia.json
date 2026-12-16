@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/stage-media/6dde6c6d-3efd-4c43-b3bd-8df196862355",
+    "path": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71",
     "authenticated": true,
     "status": 204
   }

@@ -63,6 +63,14 @@ internal class ProductionApiStub : IProductionApi
 
     public virtual Task<ApiResult<BatchDto>> StageActionAsync(Guid batchId, Guid stageId, string action, StageActionRequest request, CancellationToken ct = default) => throw new NotSupportedException();
 
+    public virtual Task<ApiResult<BatchDto>> SetPausedAsync(Guid batchId, bool paused, CancellationToken ct = default) => throw new NotSupportedException();
+
+    public virtual Task<ApiResult<BatchCommentDto>> AddCommentAsync(Guid batchId, string text, CancellationToken ct = default) => throw new NotSupportedException();
+
+    public virtual Task<ApiResult<BatchCommentDto>> UpdateCommentAsync(Guid batchId, Guid commentId, string text, CancellationToken ct = default) => throw new NotSupportedException();
+
+    public virtual Task<ApiResult> DeleteCommentAsync(Guid batchId, Guid commentId, CancellationToken ct = default) => throw new NotSupportedException();
+
     public virtual Task<ApiResult<BatchDto>> ExtendStageAsync(Guid batchId, Guid stageId, int minutes, CancellationToken ct = default) => throw new NotSupportedException();
 
     public virtual Task<ApiResult<BatchDto>> ChangeDurationsAsync(Guid batchId, Guid stageId, StageDurationRequest request, CancellationToken ct = default) => throw new NotSupportedException();

@@ -30,6 +30,9 @@ public static class PhotoKeys
 
     /// <summary>A photo of a recipe stage.</summary>
     public static string StageMedia(Guid mediaId) => $"stage-media/{mediaId:N}";
+
+    /// <summary>Crumb photo of a bake record.</summary>
+    public static string BakePhoto(Guid photoId) => $"bake-photos/{photoId:N}";
 }
 
 /// <summary>Result: a photo arrived (or, with a null source, was removed).</summary>

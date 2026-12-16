@@ -18,6 +18,7 @@ public class BatchConfiguration : IEntityTypeConfiguration<Batch>
             t.HasCheckConstraint("ck_batches_done_has_completed_at", "status <> 'done' OR completed_at IS NOT NULL");
             t.HasCheckConstraint("ck_batches_name_not_blank", "length(btrim(name)) > 0");
             t.HasCheckConstraint("ck_batches_ingredient_scale", "ingredient_scale > 0 AND ingredient_scale <= 1");
+            t.HasCheckConstraint("ck_batches_paused_in_progress", "paused_at IS NULL OR status = 'in_progress'");
         });
         b.HasKey(x => x.Id);
         b.Property(x => x.Name).HasMaxLength(200).IsRequired();
@@ -30,6 +31,22 @@ public class BatchConfiguration : IEntityTypeConfiguration<Batch>
         b.HasIndex(x => x.Currency);
         b.HasOne(x => x.Owner).WithMany().HasForeignKey(x => x.OwnerId).OnDelete(DeleteBehavior.Cascade);
         b.HasOne<Currency>().WithMany().HasForeignKey(x => x.Currency).OnDelete(DeleteBehavior.NoAction);
+    }
+}
+
+public class BatchCommentConfiguration : IEntityTypeConfiguration<BatchComment>
+{
+    public void Configure(EntityTypeBuilder<BatchComment> b)
+    {
+        b.ToTable("batch_comments", t =>
+        {
+            t.HasComment("E5. Notes of the baker in the plan of a batch, with the moment they were written.");
+            t.HasCheckConstraint("ck_batch_comments_body_not_blank", "length(btrim(body)) > 0");
+        });
+        b.HasKey(x => x.Id);
+        b.Property(x => x.Body).HasMaxLength(1000).IsRequired();
+        b.HasIndex(x => new { x.BatchId, x.CreatedAt });
+        b.HasOne(x => x.Batch).WithMany(x => x.Comments).HasForeignKey(x => x.BatchId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 
@@ -70,6 +87,7 @@ public class BatchStageConfiguration : IEntityTypeConfiguration<BatchStage>
             t.HasCheckConstraint("ck_batch_stages_done_has_times", "status <> 'done' OR (actual_start_at IS NOT NULL AND actual_end_at IS NOT NULL)");
             t.HasCheckConstraint("ck_batch_stages_temperature", "actual_temperature_c BETWEEN -30 AND 350");
             t.HasCheckConstraint("ck_batch_stages_extended_minutes", "extended_minutes >= 0");
+            t.HasCheckConstraint("ck_batch_stages_paused_seconds", "paused_seconds >= 0");
             t.HasCheckConstraint("ck_batch_stages_planned_minutes", "planned_min_minutes >= 0 AND planned_max_minutes >= planned_min_minutes");
             t.HasCheckConstraint("ck_batch_stages_load", "num_nonnulls(load_no, load_count) IN (0, 2) AND load_no BETWEEN 1 AND load_count");
             t.HasCheckConstraint("ck_batch_stages_load_amount", "num_nonnulls(loaves, dough_weight_g) <= 1 AND loaves > 0 AND dough_weight_g > 0");

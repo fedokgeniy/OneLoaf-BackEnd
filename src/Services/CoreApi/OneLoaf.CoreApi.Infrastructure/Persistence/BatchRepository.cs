@@ -60,6 +60,7 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
     public async Task<BatchDto?> GetAsync(Guid ownerId, Guid id, CancellationToken cancellationToken)
     {
         var batch = await db.Batches.AsNoTracking()
+            .Include(b => b.Comments)
             .Include(b => b.Items).ThenInclude(i => i.Recipe)
             .Include(b => b.Items).ThenInclude(i => i.Stages).ThenInclude(s => s.Equipment)
             .Include(b => b.Items).ThenInclude(i => i.Stages).ThenInclude(s => s.RecipeStage).ThenInclude(r => r!.Media)
@@ -181,7 +182,56 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
     /// <inheritdoc />
     public Task SetStatusAsync(Guid ownerId, Guid id, BatchStatus status, CancellationToken cancellationToken) =>
         db.Batches.Where(b => b.OwnerId == ownerId && b.Id == id)
-            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, status), cancellationToken);
+            .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, status).SetProperty(b => b.PausedAt, (DateTime?)null), cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<BatchState?> GetStateAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
+        await db.Batches.AsNoTracking().Where(b => b.OwnerId == ownerId && b.Id == id)
+            .Select(b => new BatchState(b.Status, b.PausedAt != null)).SingleOrDefaultAsync(cancellationToken);
+
+    /// <inheritdoc />
+    public Task PauseAsync(Guid id, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        var utc = at.UtcDateTime;
+        return db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_pause_batch({id}, {utc})", cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public Task ResumeAsync(Guid id, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        var utc = at.UtcDateTime;
+        return db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_resume_batch({id}, {utc})", cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<BatchCommentDto> AddCommentAsync(Guid batchId, string text, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        var comment = new BatchComment { BatchId = batchId, Body = text, CreatedAt = at.UtcDateTime };
+        db.BatchComments.Add(comment);
+        await db.SaveChangesAsync(cancellationToken);
+        return new BatchCommentDto(comment.Id, comment.Body, Utc(comment.CreatedAt));
+    }
+
+    /// <inheritdoc />
+    public async Task<BatchCommentDto?> UpdateCommentAsync(
+        Guid ownerId, Guid batchId, Guid commentId, string text, CancellationToken cancellationToken)
+    {
+        var comment = await db.BatchComments
+            .SingleOrDefaultAsync(c => c.Id == commentId && c.BatchId == batchId && c.Batch.OwnerId == ownerId, cancellationToken);
+        if (comment is null)
+        {
+            return null;
+        }
+
+        comment.Body = text;
+        await db.SaveChangesAsync(cancellationToken);
+        return new BatchCommentDto(comment.Id, comment.Body, Utc(comment.CreatedAt));
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> DeleteCommentAsync(Guid ownerId, Guid batchId, Guid commentId, CancellationToken cancellationToken) =>
+        await db.BatchComments.Where(c => c.Id == commentId && c.BatchId == batchId && c.Batch.OwnerId == ownerId)
+            .ExecuteDeleteAsync(cancellationToken) > 0;
 
     /// <inheritdoc />
     public async Task<Guid?> GetBakeRecordIdAsync(Guid batchId, CancellationToken cancellationToken) =>
@@ -197,7 +247,7 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
         db.BatchStages.AsNoTracking()
             .Where(s => s.Id == stageId && s.BatchItem.BatchId == batchId && s.BatchItem.Batch.OwnerId == ownerId)
             .Select(s => new StageState(s.Id, s.Status, s.BatchItem.Batch.Status, s.RecipeStageId, s.PlannedMinMinutes,
-                s.PlannedMaxMinutes))
+                s.PlannedMaxMinutes, s.BatchItem.Batch.PausedAt != null))
             .SingleOrDefaultAsync(cancellationToken);
 
     /// <inheritdoc />
@@ -345,8 +395,9 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
                 Utc(s.PreheatStartAt), s.RecipeStage?.Instructions, s.RecipeStage?.TemperatureC,
                 s.RecipeStage?.Media.OrderBy(m => m.CreatedAt).ThenBy(m => m.Id)
                     .Select(m => StageMediaDto.From(m.Id, m.ContentType, m.Caption, Utc(m.CreatedAt))).ToList() ?? [],
-                s.RecipeStageId)).ToList())).ToList(),
-        bakeRecordId, b.IngredientScale);
+                s.RecipeStageId, s.PausedSeconds)).ToList())).ToList(),
+        bakeRecordId, b.IngredientScale, null, Utc(b.PausedAt),
+        b.Comments.OrderBy(c => c.CreatedAt).ThenBy(c => c.Id).Select(c => new BatchCommentDto(c.Id, c.Body, Utc(c.CreatedAt))).ToList());
 
     /// <summary>A preview is not stored: its ids are cleared so that they cannot be used.</summary>
     private static BatchDto AsPreview(BatchDto planned) => planned with

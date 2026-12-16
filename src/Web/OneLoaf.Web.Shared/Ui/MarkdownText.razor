@@ -1,6 +1,6 @@
 @* Renders an assistant reply written in Markdown (headings, lists, bold, italic, code, links). The text is parsed
    into pieces and rendered as elements: the reply is model output and is never inserted as HTML. *@
-@using OneLoaf.Web.Features.Assistant.Services
+@using OneLoaf.Web.Shared.Formatting
 
 <div class="markdown">
     @foreach (var block in _blocks)

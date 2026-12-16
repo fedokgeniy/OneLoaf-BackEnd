@@ -69,7 +69,8 @@ accessible, themeable; limited to the three charts we need.
 converted HTML would execute whatever the model writes.
 **Decision.** `MarkdownParser` reads the subset the assistant uses (paragraphs, headings, bulleted and numbered lists,
 fenced code, bold, italic, inline code, http/https links) into a tree of text pieces, and `MarkdownText` builds elements
-from it with the render tree. No `MarkupString`, no HTML passes through; unknown syntax stays text.
+from it with the render tree. No `MarkupString`, no HTML passes through; unknown syntax stays text. Both live in
+`OneLoaf.Web.Shared`, so the chat and the bake analysis on `/history/{id}` render replies the same way.
 **Consequences.** No new dependency and no download size; tables and nested lists are not rendered (they stay readable
 text). A library such as Markdig was rejected because it produces HTML that must then be sanitised.
 

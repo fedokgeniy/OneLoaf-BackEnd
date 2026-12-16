@@ -56,7 +56,7 @@ shown on the `Components-States` board, and has a bUnit test for the states that
 | `OlEmptyState` | EmptyState · `.ol-empty` | `Title`, `Text`, `Action` | |
 | `OlSkeleton` | Skeleton · `.ol-skeleton` | `Variant` (text, card, row, stat, chat) , `Count` | `aria-hidden`, parent has `aria-busy="true"` |
 | `OlTopBar` | TopBar · `.ol-topbar` | `Title`, `Back`, `Actions` | |
-| `BottomBar`, `NavRail`, `Sidebar` (Layout) | Navigation · `.ol-nav--bottom/--rail/--sidebar` | items from `NavItems` | `aria-current="page"` via `NavLink` |
+| `AppShell`, `NavItem` (Layout) | Navigation · `.ol-nav--bottom/--rail/--sidebar` | items from `NavDestinations` | `aria-current="page"` on the current item; icon-only items keep their text for screen readers and get a tooltip |
 | `ChatThread`, `ChatMessage`, `Composer`, `PlanCard`, `TypingIndicator` (Assistant feature) | AssistantChat · `.ol-chat` `.ol-msg` `.ol-composer` `.ol-plan` `.ol-typing` | | thread starts at the top and grows down; composer sticky above keyboard |
 | `DisplaySettingsPanel` (Host) | DisplaySettings | | theme, scale, reduce motion; live preview |
 
@@ -86,10 +86,10 @@ Icons: generate `IconName` and an `Icons.razor` switch from `icons/*.svg` once (
 | SizeClass | Navigation | Main area |
 |---|---|---|
 | Watch | menu button → full-screen list | single column |
-| Compact | `OlTopBar` + `BottomBar` (5 items) + avatar menu | single column, bottom padding = bar height + safe area |
-| Medium (and phone landscape) | `NavRail` | 2-column grids, list–detail stays stacked unless the page opts in |
-| Expanded / Large | `Sidebar` | list–detail split (`.ol-split`) |
-| Ultra | `Sidebar` | four panes on the recipe screen (`Calculator-Ultrawide`) |
+| Compact | `OlTopBar` (page title) + bottom bar (4 items + More, which opens a sheet) | single column, bottom padding = bar height + safe area |
+| Medium (and phone landscape) | rail with grouped items and the account menu | 2-column grids, list–detail stays stacked unless the page opts in |
+| Expanded / Large | sidebar with grouped items and the account menu; collapses to icons (`Display.NavCollapsed`) | list–detail split (`.ol-split`) |
+| Ultra | sidebar, as above | four panes on the recipe screen (`Calculator-Ultrawide`) |
 
 CSS does all layout (`.ol-shell`, `.ol-split`, `.ol-cards`, `.ol-show-compact`, `.ol-show-medium`); C# only decides which
 navigation component and whether a dialog is a sheet. Pre-render the CSS-driven version first so nothing jumps when

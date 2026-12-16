@@ -77,6 +77,36 @@ public static class ProductionEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
             .WithName("CompleteBatch").WithSummary("Complete a running batch")
             .WithDescription("US-31. The database creates the history record with the cost on the bake date.");
+        batches.MapPost("/{id:guid}/pause", async (Guid id, BatchService s, CancellationToken ct) =>
+                TypedResults.Ok(await s.PauseAsync(id, ct)))
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
+            .WithName("PauseBatch").WithSummary("Pause a batch in progress")
+            .WithDescription("The stages stop following the clock: nothing ends or starts until the batch is resumed, and stage " +
+                             "actions answer 409. pausedAt tells when the batch was paused.");
+        batches.MapPost("/{id:guid}/resume", async (Guid id, BatchService s, CancellationToken ct) =>
+                TypedResults.Ok(await s.ResumeAsync(id, ct)))
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
+            .WithName("ResumeBatch").WithSummary("Resume a paused batch")
+            .WithDescription("The running stages end later by the time of the pause; the following stages, the ready window and " +
+                             "the reminders move with them.");
+        batches.MapPost("/{id:guid}/comments", async (Guid id, BatchCommentRequest request, BatchService s, CancellationToken ct) =>
+                TypedResults.Ok(await s.AddCommentAsync(id, request, ct)))
+            .WithValidation<BatchCommentRequest>()
+            .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
+            .WithName("AddBatchComment").WithSummary("Add a note to the plan of a batch")
+            .WithDescription("The note keeps the moment it was written and is returned with the batch, oldest first. " +
+                             "409 for a batch that is not started yet.");
+        batches.MapPut("/{id:guid}/comments/{commentId:guid}",
+                async (Guid id, Guid commentId, BatchCommentRequest request, BatchService s, CancellationToken ct) =>
+                    TypedResults.Ok(await s.UpdateCommentAsync(id, commentId, request, ct)))
+            .WithValidation<BatchCommentRequest>()
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .WithName("UpdateBatchComment").WithSummary("Change a note of a batch")
+            .WithDescription("Changes the text; the moment the note was written stays.");
+        batches.MapDelete("/{id:guid}/comments/{commentId:guid}", DeleteBatchCommentAsync)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .WithName("DeleteBatchComment").WithSummary("Delete a note of a batch")
+            .WithDescription("The note leaves the plan of the batch.");
         batches.MapPost("/{id:guid}/save-as-variant", SaveAsVariantAsync).WithValidation<SaveAsVariantRequest>()
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .WithName("SaveBatchAsVariant").WithSummary("Save how the batch was baked as a recipe variant")
@@ -222,6 +252,12 @@ public static class ProductionEndpoints
         Guid id, BatchService batches, CancellationToken ct, bool ingredientsUsed = true)
     {
         await batches.CancelAsync(id, ingredientsUsed, ct);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> DeleteBatchCommentAsync(Guid id, Guid commentId, BatchService batches, CancellationToken ct)
+    {
+        await batches.DeleteCommentAsync(id, commentId, ct);
         return TypedResults.NoContent();
     }
 

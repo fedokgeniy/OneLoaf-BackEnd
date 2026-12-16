@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PATCH",
-    "path": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+    "path": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
     "authenticated": true,
     "requestBody": {
       "plannedMinMinutes": 270,
@@ -11,41 +11,41 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "79761ae2-a596-421d-9e6b-913d07ee4fef",
+      "id": "4dae7831-32e1-482c-af68-d53ba2cb33db",
       "name": "Weekday bake",
       "status": "planned",
       "source": "manual",
-      "plannedStartAt": "2026-12-17T06:00:00+00:00",
-      "plannedReadyFrom": "2026-12-17T21:35:00+00:00",
-      "plannedReadyTo": "2026-12-18T00:50:00+00:00",
+      "plannedStartAt": "2026-12-21T06:00:00+00:00",
+      "plannedReadyFrom": "2026-12-21T21:35:00+00:00",
+      "plannedReadyTo": "2026-12-22T00:50:00+00:00",
       "actualStartAt": null,
       "completedAt": null,
-      "priceDate": "2026-12-13",
+      "priceDate": "2026-12-17",
       "totalCost": 9.30,
       "currency": "EUR",
       "notes": null,
       "items": [
         {
-          "id": "17b55aca-2635-4dd5-a2a6-8e06ab8d621c",
-          "recipeId": "da7e2969-1d5b-4dfc-bbf7-7e48dc50b00f",
+          "id": "05120060-2077-402b-8057-375d6b07acda",
+          "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
           "recipeTitle": "Country sourdough",
           "loaves": 3,
-          "starterId": "d643accc-4da2-4056-b09a-dc6b4562c534",
+          "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354",
           "starterAmountG": 300.0,
           "kneadingCycles": 1,
           "starterReminderMinutes": 480,
           "sortOrder": 1,
           "stages": [
             {
-              "id": "94591402-fd8e-4e3e-852e-09f770f4f7d9",
+              "id": "30cabc8c-f5fc-40e4-a680-2da849bb8001",
               "sortOrder": 1,
               "name": "Mix",
               "stageTypeCode": "mix",
               "plannedMinMinutes": 15,
               "plannedMaxMinutes": 20,
-              "plannedStartAt": "2026-12-17T06:00:00+00:00",
-              "plannedEndMinAt": "2026-12-17T06:15:00+00:00",
-              "plannedEndMaxAt": "2026-12-17T06:20:00+00:00",
+              "plannedStartAt": "2026-12-21T06:00:00+00:00",
+              "plannedEndMinAt": "2026-12-21T06:15:00+00:00",
+              "plannedEndMaxAt": "2026-12-21T06:20:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -54,7 +54,7 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 1,
-              "equipmentId": "880fde5e-720b-4896-bd1c-1098d862d3a6",
+              "equipmentId": "e668c344-6db7-4ca6-8abe-d06ec6ca399e",
               "equipmentName": "Spiral mixer",
               "loadNo": 1,
               "loadCount": 1,
@@ -64,18 +64,19 @@
               "instructions": null,
               "temperatureC": null,
               "media": [],
-              "recipeStageId": "d8d19e25-b16b-4245-8582-ee678f6f1e2b"
+              "recipeStageId": "0269f7ed-1f6e-405a-9200-afa10bf114c9",
+              "pausedSeconds": 0
             },
             {
-              "id": "d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+              "id": "bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
               "sortOrder": 2,
               "name": "Bulk fermentation",
               "stageTypeCode": "bulk_fermentation",
               "plannedMinMinutes": 270,
               "plannedMaxMinutes": 330,
-              "plannedStartAt": "2026-12-17T06:15:00+00:00",
-              "plannedEndMinAt": "2026-12-17T10:45:00+00:00",
-              "plannedEndMaxAt": "2026-12-17T11:50:00+00:00",
+              "plannedStartAt": "2026-12-21T06:15:00+00:00",
+              "plannedEndMinAt": "2026-12-21T10:45:00+00:00",
+              "plannedEndMaxAt": "2026-12-21T11:50:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -94,18 +95,19 @@
               "instructions": null,
               "temperatureC": 24.0,
               "media": [],
-              "recipeStageId": "a9a6ab51-6ff0-4cfd-9c74-eecf3e6556e3"
+              "recipeStageId": "a4a01e23-b91a-4e45-aeff-f74c590b14e3",
+              "pausedSeconds": 0
             },
             {
-              "id": "65fa9fd3-180f-4af7-a616-d5fa85c53b60",
+              "id": "fa72ec3b-c65a-406b-a9de-e7c3845eb370",
               "sortOrder": 3,
               "name": "Shape",
               "stageTypeCode": "shape",
               "plannedMinMinutes": 10,
               "plannedMaxMinutes": 15,
-              "plannedStartAt": "2026-12-17T10:45:00+00:00",
-              "plannedEndMinAt": "2026-12-17T10:55:00+00:00",
-              "plannedEndMaxAt": "2026-12-17T12:05:00+00:00",
+              "plannedStartAt": "2026-12-21T10:45:00+00:00",
+              "plannedEndMinAt": "2026-12-21T10:55:00+00:00",
+              "plannedEndMaxAt": "2026-12-21T12:05:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -124,18 +126,19 @@
               "instructions": null,
               "temperatureC": null,
               "media": [],
-              "recipeStageId": "a85c5b3e-fe4b-487c-8a45-35ce7cb567c4"
+              "recipeStageId": "deb16f66-6c49-4168-a7be-db1237d55ea4",
+              "pausedSeconds": 0
             },
             {
-              "id": "1a6c6780-1729-4b79-b02a-b51b68d15c7c",
+              "id": "f6013911-ee27-4e37-a8bd-bf75eecbec3d",
               "sortOrder": 4,
               "name": "Cold proof",
               "stageTypeCode": "proof",
               "plannedMinMinutes": 600,
               "plannedMaxMinutes": 720,
-              "plannedStartAt": "2026-12-17T10:55:00+00:00",
-              "plannedEndMinAt": "2026-12-17T20:55:00+00:00",
-              "plannedEndMaxAt": "2026-12-18T00:05:00+00:00",
+              "plannedStartAt": "2026-12-21T10:55:00+00:00",
+              "plannedEndMinAt": "2026-12-21T20:55:00+00:00",
+              "plannedEndMaxAt": "2026-12-22T00:05:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -154,18 +157,19 @@
               "instructions": null,
               "temperatureC": 4.0,
               "media": [],
-              "recipeStageId": "6e401459-1179-4224-9359-0ec4323c17b4"
+              "recipeStageId": "42317a2c-a840-4603-bf7f-87c111bd43cf",
+              "pausedSeconds": 0
             },
             {
-              "id": "7ead0974-1f0b-4008-9e68-8720c6d128e8",
+              "id": "5be8ee1e-8d0c-4bd0-b19b-ea5477bd6034",
               "sortOrder": 5,
               "name": "Bake",
               "stageTypeCode": "bake",
               "plannedMinMinutes": 40,
               "plannedMaxMinutes": 45,
-              "plannedStartAt": "2026-12-17T20:55:00+00:00",
-              "plannedEndMinAt": "2026-12-17T21:35:00+00:00",
-              "plannedEndMaxAt": "2026-12-18T00:50:00+00:00",
+              "plannedStartAt": "2026-12-21T20:55:00+00:00",
+              "plannedEndMinAt": "2026-12-21T21:35:00+00:00",
+              "plannedEndMaxAt": "2026-12-22T00:50:00+00:00",
               "actualStartAt": null,
               "actualEndAt": null,
               "status": "pending",
@@ -174,30 +178,33 @@
               "actualTemperatureC": null,
               "note": null,
               "stepNo": 5,
-              "equipmentId": "55f4e70c-c814-4625-8fa2-95363ca2bc09",
+              "equipmentId": "bfff126a-05b3-47a6-ade6-f983f4123cd1",
               "equipmentName": "Deck oven",
               "loadNo": 1,
               "loadCount": 1,
               "loaves": 3,
               "doughWeightG": null,
-              "preheatStartAt": "2026-12-17T20:25:00+00:00",
+              "preheatStartAt": "2026-12-21T20:25:00+00:00",
               "instructions": null,
               "temperatureC": 240.0,
               "media": [],
-              "recipeStageId": "a784779a-3660-499d-83a2-60d1793fbc1f"
+              "recipeStageId": "d3a29716-242e-4629-b4f3-2b15dd55dcc7",
+              "pausedSeconds": 0
             }
           ]
         }
       ],
       "bakeRecordId": null,
       "ingredientScale": 1.0000,
-      "stock": null
+      "stock": null,
+      "pausedAt": null,
+      "comments": []
     }
   },
   {
     "case": "minimum longer than maximum",
     "method": "PATCH",
-    "path": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+    "path": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
     "authenticated": true,
     "requestBody": {
       "plannedMinMinutes": 400,
@@ -209,14 +216,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/batches/79761ae2-a596-421d-9e6b-913d07ee4fef/stages/d7359f96-1294-4eb5-bcda-3c0588b6d4a6",
+      "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/stages/bb883b3b-ddec-4aa2-a4a4-f3feca792a46",
       "errors": {
         "plannedMaxMinutes": [
           "'Planned Max Minutes' должно быть больше или равно '400'."
         ]
       },
-      "traceId": "00-82671093942cbc31f4b4ecf3be172e9b-aabb01bed657209a-02",
-      "correlationId": "afca1e6f64af4af0848703dad6c7e6fe"
+      "traceId": "00-a44301329fa24089fb3957a35032d933-8645a174673a5ba7-02",
+      "correlationId": "fe076d4067d443aea6e64e42c8c153ab"
     }
   }
 ]

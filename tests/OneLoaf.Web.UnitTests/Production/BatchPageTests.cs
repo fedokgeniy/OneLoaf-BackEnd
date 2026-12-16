@@ -19,7 +19,8 @@ public sealed class BatchPageTests : BunitContext
     public void Start_CurrentStage_CallsTheApiAndCountsDownToTheEndOfTheStage()
     {
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => Assert.Contains("0 of 2 stages finished", cut.Find(".batch__summary").TextContent));
+        cut.WaitForAssertion(() => Assert.Contains("0 of 2 stages done", cut.Find(".batch__facts").TextContent));
+        Assert.Empty(cut.FindAll(".comments"));
 
         cut.Find(".now-card__actions .ol-btn--primary").Click();
 
@@ -36,7 +37,7 @@ public sealed class BatchPageTests : BunitContext
     public void TimeOfTheStageIsOver_AsksTheApiAgainAndShowsTheBatchItCompleted()
     {
         var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
-        cut.WaitForAssertion(() => cut.Find(".now-card__actions .ol-btn--primary").Click());
+        cut.WaitForElement(".now-card__actions .ol-btn--primary").Click();
         cut.WaitForAssertion(() => cut.Find("[role=timer]"));
         _api.FinishByTheClock();
 
@@ -44,6 +45,34 @@ public sealed class BatchPageTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Contains("Batch completed", cut.Find(".batch__now").TextContent));
         Assert.Empty(cut.FindAll("[role=timer]"));
+    }
+
+    [Fact]
+    public void Pause_RunningBatch_StopsTheCountdownAndKeepsAComment()
+    {
+        var cut = Render<BatchPage>(p => p.Add(page => page.Id, BatchId));
+        cut.WaitForElement(".now-card__actions .ol-btn--primary").Click();
+        cut.WaitForAssertion(() => cut.Find("[role=timer]"));
+        var actions = Render<Microsoft.AspNetCore.Components.Sections.SectionOutlet>(p => p.Add(x => x.SectionName, OneLoaf.Web.Shared.Ui.PageTitleSection.Actions));
+
+        actions.WaitForElement(".ol-btn--secondary").Click();
+
+        cut.WaitForAssertion(() => cut.Find(".now-card--paused"));
+        _time.Advance(TimeSpan.FromMinutes(2));
+        cut.WaitForAssertion(() => Assert.Contains("2 min ago", cut.Find(".batch__now").TextContent));
+        Assert.Equal("15:00", cut.Find("[role=timer]").TextContent);
+        Assert.Empty(cut.FindAll(".now-card__actions"));
+
+        cut.Find(".comments__form input").Input("Dough is slow");
+        cut.Find(".comments__form").Submit();
+
+        cut.WaitForAssertion(() => Assert.Equal("Dough is slow", cut.Find(".comments__text").TextContent));
+        Assert.Null(cut.Find(".comments__form input").GetAttribute("value"));
+
+        cut.Find(".comments__row .ol-icon-btn").Click();
+        cut.Find(".comments__row [role=menuitem].is-danger").Click();
+
+        cut.WaitForAssertion(() => Assert.Empty(cut.FindAll(".comments__row")));
     }
 
     [Fact]
@@ -157,6 +186,18 @@ public sealed class BatchPageTests : BunitContext
                 ],
             };
         }
+
+        public override Task<ApiResult<BatchDto>> SetPausedAsync(Guid batchId, bool paused, CancellationToken ct = default)
+        {
+            _batch = _batch with { PausedAt = paused ? DateTimeOffset.UnixEpoch.AddMinutes(5) : null };
+            return Ok(_batch);
+        }
+
+        public override Task<ApiResult<BatchCommentDto>> AddCommentAsync(Guid batchId, string text, CancellationToken ct = default) =>
+            Task.FromResult(ApiResult<BatchCommentDto>.Ok(new BatchCommentDto(Guid.NewGuid(), text, DateTimeOffset.UnixEpoch)));
+
+        public override Task<ApiResult> DeleteCommentAsync(Guid batchId, Guid commentId, CancellationToken ct = default) =>
+            Task.FromResult(ApiResult.Ok);
 
         public bool Conflict { get; set; }
 

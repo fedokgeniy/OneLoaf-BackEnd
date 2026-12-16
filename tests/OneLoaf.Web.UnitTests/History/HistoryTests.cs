@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using OneLoaf.Web.Features.History;
 using OneLoaf.Web.Features.History.Pages;
 using OneLoaf.Web.Features.History.Services;
+using OneLoaf.Web.Features.History.State;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Auth;
 using OneLoaf.Web.Shared.Contracts;
@@ -33,22 +34,24 @@ public sealed class HistoryTests : BunitContext
     public void HistoryPage_RatingChip_ReloadsWithMinimumRating()
     {
         var cut = Render<HistoryPage>();
-        cut.WaitForAssertion(() => Assert.Contains("White loaf", cut.Find(".history__card").TextContent));
-        Assert.Contains("Rated 4/5", cut.Find(".history__card").TextContent);
+        cut.WaitForAssertion(() => Assert.Contains("White loaf", cut.Find(".hist-bake").TextContent));
+        Assert.Equal("Rated 4 of 5", cut.Find(".hist-stars").GetAttribute("aria-label"));
 
-        cut.FindAll(".history__chips button").Single(b => b.TextContent.Contains("Rating 4+", StringComparison.Ordinal)).Click();
+        cut.Find(".history__chip").Click();
 
         cut.WaitForAssertion(() => Assert.Equal(4, _api.LastQuery?.MinRating));
-        Assert.Contains("Clear filters", cut.Markup, StringComparison.Ordinal);
+        Assert.Equal("true", cut.Find(".history__chip").GetAttribute("aria-pressed"));
     }
 
     [Fact]
     public void DeleteBake_AfterConfirmation_DeletesTheRecordAndLeavesForTheHistory()
     {
+        var actions = Render<Microsoft.AspNetCore.Components.Sections.SectionOutlet>(p => p.Add(x => x.SectionName, OneLoaf.Web.Shared.Ui.PageTitleSection.Actions));
         var cut = Render<BakeRecordPage>(p => p.Add(x => x.Id, RecordId));
         cut.WaitForAssertion(() => cut.Find("textarea"));
 
-        cut.FindAll("button").Single(b => b.TextContent.Contains("Delete bake", StringComparison.Ordinal)).Click();
+        actions.WaitForElement("button[aria-expanded]").Click();
+        actions.Find("[role=menuitem]").Click();
         Assert.Null(_api.Deleted);
         cut.FindAll("dialog button").Single(b => b.TextContent.Contains("Delete bake", StringComparison.Ordinal)).Click();
 
@@ -98,10 +101,25 @@ public sealed class HistoryTests : BunitContext
         Assert.Contains("Ask the assistant again", cut.Markup, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void UploadPhoto_Success_EndsUploadingAndShowsThePhoto()
+    {
+        var cut = Render<BakeRecordPage>(p => p.Add(x => x.Id, RecordId));
+        cut.WaitForAssertion(() => cut.Find("textarea"));
+
+        Services.GetRequiredService<IDispatcher>().Dispatch(new UploadPhoto(RecordId, [1, 2, 3], "crumb.png", "image/png"));
+
+        cut.WaitForAssertion(() => Assert.StartsWith("data:image/png", cut.Find(".crumb img").GetAttribute("src"), StringComparison.Ordinal));
+        Assert.Empty(cut.FindAll(".crumb--busy"));
+        Assert.False(Services.GetRequiredService<IState<BakeRecordState>>().Value.Uploading);
+    }
+
     private sealed class Api : IHistoryApi
     {
         private static readonly BakeRecordDto Record = new(RecordId, null, new DateOnly(2026, 11, 21), 3, 6.05m, "EUR", null, null, null, null,
             [new BakeRecordItemDto(Guid.NewGuid(), RecipeId, "White loaf", 3, 6.05m)], DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch, []);
+
+        private IReadOnlyList<BakeRecordPhotoDto> _photos = [];
 
         public HistoryQuery? LastQuery { get; private set; }
 
@@ -119,7 +137,7 @@ public sealed class HistoryTests : BunitContext
         public Task<ApiResult<IReadOnlyList<BakeStatisticsDto>>> GetStatisticsAsync(CancellationToken ct = default) =>
             Ok<IReadOnlyList<BakeStatisticsDto>>([new BakeStatisticsDto(RecipeId, "White loaf", 1, 3, 4m, 1, 2.02m, new DateOnly(2026, 11, 21), new DateOnly(2026, 11, 21))]);
 
-        public Task<ApiResult<BakeRecordDto>> GetAsync(Guid id, CancellationToken ct = default) => Ok(Record);
+        public Task<ApiResult<BakeRecordDto>> GetAsync(Guid id, CancellationToken ct = default) => Ok(Record with { Photos = _photos });
 
         public Task<ApiResult<BakeRecordDto>> RateAsync(Guid id, UpdateBakeRecordRequest request, CancellationToken ct = default)
         {
@@ -129,10 +147,14 @@ public sealed class HistoryTests : BunitContext
 
         public Task<ApiResult<IReadOnlyList<StageLogEntryDto>>> GetStageLogAsync(Guid id, CancellationToken ct = default) => Ok<IReadOnlyList<StageLogEntryDto>>([]);
 
-        public Task<ApiResult<FileDownload>> GetPhotoAsync(string url, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<ApiResult<FileDownload>> GetPhotoAsync(Guid id, Guid photoId, CancellationToken ct = default) => Ok(new FileDownload([1, 2, 3], "image/png", null));
 
-        public Task<ApiResult<BakeRecordPhotoDto>> UploadPhotoAsync(Guid id, Stream file, string fileName, string contentType, CancellationToken ct = default) =>
-            throw new NotSupportedException();
+        public Task<ApiResult<BakeRecordPhotoDto>> UploadPhotoAsync(Guid id, Stream file, string fileName, string contentType, CancellationToken ct = default)
+        {
+            var photo = new BakeRecordPhotoDto(Guid.NewGuid(), contentType, string.Empty, DateTimeOffset.UnixEpoch);
+            _photos = [photo];
+            return Ok(photo);
+        }
 
         public Guid? Deleted { get; private set; }
 

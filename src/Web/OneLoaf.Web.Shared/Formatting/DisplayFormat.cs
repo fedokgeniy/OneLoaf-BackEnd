@@ -26,6 +26,10 @@ public static class DisplayFormat
     public static string Date(DateTimeOffset value) =>
         value.ToLocalTime().ToString("d MMM yyyy", L.Dates);
 
+    /// <summary>Date without the year, e.g. "23 Nov".</summary>
+    public static string ShortDate(DateTimeOffset value) =>
+        value.ToLocalTime().ToString("d MMM", L.Dates);
+
     /// <summary>Day of the week and date, e.g. "Sun 13 Dec".</summary>
     public static string Day(DateTimeOffset value) =>
         value.ToLocalTime().ToString("ddd d MMM", L.Dates);
