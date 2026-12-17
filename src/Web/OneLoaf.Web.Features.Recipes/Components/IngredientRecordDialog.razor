@@ -1,33 +1,69 @@
-@* Dialog that records what was bought: the price and, unless it is price only, the quantity that goes to the stock. *@
+@* Dialog that records what was bought: first the choice between a purchase (price and stock) and the price alone, then
+   the packs, what was paid and the date. The sentence at the bottom restates the entry; nothing is calculated here. *@
 @inherits FormDialogBase
+@using System.Globalization
 @using OneLoaf.Web.Features.Recipes.Models
 @using OneLoaf.Web.Shared.Api
 @using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.Forms
 
-<OlDialog Open="Name is not null" Title="@L.T("Record for {0}", Name)" OnClose="OnClose">
+<OlDialog Open="Name is not null" Title="@L.T("Add record")" Subtitle="@Name" Tall="true" OnClose="OnClose">
     <ChildContent>
         @if (Name is not null)
         {
-            <EditForm id="record-form" Model="Form" OnValidSubmit="SubmitAsync" class="form-stack" novalidate>
+            <EditForm id="record-form" Model="Form" OnValidSubmit="SubmitAsync" novalidate Context="edit">
                 <ObjectGraphValidation />
                 <ServerValidation @ref="Server" />
-                <OlNumberField TValue="int?" Label="@L.T("Packs")" @bind-Value="Form.PackCount" />
-                <OlNumberField TValue="decimal?" Label="@L.T("Size of one pack")" Suffix="@(UnitCode is null ? null : L.Unit(UnitCode))"
-                               Help="@PackHelp(UnitCode)" @bind-Value="Form.PackSize" />
-                <OlNumberField TValue="decimal?" Label="@L.T("Paid for all packs")" @bind-Value="Form.TotalCost" />
-                <OlSelect Label="@L.T("Currency")" Options="Currencies" @bind-Value="Form.Currency" />
-                <OlTextField Label="@L.T("Date")" Type="date" Help="@L.T("The price applies from this date; a price already entered for it is replaced.")"
-                             @bind-Value="Form.Date" />
-                <OlSwitch @bind-Value="Form.PriceOnly">@L.T("Only price — do not change the stock")</OlSwitch>
-                <p class="ol-field__help">@(Form.PriceOnly
-                    ? L.T("The record sets the price. The stock of this ingredient stays as it is.")
-                    : L.T("The record sets the price and adds packs × size to the stock."))</p>
+                <div class="record">
+                <div class="record__modes" role="radiogroup" aria-label="@L.T("What to record")">
+                    <label class="record__mode">
+                        <input type="radio" name="record-mode" checked="@(!Form.PriceOnly)" @onchange="() => SetPriceOnly(false)" />
+                        <span class="record__mode-text">
+                            <span class="record__mode-title">@L.T("Bought it")</span>
+                            <span class="record__mode-help">@L.T("The price and the stock")</span>
+                        </span>
+                    </label>
+                    <label class="record__mode">
+                        <input type="radio" name="record-mode" checked="@Form.PriceOnly" @onchange="() => SetPriceOnly(true)" />
+                        <span class="record__mode-text">
+                            <span class="record__mode-title">@L.T("Only the price")</span>
+                            <span class="record__mode-help">@L.T("The stock stays as it is")</span>
+                        </span>
+                    </label>
+                </div>
+                @if (!Form.PriceOnly && LastPurchase is { PackCount: { } lastPacks, PackSize: { } lastSize, TotalCost: { } lastCost } last && !edit.GetValidationMessages().Any())
+                {
+                    <button type="button" class="record__repeat" @onclick="() => Repeat(last)">
+                        <OlIcon Name="IconName.Copy" Size="IconSize.Sm" />
+                        <span>
+                            @L.T("Same as on {0}: {1} × {2} for {3}", DisplayFormat.Date(last.OccurredOn), lastPacks, DisplayFormat.Quantity(lastSize, UnitCode), DisplayFormat.Money(lastCost, last.Currency))@(last.Note is null ? null : ", " + last.Note)
+                        </span>
+                    </button>
+                }
+                <div class="record__pair">
+                    @if (!Form.PriceOnly)
+                    {
+                        <OlNumberStepper Label="@L.T("Packs")" Value="@(Form.PackCount ?? 1)" ValueChanged="packs => Form.PackCount = packs" Min="1" Max="10000"
+                                         DecreaseLabel="@L.T("One fewer")" IncreaseLabel="@L.T("One more")" />
+                    }
+                    <OlNumberField TValue="decimal?" Label="@L.T("Size of one pack")" Suffix="@(UnitCode is null ? null : L.Unit(UnitCode))"
+                                   Help="@PackHelp(UnitCode)" @bind-Value="Form.PackSize" />
+                </div>
+                <div class="record__pair">
+                    <div class="record__paid">
+                        <OlNumberField TValue="decimal?" Label="@(Form.PriceOnly ? L.T("Price of one pack") : L.T("Paid for all packs"))" @bind-Value="Form.TotalCost" />
+                        <OlSelect Label="@L.T("Currency")" Options="Currencies" @bind-Value="Form.Currency" />
+                    </div>
+                    <OlTextField Label="@L.T("Date")" Type="date" @bind-Value="Form.Date" />
+                </div>
                 <OlTextField Label="@L.T("Note")" Placeholder="@L.T("Shop, brand")" @bind-Value="Form.Note" />
+                <p class="record__summary" role="status">@Summary</p>
                 @if (Alert is not null)
                 {
-                    <OlAlert Kind="AlertKind.Danger" CorrelationId="@Alert.CorrelationId">@Alert.Message</OlAlert>
+                    <OlAlert Kind="AlertKind.Danger" Title="@L.T("The record was not saved.")" CorrelationId="@Alert.CorrelationId">@Alert.Message</OlAlert>
                 }
+                </div>
             </EditForm>
         }
     </ChildContent>
@@ -49,6 +85,52 @@
 
     /// <summary>Currencies of the reference data.</summary>
     [Parameter, EditorRequired] public IReadOnlyList<SelectOption> Currencies { get; set; } = [];
+
+    /// <summary>The last purchase of the stock movements, offered as "Same as on …".</summary>
+    [Parameter] public StockMovementDto? LastPurchase { get; set; }
+
+    /// <summary>The stock of the ingredient is already kept; false makes the summary say that this record starts it.</summary>
+    [Parameter] public bool StockKept { get; set; } = true;
+
+    private string Summary
+    {
+        get
+        {
+            var from = DateOnly.TryParseExact(Form.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+                ? DisplayFormat.Date(date)
+                : null;
+            if (Form.PriceOnly)
+            {
+                return (from is null ? L.T("Sets the price.") : L.T("Sets the price from {0}.", from))
+                    + " " + L.T("The stock stays as it is.") + " " + L.T("A price already entered for that date is replaced.");
+            }
+
+            var sets = from is not null && Form is { PackCount: { } packs, PackSize: { } size }
+                ? L.T("Sets the price from {0} and adds {1} of {2} to the stock.", from, L.N(packs, "{0} pack", "{0} packs"), DisplayFormat.Quantity(size, UnitCode))
+                : L.T("Sets the price and adds the packs to the stock.");
+            return sets + " " + (StockKept
+                ? L.T("A price already entered for that date is replaced.")
+                : L.T("From now on the stock of {0} is kept: batches take from it.", Name));
+        }
+    }
+
+    private void SetPriceOnly(bool priceOnly)
+    {
+        Form.PriceOnly = priceOnly;
+        if (priceOnly)
+        {
+            Form.PackCount = 1;
+        }
+    }
+
+    private void Repeat(StockMovementDto purchase)
+    {
+        Form.PackCount = purchase.PackCount;
+        Form.PackSize = purchase.PackSize;
+        Form.TotalCost = purchase.TotalCost;
+        Form.Currency = purchase.Currency ?? Form.Currency;
+        Form.Note = purchase.Note;
+    }
 
     private static string PackHelp(string? unit) => unit switch
     {

@@ -40,16 +40,28 @@ public sealed class CatalogScreensTests(WebAppFixture app) : IClassFixture<WebAp
         await page.GetByLabel("Password").FillAsync("Rye-Bread-2026!");
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Bread flour" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Price history" })).ToBeVisibleAsync();
+        await page.GetByRole(AriaRole.Button, new() { Name = "Bread flour", Exact = true }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Table, new() { Name = "Price history" })).ToBeVisibleAsync();
         await Shot(page, "ingredients", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "ingredients");
 
         await page.GetByRole(AriaRole.Tab, new() { Name = "Stock" }).ClickAsync();
-        await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stock movements" })).ToBeVisibleAsync();
-        await Assertions.Expect(page.GetByText("Counted the shelf")).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Table, new() { Name = "Stock movements" })).ToBeVisibleAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Cell, new() { Name = "Counted the shelf" })).ToBeVisibleAsync();
         await Shot(page, "ingredients-stock", width);
         await Accessibility.AssertNoSeriousViolationsAsync(page, "ingredients-stock");
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Add record" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Radio, new() { Name = "Bought it" })).ToBeCheckedAsync();
+        await Shot(page, "ingredients-record", width);
+        await Accessibility.AssertNoSeriousViolationsAsync(page, "ingredients-record");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
+
+        await page.GetByRole(AriaRole.Button, new() { Name = "Correct stock" }).ClickAsync();
+        await Assertions.Expect(page.GetByRole(AriaRole.Group, new() { Name = "Quick reasons" })).ToBeVisibleAsync();
+        await Shot(page, "ingredients-adjust", width);
+        await Accessibility.AssertNoSeriousViolationsAsync(page, "ingredients-adjust");
+        await page.GetByRole(AriaRole.Button, new() { Name = "Cancel" }).ClickAsync();
 
         await page.GotoAsync($"/recipes/{(string)recipe["id"]!}/edit");
         await Assertions.Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Stage", Exact = true })).ToBeVisibleAsync();

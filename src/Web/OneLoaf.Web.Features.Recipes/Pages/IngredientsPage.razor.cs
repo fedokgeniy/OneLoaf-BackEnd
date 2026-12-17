@@ -12,11 +12,11 @@ using OneLoaf.Web.Shared.Ui;
 namespace OneLoaf.Web.Features.Recipes.Pages;
 
 /// <summary>
-/// <c>/ingredients</c> (US-10–12 and the stock): search and category filter, the list with today's price and the
-/// stock, and the selected ingredient with its flour details and two tabs: prices (history, add, correct, delete) and
-/// stock (quantity and movements). One "Add record" enters what was bought: the price and, unless it is price only,
-/// the quantity; the card also holds a photo of the ingredient or its pack. List and detail side by side on desktop
-/// (Ingredients-Desktop), one after the other on smaller screens. Every quantity and price comes from the Core API.
+/// <c>/ingredients</c> (US-10–12 and the stock): search and category filter of the API, the price and low-stock
+/// filters that pick rows of the loaded list, the table with today's price and the stock, and the selected ingredient
+/// with two tabs: prices (history, correct, delete) and stock (quantity and movements). One "Add record" enters what
+/// was bought: the price and, unless it is price only, the quantity. Table and card side by side on a wide screen, the
+/// card as its own screen on smaller ones. Every quantity and price comes from the Core API.
 /// The page owns the state and the commands; the card and the dialogs are components that show data and raise events.
 /// </summary>
 public sealed partial class IngredientsPage
@@ -24,6 +24,8 @@ public sealed partial class IngredientsPage
     private static readonly TimeSpan SearchDelay = TimeSpan.FromMilliseconds(300);
 
     private string _search = string.Empty;
+    private PriceFilter _price;
+    private bool _lowOnly;
     private CancellationTokenSource? _searchDelay;
 
     private PriceDto? _editingPrice;
@@ -43,6 +45,7 @@ public sealed partial class IngredientsPage
 
     private IngredientDto? _recordFor;
     private IngredientRecordForm _recordForm = new();
+    private StockMovementDto? _lastPurchase;
     private ApiError? _recordError;
 
     private IngredientDto? _adjustFor;
@@ -60,7 +63,19 @@ public sealed partial class IngredientsPage
 
     private IngredientDto? Selected => State.Value.List.Value?.Items.FirstOrDefault(i => i.Id == State.Value.SelectedId);
 
-    private bool IsFiltered => State.Value.Search.Length > 0 || State.Value.Category is not null;
+    private bool IsFiltered => State.Value.Search.Length > 0 || State.Value.Category is not null || _price != PriceFilter.All || _lowOnly;
+
+    private IReadOnlyList<IngredientDto> Loaded => State.Value.List.Value?.Items ?? [];
+
+    private List<IngredientDto> Shown => Loaded
+        .Where(i => _price switch
+        {
+            PriceFilter.WithPrice => IsPriced(i),
+            PriceFilter.NoPrice => !IsPriced(i),
+            _ => true,
+        })
+        .Where(i => !_lowOnly || i.IsLowStock)
+        .ToList();
 
     private CatalogReference? Reference => State.Value.Reference.Value;
 
@@ -137,6 +152,23 @@ public sealed partial class IngredientsPage
 
         Dispatcher.Dispatch(new LoadIngredients(_search.Trim(), State.Value.Category));
     }
+
+    private void ClearFilters()
+    {
+        _price = PriceFilter.All;
+        _lowOnly = false;
+        _search = string.Empty;
+        _searchDelay?.Cancel();
+        if (State.Value.Search.Length > 0 || State.Value.Category is not null)
+        {
+            Dispatcher.Dispatch(new LoadIngredients(string.Empty, null));
+        }
+    }
+
+    /// <summary>A starter is priced by its feedings, so it counts as priced.</summary>
+    private static bool IsPriced(IngredientDto ingredient) => ingredient.CurrentPrice is not null || ingredient.StarterId is not null;
+
+    private static string Pressed(bool pressed) => pressed ? "true" : "false";
 
     private void SetCategory(string? code) => Dispatcher.Dispatch(new LoadIngredients(State.Value.Search, code));
 
@@ -244,15 +276,20 @@ public sealed partial class IngredientsPage
         }
     }
 
-    /// <summary>The record starts from the last purchase: same currency and pack size (else the quantity of the last price).</summary>
+    /// <summary>
+    /// The record starts from the last purchase: same currency and pack size (else the quantity of the last price). The
+    /// movements in the state belong to the selected ingredient, so only its record offers to repeat that purchase.
+    /// </summary>
     private void OpenRecord(IngredientDto ingredient)
     {
         _recordError = null;
-        var lastPurchase = State.Value.Movements.Value?.Items.FirstOrDefault(m => m.PackSize is not null);
+        _lastPurchase = ingredient.Id == State.Value.SelectedId
+            ? State.Value.Movements.Value?.Items.FirstOrDefault(m => m is { Type: "purchase", PackCount: not null, PackSize: not null, TotalCost: not null })
+            : null;
         _recordForm = new IngredientRecordForm
         {
             Currency = ingredient.CurrentPrice?.Currency ?? "EUR",
-            PackSize = lastPurchase?.PackSize ?? ingredient.CurrentPrice?.PerQuantity,
+            PackSize = _lastPurchase?.PackSize ?? ingredient.CurrentPrice?.PerQuantity,
             Date = Today,
         };
         _recordFor = ingredient;
@@ -285,6 +322,13 @@ public sealed partial class IngredientsPage
 
         _adjustError = null;
         Dispatcher.Dispatch(new AdjustStock(_adjustFor.Id, _adjustForm.ToRequest()));
+    }
+
+    private enum PriceFilter
+    {
+        All,
+        WithPrice,
+        NoPrice,
     }
 
     /// <summary>The form that sent the command shows its error: under the field when it has one, else as an alert.</summary>

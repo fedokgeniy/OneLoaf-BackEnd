@@ -12,121 +12,175 @@
 
 <ShellTitle Text="@L.T("Ingredients & stock")">
     <Actions>
-        <OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Plus" class="app-hide-compact" OnClick="() => OpenIngredientForm(null)">@L.T("New ingredient")</OlButton>
+        <span class="app-hide-compact"><OlButton Icon="IconName.Plus" OnClick="() => OpenIngredientForm(null)">@L.T("New ingredient")</OlButton></span>
+        <button type="button" class="ol-icon-btn app-show-compact" aria-label="@L.T("New ingredient")" @onclick="() => OpenIngredientForm(null)"><OlIcon Name="IconName.Plus" /></button>
     </Actions>
 </ShellTitle>
 
-<div class="ol-container ingredients">
-    <div class="ol-split ingredients__split @(State.Value.SelectedId is null ? null : "ingredients__split--detail")">
-        <section class="ingredients__list" aria-label="@L.T("Ingredient list")">
-            <div class="ingredients__filters">
-                <div class="ol-field ingredients__search">
-                    <label class="ol-visually-hidden" for="ingredient-search">@L.T("Search ingredients")</label>
-                    <div class="ol-field__control">
-                        <span class="ingredients__search-icon"><OlIcon Name="IconName.Search" /></span>
-                        <input id="ingredient-search" class="ol-input ingredients__search-input" type="search" placeholder="@L.T("Search ingredients")"
-                               value="@_search" @oninput="OnSearch" />
-                    </div>
-                </div>
-                <OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Plus" class="ingredients__new" OnClick="() => OpenIngredientForm(null)">@L.T("New ingredient")</OlButton>
+<div class="ol-container ingredients @(State.Value.SelectedId is null ? null : "ingredients--detail")">
+    <section class="ingredients__list" aria-label="@L.T("Ingredient list")">
+        <div class="ingredients__filters" role="search" aria-label="@L.T("Filter ingredients")">
+            <div class="ingredients__search">
+                <label class="ol-visually-hidden" for="ingredient-search">@L.T("Search ingredients")</label>
+                <span class="ingredients__search-icon"><OlIcon Name="IconName.Search" /></span>
+                <input id="ingredient-search" class="ol-input ingredients__search-input" type="search" placeholder="@L.T("Search ingredients")"
+                       value="@_search" @oninput="OnSearch" />
             </div>
-            @if (State.Value.Reference.Value is { } reference)
-            {
-                <div class="ingredients__chips" role="group" aria-label="@L.T("Category")">
-                    <OlChip Pressed="State.Value.Category is null" PressedChanged="_ => SetCategory(null)">@L.T("All")</OlChip>
-                    @foreach (var category in reference.Categories)
+            <div class="ingredients__filter-row">
+                <label class="ol-visually-hidden" for="ingredient-category">@L.T("Category")</label>
+                <select id="ingredient-category" class="ol-select ingredients__category-select" value="@(State.Value.Category ?? string.Empty)"
+                        @onchange="e => SetCategory(e.Value as string is { Length: > 0 } code ? code : null)">
+                    <option value="">@L.T("Category: all")</option>
+                    @foreach (var category in Reference?.Categories ?? [])
                     {
-                        <OlChip @key="category.Code" Pressed="State.Value.Category == category.Code" PressedChanged="_ => SetCategory(category.Code)">@L.T(category.Name)</OlChip>
+                        <option @key="category.Code" value="@category.Code">@L.T(category.Name)</option>
                     }
+                </select>
+                <div class="ingredients__segments" role="group" aria-label="@L.T("Price")">
+                    <button type="button" class="ingredients__segment" aria-pressed="@Pressed(_price == PriceFilter.All)" @onclick="() => _price = PriceFilter.All">
+                        @L.T("All")<span class="ingredients__count ol-num">@Loaded.Count</span>
+                    </button>
+                    <button type="button" class="ingredients__segment" aria-pressed="@Pressed(_price == PriceFilter.WithPrice)" @onclick="() => _price = PriceFilter.WithPrice">
+                        @L.T("With price")<span class="ingredients__count ol-num">@Loaded.Count(IsPriced)</span>
+                    </button>
+                    <button type="button" class="ingredients__segment" aria-pressed="@Pressed(_price == PriceFilter.NoPrice)" @onclick="() => _price = PriceFilter.NoPrice">
+                        @L.T("No price")<span class="ingredients__count ingredients__count--warning ol-num">@Loaded.Count(i => !IsPriced(i))</span>
+                    </button>
                 </div>
-            }
-            <div aria-busy="@(State.Value.List is Loadable<PagedResult<IngredientDto>>.Loading ? "true" : "false")">
-                @switch (State.Value.List)
-                {
-                    case Loadable<PagedResult<IngredientDto>>.Failed { Error: var error }:
-                        <OlAlert Kind="AlertKind.Danger" Title="@L.T("The ingredients could not be loaded.")" CorrelationId="@error.CorrelationId">
-                            <p>@error.Message</p>
-                            <OlButton Variant="ButtonVariant.Secondary" OnClick="Reload">@L.T("Try again")</OlButton>
-                        </OlAlert>
-                        break;
-                    case { Value: { } result }:
-                        @if (result.Items.Count == 0)
+                <button type="button" class="ingredients__toggle" aria-pressed="@Pressed(_lowOnly)" @onclick="() => _lowOnly = !_lowOnly">
+                    @L.T("Low stock")<span class="ingredients__toggle-count ol-num">@Loaded.Count(i => i.IsLowStock)</span>
+                </button>
+            </div>
+        </div>
+        <p class="ol-visually-hidden" role="status">@(State.Value.List.Value is null ? null : L.N(Shown.Count, "{0} ingredient", "{0} ingredients"))</p>
+        <div aria-busy="@(State.Value.List is Loadable<PagedResult<IngredientDto>>.Loading ? "true" : "false")">
+            @switch (State.Value.List)
+            {
+                case Loadable<PagedResult<IngredientDto>>.Failed { Error: var error }:
+                    <OlAlert Kind="AlertKind.Danger" Title="@L.T("The ingredients could not be loaded.")" CorrelationId="@error.CorrelationId">
+                        <p>@error.Message</p>
+                        <OlButton Variant="ButtonVariant.Secondary" OnClick="Reload">@L.T("Try again")</OlButton>
+                    </OlAlert>
+                    break;
+                case { Value: { } result }:
+                    @if (Shown.Count == 0 && IsFiltered)
+                    {
+                        <OlEmptyState Title="@L.T("No ingredients match")" Text="@L.T("Try another search, category or price filter.")">
+                            <Action><OlButton Variant="ButtonVariant.Secondary" OnClick="ClearFilters">@L.T("Clear filters")</OlButton></Action>
+                        </OlEmptyState>
+                    }
+                    else if (Shown.Count == 0)
+                    {
+                        <OlEmptyState Title="@L.T("No ingredients yet")" Icon="IconName.Calculator" Text="@L.T("Add flour, water, salt and your starter, then their prices.")">
+                            <Action><OlButton OnClick="() => OpenIngredientForm(null)" Icon="IconName.Plus">@L.T("New ingredient")</OlButton></Action>
+                        </OlEmptyState>
+                    }
+                    else
+                    {
+                        @if (_price == PriceFilter.NoPrice)
                         {
-                            <OlEmptyState Title="@(IsFiltered ? L.T("No ingredients match") : L.T("No ingredients yet"))" Icon="IconName.Calculator"
-                                          Text="@(IsFiltered ? L.T("Try another search or category.") : L.T("Add flour, water, salt and your starter, then their prices."))">
-                                <Action><OlButton OnClick="() => OpenIngredientForm(null)" Icon="IconName.Plus">@L.T("New ingredient")</OlButton></Action>
-                            </OlEmptyState>
+                            <p class="ingredients__notice">
+                                @L.N(Loaded.Count, "{1} of {0} ingredient has no price.", "{1} of {0} ingredients have no price.", Loaded.Count(i => !IsPriced(i)))
+                                @L.T("Recipes that use them show an incomplete cost.")
+                            </p>
                         }
-                        else
-                        {
-                            <ul class="ol-table-wrap ingredients__rows">
-                                @foreach (var item in result.Items)
-                                {
-                                    <li @key="item.Id">
-                                        <button type="button" class="ingredients__row" aria-current="@(item.Id == State.Value.SelectedId ? "true" : null)"
-                                                @onclick="() => Dispatcher.Dispatch(new SelectIngredient(item.Id))">
-                                            <span class="ingredients__name">@item.Name</span>
-                                            @if (item.CurrentPrice is { } price)
-                                            {
-                                                <span class="ol-num ingredients__price">@DisplayFormat.UnitPrice(price.UnitPrice, item.UnitCode, price.Currency)</span>
-                                            }
-                                            else
-                                            {
-                                                @* A starter gets its price from the flour and water of its feedings. *@
-                                                <span class="ol-badge ol-badge--running ingredients__price">@(item.StarterId is null ? L.T("Price missing") : L.T("Priced at feeding"))</span>
-                                            }
-                                            <span class="ingredients__category">@CategoryName(item.CategoryCode)@(item.ProteinPercent is { } protein ? " · " + L.T("{0} protein", DisplayFormat.Percent(protein)) : null)</span>
-                                            @if (item.Stock is { } stock)
-                                            {
-                                                <span class="ingredients__stock">
+                        <div class="ingredients__table-card">
+                            <table class="ingredients__table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">@L.T("Name")</th>
+                                        <th scope="col" class="ingredients__col-category">@L.T("Category")</th>
+                                        <th scope="col">@L.T("Price")</th>
+                                        <th scope="col" class="ingredients__col-stock">@L.T("In stock")</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Shown)
+                                    {
+                                        <tr @key="item.Id" class="ingredients__row" aria-current="@(item.Id == State.Value.SelectedId ? "true" : null)"
+                                            @onclick="() => Dispatcher.Dispatch(new SelectIngredient(item.Id))">
+                                            <td class="ingredients__cell-name">
+                                                <button type="button" class="ingredients__open">@item.Name</button>
+                                                <span class="ingredients__sub">@CategoryName(item.CategoryCode)</span>
+                                            </td>
+                                            <td class="ingredients__col-category">@CategoryName(item.CategoryCode)</td>
+                                            <td class="ingredients__cell-price">
+                                                @if (item.CurrentPrice is { } price)
+                                                {
+                                                    <span class="ol-num">@DisplayFormat.UnitPrice(price.UnitPrice, item.UnitCode, price.Currency)</span>
+                                                }
+                                                else if (item.StarterId is not null)
+                                                {
+                                                    <span class="ingredients__muted">@L.T("Priced at feeding")</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="ingredients__no-price">
+                                                        <span class="ingredients__tag ingredients__tag--warning">@L.T("No price")</span>
+                                                        <button type="button" class="ingredients__add-price" aria-label="@L.T("Add a price for {0}", item.Name)"
+                                                                @onclick="() => OpenRecord(item)" @onclick:stopPropagation="true">
+                                                            <OlIcon Name="IconName.Plus" Size="IconSize.Sm" />@L.T("Add price")
+                                                        </button>
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td class="ingredients__col-stock">
+                                                @if (item.Stock is { } stock)
+                                                {
                                                     @if (item.IsLowStock)
                                                     {
-                                                        <span class="ol-badge ol-badge--overdue"><OlIcon Name="IconName.Alert" /> @L.T("Low stock")</span>
+                                                        <span class="ingredients__tag ingredients__tag--danger"><OlIcon Name="IconName.Alert" Size="IconSize.Sm" />@L.T("Low stock")</span>
                                                     }
-                                                    <span class="ol-num">@L.T("{0} in stock", DisplayFormat.Quantity(stock, item.UnitCode))</span>
-                                                </span>
-                                            }
-                                        </button>
-                                    </li>
-                                }
-                            </ul>
-                            @if (result.TotalCount > result.Items.Count)
-                            {
-                                <p class="ingredients__more">@L.T("Showing {0} of {1}. Search to narrow the list.", result.Items.Count, result.TotalCount)</p>
-                            }
+                                                    <span class="ol-num">@DisplayFormat.Quantity(stock, item.UnitCode)</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="ingredients__muted">@L.T("Not kept")</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        @if (result.TotalCount > result.Items.Count)
+                        {
+                            <p class="ingredients__more">@L.T("Showing {0} of {1}. Search to narrow the list.", result.Items.Count, result.TotalCount)</p>
                         }
-                        break;
-                    default:
-                        <OlSkeleton Variant="SkeletonVariant.Row" Count="6" />
-                        break;
-                }
-            </div>
-        </section>
+                    }
+                    break;
+                default:
+                    <div class="ingredients__table-card ingredients__table-card--loading">
+                        <OlSkeleton Variant="SkeletonVariant.Row" Count="8" />
+                    </div>
+                    break;
+            }
+        </div>
+    </section>
 
-        <section class="ingredients__detail" aria-label="@L.T("Ingredient details")">
-            @if (Selected is { } ingredient)
-            {
-                <button type="button" class="ol-btn ol-btn--ghost ingredients__back" @onclick="() => Dispatcher.Dispatch(new SelectIngredient(null))">
-                    <OlIcon Name="IconName.ChevronLeft" /> @L.T("All ingredients")
-                </button>
-                <IngredientCard Ingredient="ingredient" CategoryName="@CategoryName(ingredient.CategoryCode)" Flour="FlourOf(ingredient)"
-                                Prices="State.Value.Prices" Movements="State.Value.Movements"
-                                PhotoSrc="@State.Value.PhotoSrc" PhotoLoading="State.Value.PhotoLoading" PhotoBusy="State.Value.PhotoBusy"
-                                OnEdit="() => OpenIngredientForm(ingredient)" OnDelete="() => _confirmDelete = ingredient"
-                                OnEditFlour="OpenFlourForm" OnDeleteFlour="flour => _confirmDeleteFlour = flour"
-                                OnAddRecord="() => OpenRecord(ingredient)" OnAdjust="() => OpenAdjust(ingredient)"
-                                OnEditPrice="OpenPriceEdit" OnDeletePrice="price => _confirmDeletePrice = price"
-                                OnPhotoSelected="photo => Dispatcher.Dispatch(new UploadIngredientPhoto(ingredient.Id, photo))"
-                                OnPhotoRemove="() => Dispatcher.Dispatch(new RemoveIngredientPhoto(ingredient.Id))" />
-            }
-            else
-            {
-                <div class="ingredients__placeholder">
-                    <OlEmptyState Title="@L.T("Choose an ingredient")" Icon="IconName.Calculator" Text="@L.T("Its prices, stock and flour details appear here.")" />
-                </div>
-            }
-        </section>
-    </div>
+    <section class="ingredients__detail" aria-label="@L.T("Ingredient details")">
+        @if (Selected is { } ingredient)
+        {
+            <button type="button" class="ol-btn ol-btn--ghost ingredients__back" @onclick="() => Dispatcher.Dispatch(new SelectIngredient(null))">
+                <OlIcon Name="IconName.ChevronLeft" /> @L.T("All ingredients")
+            </button>
+            <IngredientCard Ingredient="ingredient" CategoryName="@CategoryName(ingredient.CategoryCode)" Flour="FlourOf(ingredient)"
+                            Prices="State.Value.Prices" Movements="State.Value.Movements"
+                            PhotoSrc="@State.Value.PhotoSrc" PhotoLoading="State.Value.PhotoLoading" PhotoBusy="State.Value.PhotoBusy"
+                            OnEdit="() => OpenIngredientForm(ingredient)" OnDelete="() => _confirmDelete = ingredient"
+                            OnEditFlour="OpenFlourForm" OnDeleteFlour="flour => _confirmDeleteFlour = flour"
+                            OnAddRecord="() => OpenRecord(ingredient)" OnAdjust="() => OpenAdjust(ingredient)"
+                            OnEditPrice="OpenPriceEdit" OnDeletePrice="price => _confirmDeletePrice = price"
+                            OnPhotoSelected="photo => Dispatcher.Dispatch(new UploadIngredientPhoto(ingredient.Id, photo))"
+                            OnPhotoRemove="() => Dispatcher.Dispatch(new RemoveIngredientPhoto(ingredient.Id))" />
+        }
+        else
+        {
+            <div class="ingredients__placeholder">
+                <OlEmptyState Title="@L.T("Choose an ingredient")" Icon="IconName.Calculator" Text="@L.T("Its prices, stock and flour details appear here.")" />
+            </div>
+        }
+    </section>
 </div>
 
 <IngredientFormDialog Form="_ingredientForm" Title="@(_editing is null ? L.T("New ingredient") : L.T("Edit {0}", _editing.Name))"
@@ -138,6 +192,7 @@
                  OnSave="SaveFlour" OnClose="CloseFlourForm" />
 
 <IngredientRecordDialog Name="@_recordFor?.Name" UnitCode="@_recordFor?.UnitCode" Form="_recordForm" Currencies="CurrencyOptions" Busy="State.Value.Busy" Error="_recordError"
+                        LastPurchase="_lastPurchase" StockKept="_recordFor?.Stock is not null"
                         OnSubmit="SaveRecord" OnClose="() => _recordFor = null" />
 
 <StockAdjustDialog Ingredient="_adjustFor" Form="_adjustForm" Busy="State.Value.Busy" Error="_adjustError"

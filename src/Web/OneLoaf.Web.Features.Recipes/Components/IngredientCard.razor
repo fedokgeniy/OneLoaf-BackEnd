@@ -1,38 +1,43 @@
-@* Card of the selected ingredient (US-10–12 and the stock): flour details, photo, and two tabs with the price history
-   and the stock movements. It shows what it is given and raises events; the page talks to the state. *@
+@* Card of the selected ingredient (US-10–12 and the stock): photo, unit and flour details, the rare actions in a menu,
+   and two tabs with the price history and the stock movements. It shows what it is given and raises events; the page talks to the state. *@
 @using OneLoaf.Web.Shared.Api
 @using OneLoaf.Web.Shared.Contracts
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.State
 
-<div class="ol-card ingredients__card">
+<div class="ingredients__card">
     <div class="ingredients__card-head">
-        <h2 class="h3 ingredients__title">@Ingredient.Name</h2>
-        <div class="ingredients__card-actions">
-            <OlIconButton Icon="IconName.Edit" Label="@L.T("Edit {0}", Ingredient.Name)" OnClick="OnEdit" />
-            <OlIconButton Icon="IconName.Trash" Label="@L.T("Delete {0}", Ingredient.Name)" Danger="true" OnClick="OnDelete" />
-        </div>
-    </div>
-    <span class="ol-card__meta">@L.T("{0} · unit: {1}", L.T(CategoryName), L.Unit(Ingredient.UnitCode))</span>
-    @if (Ingredient.FlourName is not null)
-    {
-        <div class="ol-stats">
-            <OlStatTile Label="@L.T("Flour")" Value="@Ingredient.FlourName" />
-            <OlStatTile Label="@L.T("Protein")" Value="@(Ingredient.ProteinPercent is { } p ? DisplayFormat.Percent(p) : "—")" />
-            @if (Flour?.Grind is { } grind)
+        <OlPhotoPicker Thumb="true" Src="@PhotoSrc" Loading="PhotoLoading" Busy="PhotoBusy"
+                       Alt="@L.T("Photo of {0}", Ingredient.Name)" AddLabel="@L.T("Add a photo of the pack")"
+                       OnSelected="OnPhotoSelected" />
+        <div class="ingredients__card-titles">
+            <h2 class="ingredients__title">@Ingredient.Name</h2>
+            <p class="ingredients__meta">
+                <span class="ingredients__meta-category">@L.T(CategoryName), </span>@L.T("counted in {0}", L.Unit(Ingredient.UnitCode))
+            </p>
+            @if (FlourLine is { } flourLine)
             {
-                <OlStatTile Label="@L.T("Grind")" Value="@grind" />
+                <p class="ingredients__flour">@flourLine</p>
             }
         </div>
-        @if (Flour is { } flour)
-        {
-            <div class="ingredients__inline-actions">
-                <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Edit" OnClick="() => OnEditFlour.InvokeAsync(flour)">@L.T("Edit flour details")</OlButton>
-                <OlButton Variant="ButtonVariant.Ghost" Icon="IconName.Trash" OnClick="() => OnDeleteFlour.InvokeAsync(flour)">@L.T("Delete flour details")</OlButton>
-            </div>
-        }
-    }
+        <OlPopover Menu="true" Label="@L.T("More for {0}: edit or delete", Ingredient.Name)">
+            <Trigger><OlIcon Name="IconName.More" /></Trigger>
+            <ChildContent>
+                <button type="button" role="menuitem" @onclick="OnEdit">@L.T("Edit ingredient")</button>
+                @if (Flour is { } flour)
+                {
+                    <button type="button" role="menuitem" @onclick="() => OnEditFlour.InvokeAsync(flour)">@L.T("Edit flour details")</button>
+                    <button type="button" role="menuitem" @onclick="() => OnDeleteFlour.InvokeAsync(flour)">@L.T("Delete flour details")</button>
+                }
+                @if (PhotoSrc is not null)
+                {
+                    <button type="button" role="menuitem" disabled="@PhotoBusy" @onclick="OnPhotoRemove">@L.T("Remove photo")</button>
+                }
+                <button type="button" role="menuitem" class="is-danger" @onclick="OnDelete">@L.T("Delete ingredient")</button>
+            </ChildContent>
+        </OlPopover>
+    </div>
 
     @if (Ingredient.StarterId is { } starterId)
     {
@@ -40,11 +45,6 @@
             <p>@L.T("Its stock is the ripe starter: it grows when a feeding has ripened and is used by batches.") <OlLink Href="@($"starters/{starterId}/edit")">@L.T("Open the starter")</OlLink></p>
         </OlAlert>
     }
-
-    <OlPhotoPicker Src="@PhotoSrc" Loading="PhotoLoading" Busy="PhotoBusy"
-                   Alt="@L.T("Photo of {0}", Ingredient.Name)" AddLabel="@L.T("Add a photo of the pack")"
-                   OnSelected="OnPhotoSelected"
-                   OnRemove="OnPhotoRemove" />
 
     <div class="ingredients__inline-actions">
         <OlButton Icon="IconName.Plus" OnClick="OnAddRecord">@L.T("Add record")</OlButton>
@@ -54,7 +54,6 @@
     <OlTabs Label="@L.T("Ingredient sections")" Tabs="DetailTabs" ActiveId="@_tab" ActiveIdChanged="t => _tab = t" IdPrefix="ingredient" />
 
     <section class="@PanelClass("prices")" id="ingredient-panel-prices" role="tabpanel" aria-labelledby="ingredient-tab-prices">
-        <h3 class="ol-card__overline">@L.T("Price history")</h3>
         @switch (Prices)
         {
             case Loadable<IReadOnlyList<PriceDto>>.Failed { Error: var priceError }:
@@ -62,36 +61,49 @@
                 break;
             case { Value: { } prices } when prices.Count == 0:
                 <p class="ingredients__empty">@L.T("No price yet. Recipe costs stay incomplete until you add a record with what you paid.")</p>
+                <div><OlButton Variant="ButtonVariant.Secondary" Icon="IconName.Plus" OnClick="OnAddRecord">@L.T("Add record")</OlButton></div>
                 break;
             case { Value: { } prices }:
-                <div class="ol-table-wrap">
-                    <table class="ol-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">@L.T("Effective from")</th>
-                                <th scope="col" class="ol-num">@L.T("Price")</th>
-                                <th scope="col" class="ol-num">@L.T("Per unit")</th>
-                                <th scope="col" class="ol-num">@L.T("Change")</th>
-                                <th scope="col"><span class="ol-visually-hidden">@L.T("Actions")</span></th>
+                <table class="ingredients__history">
+                    <caption class="ol-visually-hidden">@L.T("Price history")</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L.T("From, paid")</th>
+                            <th scope="col" class="ol-num">@L.T("Per unit")</th>
+                            <th scope="col" class="ol-num">@L.T("Change")</th>
+                            <th scope="col"><span class="ol-visually-hidden">@L.T("Actions")</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var (price, index) in prices.Select((p, i) => (p, i)))
+                        {
+                            var from = DisplayFormat.Date(price.EffectiveFrom);
+                            <tr @key="price.Id">
+                                <td>
+                                    <span class="ingredients__from ol-num">
+                                        @from
+                                        @if (index == 0 && Ingredient.CurrentPrice?.EffectiveFrom == price.EffectiveFrom)
+                                        {
+                                            <span class="ingredients__current">@L.T("Current")</span>
+                                        }
+                                    </span>
+                                    <span class="ingredients__paid ol-num">@DisplayFormat.Money(price.Price, price.Currency) / @DisplayFormat.Quantity(price.PerQuantity, Ingredient.UnitCode)</span>
+                                </td>
+                                <td class="ol-num @(index == 0 ? "ingredients__strong" : null)">@DisplayFormat.UnitPrice(price.UnitPrice, Ingredient.UnitCode, price.Currency)</td>
+                                <td class="ol-num ingredients__change">@(price.ChangePercent is { } change ? (change > 0 ? "+" : string.Empty) + DisplayFormat.Percent(change) : "—")</td>
+                                <td class="ingredients__row-actions">
+                                    <OlPopover Menu="true" Above="@(index > 1 && index == prices.Count - 1)" Label="@L.T("More for the price from {0}: edit or delete", from)">
+                                        <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                                        <ChildContent>
+                                            <button type="button" role="menuitem" @onclick="() => OnEditPrice.InvokeAsync(price)">@L.T("Edit price")</button>
+                                            <button type="button" role="menuitem" class="is-danger" @onclick="() => OnDeletePrice.InvokeAsync(price)">@L.T("Delete price")</button>
+                                        </ChildContent>
+                                    </OlPopover>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var price in prices)
-                            {
-                                <tr @key="price.Id">
-                                    <td>@DisplayFormat.Date(price.EffectiveFrom)</td>
-                                    <td class="ol-num">@DisplayFormat.Money(price.Price, price.Currency) / @DisplayFormat.Quantity(price.PerQuantity, Ingredient.UnitCode)</td>
-                                    <td class="ol-num">@DisplayFormat.UnitPrice(price.UnitPrice, Ingredient.UnitCode, price.Currency)</td>
-                                    <td class="ol-num">@(price.ChangePercent is { } change ? (change > 0 ? "+" : string.Empty) + DisplayFormat.Percent(change) : "—")</td>
-                                    <td class="ingredients__row-actions">
-                                        <OlIconButton Icon="IconName.Edit" Label="@L.T("Edit the price from {0}", DisplayFormat.Date(price.EffectiveFrom))" OnClick="() => OnEditPrice.InvokeAsync(price)" />
-                                        <OlIconButton Icon="IconName.Trash" Label="@L.T("Delete the price from {0}", DisplayFormat.Date(price.EffectiveFrom))" Danger="true" OnClick="() => OnDeletePrice.InvokeAsync(price)" />
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                        }
+                    </tbody>
+                </table>
                 break;
             default:
                 <OlSkeleton Variant="SkeletonVariant.Row" Count="3" />
@@ -103,10 +115,16 @@
     <section class="@PanelClass("stock")" id="ingredient-panel-stock" role="tabpanel" aria-labelledby="ingredient-tab-stock">
         @if (Ingredient.Stock is { } inStock)
         {
-            <div class="ol-stats">
-                <OlStatTile Label="@L.T("In stock")" Value="@DisplayFormat.Quantity(inStock, Ingredient.UnitCode)" />
-                <OlStatTile Label="@L.T("Reorder level")" Value="@(Ingredient.ReorderLevel is { } level ? DisplayFormat.Quantity(level, Ingredient.UnitCode) : "—")" />
-            </div>
+            <dl class="ingredients__levels">
+                <div>
+                    <dt>@L.T("In stock")</dt>
+                    <dd class="ol-num">@DisplayFormat.Quantity(inStock, Ingredient.UnitCode)</dd>
+                </div>
+                <div>
+                    <dt>@L.T("Reorder level")</dt>
+                    <dd class="ol-num">@(Ingredient.ReorderLevel is { } level ? DisplayFormat.Quantity(level, Ingredient.UnitCode) : "—")</dd>
+                </div>
+            </dl>
             @if (Ingredient.IsLowStock)
             {
                 <OlAlert Kind="AlertKind.Warning" Title="@L.T("Low stock")">
@@ -122,7 +140,6 @@
             </p>
         }
 
-        <h3 class="ol-card__overline">@L.T("Stock movements")</h3>
         @switch (Movements)
         {
             case Loadable<PagedResult<StockMovementDto>>.Failed { Error: var movementsError }:
@@ -132,8 +149,9 @@
                 <p class="ingredients__empty">@L.T("Nothing recorded yet. Add a record of your first purchase to start.")</p>
                 break;
             case { Value: { } movements }:
-                <div class="ol-table-wrap">
-                    <table class="ol-table">
+                <div>
+                    <table class="ingredients__history">
+                        <caption class="ol-visually-hidden">@L.T("Stock movements")</caption>
                         <thead>
                             <tr>
                                 <th scope="col">@L.T("Date")</th>
@@ -145,7 +163,7 @@
                             @foreach (var movement in movements.Items)
                             {
                                 <tr @key="movement.Id">
-                                    <td>@DisplayFormat.Date(movement.OccurredOn)</td>
+                                    <td class="ol-num ingredients__nowrap">@DisplayFormat.Date(movement.OccurredOn)</td>
                                     <td>
                                         @MovementTitle(movement)
                                         @if (MovementDetail(movement) is { } detail)
@@ -153,7 +171,7 @@
                                             <span class="ingredients__movement-detail">@detail</span>
                                         }
                                     </td>
-                                    <td class="ol-num">@(movement.Quantity > 0 ? "+" : string.Empty)@DisplayFormat.Quantity(movement.Quantity, Ingredient.UnitCode)</td>
+                                    <td class="ol-num ingredients__nowrap">@(movement.Quantity > 0 ? "+" : string.Empty)@DisplayFormat.Quantity(movement.Quantity, Ingredient.UnitCode)</td>
                                 </tr>
                             }
                         </tbody>

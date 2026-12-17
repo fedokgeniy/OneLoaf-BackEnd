@@ -71,6 +71,17 @@ public sealed partial class IngredientCard
     /// <summary>Remove the photo.</summary>
     [Parameter] public EventCallback OnPhotoRemove { get; set; }
 
+    /// <summary>Protein and grind of the flour; the flour name repeats the ingredient and is left out.</summary>
+    private string? FlourLine
+    {
+        get
+        {
+            var protein = Ingredient.ProteinPercent is { } p ? L.T("{0} protein", DisplayFormat.Percent(p)) : null;
+            var grind = string.IsNullOrWhiteSpace(Flour?.Grind) ? null : L.T("{0} grind", Flour.Grind);
+            return protein is null ? grind : grind is null ? protein : $"{protein}, {grind}";
+        }
+    }
+
     private string PanelClass(string tab) => _tab == tab ? "ingredients__panel" : "ingredients__panel ingredients__panel--hidden";
 
     private static string MovementTitle(StockMovementDto movement) => movement.Type switch
