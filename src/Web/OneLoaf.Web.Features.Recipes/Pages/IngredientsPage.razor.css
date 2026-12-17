@@ -425,7 +425,7 @@
 
     .ingredients__detail {
         position: sticky;
-        top: var(--space-5);
+        top: calc(var(--topbar-height) + var(--space-6));
     }
 
     .ingredients__back {
