@@ -3,12 +3,18 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 
-<dialog class="ol-dialog ol-native-dialog" aria-labelledby="@TitleId" @ref="_element" @onclose="OnNativeClose">
+<dialog class="ol-dialog ol-native-dialog @(Tall ? "ol-native-dialog--tall" : null)" aria-labelledby="@TitleId" @ref="_element" @onclose="OnNativeClose">
     @if (Open)
     {
         <div class="ol-dialog__handle" aria-hidden="true"></div>
         <div class="ol-dialog__head">
-            <h2 class="ol-dialog__title" id="@TitleId">@Title</h2>
+            <div class="ol-dialog__titles">
+                <h2 class="ol-dialog__title" id="@TitleId">@Title</h2>
+                @if (Subtitle is not null)
+                {
+                    <p class="ol-dialog__subtitle">@Subtitle</p>
+                }
+            </div>
             <button type="button" class="ol-icon-btn" aria-label="@L.T("Close")" @onclick="CloseAsync"><OlIcon Name="IconName.Close" /></button>
         </div>
         <div class="ol-dialog__body">@ChildContent</div>
@@ -24,6 +30,12 @@
     private ElementReference _element;
     private IJSObjectReference? _module;
     private bool _shown;
+
+    /// <summary>Line under the title, e.g. the item the dialog is about.</summary>
+    [Parameter] public string? Subtitle { get; set; }
+
+    /// <summary>A long form: on a phone the dialog fills the screen and its footer stays at the bottom.</summary>
+    [Parameter] public bool Tall { get; set; }
 
     /// <summary>Open state.</summary>
     [Parameter] public bool Open { get; set; }

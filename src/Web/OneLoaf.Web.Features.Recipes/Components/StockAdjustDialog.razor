@@ -1,24 +1,44 @@
-@* Dialog that corrects the stock of an ingredient to the counted quantity. *@
+@* Dialog that corrects the stock of an ingredient: the stock of the API on the left, what was counted on the right, and
+   a reason, a quick one or the user's own. The difference is not shown: the API works it out. *@
 @inherits FormDialogBase
 @using OneLoaf.Web.Features.Recipes.Models
 @using OneLoaf.Web.Shared.Api
 @using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.Formatting
 @using OneLoaf.Web.Shared.Forms
 
-<OlDialog Open="Ingredient is not null" Title="@L.T("Correct the stock of {0}", Ingredient?.Name)" OnClose="OnClose">
+<OlDialog Open="Ingredient is not null" Title="@L.T("Correct stock")" Subtitle="@Ingredient?.Name" Tall="true" OnClose="OnClose">
     <ChildContent>
         @if (Ingredient is not null)
         {
-            <EditForm id="adjust-form" Model="Form" OnValidSubmit="SubmitAsync" class="form-stack" novalidate>
+            <EditForm id="adjust-form" Model="Form" OnValidSubmit="SubmitAsync" novalidate>
                 <ObjectGraphValidation />
                 <ServerValidation @ref="Server" />
-                <OlNumberField TValue="decimal?" Label="@L.T("Counted on the shelf")" Suffix="@L.Unit(Ingredient.UnitCode)"
-                               Help="@L.T("The stock is set to this quantity; the difference goes to the movements.")" @bind-Value="Form.ActualQuantity" />
-                <OlTextField Label="@L.T("Reason")" Placeholder="@L.T("Counted the shelf, spilled, gave away")" @bind-Value="Form.Note" />
+                <div class="adjust">
+                <div class="adjust__amounts">
+                    <div class="adjust__now">
+                        <span class="ol-field__label">@L.T("In stock now")</span>
+                        <span class="adjust__now-value ol-num">@(Ingredient.Stock is { } stock ? DisplayFormat.Quantity(stock, Ingredient.UnitCode) : L.T("Not kept"))</span>
+                    </div>
+                    <span class="adjust__arrow" aria-hidden="true"><OlIcon Name="IconName.ChevronRight" /></span>
+                    <OlNumberField TValue="decimal?" Label="@L.T("Counted on the shelf")" Suffix="@L.Unit(Ingredient.UnitCode)" @bind-Value="Form.ActualQuantity" />
+                </div>
+                <p class="adjust__help">@L.T("The stock is set to what you counted. The difference goes to the stock movements.")</p>
+                <div class="adjust__reason">
+                    <span class="ol-field__label" id="adjust-reason-label">@L.T("Reason")</span>
+                    <div class="adjust__chips" role="group" aria-label="@L.T("Quick reasons")">
+                        @foreach (var reason in QuickReasons)
+                        {
+                            <OlChip @key="reason" Pressed="Form.Note == reason" PressedChanged="pressed => Form.Note = pressed ? reason : null">@reason</OlChip>
+                        }
+                    </div>
+                    <OlTextField Label="@L.T("Reason")" HideLabel="true" Placeholder="@L.T("Or write your own reason")" @bind-Value="Form.Note" />
+                </div>
                 @if (Alert is not null)
                 {
-                    <OlAlert Kind="AlertKind.Danger" CorrelationId="@Alert.CorrelationId">@Alert.Message</OlAlert>
+                    <OlAlert Kind="AlertKind.Danger" Title="@L.T("The stock was not corrected.")" CorrelationId="@Alert.CorrelationId">@Alert.Message</OlAlert>
                 }
+                </div>
             </EditForm>
         }
     </ChildContent>
@@ -34,4 +54,7 @@
 
     /// <summary>The form the page owns.</summary>
     [Parameter, EditorRequired] public StockAdjustmentForm Form { get; set; } = new();
+
+    private static IReadOnlyList<string> QuickReasons =>
+        [L.T("Counted the shelf"), L.T("Spilled"), L.T("Gave away"), L.T("Used outside a batch")];
 }

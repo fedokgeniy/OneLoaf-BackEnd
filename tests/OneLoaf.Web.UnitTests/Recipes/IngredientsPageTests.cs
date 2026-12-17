@@ -23,13 +23,28 @@ public sealed class IngredientsPageTests : BunitContext
         var cut = Render<IngredientsPage>();
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".ingredients__row").Count));
         Assert.Contains("1.35 EUR/kg", cut.FindAll(".ingredients__row")[0].TextContent);
-        Assert.Contains("Price missing", cut.FindAll(".ingredients__row")[1].TextContent);
+        Assert.Contains("No price", cut.FindAll(".ingredients__row")[1].TextContent);
 
         cut.FindAll(".ingredients__row")[0].Click();
 
         cut.WaitForAssertion(() => Assert.Contains("+12.5 %", cut.Find(".ingredients__card table").TextContent));
-        Assert.Contains("12.8 %", cut.Find(".ingredients__card .ol-stats").TextContent);
+        Assert.Contains("12.8 %", cut.Find(".ingredients__flour").TextContent);
+        Assert.Contains("Current", cut.Find(".ingredients__card table").TextContent);
         Assert.Equal("true", cut.FindAll(".ingredients__row")[0].GetAttribute("aria-current"));
+    }
+
+    [Fact]
+    public void PriceFilter_NoPrice_KeepsTheUnpricedRowsAndOffersToAddAPrice()
+    {
+        var cut = Render<IngredientsPage>();
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".ingredients__row").Count));
+
+        cut.FindAll(".ingredients__segment")[2].Click();
+
+        Assert.Equal("Sunflower seeds", cut.Find(".ingredients__row .ingredients__open").TextContent);
+        Assert.Contains("1 of 2 ingredients have no price.", cut.Find(".ingredients__notice").TextContent);
+        cut.Find(".ingredients__add-price").Click();
+        Assert.Contains("From now on the stock of Sunflower seeds is kept", cut.Find("#record-form").TextContent);
     }
 
     [Fact]
@@ -39,7 +54,8 @@ public sealed class IngredientsPageTests : BunitContext
         cut.WaitForAssertion(() => cut.FindAll(".ingredients__row")[0].Click());
         cut.WaitForAssertion(() => cut.Find("#ingredient-panel-prices table"));
 
-        cut.FindAll("#ingredient-panel-prices button[aria-label^='Edit the price']")[0].Click();
+        cut.FindAll("#ingredient-panel-prices button[aria-label^='More for the price']")[0].Click();
+        cut.Find("#ingredient-panel-prices button[role=menuitem]").Click();
         cut.Find("#price-edit-form input[inputmode=decimal]").Change("1.40");
         cut.Find("#price-edit-form").Submit();
 

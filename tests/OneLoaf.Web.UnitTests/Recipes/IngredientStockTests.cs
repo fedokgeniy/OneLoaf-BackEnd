@@ -28,9 +28,9 @@ public sealed class IngredientStockTests : BunitContext
 
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".ingredients__row").Count));
         var rows = cut.FindAll(".ingredients__row");
-        Assert.Contains("400 g in stock", rows[0].TextContent, StringComparison.Ordinal);
+        Assert.Contains("400 g", rows[0].TextContent, StringComparison.Ordinal);
         Assert.Contains("Low stock", rows[0].TextContent, StringComparison.Ordinal);
-        Assert.DoesNotContain("in stock", rows[1].TextContent, StringComparison.Ordinal);
+        Assert.Contains("Not kept", rows[1].TextContent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -64,9 +64,9 @@ public sealed class IngredientStockTests : BunitContext
         cut.WaitForAssertion(() => cut.Find(".ingredients__card"));
 
         cut.FindAll(".ingredients__card button").First(b => b.TextContent.Contains("Add record", StringComparison.Ordinal)).Click();
-        cut.FindAll("#record-form input[inputmode]")[1].Change("1000");
-        cut.FindAll("#record-form input[inputmode]")[2].Change("0.80");
-        cut.Find("#record-form input[role=switch]").Change(true);
+        cut.FindAll("#record-form input[type=radio]")[1].Change(true);
+        cut.FindAll("#record-form input[inputmode]")[0].Change("1000");
+        cut.FindAll("#record-form input[inputmode]")[1].Change("0.80");
         Assert.Contains("stays as it is", cut.Find("#record-form").TextContent, StringComparison.Ordinal);
         cut.Find("#record-form").Submit();
 
@@ -81,7 +81,8 @@ public sealed class IngredientStockTests : BunitContext
         cut.WaitForAssertion(() => cut.FindAll(".ingredients__row")[0].Click());
         cut.WaitForAssertion(() => cut.Find("#ingredient-panel-prices table"));
 
-        cut.Find("#ingredient-panel-prices button[aria-label^='Delete the price']").Click();
+        cut.Find("#ingredient-panel-prices button[aria-label^='More for the price']").Click();
+        cut.Find("#ingredient-panel-prices button[role=menuitem].is-danger").Click();
         cut.FindAll("button").Single(b => b.TextContent.Contains("Delete price", StringComparison.Ordinal)).Click();
 
         cut.WaitForAssertion(() => Assert.Equal(Catalog.PriceId, _catalog.DeletedPrice));
@@ -92,7 +93,8 @@ public sealed class IngredientStockTests : BunitContext
     {
         var cut = Render<IngredientsPage>();
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".ingredients__row").Count));
-        cut.FindAll("button").First(b => b.TextContent.Contains("New ingredient", StringComparison.Ordinal)).Click();
+        var actions = Render<Microsoft.AspNetCore.Components.Sections.SectionOutlet>(p => p.Add(x => x.SectionName, OneLoaf.Web.Shared.Ui.PageTitleSection.Actions));
+        actions.FindAll("button").First(b => b.TextContent.Contains("New ingredient", StringComparison.Ordinal)).Click();
         cut.Find("#ingredient-form select").Change("flour");
 
         cut.FindAll("#ingredient-form button").Single(b => b.TextContent.Contains("Add flour", StringComparison.Ordinal)).Click();

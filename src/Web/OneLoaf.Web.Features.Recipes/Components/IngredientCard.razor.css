@@ -1,24 +1,44 @@
-.ingredients__more,
-.ingredients__empty,
-.ingredients__movement-detail {
-    margin: 0;
-    font-size: 0.875rem;
-    color: var(--ink-muted);
-}
-
-.ingredients__movement-detail {
-    display: block;
-}
-
-.ingredients__panel {
+.ingredients__card {
     display: flex;
     flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+
+.ingredients__card-head {
+    display: flex;
+    align-items: flex-start;
     gap: var(--space-4);
+}
+
+.ingredients__card-titles {
+    flex: 1;
     min-width: 0;
 }
 
-.ingredients__panel--hidden {
-    display: none;
+.ingredients__title {
+    margin: 0;
+    font: 600 1.875rem/1.1 var(--font-display);
+    overflow-wrap: anywhere;
+}
+
+.ingredients__meta,
+.ingredients__flour {
+    margin: var(--space-1) 0 0;
+    font-size: 0.875rem;
+}
+
+.ingredients__meta {
+    margin-top: 0.375rem;
+    color: var(--ink-muted);
+}
+
+.ingredients__meta::first-letter {
+    text-transform: uppercase;
 }
 
 .ingredients__inline-actions {
@@ -27,28 +47,148 @@
     gap: var(--space-2);
 }
 
-.ingredients__row-actions {
-    white-space: nowrap;
+.ingredients__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    margin-top: calc(-1 * var(--space-4));
+}
+
+.ingredients__panel--hidden {
+    display: none;
+}
+
+.ingredients__more,
+.ingredients__empty,
+.ingredients__movement-detail,
+.ingredients__paid {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+}
+
+.ingredients__empty {
+    font-size: 0.875rem;
+}
+
+.ingredients__movement-detail,
+.ingredients__paid,
+.ingredients__from {
+    display: block;
+}
+
+.ingredients__history {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.ingredients__history th {
+    padding: var(--space-2) 0.625rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-align: left;
+}
+
+.ingredients__history th.ol-num,
+.ingredients__history td.ol-num {
     text-align: right;
 }
 
-.ingredients__card {
-    gap: var(--space-4);
-    padding: var(--space-5);
+.ingredients__history td {
+    padding: 0.625rem;
+    border-top: 1px solid var(--border-hairline);
+    font-size: 0.9375rem;
+    vertical-align: top;
 }
 
-.ingredients__card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
+.ingredients__history td:first-child.ol-num,
+.ingredients__history th:first-child {
+    text-align: left;
 }
 
-.ingredients__title {
+.ingredients__nowrap,
+.ingredients__from,
+.ingredients__paid {
+    white-space: nowrap;
+}
+
+.ingredients__current {
+    margin-left: var(--space-2);
+    padding: 0.0625rem var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--primary-tint);
+    color: var(--primary-strong);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ingredients__strong {
+    font-weight: 600;
+}
+
+.ingredients__change {
+    color: var(--ink-muted);
+}
+
+.ingredients__history td.ingredients__row-actions {
+    width: var(--target-min);
+    padding: 0;
+    vertical-align: middle;
+}
+
+.ingredients__levels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: var(--space-3) 0 0;
+    border-radius: var(--radius-md);
+    background: var(--surface-sunken);
+}
+
+.ingredients__levels div {
+    padding: 0.875rem var(--space-4);
+    min-width: 0;
+}
+
+.ingredients__levels div + div {
+    border-left: 1px solid var(--border-hairline);
+}
+
+.ingredients__levels dt {
+    font-size: 0.8125rem;
+    color: var(--ink-muted);
+}
+
+.ingredients__levels dd {
     margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
 }
 
-.ingredients__card-actions {
-    display: flex;
-    gap: var(--space-1);
+@media (min-width: 75em) {
+    .ingredients__meta-category {
+        display: none;
+    }
+}
+
+@media (max-width: 37.49em) {
+    .ingredients__card {
+        padding: var(--space-4);
+    }
+
+    .ingredients__title {
+        font-size: 1.625rem;
+    }
+}
+
+.ingredients__history td.ol-num {
+    white-space: nowrap;
+}
+
+@media (max-width: 37.49em) {
+    .ingredients__history th,
+    .ingredients__history td {
+        padding-inline: 0.375rem;
+    }
 }
