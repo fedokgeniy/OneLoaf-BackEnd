@@ -38,4 +38,7 @@ public static class ApiTags
 
     /// <summary>Moderation of the library.</summary>
     public const string Moderation = "Moderation";
+
+    /// <summary>Administration panel.</summary>
+    public const string Administration = "Administration";
 }

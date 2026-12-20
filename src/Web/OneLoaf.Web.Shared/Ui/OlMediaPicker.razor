@@ -48,21 +48,35 @@
         _picked++;
         var file = e.File;
         var isVideo = file.ContentType.StartsWith("video/", StringComparison.Ordinal);
-        var limit = isVideo ? MaxVideoBytes : OlPhotoPicker.MaxBytes;
-        if (file.Size > limit)
+        PhotoFile? media;
+        if (isVideo)
         {
-            _error = isVideo ? L.T("The video is larger than 50 MB.") : L.T("The photo is larger than 5 MB.");
-            return;
-        }
+            if (file.Size > MaxVideoBytes)
+            {
+                _error = L.T("The video is larger than 50 MB.");
+                return;
+            }
 
-        using var buffer = new MemoryStream();
-        await using (var stream = file.OpenReadStream(limit))
+            using var buffer = new MemoryStream();
+            await using (var stream = file.OpenReadStream(MaxVideoBytes))
+            {
+                await stream.CopyToAsync(buffer);
+            }
+
+            media = new PhotoFile(buffer.ToArray(), file.Name, file.ContentType);
+        }
+        else
         {
-            await stream.CopyToAsync(buffer);
+            media = await BrowserPhoto.ReadAsync(file, OlPhotoPicker.MaxBytes);
+            if (media is null)
+            {
+                _error = L.T("The photo is larger than 5 MB.");
+                return;
+            }
         }
 
         var caption = string.IsNullOrWhiteSpace(_caption) ? null : _caption.Trim();
         _caption = null;
-        await OnSelected.InvokeAsync(new StageMediaUpload(new PhotoFile(buffer.ToArray(), file.Name, file.ContentType), caption));
+        await OnSelected.InvokeAsync(new StageMediaUpload(media, caption));
     }
 }

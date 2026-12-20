@@ -5,21 +5,21 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.c807de0d7@example.com",
+      "email": "docs.baker.dd5633d23@example.com",
       "password": "Rye-Bread-2026!"
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.<payload>.<signature>",
-      "expiresAt": "2026-12-17T00:14:02.1283165+00:00",
+      "expiresAt": "2026-12-20T20:37:00.7315581+00:00",
       "user": {
-        "id": "0c214864-745b-4671-affb-dc9bfcdece2c",
-        "email": "docs.baker.c807de0d7@example.com",
+        "id": "c7cab2a9-090e-4963-9de2-45dd59afefba",
+        "email": "docs.baker.dd5633d23@example.com",
         "displayName": "Docs Baker",
         "role": "user",
-        "createdAt": "2026-12-16T23:14:01.832062+00:00",
-        "lastLoginAt": "2026-12-16T23:14:02.0989923+00:00"
+        "createdAt": "2026-12-20T19:37:00.657407+00:00",
+        "lastLoginAt": "2026-12-20T19:37:00.7297108+00:00"
       }
     }
   },
@@ -29,7 +29,7 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.c807de0d7@example.com",
+      "email": "docs.baker.dd5633d23@example.com",
       "password": "Wrong-Password-1"
     },
     "status": 401,
@@ -39,8 +39,8 @@
       "title": "Invalid e-mail or password.",
       "status": 401,
       "instance": "/api/v1/auth/login",
-      "traceId": "00-64121206d708be7274d296da594d80e1-7cd79a7c052815ec-02",
-      "correlationId": "3be3cbfc129d42b7b91a1841358505fc"
+      "traceId": "00-fed1eb6f0ed7e738cd8e644d4d660efd-10424e3184d9d10b-02",
+      "correlationId": "343a0fa4b88e41ed9b0eeaec1b4123d4"
     }
   },
   {
@@ -49,22 +49,43 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "leaving.d6a3be13@example.com",
+      "email": "leaving.929fb1ec@example.com",
       "password": "Rye-Bread-2026!"
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.<payload>.<signature>",
-      "expiresAt": "2026-12-17T00:14:07.2321054+00:00",
+      "expiresAt": "2026-12-20T20:37:02.3901574+00:00",
       "user": {
-        "id": "cd7f026e-8bcf-4c9b-9f03-aa6eb3e4241f",
-        "email": "leaving.d6a3be13@example.com",
+        "id": "68499ca6-f47d-4597-91c3-2e498cf1bac6",
+        "email": "leaving.929fb1ec@example.com",
         "displayName": "Leaving Baker",
         "role": "user",
-        "createdAt": "2026-12-16T23:14:07.160095+00:00",
-        "lastLoginAt": "2026-12-16T23:14:07.22941+00:00"
+        "createdAt": "2026-12-20T19:37:02.325173+00:00",
+        "lastLoginAt": "2026-12-20T19:37:02.3880979+00:00"
       }
+    }
+  },
+  {
+    "case": "blocked account",
+    "method": "POST",
+    "path": "/api/v1/auth/login",
+    "authenticated": false,
+    "requestBody": {
+      "email": "managed.cd2b1c7a@example.com",
+      "password": "Rye-Bread-2026!"
+    },
+    "status": 403,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/forbidden",
+      "title": "You are not allowed to perform this action.",
+      "status": 403,
+      "detail": "This account is blocked. Write to the administrator of the service.",
+      "instance": "/api/v1/auth/login",
+      "traceId": "00-959438dbd6f6582a401f6cf229e95242-615f0422b95d03a6-02",
+      "correlationId": "596b0e0fff7f48c0832a4590ed473cdd"
     }
   }
 ]

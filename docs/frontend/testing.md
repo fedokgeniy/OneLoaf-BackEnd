@@ -24,6 +24,8 @@ Coverage gate for `OneLoaf.Web.Shared` and feature libraries: **70 %** lines (sa
 | `LoginPageTests` | `LoginPage` | 401 shows one generic message; success dispatches `LoggedIn` and navigates to `returnUrl` |
 | `OlBarChartTests` | `OlBarChart` | bar lengths are scaled to the largest API value; every row carries its label and formatted value; the bars are hidden from screen readers |
 | `LibraryTests` | `LibraryPage`, `LibraryDetailPage`, `PublishPage`, `ModerationPage` | signed out the recipe is readable and actions ask to sign in; a reaction is sent and its count comes back from the API; copy opens the new recipe; comment and report validation; publish opens the publication; a moderation decision needs a reason |
+| `AdminTests` | `AdminOverviewPage`, `AdminUsersPage`, `AdminContentPage` | the counters and the tabs are shown; an account is deleted only after the confirmation; removing a publication needs a reason |
+| `TourTests` | `TourHost` | the offer starts five steps and the second opens the baker's recipe; an answer is shown and a used-up daily limit switches the question field off while the tour goes on; a paused tour resumes on its step and Esc ends it |
 | `SettingsPageTests` | `SettingsPage` | the theme switch updates the display preferences; deleting the account needs the password, a 403 shows under the field, success signs out |
 | `LazyFeatureRegistryTests` | `LazyFeatureRegistry` | a feature assembly registered at run time gets its state, reducers and effects in the running store (once); its effects call the API |
 

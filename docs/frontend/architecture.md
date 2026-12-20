@@ -180,6 +180,7 @@ sequenceDiagram
 |---|---|---|---|
 | `Session` | `User?`, `ExpiresAt`, `Role`, `Status` | `Login`, `LoggedIn`, `Logout`, `SessionExpired` | `AccountApi` |
 | `Display` | `Theme`, `Scale`, `ReduceMotion`, `NavCollapsed`, `SizeClass`, `Orientation`, `IsOnline` | `SetTheme`, `SetScale`, `SetNavCollapsed`, `DeviceChanged` | `device.js`, `localStorage` |
+| `Tour` | status (offer, running, paused), branch, step, the baker's first recipe, question and answer, used-up daily limit | `OfferTour`, `StartTour`, `GoToTourStep`, `PauseTour`, `ResumeTour`, `EndTour`, `AskTourQuestion` | `TourApi`, `RecipesApi`, `tour.js`, `localStorage` |
 | `Notifications` | `ImmutableList<Toast>` | `ShowToast`, `DismissToast` | timer |
 | `Recipes` | list (`Loadable<Page<RecipeSummary>>`), filter, current recipe, calculator, comparison | `LoadRecipes`, `SetRecipeFilter`, `LoadRecipe`, `ChangeLoaves`, `ChangeAsOf`, `SaveRecipe`, `CreateVariant` | `RecipesApi`, `CalculatorApi` |
 | `Catalog` | ingredients, selected ingredient + price history and stock ledger, flours, kitchen settings, reference data (cached) | `LoadIngredients`, `AddPrice`, `UpdatePrice`, `AddPurchase`, `AdjustStock`, `SaveFlour`, `SaveKitchen` | `IngredientsApi`, `KitchenApi`, `ReferenceApi` |
@@ -187,7 +188,7 @@ sequenceDiagram
 | `Starters` | starters, feedings of selected | `LoadStarters`, `LogFeeding`, `SaveStarter` | `StartersApi` |
 | `History` (lazy) | records, filter, statistics, selected record + stage log | `LoadHistory`, `RateBake`, `RequestAnalysis` | `BakeRecordsApi`, `InsightsApi` |
 | `Assistant` (lazy) | conversations, messages, pending action, sending, usage | `SendMessage`, `ConfirmAction`, `DeclineAction` | `ConversationsApi` |
-| `Library` (lazy) | catalog page, search, detail, comments, reports (admin) | `SearchLibrary`, `AddComment`, `React`, `CopyToMine`, `Publish`, `Report` | `LibraryApi`, `ModerationApi` |
+| `Library` (lazy) | catalog page, search, detail, comments, administration panel (admin) | `SearchLibrary`, `AddComment`, `React`, `CopyToMine`, `Publish`, `Report`, `LoadAdminUsers`, `RunAdminAction` | `LibraryApi`, `AdminApi` |
 
 Conventions:
 
@@ -224,7 +225,7 @@ flowchart LR
     home --> history[/history · /history/:id/]
     home --> assistant[/assistant · /assistant/:conversationId/]
     home --> settings[/settings · /settings/kitchen · /ingredients/]
-    admin[Admin role] --> mod[/admin/reports/]
+    admin[Admin role] --> mod[/admin · /admin/users · /admin/content · /admin/reports/]
 ```
 
 - `App.razor`: `<Router AppAssembly=… AdditionalAssemblies=@_assemblies OnNavigateAsync=…>` with `AuthorizeRouteView`
@@ -260,5 +261,6 @@ HTTP error. Details: `api-client.md`.
 | Logging | `ILogger<T>`; `builder.Logging.SetMinimumLevel(Information)` in Release, `Debug` in Development; never logs tokens or bodies |
 | Device / adaptive | `DeviceContext` (Shared/Device) + `device.js` → `Display` slice; CSS does the layout, C# only switches the navigation component and pane count |
 | PWA / offline | service worker caches the app shell and `GET` responses of recipes the user opened (stale-while-revalidate); `Connectivity` slice shows the offline banner and disables writes |
+| Tour of the app | `TourHost` (Host/Tour) sits next to the shell in `MainLayout`. `TourScript` lists the steps (five, or seven for a baker new to sourdough) with the page each opens and the `data-tour` names it highlights; `tour.js` waits for those elements, dims the page around them and keeps the cut-outs in place on scroll and resize. The texts of the steps are part of the client, so the tour works without the assistant; only a typed question goes to `POST /tour/questions`. Progress is kept in `localStorage` (`oneloaf.tour`) |
 | Localization | English and Russian (ADR-F13): `L.T` / `L.N` return the text in the language chosen in Settings (stored in `localStorage`, default: browser language); `DisplayFormat` formats durations, dates and unit codes in that language, numbers keep one format; currency comes from the API |
 | Performance | lazy assemblies, `<Virtualize>` for long lists, `ShouldRender` overrides only where measured, trimming on |

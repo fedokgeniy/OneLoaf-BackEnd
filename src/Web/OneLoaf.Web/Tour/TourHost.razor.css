@@ -1,0 +1,53 @@
+/* Tour: the dimming layer with its cut-outs (children made by tour.js, hence ::deep), the assistant's panel and the
+   pill of a paused tour. Tokens only. */
+.tour-layer { position: fixed; inset: 0; z-index: calc(var(--z-overlay) + 10); pointer-events: none; }
+.tour-layer ::deep .tour-dim { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour-layer ::deep .tour-dim path { fill: var(--scrim); pointer-events: auto; }
+.tour-layer ::deep .tour-ring { position: fixed; border: 2px solid var(--primary); border-radius: var(--radius-md); box-shadow: 0 0 0 4px var(--primary-tint); pointer-events: none; }
+.tour-layer ::deep .tour-badge[hidden] { display: none; }
+.tour-layer ::deep .tour-badge { position: fixed; z-index: 1; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-pill); background: var(--primary); color: var(--ink-on-primary); font: 700 0.8125rem/1 var(--font-sans); pointer-events: none; }
+
+.tour-panel { position: fixed; z-index: calc(var(--z-overlay) + 11); inset: auto 0 var(--space-5) 0; margin-inline: auto; width: min(40rem, calc(100vw - 2 * var(--space-4))); max-height: min(70dvh, 32rem); overflow-y: auto; display: grid; gap: var(--space-3); padding: var(--space-4); background: var(--surface); color: var(--ink); border: 1px solid var(--border-hairline); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); }
+.tour-panel:focus { outline: none; }
+.tour-panel:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tour-panel[data-place="top"] { top: var(--space-5); bottom: auto; }
+.tour-panel__head { display: flex; align-items: center; gap: var(--space-2); }
+.tour-panel__avatar { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius-pill); background: var(--primary-tint); color: var(--primary); }
+.tour-panel__step { flex: 1; font-size: 0.875rem; font-weight: 600; color: var(--ink-muted); }
+.tour-panel__end { min-height: var(--target-min); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: none; color: var(--ink-muted); font: inherit; font-size: 0.875rem; cursor: pointer; }
+.tour-panel__end:hover { color: var(--ink); background: var(--surface-sunken); }
+.tour-panel__end:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tour-panel__say { display: flex; gap: var(--space-3); align-items: flex-start; }
+.tour-panel__body { display: grid; gap: var(--space-3); }
+.tour-panel__text, .tour-panel__answer, .tour-panel__question, .tour-panel__opening, .tour-panel__note { margin: 0; line-height: 1.5; }
+.tour-panel__note, .tour-panel__opening { color: var(--ink-muted); font-size: 0.875rem; }
+.tour-panel__note { margin-top: var(--space-1); }
+.tour-panel__num { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-inline: 0.125rem; border-radius: var(--radius-pill); background: var(--primary); color: var(--ink-on-primary); font-size: 0.75rem; font-weight: 700; vertical-align: 0.0625rem; }
+.tour-panel__question { padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); background: var(--surface-sunken); }
+.tour-panel__you { font-weight: 600; }
+.tour-panel__answer { white-space: pre-wrap; }
+.tour-panel__dots { display: flex; gap: var(--space-1); margin: 0; }
+.tour-panel__dots span[aria-hidden] { width: 0.5rem; height: 0.5rem; border-radius: var(--radius-pill); background: var(--ink-muted); animation: tour-dot 1.2s infinite ease-in-out; }
+.tour-panel__dots span[aria-hidden]:nth-child(2) { animation-delay: 0.2s; }
+.tour-panel__dots span[aria-hidden]:nth-child(3) { animation-delay: 0.4s; }
+.tour-panel__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.tour-panel__ask { display: flex; gap: var(--space-2); align-items: center; }
+.tour-panel__input { flex: 1; min-width: 0; }
+
+.tour-pill { position: fixed; z-index: calc(var(--z-overlay) + 11); inset: auto 0 var(--space-5) 0; margin-inline: auto; width: fit-content; max-width: calc(100vw - 2 * var(--space-4)); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); background: var(--surface); color: var(--ink); border: 1px solid var(--border-hairline); border-radius: var(--radius-pill); box-shadow: var(--shadow-raised); }
+.tour-pill__text { font-size: 0.875rem; font-weight: 600; }
+
+@keyframes tour-dot { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
+
+/* Beside the rail and the sidebar the panel is centred over the page, not over the navigation. */
+@media (min-width: 37.5em) { .tour-panel, .tour-pill { left: var(--rail-width); } }
+@media (min-width: 64em) { .tour-panel, .tour-pill { left: var(--sidebar-width); } }
+
+/* Phones: above the bottom bar, full width. */
+@media (max-width: 37.49em) {
+  .tour-panel, .tour-pill { bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-2)); }
+  .tour-panel { width: calc(100vw - 2 * var(--space-2)); padding: var(--space-3); max-height: 60dvh; }
+  .tour-panel[data-place="top"] { top: var(--space-2); bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .tour-panel__dots span[aria-hidden] { animation: none; } }
+:root[data-motion="reduce"] .tour-panel__dots span[aria-hidden] { animation: none; }

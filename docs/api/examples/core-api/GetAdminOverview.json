@@ -1,0 +1,19 @@
+[
+  {
+    "case": "typical",
+    "method": "GET",
+    "path": "/api/v1/admin/overview",
+    "authenticated": true,
+    "status": 200,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "users": 30,
+      "newUsers": 30,
+      "blockedUsers": 0,
+      "recipes": 22,
+      "publications": 4,
+      "batches": 22,
+      "openReports": 1
+    }
+  }
+]

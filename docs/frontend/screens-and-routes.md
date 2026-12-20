@@ -32,7 +32,10 @@ Auth: **A** = signed-in baker, **P** = public (anonymous allowed), **Adm** = adm
 | `/assistant`, `/assistant/{conversationId}` | `AssistantPage` (Assistant, lazy) — the top bar carries the title of the conversation and the ⋯ menu (*Delete conversation* with a confirmation); the conversations with *New chat* stand in a side column on desktop and in a dialog below it; assistant replies are plain text under a name line with the *AI* mark, the user's messages are bubbles; the composer shows the requests used today and the length of the draft | A | `Assistant-*`, `Assistant-Phone-keyboard` | US-34, US-35, US-37, US-38, AS-01, AS-02, LR-10, LR-12 | `GET/POST /conversations`, `GET/POST /conversations/{id}/messages`, `POST …/actions/{actionId}/confirm\|decline`, `GET /usage/me` |
 | `/library` | `LibraryPage` (Library, lazy) — cards with the photo of the loaf | P | `Library-*` | US-40 | `GET /library?search=&page=`, `GET /library/{id}/photo` for the cards |
 | `/library/{id}` | `LibraryDetailPage` (Library) | P (actions A) | `LibraryDetail-*` | US-40, US-41, US-42, LR-11 | `GET /library/{id}`, `GET/POST /library/{id}/comments`, `PUT/DELETE /library/{id}/reactions/me`, `POST /library/{id}/copy`, `POST /library/{id}/reports`, `POST /library/{id}/unpublish` (owner) |
-| `/admin/reports` | `ModerationPage` (Library, lazy) | Adm | — (DS table + Dialog; no mockup) | LR-11 | `GET /admin/reports?status=`, `POST /admin/reports/{id}/resolve` (`remove` takes the content down, `reject` keeps it) |
+| `/admin` | `AdminOverviewPage` (Library, lazy) — the administration panel opens on its counters: users (and new in 7 days), blocked users, recipes, publications, batches, open reports with a link to them. Every page of the panel carries the tabs Overview · Users · Content · Reports | Adm | — (DS stat tiles + Tabs; no mockup) | administration | `GET /admin/overview` |
+| `/admin/users` | `AdminUsersPage` (Library) — accounts with a search by e-mail or name, role, registration, last sign-in and status; the ⋯ menu of a row blocks or unblocks, changes the role and deletes the account, each behind a confirmation; the own account has no actions | Adm | — (DS table + Popover + Dialog; no mockup) | administration | `GET /admin/users?search=`, `POST /admin/users/{id}/block`, `/unblock`, `PUT /admin/users/{id}/role`, `DELETE /admin/users/{id}` |
+| `/admin/content` | `AdminContentPage` (Library) — publications of every status and visible comments with one search; a publication is removed with a reason, a comment after a confirmation | Adm | — (DS table + Dialog; no mockup) | administration, LR-11 | `GET /admin/publications?search=`, `GET /admin/comments?search=`, `POST /admin/library/{id}/remove`, `DELETE /admin/comments/{id}` |
+| `/admin/reports` | `ModerationPage` (Library) — the Reports tab of the panel | Adm | — (DS table + Dialog; no mockup) | LR-11 | `GET /admin/reports?status=`, `POST /admin/reports/{id}/resolve` (`remove` takes the content down, `reject` keeps it) |
 | `/settings` | `SettingsPage` (Host) — Display (theme, scale, motion, interface language), Reminders, Account | A | `Settings-*` | US-04, US-29, US-50, adaptive UI settings | `GET /me`, `DELETE /me`, `GET /export/*.csv`, push: `GET /notify/api/v1/push/vapid-public-key`, `POST/DELETE /push/subscriptions`, `POST /push/test` |
 | `/offline` | `OfflinePage` (Host) | P | `Recipes-Phone-offline` (banner) | US-44 | — |
 | `*` | `NotFoundPage` (Host) | P | — | — | — |
@@ -43,10 +46,25 @@ Components and states: `Components-States` board = the component library with al
 
 | Size class | Pattern | Items |
 |---|---|---|
-| compact (phones) | bottom bar, 4 items + More | Home · Batches · Recipes · Assistant · **More**; More opens a sheet with tiles for Starters, Ingredients, Library, History, My kitchen and Settings, the account (name, e-mail, **Sign out**) and the theme switch. The top bar shows the page title and the actions of the page |
-| medium (tablets, phone landscape) | navigation rail | three groups separated by dividers — Home, Batches, Starters · Recipes, Ingredients, Library · Assistant, History; My kitchen and the Account button pinned to the bottom. The Account button opens the account menu: name and e-mail, theme, language, Settings, **Sign out** |
+| compact (phones) | bottom bar, 4 items + More | Home · Batches · Recipes · Assistant · **More**; More opens a sheet with tiles for Starters, Ingredients, Library, History, My kitchen and Settings (and Administration for an administrator), the account (name, e-mail, **Sign out**) and the theme switch. The top bar shows the page title and the actions of the page |
+| medium (tablets, phone landscape) | navigation rail | three groups separated by dividers — Home, Batches, Starters · Recipes, Ingredients, Library · Assistant, History; My kitchen and the Account button pinned to the bottom, with Administration above My kitchen for an administrator. The Account button opens the account menu: name and e-mail, theme, language, Settings, **Sign out** |
 | expanded+ (desktop, ultrawide) | espresso sidebar, collapsible | the same groups, My kitchen and the account button ("Account and theme") with the same menu. A round handle on the edge of the sidebar collapses it to icons with tooltips and expands it again; the choice is kept in `localStorage` (`oneloaf.nav`) |
 | watch | single column + menu button | current batch stage only |
+
+### Tour of the app
+
+The assistant leads a tour over the pages above; it has no route of its own. Mockups: the Onboarding page of the
+design file (offer, step with numbered highlights, phone and tablet layouts, states).
+
+| Part | Behaviour |
+|---|---|
+| Offer | shown once after registration as a panel at the bottom: **Show me the app** (5 steps), **I'm new to sourdough too** (7 steps: starters and proofing are added), **Not now**. The tour starts again from **Take the tour** in the account menu (rail, sidebar) and in the More sheet (phone) |
+| Steps | menu groups (the bottom bar on phones) → *starters* → a recipe: loaves, start, ready, cost (the baker's first recipe; the recipe list with **New recipe** when there is none) → *proofing: the stages of the recipe* → Batches: **New batch** and the calendar → Assistant: the message field → summary with **Plan my first bake** (opens the assistant) and **Done**. Steps in italics belong to the 7-step tour |
+| Panel | the step counter, the text of the step with the numbers of the highlighted elements, **Next** / **Back**, a suggested question, the field **Ask about this screen**, **End tour** and the pause button. It moves to the top when the highlighted elements are in the lower part of the screen; on phones it stands above the bottom bar |
+| Highlight | the page is dimmed except the highlighted elements, which stay usable. While the page of a step loads the panel says "Opening …" and nothing is dimmed |
+| Questions | `POST /tour/questions` with the key of the step. States: three dots while the answer comes; an alert with the detail, the correlation id and **Try again** when it fails; a notice and a disabled field when the daily limit of `GET /usage/me` is used up. The tour goes on in every state |
+| Pause and end | the pause button folds the tour to the pill "Tour paused · Step n of N" with **Resume**; Esc and **End tour** close it. The step is remembered on the device, so a reload returns the pill |
+| Rule 2 | the assistant only points and explains: the tour saves and changes nothing |
 
 ## Story coverage (Must = M, Should = S, Could = C)
 

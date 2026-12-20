@@ -45,7 +45,8 @@ public static class AuthEndpoints
             .WithName("Login")
             .WithSummary("Log in and get an access token")
             .WithDescription("US-02. Returns an RS256 JWT and sets the refresh token as an HttpOnly cookie. Unknown e-mail " +
-                             "and wrong password give the same 401.");
+                             "and wrong password give the same 401; 403 when an administrator blocked the account.")
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
         group.MapPost("/refresh", RefreshAsync)
             .AllowAnonymous()

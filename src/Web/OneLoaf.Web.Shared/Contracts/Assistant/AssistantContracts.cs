@@ -2,6 +2,12 @@ using System.Text.Json;
 
 namespace OneLoaf.Web.Shared.Contracts.Assistant;
 
+/// <summary>A question asked during the tour of the app (<c>POST /tour/questions</c>); <paramref name="Screen"/> names what the tour shows.</summary>
+public sealed record TourQuestionRequest(string Question, string Screen);
+
+/// <summary>The assistant's answer to a tour question.</summary>
+public sealed record TourAnswerDto(string Answer);
+
 /// <summary>Analysis of a bake by the assistant (<c>POST /bake-records/{id}/analysis</c>, US-36).</summary>
 public sealed record AnalysisDto(Guid BakeRecordId, string Analysis, IReadOnlyList<string> UnverifiedNumbers);
 

@@ -1,0 +1,26 @@
+[
+  {
+    "case": "typical",
+    "method": "POST",
+    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/block",
+    "authenticated": true,
+    "status": 204
+  },
+  {
+    "case": "own account",
+    "method": "POST",
+    "path": "/api/v1/admin/users/00000000-0000-4000-a001-0000000000a5/block",
+    "authenticated": true,
+    "status": 409,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/conflict",
+      "title": "The request conflicts with existing data.",
+      "status": 409,
+      "detail": "An administrator cannot do this to the own account.",
+      "instance": "/api/v1/admin/users/00000000-0000-4000-a001-0000000000a5/block",
+      "traceId": "00-d15c75c068f0732fa2a99f732b195f40-7f3b2808966d7fb8-02",
+      "correlationId": "8c2c43954b604a1f8984454162066f88"
+    }
+  }
+]

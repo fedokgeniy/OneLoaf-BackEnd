@@ -8,5 +8,6 @@ namespace OneLoaf.Web.Features.Library;
 public sealed class LibraryModule : IFeatureModule
 {
     /// <inheritdoc />
-    public IReadOnlyList<object> CreateServices(IServiceProvider services) => [ActivatorUtilities.CreateInstance<LibraryApi>(services)];
+    public IReadOnlyList<object> CreateServices(IServiceProvider services) =>
+        [ActivatorUtilities.CreateInstance<LibraryApi>(services), ActivatorUtilities.CreateInstance<AdminApi>(services)];
 }

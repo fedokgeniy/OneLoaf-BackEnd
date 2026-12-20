@@ -144,20 +144,14 @@ public partial class BakeRecordPage : FluxorComponent
     private async Task Upload(InputFileChangeEventArgs e)
     {
         _photoError = null;
-        var file = e.File;
-        if (file.Size > MaxPhotoBytes)
+        var photo = await BrowserPhoto.ReadAsync(e.File, MaxPhotoBytes);
+        if (photo is null)
         {
             _photoError = ApiError.FromStatus(422) with { Detail = L.T("The photo is larger than 5 MB.") };
             return;
         }
 
-        using var buffer = new MemoryStream();
-        await using (var stream = file.OpenReadStream(MaxPhotoBytes))
-        {
-            await stream.CopyToAsync(buffer);
-        }
-
-        Dispatcher.Dispatch(new UploadPhoto(Id, buffer.ToArray(), file.Name, file.ContentType));
+        Dispatcher.Dispatch(new UploadPhoto(Id, photo.Content, photo.FileName, photo.ContentType));
     }
 
     private static string AnalysisMessage(ApiError error) => error switch

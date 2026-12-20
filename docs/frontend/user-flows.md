@@ -46,7 +46,7 @@ flowchart TB
     settings --> kitchen[/settings/kitchen/]
     settings --> ingredients[/ingredients/]
     settings -->|Sign out| login
-    admin([admin]) --> reports[/admin/reports/]
+    admin([admin]) --> reports[/admin · users · content · reports/]
 ```
 
 Back navigation: browser back always works (real routes); detail pages also have a back button in the top bar on
@@ -67,6 +67,25 @@ flowchart LR
 
 Validation errors: client-side (required, ranges, min ≤ max duration) before the request, server `errors` mapped to the
 same fields after it.
+
+### 2a. Flow — tour of the app
+
+```mermaid
+flowchart LR
+    reg[registered] --> offer{offer of the assistant}
+    menu[account menu: Take the tour] --> s1
+    offer -- Not now --> home[Home]
+    offer -- Show me the app --> s1[menu]
+    offer -- "I'm new to sourdough too" --> s1
+    s1 --> s2[recipe or recipe list] --> s3[Batches] --> s4[Assistant] --> s5[summary]
+    s1 -.->|7 steps| st[starters] -.-> s2
+    s2 -.->|7 steps| pr[proofing] -.-> s3
+    s5 -- Plan my first bake --> chat[/assistant/]
+    s5 -- Done --> stay[stays on the page]
+```
+
+On every step the baker can ask about the screen (`POST /tour/questions`), go back, pause the tour to a pill and
+resume it, or end it with Esc. A failed answer or a used-up daily limit does not stop the tour.
 
 ## 3. Flow — plan and bake a batch manually (US-20, US-23, US-24, US-31, US-32)
 
@@ -189,8 +208,10 @@ assistant's suggestion and are labelled so; the cost stays incomplete until the 
 
 Visitor: `/library` (search) → `/library/:id` → a "Sign in to copy and comment" card replaces the comment form → `/login?returnUrl=…`.
 Baker: react (toggle), comment, **Save to my recipes** → dialog that matches the ingredients of the recipe to the own ones (use an own ingredient instead, or add it with what is on the shelf) → message with an **Open** link to the new `/recipes/:id`; **Report** → dialog with a
-reason. Owner on their publication: **Remove from library** in the More menu. Admin: `/admin/reports` → open report → Resolve (keep) or Remove
-publication.
+reason. Owner on their publication: **Remove from library** in the More menu. Admin: **Administration** in the
+navigation → `/admin` (counters) → tab **Reports** → open report → Reject (keep) or Remove; tab **Users** → search → ⋯ → Block,
+Make an administrator or Delete the account → confirm; tab **Content** → search → Remove a publication (with a reason) or a
+comment.
 
 ## 8. Flow — session and errors
 

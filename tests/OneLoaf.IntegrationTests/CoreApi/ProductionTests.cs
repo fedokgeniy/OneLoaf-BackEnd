@@ -51,9 +51,9 @@ public sealed class ProductionTests(ApiFixture fixture)
         Assert.Equal([4, 4, 2], loads.Select(s => s.Loaves!.Value));
         Assert.Equal([1, 2, 3], loads.Select(s => s.LoadNo!.Value));
         Assert.All(loads, s => Assert.Equal(3, s.LoadCount));
-        Assert.Equal(loads[0].PlannedEndMinAt, loads[1].PlannedStartAt);
-        Assert.Equal(loads[1].PlannedEndMinAt, loads[2].PlannedStartAt);
-        Assert.Equal(loads[2].PlannedEndMinAt, preview.PlannedReadyFrom);
+        Assert.Equal(loads[0].PlannedEndMaxAt, loads[1].PlannedStartAt);
+        Assert.Equal(loads[1].PlannedEndMaxAt, loads[2].PlannedStartAt);
+        Assert.Equal(loads[2].PlannedEndMaxAt, preview.PlannedReadyTo);
         Assert.Equal(9, item.Stages.Count);
     }
 
@@ -213,7 +213,7 @@ public sealed class ProductionTests(ApiFixture fixture)
         var running = started.Items[0].Stages[0];
         Assert.Equal(StageStatus.Running, running.Status);
         Assert.Equal(running.ActualStartAt!.Value.AddMinutes(running.PlannedMaxMinutes), running.PlannedEndMaxAt);
-        Assert.Equal(running.PlannedEndMinAt, started.Items[0].Stages[1].PlannedStartAt);
+        Assert.Equal(running.PlannedEndMaxAt, started.Items[0].Stages[1].PlannedStartAt);
 
         using var startAgain = await anna.PostAsJsonAsync($"{Stage(0)}/start", new StageActionRequest(), CoreApiFactory.Json, Ct);
         Assert.Equal(HttpStatusCode.Conflict, startAgain.StatusCode);

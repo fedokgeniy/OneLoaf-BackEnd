@@ -1,0 +1,31 @@
+[
+  {
+    "case": "typical",
+    "method": "PUT",
+    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/role",
+    "authenticated": true,
+    "requestBody": {
+      "role": "admin"
+    },
+    "status": 204
+  },
+  {
+    "case": "unknown role",
+    "method": "PUT",
+    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/role",
+    "authenticated": true,
+    "requestBody": {
+      "role": "owner"
+    },
+    "status": 400,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/bad-request",
+      "title": "The request is invalid.",
+      "status": 400,
+      "instance": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/role",
+      "traceId": "00-7918d317572cb7099c0fc2289552d642-58d776f8575d07b3-02",
+      "correlationId": "768610ca4c0d4df1974bf87fe10eac87"
+    }
+  }
+]

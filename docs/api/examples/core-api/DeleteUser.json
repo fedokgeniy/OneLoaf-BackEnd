@@ -1,0 +1,26 @@
+[
+  {
+    "case": "typical",
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f",
+    "authenticated": true,
+    "status": 204
+  },
+  {
+    "case": "not found",
+    "method": "DELETE",
+    "path": "/api/v1/admin/users/00000000-0000-4000-9999-000000000000",
+    "authenticated": true,
+    "status": 404,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/not-found",
+      "title": "The requested resource was not found.",
+      "status": 404,
+      "detail": "User not found.",
+      "instance": "/api/v1/admin/users/00000000-0000-4000-9999-000000000000",
+      "traceId": "00-3f45b8b42f25b8fb2cb9ab5595252be0-cc1f34631da5b434-02",
+      "correlationId": "ca368157ca76429685e339d5239a0975"
+    }
+  }
+]

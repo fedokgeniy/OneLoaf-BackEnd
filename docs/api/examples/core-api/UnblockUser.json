@@ -1,0 +1,9 @@
+[
+  {
+    "case": "typical",
+    "method": "POST",
+    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/unblock",
+    "authenticated": true,
+    "status": 204
+  }
+]

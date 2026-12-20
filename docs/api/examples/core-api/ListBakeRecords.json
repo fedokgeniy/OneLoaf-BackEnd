@@ -9,9 +9,9 @@
     "responseBody": {
       "items": [
         {
-          "id": "5b86fac1-627a-4744-a4ca-bee6c05b29ed",
-          "batchId": "9ddf2a92-373b-4679-9e64-3751f263728e",
-          "bakedOn": "2026-12-16",
+          "id": "28e4c2b1-31e9-43f7-9c06-a6fdcaaf5b97",
+          "batchId": "2f9fd419-e35d-4ae2-82ac-60691c12eb21",
+          "bakedOn": "2026-12-20",
           "totalLoaves": 3,
           "totalCost": 9.30,
           "currency": "EUR",

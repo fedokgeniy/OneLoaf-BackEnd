@@ -1,0 +1,27 @@
+@* Search of an administration list: the text is sent when the form is submitted. *@
+<form class="admin-search" role="search" @onsubmit="Submit" @onsubmit:preventDefault>
+    <label class="ol-visually-hidden" for="@Id">@Label</label>
+    <input id="@Id" class="ol-input" type="search" maxlength="100" placeholder="@Label" @bind="_text" @bind:event="oninput" />
+    <OlButton Type="submit" Variant="ButtonVariant.Secondary" Icon="IconName.Search">@L.T("Search")</OlButton>
+</form>
+
+@code {
+    private string? _text;
+
+    /// <summary>Element id of the field.</summary>
+    [Parameter, EditorRequired] public string Id { get; set; } = string.Empty;
+
+    /// <summary>Accessible name and placeholder of the field.</summary>
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+
+    /// <summary>The search the list shows now.</summary>
+    [Parameter] public string? Value { get; set; }
+
+    /// <summary>Raised with the entered text; null when it is empty.</summary>
+    [Parameter] public EventCallback<string?> OnSearch { get; set; }
+
+    /// <inheritdoc />
+    protected override void OnInitialized() => _text = Value;
+
+    private Task Submit() => OnSearch.InvokeAsync(string.IsNullOrWhiteSpace(_text) ? null : _text.Trim());
+}

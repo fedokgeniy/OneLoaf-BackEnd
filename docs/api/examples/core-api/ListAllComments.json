@@ -1,0 +1,33 @@
+[
+  {
+    "case": "typical",
+    "method": "GET",
+    "path": "/api/v1/admin/comments?page=1&pageSize=20",
+    "authenticated": true,
+    "status": 200,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "items": [
+        {
+          "id": "7816ac99-b42e-475a-abd8-6ace988ff84f",
+          "publishedRecipeId": "07817f99-e8c2-49b9-9ec5-9a2fcdfe3351",
+          "publicationTitle": "White homemade loaf",
+          "authorName": "Clara Home Bakery",
+          "body": "Try 30 g less water if your flour is weaker.",
+          "createdAt": "2026-12-20T19:36:41.709566+00:00"
+        },
+        {
+          "id": "9cca4e17-d508-443e-bedd-5fa531e022b2",
+          "publishedRecipeId": "07817f99-e8c2-49b9-9ec5-9a2fcdfe3351",
+          "publicationTitle": "White homemade loaf",
+          "authorName": "Dmitry",
+          "body": "Baked it on Sunday, great oven spring!",
+          "createdAt": "2026-12-20T19:36:41.709566+00:00"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 2
+    }
+  }
+]

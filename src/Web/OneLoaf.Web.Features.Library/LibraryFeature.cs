@@ -11,6 +11,7 @@ public static class LibraryFeature
     {
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<ILibraryApi, LibraryApi>();
+        services.AddScoped<IAdminApi, AdminApi>();
         return services;
     }
 }

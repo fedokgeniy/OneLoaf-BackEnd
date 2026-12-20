@@ -11,8 +11,8 @@
       "title": "A valid bearer token is required.",
       "status": 401,
       "instance": "/api/v1/reminders",
-      "traceId": "00-31959346a65b931d7b10f9aa9cefd2bc-6744b90471585934-02",
-      "correlationId": "f6ddf71569b044919a2ff684aebbb984"
+      "traceId": "00-757f0bb2abae7486a1d0ad7484004e74-64e955df5c59c0a6-02",
+      "correlationId": "d9a4eb04d4894957a029c13d9983c75a"
     }
   },
   {
@@ -24,27 +24,27 @@
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "c15944a9-fa6a-4441-9a97-b5735494134e",
+        "id": "1936664f-ee51-4823-86cd-a955700c299f",
         "kind": "starter_feeding",
         "channel": "push",
         "status": "scheduled",
         "message": "Time to feed starter \"Rye mother\"",
-        "dueAt": "2026-12-17T10:14:04.708465+00:00",
+        "dueAt": "2026-12-21T06:37:01.268625+00:00",
         "sentAt": null,
         "attempts": 0,
         "batchId": null,
-        "starterId": "e0f19434-3afb-4b62-ac27-e77e71a4d354"
+        "starterId": "f1a2ecc5-d9ee-48a0-888d-fc6d83a08b84"
       },
       {
-        "id": "c8143eeb-1d46-4594-b5ce-7a759a2dfcf4",
+        "id": "9eb07d73-f82a-4954-a0f2-695075b845d6",
         "kind": "oven_preheat",
         "channel": "push",
         "status": "scheduled",
         "message": "Turn on \"Deck oven\" now: it needs 30 min to heat up before \"Bake\" of \"Saturday bake\".",
-        "dueAt": "2026-12-25T19:55:00+00:00",
+        "dueAt": "2026-12-29T23:05:00+00:00",
         "sentAt": null,
         "attempts": 0,
-        "batchId": "b2131e01-f49a-46f6-9b57-36c5967c59d2",
+        "batchId": "b851948b-046b-4d89-a86c-bd59867d4eb5",
         "starterId": null
       }
     ]

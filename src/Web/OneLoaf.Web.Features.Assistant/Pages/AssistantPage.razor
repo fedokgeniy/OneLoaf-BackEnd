@@ -113,7 +113,7 @@
         }
 
         <div class="assistant__dock">
-            <form class="ol-composer composer" @onsubmit="Send" @onsubmit:preventDefault>
+            <form class="ol-composer composer" data-tour="assistant-input" @onsubmit="Send" @onsubmit:preventDefault>
                 <label class="ol-visually-hidden" for="composer">@L.T("Message")</label>
                 <textarea id="composer" class="composer__input" rows="1" placeholder="@L.T("Ask about a recipe, a batch or a bake")" maxlength="@MaxLength"
                           @bind="_draft" @bind:event="oninput" data-enter-submits aria-describedby="composer-help"></textarea>

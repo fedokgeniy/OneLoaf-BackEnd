@@ -5,6 +5,7 @@ using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Auth;
 using OneLoaf.Web.Shared.Contracts.Core;
 using OneLoaf.Web.Shared.State.Notifications;
+using OneLoaf.Web.Tour;
 
 namespace OneLoaf.Web.Account;
 
@@ -41,6 +42,7 @@ public sealed class SessionEffects(AccountApi account, TokenStore tokens, Sessio
         switch (result)
         {
             case ApiResult<RegisterResponse>.Success:
+                dispatcher.Dispatch(new OfferTour());
                 dispatcher.Dispatch(new Login(request.Email, request.Password));
                 break;
             case ApiResult<RegisterResponse>.Failure { Error: var error }:

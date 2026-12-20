@@ -4,6 +4,7 @@ using OneLoaf.Assistant.Application.Analysis;
 using OneLoaf.Assistant.Application.Budget;
 using OneLoaf.Assistant.Application.Chat;
 using OneLoaf.Assistant.Application.Tools;
+using OneLoaf.Assistant.Application.Tour;
 
 namespace OneLoaf.Assistant.Application;
 
@@ -15,6 +16,7 @@ public static class DependencyInjection
     {
         services.AddScoped<ChatService>();
         services.AddScoped<AnalysisService>();
+        services.AddScoped<TourService>();
         services.AddScoped<UsageGuard>();
         services.AddScoped<ToolRegistry>();
         services.AddScoped<IAssistantTool, FindRecipesTool>();

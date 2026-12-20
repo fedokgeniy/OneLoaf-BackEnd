@@ -1,0 +1,19 @@
+[
+  {
+    "case": "not found",
+    "method": "DELETE",
+    "path": "/api/v1/admin/comments/00000000-0000-4000-9999-000000000000",
+    "authenticated": true,
+    "status": 404,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/not-found",
+      "title": "The requested resource was not found.",
+      "status": 404,
+      "detail": "Comment not found.",
+      "instance": "/api/v1/admin/comments/00000000-0000-4000-9999-000000000000",
+      "traceId": "00-57db408e54a3ef5d139aa4fddd716c0b-50d9212811fb7a72-02",
+      "correlationId": "4064135426374fd4abea53673d567bf7"
+    }
+  }
+]

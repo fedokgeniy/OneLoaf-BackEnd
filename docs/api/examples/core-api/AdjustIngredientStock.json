@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/stock-adjustments",
+    "path": "/api/v1/ingredients/7b596559-b7c5-4513-af5e-e2d235e6d2a7/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -11,10 +11,10 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "bd0355f2-4692-40fd-83d9-9aa6d34d6afa",
+      "id": "52b17cd9-6a5f-4174-ab0e-db56e1e38f06",
       "type": "adjustment",
       "quantity": -70.000,
-      "occurredOn": "2026-12-17",
+      "occurredOn": "2026-12-20",
       "batchId": null,
       "batchName": null,
       "packCount": null,
@@ -22,13 +22,13 @@
       "totalCost": null,
       "currency": null,
       "note": "Counted the shelf",
-      "createdAt": "2026-12-16T23:14:03.510419+00:00"
+      "createdAt": "2026-12-20T19:37:01.003546+00:00"
     }
   },
   {
     "case": "stock already equals the quantity",
     "method": "POST",
-    "path": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/stock-adjustments",
+    "path": "/api/v1/ingredients/7b596559-b7c5-4513-af5e-e2d235e6d2a7/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -40,14 +40,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/ingredients/ce903cfd-b934-4b0d-968f-cdf6c15a2324/stock-adjustments",
+      "instance": "/api/v1/ingredients/7b596559-b7c5-4513-af5e-e2d235e6d2a7/stock-adjustments",
       "errors": {
         "actualQuantity": [
           "The stock already equals this quantity."
         ]
       },
-      "traceId": "00-a134e6fd8a9276c9d363c78f35b17477-6c04bd74cc29ede4-02",
-      "correlationId": "f77f489553f54edead5727df8d7c049a"
+      "traceId": "00-c9947f4808e6b5de2ab37064ec71da46-5e6e00058318ce64-02",
+      "correlationId": "830e274ddcaa4722874ce79dfe24d8fd"
     }
   }
 ]

@@ -100,19 +100,13 @@
     private async Task Choose(InputFileChangeEventArgs e)
     {
         _error = null;
-        var file = e.File;
-        if (file.Size > MaxBytes)
+        var photo = await BrowserPhoto.ReadAsync(e.File, MaxBytes);
+        if (photo is null)
         {
             _error = L.T("The photo is larger than 5 MB.");
             return;
         }
 
-        using var buffer = new MemoryStream();
-        await using (var stream = file.OpenReadStream(MaxBytes))
-        {
-            await stream.CopyToAsync(buffer);
-        }
-
-        await OnSelected.InvokeAsync(new PhotoFile(buffer.ToArray(), file.Name, file.ContentType));
+        await OnSelected.InvokeAsync(photo);
     }
 }

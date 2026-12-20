@@ -2,8 +2,8 @@
    (tablet, phone landscape), sidebar that collapses to icons (desktop) — plus the top bar with the page title and the
    actions of the page. Before device.js reports the size class, all three are rendered and CSS shows the one that
    fits, so nothing jumps; a sidebar stored as collapsed keeps its narrow width meanwhile (data-nav on <html>). The
-   account menu (theme, language, Settings, Sign out) opens from the rail and the sidebar; on phones the More sheet
-   holds the account, Sign out and the theme, and the language is changed in Settings. *@
+   account menu (theme, language, Settings, Take the tour, Sign out) opens from the rail and the sidebar; on phones the More sheet
+   holds the account, Sign out, Take the tour and the theme, and the language is changed in Settings. *@
 @inherits FluxorComponent
 
 <a class="ol-btn ol-btn--secondary app-skip" href="@SkipHref">@L.T("Skip to content")</a>
@@ -64,7 +64,7 @@
 
     @if (Shows(SizeClass.Compact, SizeClass.Watch))
     {
-        <nav class="ol-nav ol-nav--bottom ol-show-compact" aria-label="@L.C("Main", "navigation")">
+        <nav class="ol-nav ol-nav--bottom ol-show-compact" aria-label="@L.C("Main", "navigation")" data-tour="nav-bottom">
             @foreach (var item in NavDestinations.BottomBar)
             {
                 <NavItem Destination="item" />
@@ -77,7 +77,7 @@
         </nav>
         <OlDialog Open="_moreOpen" Title="@L.T("More")" OnClose="CloseMore">
             <ul class="app-more__tiles">
-                @foreach (var item in NavDestinations.More)
+                @foreach (var item in MoreItems)
                 {
                     <li>
                         <a class="app-more__tile" href="@item.Href" aria-current="@(IsCurrent(item) ? "page" : null)" @onclick="CloseMore">
@@ -96,6 +96,9 @@
                     <OlIcon Name="IconName.Logout" Size="IconSize.Sm" /><span>@L.T("Sign out")</span>
                 </button>
             </div>
+            <button type="button" class="app-more__tour" @onclick="TakeTour">
+                <OlIcon Name="IconName.Sparkle" Size="IconSize.Sm" /><span>@L.T("Take the tour")</span>
+            </button>
             <div class="app-more__theme">
                 <OlSegmented TValue="ThemePreference" Fill="true" Label="@L.T("Theme")" Options="ThemeOptions"
                              Value="Display.Value.Preferences.Theme" ValueChanged="SetTheme" />
@@ -107,11 +110,13 @@
 @code {
     private RenderFragment Destinations(bool iconOnly) =>
         @<text>
-            @foreach (var group in NavDestinations.Groups)
+            @for (var g = 0; g < NavDestinations.Groups.Count; g++)
             {
+                var group = NavDestinations.Groups[g];
+                var tour = NavDestinations.GroupTours[g];
                 @foreach (var item in group)
                 {
-                    <NavItem Destination="item" IconOnly="iconOnly" />
+                    <NavItem Destination="item" IconOnly="iconOnly" Tour="@(item == NavDestinations.Starters ? tour + " nav-starters" : tour)" />
                 }
                 @if (group != NavDestinations.Groups[^1])
                 {
@@ -119,6 +124,10 @@
                 }
             }
             <span class="ol-nav__spacer"></span>
+            @if (IsAdmin)
+            {
+                <NavItem Destination="NavDestinations.Admin" IconOnly="iconOnly" />
+            }
             <NavItem Destination="NavDestinations.Kitchen" IconOnly="iconOnly" />
             <span class="app-nav__divider" aria-hidden="true"></span>
         </text>;
@@ -162,6 +171,11 @@
                             <a class="app-menu__item" href="@NavDestinations.Settings.Href" @onclick="CloseMenu">
                                 <OlIcon Name="IconName.Settings" /><span>@L.T("Settings")</span>
                             </a>
+                        </li>
+                        <li>
+                            <button type="button" class="app-menu__item" @onclick="TakeTour">
+                                <OlIcon Name="IconName.Sparkle" /><span>@L.T("Take the tour")</span>
+                            </button>
                         </li>
                         <li>
                             <button type="button" class="app-menu__item" @onclick="SignOut">

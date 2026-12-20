@@ -8,15 +8,15 @@
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "recipeId": "85c1b2f4-6dae-4589-9539-9abad7db56ce",
+        "recipeId": "6b6a9ede-d8bd-45f8-9334-5b45a3310e91",
         "recipeTitle": "Country sourdough",
         "bakesCount": 1,
         "loavesTotal": 3,
         "avgRating": null,
         "ratedCount": 0,
         "avgCostPerLoaf": 3.10,
-        "firstBakedOn": "2026-12-16",
-        "lastBakedOn": "2026-12-16"
+        "firstBakedOn": "2026-12-20",
+        "lastBakedOn": "2026-12-20"
       }
     ]
   }

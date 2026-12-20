@@ -141,6 +141,7 @@ public sealed class CalculatorApi(ApiClientFactory f)
 
 | Service (feature) | Endpoints |
 |---|---|
+| `TourApi` (Host) | `tour/questions`, `usage/me` (Assistant service) |
 | `AccountApi` (Host) | `auth/register`, `auth/login`, `auth/logout`, `me` (GET, DELETE), `export/recipes.csv`, `export/bake-records.csv` |
 | `ReferenceApi` (Shared, cached for the session) | `reference/units`, `currencies`, `stage-types`, `ingredient-categories`, `flour-types` |
 | `RecipesApi` (Recipes) | `recipes` CRUD, `archive`, `unarchive`, `variants`, `comparison`, `scaled` |
@@ -154,7 +155,8 @@ public sealed class CalculatorApi(ApiClientFactory f)
 | `InsightsApi` (History) | assistant `bake-records/{id}/analysis` (POST), `usage/me` |
 | `ConversationsApi` (Assistant) | `conversations` list/create/delete, `messages` get/post, `actions/{id}/confirm`, `decline` |
 | `LibraryApi` (Library) | `library` search/get/comments/reactions/copy/reports/unpublish, `recipes/{id}/publish` |
-| `ModerationApi` (Library) | `admin/reports`, `resolve`, `admin/library/{id}/remove` |
+| `LibraryApi` (Library, moderation) | `admin/reports`, `resolve` |
+| `AdminApi` (Library) | `admin/overview`, `admin/users` list/block/unblock/role/delete, `admin/publications`, `admin/comments` list/delete, `admin/library/{id}/remove` |
 | `PushApi` (Host settings) | `push/vapid-public-key`, `push/subscriptions`, `push/test` |
 
 ## 6. Rules that matter in the UI

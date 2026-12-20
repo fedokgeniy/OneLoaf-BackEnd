@@ -1,0 +1,121 @@
+@* Tour of the app led by the assistant: the offer after registration, the panel of a step with its highlighted
+   elements (drawn by tour.js into the layer), the questions about the screen and the pill of a paused tour. The
+   assistant only points and explains: nothing here saves or changes data (rule 2). *@
+@inherits FluxorComponent
+
+@switch (State.Value.Status)
+{
+    case TourStatus.Offer:
+        <section class="tour-panel tour-panel--offer" aria-label="@L.T("Tour of the app")">
+            <div class="tour-panel__say">
+                <span class="tour-panel__avatar" aria-hidden="true"><OlIcon Name="IconName.Sparkle" Size="IconSize.Sm" /></span>
+                <div>
+                    <p class="tour-panel__text">@L.T("Hi, I'm the OneLoaf assistant. Want a quick look around? I point at things on the screen, and you can ask me anything on the way.")</p>
+                    <p class="tour-panel__note">@L.T("I only point and explain: your recipes stay as they are.")</p>
+                </div>
+            </div>
+            <div class="tour-panel__actions">
+                <OlButton OnClick="() => Start(TourBranch.Basic)">@L.T("Show me the app")</OlButton>
+                <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Start(TourBranch.Sourdough)">@L.T("I'm new to sourdough too")</OlButton>
+                <OlButton Variant="ButtonVariant.Ghost" OnClick="End">@L.T("Not now")</OlButton>
+            </div>
+        </section>
+        break;
+    case TourStatus.Running:
+        var step = Step;
+        <div class="tour-layer" @ref="_layer"></div>
+        <section class="tour-panel" role="dialog" aria-label="@L.T("Tour of the app")" tabindex="-1" @ref="_panel">
+            <header class="tour-panel__head">
+                <span class="tour-panel__avatar" aria-hidden="true"><OlIcon Name="IconName.Sparkle" Size="IconSize.Sm" /></span>
+                <span class="tour-panel__step">@StepLabel</span>
+                <OlIconButton Icon="IconName.ChevronDown" Label="@L.T("Pause the tour")" OnClick="Pause" />
+                <button type="button" class="tour-panel__end" @onclick="End">@L.T("End tour")</button>
+            </header>
+            <div class="tour-panel__body" aria-live="polite">
+                @if (!State.Value.Ready && step.Page is not null)
+                {
+                    <p class="tour-panel__opening" role="status">@L.T("Opening {0}…", step.Page)</p>
+                }
+                else
+                {
+                    <p class="tour-panel__text">
+                        @foreach (var part in Parts(IsCompact && step.CompactText is not null ? step.CompactText : step.Text))
+                        {
+                            @if (part.Number is { } number)
+                            {
+                                <span class="tour-panel__num">@number</span>
+                            }
+                            else
+                            {
+                                @part.Text
+                            }
+                        }
+                    </p>
+                }
+                @if (State.Value.Question is { } question)
+                {
+                    <p class="tour-panel__question"><span class="tour-panel__you">@L.T("You:")</span> @question</p>
+                    @if (State.Value.Asking)
+                    {
+                        <p class="tour-panel__dots" role="status">
+                            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+                            <span class="ol-visually-hidden">@L.T("The assistant is answering")</span>
+                        </p>
+                    }
+                    else if (State.Value.Answer is { } answer)
+                    {
+                        <p class="tour-panel__answer">@answer</p>
+                    }
+                    else if (State.Value.AnswerError is { } error && State.Value.UsedUpLimit is null)
+                    {
+                        <OlAlert Kind="AlertKind.Danger" Title="@L.T("I couldn't answer that")" CorrelationId="@error.CorrelationId">
+                            <p>@error.Message @L.T("The tour still works.")</p>
+                            <OlButton Variant="ButtonVariant.Secondary" OnClick="() => Ask(question)">@L.T("Try again")</OlButton>
+                        </OlAlert>
+                    }
+                }
+                @if (State.Value.UsedUpLimit is { } limit)
+                {
+                    <OlAlert Kind="AlertKind.Info" Title="@L.T("No more questions today")">
+                        @L.N(limit, "You've used today's {0} question. The tour goes on, and questions come back tomorrow.", "You've used today's {0} questions. The tour goes on, and questions come back tomorrow.")
+                    </OlAlert>
+                }
+            </div>
+            <div class="tour-panel__actions">
+                @if (IsLast)
+                {
+                    <OlButton OnClick="PlanFirstBake">@L.T("Plan my first bake")</OlButton>
+                    <OlButton Variant="ButtonVariant.Secondary" OnClick="End">@L.T("Done")</OlButton>
+                }
+                else
+                {
+                    <OlButton OnClick="() => Go(State.Value.Index + 1)">@(step.Next ?? L.T("Next"))</OlButton>
+                }
+                @if (step.Question is { } suggested && State.Value.UsedUpLimit is null && State.Value.Question != suggested)
+                {
+                    <OlButton Variant="ButtonVariant.Secondary" Disabled="State.Value.Asking" OnClick="() => Ask(suggested)">@suggested</OlButton>
+                }
+                @if (State.Value.Index > 0)
+                {
+                    <OlButton Variant="ButtonVariant.Ghost" OnClick="() => Go(State.Value.Index - 1)">@L.T("Back")</OlButton>
+                }
+            </div>
+            <form class="tour-panel__ask" @onsubmit="AskDraft" @onsubmit:preventDefault>
+                <label class="ol-visually-hidden" for="tour-question">@L.T("Ask about this screen")</label>
+                <input id="tour-question" class="ol-input tour-panel__input" type="text" autocomplete="off" maxlength="@MaxQuestionLength"
+                       placeholder="@L.T("Ask about this screen")" disabled="@(State.Value.UsedUpLimit is not null)"
+                       @bind="_draft" @bind:event="oninput" />
+                <OlIconButton Type="submit" Icon="IconName.Send" Label="@L.T("Send question")"
+                              Disabled="@(State.Value.Asking || State.Value.UsedUpLimit is not null || string.IsNullOrWhiteSpace(_draft))" />
+            </form>
+        </section>
+        break;
+    case TourStatus.Paused:
+        <section class="tour-pill" aria-label="@L.T("Tour of the app")">
+            <span class="tour-panel__avatar" aria-hidden="true"><OlIcon Name="IconName.Sparkle" Size="IconSize.Sm" /></span>
+            <span class="tour-pill__text">@L.T("Tour paused") · @StepLabel</span>
+            <OlButton Variant="ButtonVariant.Secondary" OnClick="Resume">@L.T("Resume")</OlButton>
+            <OlIconButton Icon="IconName.Close" Label="@L.T("End tour")" OnClick="End" />
+        </section>
+        break;
+}

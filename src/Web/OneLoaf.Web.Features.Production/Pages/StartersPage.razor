@@ -30,12 +30,12 @@
             break;
         case { Value: { } starters } when starters.Count == 0:
             <OlEmptyState Title="@L.T("No starters yet")" Icon="IconName.Starter" Text="@L.T("Add your sourdough starter to get feeding reminders and see when it peaks.")">
-                <Action><OlButton Href="starters/new" Icon="IconName.Plus">@L.T("New starter")</OlButton></Action>
+                <Action><OlButton Href="starters/new" Icon="IconName.Plus" data-tour="starters-list">@L.T("New starter")</OlButton></Action>
             </OlEmptyState>
             break;
         case { Value: { } starters }:
             <p class="starters__help">@L.T("Active starters get a feeding reminder when push reminders are on in Settings.")</p>
-            <ul class="starters__jars">
+            <ul class="starters__jars" data-tour="starters-list">
                 @foreach (var starter in starters)
                 {
                     <li class="starters__place" @key="starter.Id">

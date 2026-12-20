@@ -79,6 +79,7 @@ DESCRIPTIONS = {
         "display_name": "Name shown in the public library.",
         "role": "Role in the application: user - baker, admin - administrator (moderation, LR-11).",
         "last_login_at": "Time of the last login.",
+        "blocked_at": "Time an administrator blocked the account; NULL while the user may sign in.",
     },
     "kitchen_settings": {
         "user_id": "Primary key and reference to the user (1:1 relationship).",
@@ -465,7 +466,7 @@ FUNC_DESC = {
     "fn_advance_batches": "Clock tick: ends the running stages of the batches that are not paused whose latest planned end has passed, starts the following ones and completes finished batches; returns the completed batches (US-23).",
     "fn_kitchen_today": "Current date in the time zone of the kitchen of a user; the current price, the data quality checks and the stock movements use it instead of the server date (US-12).",
     "fn_equipment_loads": "Splits loaves (ovens) or grams of dough (mixers) into loads of the equipment of a kitchen, the largest first, round after round; no rows if the kitchen has no such equipment (US-13, US-17, US-19).",
-    "sp_schedule_equipment": "Re-plans the pending stages of all active batches of a kitchen: a stage starts when the previous stages of its item are over and, for a load, when an oven or mixer that holds it is free and hot; moves the ready windows and the reminders (US-17, US-19, US-20, US-24).",
+    "sp_schedule_equipment": "Re-plans the pending stages of all active batches of a kitchen: a stage starts when the previous stages of its item have taken their longest time and, for a load, when an oven or mixer that holds it is free and hot; the ready window runs from the shortest to the longest time of all stages; moves the reminders (US-17, US-19, US-20, US-24).",
     "sp_begin_batch_stage": "Marks a stage as started at a moment on the given equipment; used by the procedures that start stages (US-23).",
     "sp_start_ready_stages": "Starts every pending stage of the batches in progress of a kitchen whose previous stages are over and whose oven or mixer is free (US-23).",
     "sp_replan_planned_batches": "Rebuilds the plans of the planned batches of a kitchen after its equipment has changed (US-13).",

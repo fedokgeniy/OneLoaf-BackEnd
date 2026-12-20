@@ -41,6 +41,9 @@ public static class NavDestinations
     /// <summary>Settings.</summary>
     public static readonly NavDestination Settings = new("settings", L.T("Settings"), IconName.Settings);
 
+    /// <summary>Administration panel, shown to administrators only.</summary>
+    public static readonly NavDestination Admin = new("admin", L.T("Admin panel"), IconName.User);
+
     /// <summary>Phone bottom bar: four items, followed by the More button.</summary>
     public static IReadOnlyList<NavDestination> BottomBar { get; } = [Home, Batches, Recipes, Assistant];
 
@@ -50,4 +53,7 @@ public static class NavDestinations
     /// <summary>Tablet rail and desktop sidebar: the groups, separated by dividers.</summary>
     public static IReadOnlyList<IReadOnlyList<NavDestination>> Groups { get; } =
         [[Home, Batches, Starters], [Recipes, Ingredients, Library], [Assistant, History]];
+
+    /// <summary>Names the tour highlights each group of <see cref="Groups"/> by.</summary>
+    public static IReadOnlyList<string> GroupTours { get; } = ["nav-today", "nav-bake", "nav-help"];
 }

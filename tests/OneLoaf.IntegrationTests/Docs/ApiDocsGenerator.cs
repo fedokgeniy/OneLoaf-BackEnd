@@ -519,6 +519,28 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("DeleteMe", "wrong password", HttpMethod.Delete, "/api/v1/me", new { password = "Not-My-Password-1" });
         await api.CallAsync("Logout", "typical", HttpMethod.Post, "/api/v1/auth/logout");
         await api.CallAsync("DeleteMe", "typical", HttpMethod.Delete, "/api/v1/me", new { password = Password });
+
+        // Administration panel (a third account that the administrator blocks and deletes)
+        api.As(null);
+        var managed = $"managed.{Guid.NewGuid():N}"[..16] + "@example.com";
+        var managedId = Id(await api.CallAsync("Register", "third account", HttpMethod.Post, "/api/v1/auth/register",
+            new { email = managed, password = Password, displayName = "Managed Baker" }), "userId");
+        api.As(fixture.TokenFor(Admin, UserRole.Admin));
+        await api.CallAsync("GetAdminOverview", "typical", HttpMethod.Get, "/api/v1/admin/overview");
+        await api.CallAsync("ListUsers", "search", HttpMethod.Get, $"/api/v1/admin/users?search={managed}&page=1&pageSize=20");
+        await api.CallAsync("BlockUser", "typical", HttpMethod.Post, $"/api/v1/admin/users/{managedId}/block");
+        await api.CallAsync("BlockUser", "own account", HttpMethod.Post, $"/api/v1/admin/users/{Admin}/block");
+        api.As(null);
+        await api.CallAsync("Login", "blocked account", HttpMethod.Post, "/api/v1/auth/login", new { email = managed, password = Password });
+        api.As(fixture.TokenFor(Admin, UserRole.Admin));
+        await api.CallAsync("UnblockUser", "typical", HttpMethod.Post, $"/api/v1/admin/users/{managedId}/unblock");
+        await api.CallAsync("SetUserRole", "typical", HttpMethod.Put, $"/api/v1/admin/users/{managedId}/role", new { role = "admin" });
+        await api.CallAsync("SetUserRole", "unknown role", HttpMethod.Put, $"/api/v1/admin/users/{managedId}/role", new { role = "owner" });
+        await api.CallAsync("DeleteUser", "typical", HttpMethod.Delete, $"/api/v1/admin/users/{managedId}");
+        await api.CallAsync("DeleteUser", "not found", HttpMethod.Delete, $"/api/v1/admin/users/{Missing}");
+        await api.CallAsync("ListAllPublications", "search", HttpMethod.Get, "/api/v1/admin/publications?search=sourdough&page=1&pageSize=20");
+        await api.CallAsync("ListAllComments", "typical", HttpMethod.Get, "/api/v1/admin/comments?page=1&pageSize=20");
+        await api.CallAsync("RemoveAnyComment", "not found", HttpMethod.Delete, $"/api/v1/admin/comments/{Missing}");
         return new Workspace(token, recipe, bakeRecord, start);
     }
 
@@ -581,6 +603,15 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         var spare = Id(await chat.CallAsync("CreateConversation", "with a title", HttpMethod.Post, "/api/v1/conversations", new { title = "Rye questions" }));
         await chat.CallAsync("DeleteConversation", "typical", HttpMethod.Delete, $"/api/v1/conversations/{spare}");
         await chat.CallAsync("ListMessages", "deleted conversation", HttpMethod.Get, $"/api/v1/conversations/{spare}/messages");
+
+        var guide = fixture.CreateAssistant(new ScriptedClaude(_ => Text(
+            "Dough doesn't keep strict time. Each stage has a shortest and a longest duration, and the range adds them up.")));
+        using var tour = new DocClient("assistant", guide.Server.CreateHandler(), guide.Server.BaseAddress, _store);
+        tour.As(workspace.Token);
+        await tour.CallAsync("AskTourQuestion", "typical", HttpMethod.Post, "/api/v1/tour/questions",
+            new { question = "Why is Ready a range?", screen = "recipe" });
+        await tour.CallAsync("AskTourQuestion", "unknown screen", HttpMethod.Post, "/api/v1/tour/questions",
+            new { question = "Why is Ready a range?", screen = "elsewhere" });
 
         var down = fixture.CreateAssistant(new ScriptedClaude(_ => throw new ExternalServiceUnavailableException(
             "The assistant is temporarily unavailable. Use the planning form or try again later.")));

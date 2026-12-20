@@ -92,6 +92,7 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         timestamptz last_login_at
+        timestamptz blocked_at
     }
     batch_stages {
         uuid id PK

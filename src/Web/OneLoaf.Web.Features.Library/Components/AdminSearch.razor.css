@@ -1,0 +1,9 @@
+.admin-search {
+    display: flex;
+    gap: var(--space-2);
+    max-width: 32rem;
+}
+
+.admin-search ::deep .ol-btn {
+    flex: none;
+}

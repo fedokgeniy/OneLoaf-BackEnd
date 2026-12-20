@@ -1,0 +1,147 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = "admin")]
+@inherits FluxorComponent
+@using OneLoaf.Web.Features.Library.Components
+@using OneLoaf.Web.Features.Library.Services
+@using OneLoaf.Web.Features.Library.State
+@using OneLoaf.Web.Shared.Auth
+@using OneLoaf.Web.Shared.Contracts
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.Formatting
+@using OneLoaf.Web.Shared.State
+@inject IState<AdminState> State
+@inject IState<SessionState> Session
+@inject IDispatcher Dispatcher
+
+@* Accounts for administrators: search, block, role, delete. No mockup; a design-system table, a menu per row and a
+   confirmation dialog. *@
+<PageTitle>@L.T("Users") · OneLoaf</PageTitle>
+<ShellTitle Text="@L.T("Administration")" />
+
+<AdminSection Active="@AdminSection.Users">
+    <AdminSearch Id="admin-user-search" Label="@L.T("Search by e-mail or name")" Value="@State.Value.UserSearch" OnSearch="s => Dispatcher.Dispatch(new LoadAdminUsers(s))" />
+    @switch (State.Value.Users)
+    {
+        case Loadable<PagedResult<AdminUserDto>>.Failed { Error: var error }:
+            <OlAlert Kind="AlertKind.Danger" Title="@L.T("The users could not be loaded.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
+            break;
+        case { Value: null }:
+            <OlSkeleton Variant="SkeletonVariant.Row" Count="5" />
+            break;
+        case { Value: { Items.Count: 0 } }:
+            <OlEmptyState Title="@L.T("No users found")" Text="@L.T("Try another e-mail or name.")" />
+            break;
+        case { Value: { } users }:
+            <p class="admin-users__count" aria-live="polite">@(users.TotalCount > users.Items.Count
+                ? L.T("The first {0} of {1} are shown; narrow the search to see the others.", users.Items.Count, users.TotalCount)
+                : L.N(users.TotalCount, "{0} user", "{0} users"))</p>
+            <div class="ol-table-wrap admin-users__table">
+                <table class="ol-table ol-table--stack">
+                    <caption class="ol-visually-hidden">@L.T("Users")</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@L.T("Account")</th>
+                            <th scope="col">@L.T("Role")</th>
+                            <th scope="col">@L.T("Registered")</th>
+                            <th scope="col">@L.T("Last sign-in")</th>
+                            <th scope="col">@L.T("Status")</th>
+                            <th scope="col"><span class="ol-visually-hidden">@L.T("Actions")</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in users.Items)
+                        {
+                            var isAdmin = user.Role == SessionUser.AdminRole;
+                            <tr @key="user.Id">
+                                <td>
+                                    <span class="admin-users__name">@user.DisplayName</span>
+                                    <span class="admin-users__email">@user.Email</span>
+                                </td>
+                                <td data-label="@L.T("Role")">@(isAdmin ? L.T("Administrator") : L.C("User", "role"))</td>
+                                <td data-label="@L.T("Registered")">@DisplayFormat.Date(user.CreatedAt)</td>
+                                <td data-label="@L.T("Last sign-in")">@(user.LastLoginAt is { } at ? DisplayFormat.Date(at) : L.T("Never"))</td>
+                                <td data-label="@L.T("Status")">
+                                    <span class="ol-badge @(user.BlockedAt is null ? "ol-badge--done" : "ol-badge--overdue")">@(user.BlockedAt is null ? L.C("Active", "account") : L.T("Blocked"))</span>
+                                </td>
+                                <td>
+                                    @if (user.Id == Session.Value.User?.Id)
+                                    {
+                                        <span class="ol-badge ol-badge--neutral">@L.T("This is you")</span>
+                                    }
+                                    else
+                                    {
+                                        <OlPopover Menu="true" Disabled="State.Value.Busy is not null" Label="@L.T("Actions for {0}", user.Email)">
+                                            <Trigger><OlIcon Name="IconName.More" /></Trigger>
+                                            <ChildContent>
+                                                @if (user.BlockedAt is null)
+                                                {
+                                                    <button type="button" role="menuitem" @onclick="() => Ask(user, AdminActionKind.Block)">@L.T("Block")</button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" role="menuitem" @onclick="() => Run(user, AdminActionKind.Unblock)">@L.T("Unblock")</button>
+                                                }
+                                                <button type="button" role="menuitem" @onclick="() => Ask(user, isAdmin ? AdminActionKind.MakeUser : AdminActionKind.MakeAdmin)">
+                                                    @(isAdmin ? L.T("Make a user") : L.T("Make an administrator"))
+                                                </button>
+                                                <hr />
+                                                <button type="button" role="menuitem" class="is-danger" @onclick="() => Ask(user, AdminActionKind.DeleteUser)">@L.T("Delete the account")</button>
+                                            </ChildContent>
+                                        </OlPopover>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            break;
+    }
+</AdminSection>
+
+<OlConfirmDialog Open="_asked is not null" Title="@Question.Title" ConfirmText="@Question.Confirm" CancelText="@L.T("Cancel")"
+                 Busy="State.Value.Busy is not null" OnConfirm="Confirm" OnClose="() => _asked = null">
+    <p>@Question.Text</p>
+</OlConfirmDialog>
+
+@code {
+    private AdminUserDto? _asked;
+    private AdminActionKind _kind;
+
+    private (string Title, string Text, string Confirm) Question => _kind switch
+    {
+        AdminActionKind.Block => (L.T("Block {0}?", _asked?.Email ?? string.Empty),
+            L.T("The account cannot sign in until it is unblocked. An open session ends within an hour. The data stays."), L.T("Block")),
+        AdminActionKind.MakeAdmin => (L.T("Make {0} an administrator?", _asked?.Email ?? string.Empty),
+            L.T("An administrator sees every account and can block, delete and moderate."), L.T("Make an administrator")),
+        AdminActionKind.MakeUser => (L.T("Make {0} a user?", _asked?.Email ?? string.Empty),
+            L.T("The account loses access to the administration panel."), L.T("Make a user")),
+        _ => (L.T("Delete the account {0}?", _asked?.Email ?? string.Empty),
+            L.T("The recipes, batches and history of the account are deleted for good. Its publications stay in the library under the name Anonymous baker."),
+            L.T("Delete the account")),
+    };
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        SubscribeToAction<AdminActionDone>(_ => _asked = null);
+        Dispatcher.Dispatch(new LoadAdminUsers(State.Value.UserSearch));
+    }
+
+    private void Ask(AdminUserDto user, AdminActionKind kind)
+    {
+        _asked = user;
+        _kind = kind;
+    }
+
+    private void Run(AdminUserDto user, AdminActionKind kind) => Dispatcher.Dispatch(new RunAdminAction(kind, user.Id));
+
+    private void Confirm()
+    {
+        if (_asked is not null && State.Value.Busy is null)
+        {
+            Run(_asked, _kind);
+        }
+    }
+}

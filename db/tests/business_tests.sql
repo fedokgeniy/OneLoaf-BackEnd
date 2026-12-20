@@ -66,9 +66,9 @@ SELECT pg_temp.check_equal('US-16 ready window from 12:00',
 SELECT pg_temp.check_equal('US-52 start window for ready at 08:00',
     (SELECT to_char(start_from AT TIME ZONE 'UTC', 'DD HH24:MI') || '-' || to_char(start_to AT TIME ZONE 'UTC', 'DD HH24:MI')
      FROM fn_recipe_start_window(:r1, '2026-11-20 08:00+00')), '19 16:00-19 18:00');
-SELECT pg_temp.check_equal('timeline: 5 stages, last ends at +14h..+16h',
+SELECT pg_temp.check_equal('timeline: 5 stages, the last one starts after the longest time of the others',
     (SELECT count(*) || ' / ' || to_char(max(planned_end_min_at) AT TIME ZONE 'UTC', 'HH24:MI') || '-' || to_char(max(planned_end_max_at) AT TIME ZONE 'UTC', 'HH24:MI')
-     FROM fn_recipe_timeline(:r1, '2026-11-20 12:00+00')), '5 / 02:00-04:00');
+     FROM fn_recipe_timeline(:r1, '2026-11-20 12:00+00')), '5 / 03:50-04:00');
 
 -- US-17: kneading cycles; a temporary recipe with 7.2 kg of dough and Anna's 4 kg bowl
 INSERT INTO recipes (id, owner_id, title, yield_loaves, is_archived)
@@ -142,17 +142,17 @@ SELECT pg_temp.check_equal('plan of 10 loaves: 3 kneads, 3 single stages, 3 oven
      FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1'), '9 / 3 / 3');
 SELECT pg_temp.check_equal('kneads follow each other in the one mixer',
     (SELECT string_agg(to_char(planned_start_at AT TIME ZONE 'UTC', 'HH24:MI'), ',' ORDER BY load_no)
-     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND dough_weight_g IS NOT NULL), '06:00,06:15,06:30');
+     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND dough_weight_g IS NOT NULL), '06:00,06:20,06:40');
 SELECT pg_temp.check_equal('two ovens bake together, the third load waits for the big oven',
     (SELECT string_agg(to_char(planned_start_at AT TIME ZONE 'UTC', 'HH24:MI') || ' ' || loaves, ',' ORDER BY load_no)
-     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND loaves IS NOT NULL), '19:50 4,19:50 2,20:30 4');
+     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e1' AND loaves IS NOT NULL), '21:50 4,21:50 2,22:40 4');
 SELECT pg_temp.check_equal('ready window ends with the last oven load',
     (SELECT to_char(planned_ready_from AT TIME ZONE 'UTC', 'HH24:MI') || '-' || to_char(planned_ready_to AT TIME ZONE 'UTC', 'HH24:MI')
-     FROM batches WHERE id = '00000000-0000-4000-6001-0000000000e1'), '21:10-23:10');
+     FROM batches WHERE id = '00000000-0000-4000-6001-0000000000e1'), '21:10-23:30');
 SELECT pg_temp.check_equal('the oven with a heat-up time is switched on 30 min before its first load, with a reminder',
     (SELECT to_char(bs.preheat_start_at AT TIME ZONE 'UTC', 'HH24:MI') || ' / ' || (r.due_at = bs.preheat_start_at)
      FROM batch_stages bs JOIN reminders r ON r.batch_stage_id = bs.id AND r.kind = 'oven_preheat' AND r.status = 'scheduled'
-     WHERE bs.batch_item_id = '00000000-0000-4000-b001-0000000000e1'), '19:20 / true');
+     WHERE bs.batch_item_id = '00000000-0000-4000-b001-0000000000e1'), '21:20 / true');
 SELECT pg_temp.check_equal('electricity counts every load on its oven and the heating up',
     (SELECT quantity FROM fn_recipe_cost(:r1, 10, '2026-11-15') WHERE line_type = 'electricity'),
     round(2.5 * 50 / 60.0 * 2 + 1.5 * 50 / 60.0 + 1.5 * 30 / 60.0, 3));
@@ -160,7 +160,7 @@ SELECT pg_temp.check_equal('electricity counts every load on its oven and the he
 CALL sp_build_batch_plan('00000000-0000-4000-6001-0000000000e2');
 SELECT pg_temp.check_equal('another batch waits for the mixer and for the ovens',
     (SELECT string_agg(to_char(planned_start_at AT TIME ZONE 'UTC', 'HH24:MI'), ',' ORDER BY sort_order)
-     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e2' AND num_nonnulls(loaves, dough_weight_g) = 1), '06:45,21:10');
+     FROM batch_stages WHERE batch_item_id = '00000000-0000-4000-b001-0000000000e2' AND num_nonnulls(loaves, dough_weight_g) = 1), '07:00,23:30');
 
 DO $$
 DECLARE

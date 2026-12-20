@@ -7,6 +7,19 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
 
 ### Added
 
+- **Tour question**: `POST /tour/questions` (Assistant) answers one question about the screen the tour of the app is
+  showing (`screen` is one of `menu`, `recipe`, `recipes`, `batches`, `starters`, `proofing`, `assistant`, `finish`).
+  No tool is called and nothing is stored or changed; the question counts against the daily limit of `GET /usage/me`
+  (`429` when it is used up, `503` when the model is unavailable).
+- **Administration panel** (administrators only): `GET /admin/overview` gives the counters of the application;
+  `GET /admin/users` lists the accounts with a search by e-mail and name; `POST /admin/users/{id}/block` and
+  `/unblock` close and open the sign-in of an account, `PUT /admin/users/{id}/role` makes it an administrator or a
+  user, `DELETE /admin/users/{id}` deletes its personal data and workspace and leaves its publications without a
+  name. `GET /admin/publications` and `GET /admin/comments` list the content of the library,
+  `DELETE /admin/comments/{id}` hides a comment. An administrator cannot change the own account, and the last
+  administrator stays (`409`).
+- A blocked account gets `403` from `POST /auth/login` and `401` from `POST /auth/refresh`; its sessions end with
+  the block, an access token issued before lives until it expires.
 - **Pause of a batch**: `POST /batches/{id}/pause` stops the clock of a batch in progress and `POST /batches/{id}/resume`
   starts it again; the running stages, the following stages, the ready window and the reminders move by the time of
   the pause. A batch carries `pausedAt`; stage actions on a paused batch answer `409`, and its reminders are neither

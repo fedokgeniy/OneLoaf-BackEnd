@@ -6,7 +6,7 @@
 @using OneLoaf.Web.Shared.State
 @using OneLoaf.Web.Shared.State.Photos
 
-<section class="stages" aria-label="@L.T("Stages")">
+<section class="stages" aria-label="@L.T("Stages")" data-tour="recipe-stages">
     @if (Stages.Count == 0)
     {
         <p class="stages__empty">@L.T("No stages yet.")</p>

@@ -1,0 +1,42 @@
+[
+  {
+    "case": "typical",
+    "method": "POST",
+    "path": "/api/v1/tour/questions",
+    "authenticated": true,
+    "requestBody": {
+      "question": "Why is Ready a range?",
+      "screen": "recipe"
+    },
+    "status": 200,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "answer": "Dough doesn't keep strict time. Each stage has a shortest and a longest duration, and the range adds them up."
+    }
+  },
+  {
+    "case": "unknown screen",
+    "method": "POST",
+    "path": "/api/v1/tour/questions",
+    "authenticated": true,
+    "requestBody": {
+      "question": "Why is Ready a range?",
+      "screen": "elsewhere"
+    },
+    "status": 400,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/validation",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "instance": "/api/v1/tour/questions",
+      "errors": {
+        "screen": [
+          "Unknown tour screen."
+        ]
+      },
+      "traceId": "00-c7000dc5b7558c835844ead954ccece2-c32df3734b1f14d2-02",
+      "correlationId": "7960d0d5b95a466b8532e6bed4f086f5"
+    }
+  }
+]

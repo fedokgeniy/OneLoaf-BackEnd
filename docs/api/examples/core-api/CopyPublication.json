@@ -2,13 +2,13 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/copy",
+    "path": "/api/v1/library/e06e3ffe-bd77-4fd9-aef6-6358fba00183/copy",
     "authenticated": true,
     "requestBody": {
       "ingredients": [
         {
           "name": "Bread flour",
-          "useIngredientId": "4c882e2e-b0ed-464e-a81e-23410c1819e0",
+          "useIngredientId": "861ebe2e-7207-4cf1-b91f-02c2cdf1b7f9",
           "stockQuantity": null
         },
         {
@@ -21,7 +21,7 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "53899523-293d-4b8e-bdaa-fec362243d30",
+      "id": "0e62b52f-ee7e-4ecb-a7c9-f3e95dd85ffd",
       "parentRecipeId": null,
       "title": "Country sourdough",
       "description": "Open crumb, crisp crust.",
@@ -31,8 +31,8 @@
       "isArchived": false,
       "ingredients": [
         {
-          "lineId": "c45afa15-702b-4ae0-8b0c-c50cb4cf6e5d",
-          "ingredientId": "4c882e2e-b0ed-464e-a81e-23410c1819e0",
+          "lineId": "54c7dd85-83ee-4113-ac21-4b3e2029498d",
+          "ingredientId": "861ebe2e-7207-4cf1-b91f-02c2cdf1b7f9",
           "ingredientName": "Strong white flour",
           "categoryCode": "flour",
           "unitCode": "g",
@@ -44,7 +44,7 @@
           "isInherited": false
         },
         {
-          "lineId": "0ff79ad4-ea97-4ada-b097-61665572c9c2",
+          "lineId": "0b54e0fe-fead-4c85-9c42-6896e43d0ac3",
           "ingredientId": "00000000-0000-4000-1001-000000000012",
           "ingredientName": "Water",
           "categoryCode": "water",
@@ -57,8 +57,8 @@
           "isInherited": false
         },
         {
-          "lineId": "645da6d1-e72b-43f4-8c7a-f46ef36dea62",
-          "ingredientId": "394225b9-bc71-48da-8128-4ea19c562b15",
+          "lineId": "25e97740-b6e9-4f2e-b486-edf0105f0675",
+          "ingredientId": "4e3891da-5523-4bdb-a655-29a272b619d0",
           "ingredientName": "Sea salt",
           "categoryCode": "salt",
           "unitCode": "g",
@@ -70,8 +70,8 @@
           "isInherited": false
         },
         {
-          "lineId": "632cfbe3-da2d-484c-b4f8-36908d33a4e3",
-          "ingredientId": "01632d54-50e3-4322-901c-12c4c3cb9b9f",
+          "lineId": "81e524df-5ea2-4445-9e5f-e3cf6138ea43",
+          "ingredientId": "9d6bc9ac-5e3e-4fea-81aa-aee6b040ba4f",
           "ingredientName": "Rye starter",
           "categoryCode": "starter",
           "unitCode": "g",
@@ -85,7 +85,7 @@
       ],
       "stages": [
         {
-          "lineId": "798db72a-61b2-462d-af6b-91cf7a1bb9d6",
+          "lineId": "8a654499-759d-4cc3-b037-b6b7aa82a574",
           "sortOrder": 1,
           "name": "Mix",
           "stageTypeCode": "mix",
@@ -102,7 +102,7 @@
           "media": []
         },
         {
-          "lineId": "ddca6b20-80d9-4ed2-ae99-83e37b373631",
+          "lineId": "6dacdd43-97b4-4bf2-ab33-061f3de3378f",
           "sortOrder": 2,
           "name": "Bulk fermentation",
           "stageTypeCode": "bulk_fermentation",
@@ -119,7 +119,7 @@
           "media": []
         },
         {
-          "lineId": "11c986b1-157c-439a-bf23-eccd12a08a29",
+          "lineId": "661d9cc5-46bb-4686-abc8-d8c552275f06",
           "sortOrder": 3,
           "name": "Shape",
           "stageTypeCode": "shape",
@@ -136,7 +136,7 @@
           "media": []
         },
         {
-          "lineId": "360c4d92-bc58-40ed-88af-8a99d8eb101c",
+          "lineId": "fd9dabd4-2a7c-4790-8433-692b5b4f7c1f",
           "sortOrder": 4,
           "name": "Cold proof",
           "stageTypeCode": "proof",
@@ -153,7 +153,7 @@
           "media": []
         },
         {
-          "lineId": "c5208349-b9c2-4499-9285-14a68d1b77db",
+          "lineId": "884ba330-1e63-42c9-a502-92eaa756488a",
           "sortOrder": 5,
           "name": "Bake",
           "stageTypeCode": "bake",
@@ -170,8 +170,8 @@
           "media": []
         }
       ],
-      "createdAt": "2026-12-16T23:14:06.74798+00:00",
-      "updatedAt": "2026-12-16T23:14:06.74798+00:00",
+      "createdAt": "2026-12-20T19:37:02.105114+00:00",
+      "updatedAt": "2026-12-20T19:37:02.105114+00:00",
       "hasPhoto": false
     }
   }

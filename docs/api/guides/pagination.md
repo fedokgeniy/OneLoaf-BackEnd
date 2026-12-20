@@ -36,6 +36,7 @@ GET /api/v1/recipes?search=country&page=2&pageSize=20
 | `GET /library` (anonymous) | `search` | newest first |
 | `GET /library/{id}/comments` (anonymous) | — | oldest first |
 | `GET /admin/reports` | `status` (default `open`) | oldest first |
+| `GET /admin/users`, `GET /admin/publications`, `GET /admin/comments` | `search` | newest first |
 
 ## Limit-based lists
 
