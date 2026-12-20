@@ -85,6 +85,11 @@ probable causes, stores the text in the record and returns it. `422` when the re
 | Claude timeout, rate limit, 5xx or network error | `503 service-unavailable`, `Retry-After`; offer the planning form |
 | tool call fails (e.g. recipe not found) | the model gets the error as a tool result and explains it |
 
+`POST /api/v1/tour/questions` answers a question asked during the tour of the app: the request names the screen the
+tour is showing (`screen`), the model gets a description of that screen instead of tools, and the answer is a few
+plain sentences. Nothing is stored and nothing in the workspace can change; the question counts as one request of the
+daily limit and has the same `429` and `503` answers as a chat message.
+
 `GET /api/v1/usage/me` shows today's usage. Conversations and messages (including tool calls, `?includeTools=true`)
 are stored for audit and can be deleted with the conversation.
 

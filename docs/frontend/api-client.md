@@ -141,6 +141,7 @@ public sealed class CalculatorApi(ApiClientFactory f)
 
 | Service (feature) | Endpoints |
 |---|---|
+| `TourApi` (Host) | `tour/questions`, `usage/me` (Assistant service) |
 | `AccountApi` (Host) | `auth/register`, `auth/login`, `auth/logout`, `me` (GET, DELETE), `export/recipes.csv`, `export/bake-records.csv` |
 | `ReferenceApi` (Shared, cached for the session) | `reference/units`, `currencies`, `stage-types`, `ingredient-categories`, `flour-types` |
 | `RecipesApi` (Recipes) | `recipes` CRUD, `archive`, `unarchive`, `variants`, `comparison`, `scaled` |

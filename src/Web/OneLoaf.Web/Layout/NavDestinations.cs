@@ -53,4 +53,7 @@ public static class NavDestinations
     /// <summary>Tablet rail and desktop sidebar: the groups, separated by dividers.</summary>
     public static IReadOnlyList<IReadOnlyList<NavDestination>> Groups { get; } =
         [[Home, Batches, Starters], [Recipes, Ingredients, Library], [Assistant, History]];
+
+    /// <summary>Names the tour highlights each group of <see cref="Groups"/> by.</summary>
+    public static IReadOnlyList<string> GroupTours { get; } = ["nav-today", "nav-bake", "nav-help"];
 }

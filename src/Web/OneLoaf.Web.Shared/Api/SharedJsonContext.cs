@@ -81,6 +81,8 @@ namespace OneLoaf.Web.Shared.Api;
 [JsonSerializable(typeof(IReadOnlyList<BakeRecordPhotoDto>))]
 [JsonSerializable(typeof(AnalysisDto))]
 [JsonSerializable(typeof(UsageDto))]
+[JsonSerializable(typeof(TourQuestionRequest))]
+[JsonSerializable(typeof(TourAnswerDto))]
 [JsonSerializable(typeof(IReadOnlyList<ConversationDto>))]
 [JsonSerializable(typeof(ConversationDto))]
 [JsonSerializable(typeof(CreateConversationRequest))]

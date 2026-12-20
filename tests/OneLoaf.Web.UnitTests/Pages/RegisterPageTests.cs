@@ -76,6 +76,7 @@ public sealed class RegisterPageTests : BunitContext
         Services.AddScoped<AccountApi>();
         Services.AddScoped<OneLoaf.Web.Account.SessionRefresher>();
         Services.AddScoped<DeviceContext>();
+        OneLoaf.Web.UnitTests.Tour.TourTestServices.AddTour(Services, new OneLoaf.Web.UnitTests.Tour.TourApiStub());
         Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(RegisterPage).Assembly, typeof(SessionState).Assembly));
         Services.GetRequiredService<NavigationManager>().NavigateTo("register");

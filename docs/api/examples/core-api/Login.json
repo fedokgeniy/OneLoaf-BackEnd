@@ -5,21 +5,21 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.f31e0163f@example.com",
+      "email": "docs.baker.dd5633d23@example.com",
       "password": "Rye-Bread-2026!"
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.<payload>.<signature>",
-      "expiresAt": "2026-12-20T18:51:03.7187175+00:00",
+      "expiresAt": "2026-12-20T20:37:00.7315581+00:00",
       "user": {
-        "id": "9373c15e-f977-44b4-b52d-472f99aa9c85",
-        "email": "docs.baker.f31e0163f@example.com",
+        "id": "c7cab2a9-090e-4963-9de2-45dd59afefba",
+        "email": "docs.baker.dd5633d23@example.com",
         "displayName": "Docs Baker",
         "role": "user",
-        "createdAt": "2026-12-20T17:51:03.652903+00:00",
-        "lastLoginAt": "2026-12-20T17:51:03.7168701+00:00"
+        "createdAt": "2026-12-20T19:37:00.657407+00:00",
+        "lastLoginAt": "2026-12-20T19:37:00.7297108+00:00"
       }
     }
   },
@@ -29,7 +29,7 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.f31e0163f@example.com",
+      "email": "docs.baker.dd5633d23@example.com",
       "password": "Wrong-Password-1"
     },
     "status": 401,
@@ -39,8 +39,8 @@
       "title": "Invalid e-mail or password.",
       "status": 401,
       "instance": "/api/v1/auth/login",
-      "traceId": "00-faf70111763d17d8d39f9936b3acfa72-e477c1b7d23fdfb6-02",
-      "correlationId": "a0c96527d57244b1a3c11876b09f85a0"
+      "traceId": "00-fed1eb6f0ed7e738cd8e644d4d660efd-10424e3184d9d10b-02",
+      "correlationId": "343a0fa4b88e41ed9b0eeaec1b4123d4"
     }
   },
   {
@@ -49,21 +49,21 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "leaving.2fcb51d9@example.com",
+      "email": "leaving.929fb1ec@example.com",
       "password": "Rye-Bread-2026!"
     },
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "accessToken": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.<payload>.<signature>",
-      "expiresAt": "2026-12-20T18:51:05.3553818+00:00",
+      "expiresAt": "2026-12-20T20:37:02.3901574+00:00",
       "user": {
-        "id": "8899b7ea-810e-4ca2-9c7c-bd0d94b20d84",
-        "email": "leaving.2fcb51d9@example.com",
+        "id": "68499ca6-f47d-4597-91c3-2e498cf1bac6",
+        "email": "leaving.929fb1ec@example.com",
         "displayName": "Leaving Baker",
         "role": "user",
-        "createdAt": "2026-12-20T17:51:05.291315+00:00",
-        "lastLoginAt": "2026-12-20T17:51:05.3534676+00:00"
+        "createdAt": "2026-12-20T19:37:02.325173+00:00",
+        "lastLoginAt": "2026-12-20T19:37:02.3880979+00:00"
       }
     }
   },
@@ -73,7 +73,7 @@
     "path": "/api/v1/auth/login",
     "authenticated": false,
     "requestBody": {
-      "email": "managed.aaad515d@example.com",
+      "email": "managed.cd2b1c7a@example.com",
       "password": "Rye-Bread-2026!"
     },
     "status": 403,
@@ -84,8 +84,8 @@
       "status": 403,
       "detail": "This account is blocked. Write to the administrator of the service.",
       "instance": "/api/v1/auth/login",
-      "traceId": "00-22d40e8a0f2b01f0f8edf707041e80ee-0fcc674421f47d05-02",
-      "correlationId": "667d3528f33d45dbb1ae0b53accea007"
+      "traceId": "00-959438dbd6f6582a401f6cf229e95242-615f0422b95d03a6-02",
+      "correlationId": "596b0e0fff7f48c0832a4590ed473cdd"
     }
   }
 ]

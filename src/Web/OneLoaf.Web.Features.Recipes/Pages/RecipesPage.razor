@@ -9,7 +9,7 @@
 
 <ShellTitle Text="@L.T("Recipes")">
     <Actions>
-        <OlButton Variant="ButtonVariant.Secondary" Href="recipes/new" Icon="IconName.Plus" class="app-hide-compact">@L.T("New recipe")</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" Href="recipes/new" Icon="IconName.Plus" data-tour="recipes-new" class="app-hide-compact">@L.T("New recipe")</OlButton>
     </Actions>
 </ShellTitle>
 
@@ -25,7 +25,7 @@
             </div>
         </div>
         <div class="recipes__new app-show-compact">
-            <OlButton Href="recipes/new" Icon="IconName.Plus">@L.T("New recipe")</OlButton>
+            <OlButton Href="recipes/new" Icon="IconName.Plus" data-tour="recipes-new">@L.T("New recipe")</OlButton>
         </div>
     </div>
 
@@ -64,7 +64,7 @@
                     {
                         <OlEmptyState Title="@L.T("No recipes yet")" Icon="IconName.Recipes"
                                       Text="@L.T("Write down your first recipe to see its cost, timeline and kneading plan.")">
-                            <Action><OlButton Href="recipes/new" Icon="IconName.Plus">@L.T("New recipe")</OlButton></Action>
+                            <Action><OlButton Href="recipes/new" Icon="IconName.Plus" data-tour="recipes-new">@L.T("New recipe")</OlButton></Action>
                         </OlEmptyState>
                     }
                 }

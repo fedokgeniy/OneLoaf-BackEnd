@@ -5,14 +5,14 @@
     "path": "/api/v1/auth/register",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.f31e0163f@example.com",
+      "email": "docs.baker.dd5633d23@example.com",
       "password": "Rye-Bread-2026!",
       "displayName": "Docs Baker"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "userId": "9373c15e-f977-44b4-b52d-472f99aa9c85"
+      "userId": "c7cab2a9-090e-4963-9de2-45dd59afefba"
     }
   },
   {
@@ -21,7 +21,7 @@
     "path": "/api/v1/auth/register",
     "authenticated": false,
     "requestBody": {
-      "email": "docs.baker.f31e0163f@example.com",
+      "email": "docs.baker.dd5633d23@example.com",
       "password": "Rye-Bread-2026!",
       "displayName": "Docs Baker"
     },
@@ -33,8 +33,8 @@
       "status": 409,
       "detail": "An account with this e-mail already exists.",
       "instance": "/api/v1/auth/register",
-      "traceId": "00-3f0620f4744164ec97b434afb893a0a9-1969a0841274728c-02",
-      "correlationId": "a66f27193d54480c8973914d0c4c8bc7"
+      "traceId": "00-1b36046aa4a4dc90379fe0939fdd73f9-38ed528c1e268ad1-02",
+      "correlationId": "b7b445a99a3b4b0788a3d7e3f872edeb"
     }
   },
   {
@@ -66,8 +66,8 @@
           "'Display Name' must not be blank."
         ]
       },
-      "traceId": "00-5d023a4be19c3034395b5c2811f858b5-097b3badfc0afd3b-02",
-      "correlationId": "e239d7244c6c4378aee85c692007832d"
+      "traceId": "00-db10beaeefcca85183ad5bfa11641cde-1b94ccf43181fb8b-02",
+      "correlationId": "c06f5b43342d42dc9200a1592f24bf36"
     }
   },
   {
@@ -76,14 +76,14 @@
     "path": "/api/v1/auth/register",
     "authenticated": false,
     "requestBody": {
-      "email": "leaving.2fcb51d9@example.com",
+      "email": "leaving.929fb1ec@example.com",
       "password": "Rye-Bread-2026!",
       "displayName": "Leaving Baker"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "userId": "8899b7ea-810e-4ca2-9c7c-bd0d94b20d84"
+      "userId": "68499ca6-f47d-4597-91c3-2e498cf1bac6"
     }
   },
   {
@@ -92,14 +92,14 @@
     "path": "/api/v1/auth/register",
     "authenticated": false,
     "requestBody": {
-      "email": "managed.aaad515d@example.com",
+      "email": "managed.cd2b1c7a@example.com",
       "password": "Rye-Bread-2026!",
       "displayName": "Managed Baker"
     },
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "userId": "0bb8d12a-d1b9-4f99-ac55-6a75fd47d116"
+      "userId": "15874449-ee1a-47e1-9ad7-53dc7efa239f"
     }
   }
 ]

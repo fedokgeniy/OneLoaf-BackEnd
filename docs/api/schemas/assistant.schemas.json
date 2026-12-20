@@ -351,6 +351,37 @@
     },
     "description": "A tool called in the turn."
   },
+  "TourAnswerDto": {
+    "required": [
+      "answer"
+    ],
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "string",
+        "description": "Plain text."
+      }
+    },
+    "description": "The assistant's answer to a tour question."
+  },
+  "TourQuestionRequest": {
+    "required": [
+      "question",
+      "screen"
+    ],
+    "type": "object",
+    "properties": {
+      "question": {
+        "type": "string",
+        "description": "The baker's question."
+      },
+      "screen": {
+        "type": "string",
+        "description": "What the tour is showing: one of All."
+      }
+    },
+    "description": "A question asked during the tour of the app."
+  },
   "TurnUsageDto": {
     "required": [
       "inputTokens",

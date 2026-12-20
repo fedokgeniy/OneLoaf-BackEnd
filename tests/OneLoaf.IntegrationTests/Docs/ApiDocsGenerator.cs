@@ -604,6 +604,15 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await chat.CallAsync("DeleteConversation", "typical", HttpMethod.Delete, $"/api/v1/conversations/{spare}");
         await chat.CallAsync("ListMessages", "deleted conversation", HttpMethod.Get, $"/api/v1/conversations/{spare}/messages");
 
+        var guide = fixture.CreateAssistant(new ScriptedClaude(_ => Text(
+            "Dough doesn't keep strict time. Each stage has a shortest and a longest duration, and the range adds them up.")));
+        using var tour = new DocClient("assistant", guide.Server.CreateHandler(), guide.Server.BaseAddress, _store);
+        tour.As(workspace.Token);
+        await tour.CallAsync("AskTourQuestion", "typical", HttpMethod.Post, "/api/v1/tour/questions",
+            new { question = "Why is Ready a range?", screen = "recipe" });
+        await tour.CallAsync("AskTourQuestion", "unknown screen", HttpMethod.Post, "/api/v1/tour/questions",
+            new { question = "Why is Ready a range?", screen = "elsewhere" });
+
         var down = fixture.CreateAssistant(new ScriptedClaude(_ => throw new ExternalServiceUnavailableException(
             "The assistant is temporarily unavailable. Use the planning form or try again later.")));
         using var unavailable = new DocClient("assistant", down.Server.CreateHandler(), down.Server.BaseAddress, _store);

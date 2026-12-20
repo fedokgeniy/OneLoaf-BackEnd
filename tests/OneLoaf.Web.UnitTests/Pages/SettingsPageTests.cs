@@ -31,6 +31,7 @@ public sealed class SettingsPageTests : BunitContext
         Services.AddScoped<AccountApi>();
         Services.AddScoped<OneLoaf.Web.Account.SessionRefresher>();
         Services.AddScoped<DeviceContext>();
+        OneLoaf.Web.UnitTests.Tour.TourTestServices.AddTour(Services, new OneLoaf.Web.UnitTests.Tour.TourApiStub());
         Services.AddScoped<LanguageService>();
         Services.AddSingleton<ISettingsService>(_settings);
         Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());

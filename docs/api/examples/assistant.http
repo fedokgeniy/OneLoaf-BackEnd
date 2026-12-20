@@ -5,8 +5,18 @@
 @token = <access token>
 
 ### Analyse a finished bake
-POST {{baseUrl}}/api/v1/bake-records/b6d20870-913e-4bfa-a3c6-ca98b5e519f3/analysis
+POST {{baseUrl}}/api/v1/bake-records/28e4c2b1-31e9-43f7-9c06-a6fdcaaf5b97/analysis
 Authorization: Bearer {{token}}
+
+### Ask a question during the tour of the app
+POST {{baseUrl}}/api/v1/tour/questions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "question": "Why is Ready a range?",
+  "screen": "recipe"
+}
 
 ### Today's assistant usage
 GET {{baseUrl}}/api/v1/usage/me
@@ -26,15 +36,15 @@ Content-Type: application/json
 }
 
 ### Delete a conversation and its messages
-DELETE {{baseUrl}}/api/v1/conversations/cd86d59d-7d5e-4803-929b-7f158984fa98
+DELETE {{baseUrl}}/api/v1/conversations/8e7db745-9886-4dae-bb6e-5ce4a1b69941
 Authorization: Bearer {{token}}
 
 ### Messages of a conversation
-GET {{baseUrl}}/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/messages
+GET {{baseUrl}}/api/v1/conversations/b3fe0e20-57d4-4340-a6b0-7e2017ab0a5c/messages
 Authorization: Bearer {{token}}
 
 ### Send a message to the assistant
-POST {{baseUrl}}/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/messages
+POST {{baseUrl}}/api/v1/conversations/b3fe0e20-57d4-4340-a6b0-7e2017ab0a5c/messages
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -43,10 +53,10 @@ Content-Type: application/json
 }
 
 ### Confirm a batch proposal
-POST {{baseUrl}}/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/actions/71a0cef5-265f-43fb-982b-14a8c4e7ecfd/confirm
+POST {{baseUrl}}/api/v1/conversations/b3fe0e20-57d4-4340-a6b0-7e2017ab0a5c/actions/607dc1f9-ebfb-48c4-a7f4-f4d799319a3d/confirm
 Authorization: Bearer {{token}}
 
 ### Decline a batch proposal
-POST {{baseUrl}}/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/actions/816634b2-9d9b-41b9-9538-38cad7b04e1c/decline
+POST {{baseUrl}}/api/v1/conversations/b3fe0e20-57d4-4340-a6b0-7e2017ab0a5c/actions/828270ec-512e-43c9-9952-3c51e8745c40/decline
 Authorization: Bearer {{token}}
 

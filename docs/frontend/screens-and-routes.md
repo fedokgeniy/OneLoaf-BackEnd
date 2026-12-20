@@ -51,6 +51,21 @@ Components and states: `Components-States` board = the component library with al
 | expanded+ (desktop, ultrawide) | espresso sidebar, collapsible | the same groups, My kitchen and the account button ("Account and theme") with the same menu. A round handle on the edge of the sidebar collapses it to icons with tooltips and expands it again; the choice is kept in `localStorage` (`oneloaf.nav`) |
 | watch | single column + menu button | current batch stage only |
 
+### Tour of the app
+
+The assistant leads a tour over the pages above; it has no route of its own. Mockups: the Onboarding page of the
+design file (offer, step with numbered highlights, phone and tablet layouts, states).
+
+| Part | Behaviour |
+|---|---|
+| Offer | shown once after registration as a panel at the bottom: **Show me the app** (5 steps), **I'm new to sourdough too** (7 steps: starters and proofing are added), **Not now**. The tour starts again from **Take the tour** in the account menu (rail, sidebar) and in the More sheet (phone) |
+| Steps | menu groups (the bottom bar on phones) → *starters* → a recipe: loaves, start, ready, cost (the baker's first recipe; the recipe list with **New recipe** when there is none) → *proofing: the stages of the recipe* → Batches: **New batch** and the calendar → Assistant: the message field → summary with **Plan my first bake** (opens the assistant) and **Done**. Steps in italics belong to the 7-step tour |
+| Panel | the step counter, the text of the step with the numbers of the highlighted elements, **Next** / **Back**, a suggested question, the field **Ask about this screen**, **End tour** and the pause button. It moves to the top when the highlighted elements are in the lower part of the screen; on phones it stands above the bottom bar |
+| Highlight | the page is dimmed except the highlighted elements, which stay usable. While the page of a step loads the panel says "Opening …" and nothing is dimmed |
+| Questions | `POST /tour/questions` with the key of the step. States: three dots while the answer comes; an alert with the detail, the correlation id and **Try again** when it fails; a notice and a disabled field when the daily limit of `GET /usage/me` is used up. The tour goes on in every state |
+| Pause and end | the pause button folds the tour to the pill "Tour paused · Step n of N" with **Resume**; Esc and **End tour** close it. The step is remembered on the device, so a reload returns the pill |
+| Rule 2 | the assistant only points and explains: the tour saves and changes nothing |
+
 ## Story coverage (Must = M, Should = S, Could = C)
 
 | Story | P | Screen | Notes |

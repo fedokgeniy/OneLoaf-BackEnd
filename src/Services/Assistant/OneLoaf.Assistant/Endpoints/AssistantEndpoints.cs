@@ -6,6 +6,7 @@ using Microsoft.Net.Http.Headers;
 using OneLoaf.Assistant.Application.Analysis;
 using OneLoaf.Assistant.Application.Budget;
 using OneLoaf.Assistant.Application.Chat;
+using OneLoaf.Assistant.Application.Tour;
 using OneLoaf.ServiceDefaults.Constants;
 using OneLoaf.ServiceDefaults.Errors;
 using OneLoaf.ServiceDefaults.Security;
@@ -121,6 +122,17 @@ public static class AssistantEndpoints
             .WithName("AnalyseBake").WithSummary("Analyse a finished bake")
             .WithDescription("US-36. Probable causes from the planned vs actual stage log and the feedback; stored in the record. " +
                              "422 without feedback, 503 when the model is unavailable (record unchanged).");
+
+        app.MapPost(Routes.ApiV1 + "/tour/questions",
+                async (TourQuestionRequest request, TourService s, CancellationToken ct) => TypedResults.Ok(await s.AnswerAsync(request, ct)))
+            .WithValidation<TourQuestionRequest>()
+            .WithTags(AssistantApi.ChatTag).RequireAuthorization()
+            .RequireRateLimiting(AssistantApi.MessagesPolicy)
+            .ProducesProblem(StatusCodes.Status401Unauthorized).ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable)
+            .WithName("AskTourQuestion").WithSummary("Ask a question during the tour of the app")
+            .WithDescription("One short answer about the screen the tour is showing. No tools are called, nothing is stored and " +
+                             "nothing is changed; the question counts against the daily limit.");
 
         app.MapGet(Routes.ApiV1 + "/usage/me", async (UsageGuard s, CancellationToken ct) => TypedResults.Ok(await s.GetTodayAsync(ct)))
             .WithTags(AssistantApi.InsightsTag).RequireAuthorization().ProducesProblem(StatusCodes.Status401Unauthorized)

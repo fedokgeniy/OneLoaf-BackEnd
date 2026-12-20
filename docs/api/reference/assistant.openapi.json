@@ -104,6 +104,83 @@
         ]
       }
     },
+    "/api/v1/tour/questions": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Ask a question during the tour of the app",
+        "description": "One short answer about the screen the tour is showing. No tools are called, nothing is stored and nothing is changed; the question counts against the daily limit.",
+        "operationId": "AskTourQuestion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TourQuestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TourAnswerDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/usage/me": {
       "get": {
         "tags": [
@@ -961,6 +1038,37 @@
           }
         },
         "description": "A tool called in the turn."
+      },
+      "TourAnswerDto": {
+        "required": [
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "description": "Plain text."
+          }
+        },
+        "description": "The assistant's answer to a tour question."
+      },
+      "TourQuestionRequest": {
+        "required": [
+          "question",
+          "screen"
+        ],
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "The baker's question."
+          },
+          "screen": {
+            "type": "string",
+            "description": "What the tour is showing: one of All."
+          }
+        },
+        "description": "A question asked during the tour of the app."
       },
       "TurnUsageDto": {
         "required": [

@@ -71,12 +71,12 @@
                 }
                 <section class="plan" aria-label="@L.T("Plan this bake")">
                     <div class="plan__grid">
-                        <div class="plan__cell">
+                        <div class="plan__cell" data-tour="plan-loaves">
                             <OlNumberStepper Label="@L.T("Loaves")" Value="State.Value.Loaves" Min="RecipeDetailState.MinLoaves" Max="RecipeDetailState.MaxLoaves"
                                              DecreaseLabel="@L.T("One loaf fewer")" IncreaseLabel="@L.T("One loaf more")"
                                              ValueChanged="n => Dispatcher.Dispatch(new ChangeLoaves(n))" />
                         </div>
-                        <div class="plan__cell">
+                        <div class="plan__cell" data-tour="plan-start">
                             <span class="plan__label" aria-hidden="true">@L.T("Start")</span>
                             <button type="button" class="plan__start" aria-haspopup="dialog" @onclick="OpenStartDialog"
                                     aria-label="@(State.Value.TimelineStart is { } set ? L.T("Start time, {0}. Change it, or plan by ready time", DisplayFormat.DayTime(set)) : L.T("Choose the start time, or plan by ready time"))">
@@ -84,7 +84,7 @@
                                 <span>@(State.Value.TimelineStart is { } start ? DisplayFormat.DayTime(start) : L.T("Choose start"))</span>
                             </button>
                         </div>
-                        <div class="plan__cell">
+                        <div class="plan__cell" data-tour="plan-ready">
                             <span class="plan__label">@L.T("Ready")</span>
                             <div class="plan__value" aria-live="polite">
                                 @switch (State.Value.Timeline)
@@ -105,7 +105,7 @@
                                 }
                             </div>
                         </div>
-                        <div class="plan__cell">
+                        <div class="plan__cell" data-tour="plan-cost">
                             <span class="plan__label">@L.T("Cost")</span>
                             <div class="plan__value" aria-live="polite">
                                 @switch (State.Value.Cost)

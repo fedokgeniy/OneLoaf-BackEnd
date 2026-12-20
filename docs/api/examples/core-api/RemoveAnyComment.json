@@ -12,8 +12,8 @@
       "status": 404,
       "detail": "Comment not found.",
       "instance": "/api/v1/admin/comments/00000000-0000-4000-9999-000000000000",
-      "traceId": "00-e78e8416ca15b6cc3971881f1a259630-561ddd44c86f3369-02",
-      "correlationId": "0ea136da14484a54bced2b3fc5885538"
+      "traceId": "00-57db408e54a3ef5d139aa4fddd716c0b-50d9212811fb7a72-02",
+      "correlationId": "4064135426374fd4abea53673d567bf7"
     }
   }
 ]

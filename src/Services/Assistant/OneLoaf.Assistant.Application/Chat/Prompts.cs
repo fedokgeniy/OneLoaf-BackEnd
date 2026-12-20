@@ -11,6 +11,9 @@ public static class Prompts
     /// <summary>System prompt of the bake analysis.</summary>
     public static string Analysis { get; } = Read("Prompts.analysis.md");
 
+    /// <summary>System prompt of the answers given during the tour of the app.</summary>
+    public static string Tour { get; } = Read("Prompts.tour.md");
+
     /// <summary>
     /// Said at the start of a conversation when the model did not say it itself: the baker must know that the answers
     /// come from an AI.

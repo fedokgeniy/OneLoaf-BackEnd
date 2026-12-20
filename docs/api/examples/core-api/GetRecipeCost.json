@@ -2,12 +2,12 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipes/32e814e4-f86f-4199-a6b8-5e5335adcf1f/cost?loaves=3",
+    "path": "/api/v1/recipes/6b6a9ede-d8bd-45f8-9334-5b45a3310e91/cost?loaves=3",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "recipeId": "32e814e4-f86f-4199-a6b8-5e5335adcf1f",
+      "recipeId": "6b6a9ede-d8bd-45f8-9334-5b45a3310e91",
       "loaves": 3,
       "asOf": "2026-12-20",
       "currency": "EUR",
@@ -16,7 +16,7 @@
         {
           "lineNo": 1,
           "type": "ingredient",
-          "ingredientId": "20457514-edb5-4ae4-b4dc-96af16a9dd1c",
+          "ingredientId": "aa812299-b003-442a-9cef-ea7c913768b3",
           "description": "Bread flour",
           "quantity": 1500.0000000000000000,
           "unit": "g",
@@ -27,7 +27,7 @@
         {
           "lineNo": 2,
           "type": "ingredient",
-          "ingredientId": "beff911a-3b4b-4c9e-b234-74e10d6b5db6",
+          "ingredientId": "5dc0ddab-0603-4dfb-802d-c92b3273b833",
           "description": "Water",
           "quantity": 1050.0000000000000000,
           "unit": "g",
@@ -38,7 +38,7 @@
         {
           "lineNo": 3,
           "type": "ingredient",
-          "ingredientId": "a8b0899a-ecd8-4640-aac8-876c11c18b8e",
+          "ingredientId": "8cc1185f-7c87-4271-b2a2-446f55f613eb",
           "description": "Sea salt",
           "quantity": 30.0000000000000000,
           "unit": "g",
@@ -49,7 +49,7 @@
         {
           "lineNo": 4,
           "type": "ingredient",
-          "ingredientId": "c9968fa0-1916-4a59-8c53-8c12ea7a859a",
+          "ingredientId": "95459d92-49cc-4a07-bdda-162b348c1b5c",
           "description": "Rye starter",
           "quantity": 300.0000000000000000,
           "unit": "g",
@@ -120,7 +120,7 @@
   {
     "case": "loaves out of range",
     "method": "GET",
-    "path": "/api/v1/recipes/32e814e4-f86f-4199-a6b8-5e5335adcf1f/cost?loaves=0",
+    "path": "/api/v1/recipes/6b6a9ede-d8bd-45f8-9334-5b45a3310e91/cost?loaves=0",
     "authenticated": true,
     "status": 400,
     "responseContentType": "application/problem+json",
@@ -128,14 +128,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/recipes/32e814e4-f86f-4199-a6b8-5e5335adcf1f/cost",
+      "instance": "/api/v1/recipes/6b6a9ede-d8bd-45f8-9334-5b45a3310e91/cost",
       "errors": {
         "loaves": [
           "'Loaves' должно быть в диапазоне от 1 до 1000. Введенное значение: 0."
         ]
       },
-      "traceId": "00-2a2c6f022ce28a045380f262e309b53c-c5f98a4671c715f1-02",
-      "correlationId": "601d3eb730944a9b85221336fc45f403"
+      "traceId": "00-defcaa204a43acc34f721b02ed0f6295-09f50be6f2de03cf-02",
+      "correlationId": "5e610d9a72c148439cd70917f5db88f2"
     }
   }
 ]

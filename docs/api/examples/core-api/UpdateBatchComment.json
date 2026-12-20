@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments/bd16584a-8043-419a-aa0f-dbc5fed103d5",
+    "path": "/api/v1/batches/26b9ce37-ba40-4b42-a908-589f502d3a6b/comments/7b43cd90-9a55-4086-a240-f055f56e899c",
     "authenticated": true,
     "requestBody": {
       "text": "The dough is slow today: 21 °C in the kitchen"
@@ -10,15 +10,15 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "bd16584a-8043-419a-aa0f-dbc5fed103d5",
+      "id": "7b43cd90-9a55-4086-a240-f055f56e899c",
       "text": "The dough is slow today: 21 °C in the kitchen",
-      "createdAt": "2026-12-20T17:51:04.863888+00:00"
+      "createdAt": "2026-12-20T19:37:01.906157+00:00"
     }
   },
   {
     "case": "not found",
     "method": "PUT",
-    "path": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments/00000000-0000-4000-9999-000000000000",
+    "path": "/api/v1/batches/26b9ce37-ba40-4b42-a908-589f502d3a6b/comments/00000000-0000-4000-9999-000000000000",
     "authenticated": true,
     "requestBody": {
       "text": "Lost"
@@ -30,9 +30,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The comment was not found.",
-      "instance": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments/00000000-0000-4000-9999-000000000000",
-      "traceId": "00-ae18cef16ad6509955fc1014447d29f6-bce0ff174357defd-02",
-      "correlationId": "d75ac1edfe67418382283a5d42da3974"
+      "instance": "/api/v1/batches/26b9ce37-ba40-4b42-a908-589f502d3a6b/comments/00000000-0000-4000-9999-000000000000",
+      "traceId": "00-8ecc663245d466f5cec84fbe7c9d53df-ae09a29b94ad3cff-02",
+      "correlationId": "4f57291d4f7445309fe2f8fe2ec92309"
     }
   }
 ]

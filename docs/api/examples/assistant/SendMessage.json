@@ -2,7 +2,7 @@
   {
     "case": "plans a batch with tools (proposal to confirm)",
     "method": "POST",
-    "path": "/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/messages",
+    "path": "/api/v1/conversations/b3fe0e20-57d4-4340-a6b0-7e2017ab0a5c/messages",
     "authenticated": true,
     "requestBody": {
       "content": "Plan 2 loaves of my Country sourdough for next Saturday morning."
@@ -11,17 +11,17 @@
     "responseContentType": "application/json",
     "responseBody": {
       "message": {
-        "id": "ca04ed65-7e45-4720-949e-bebe1cddc05a",
+        "id": "c1c0bf33-02a6-4b0c-9ff9-9308408e1434",
         "role": "assistant",
         "content": "I am an AI assistant. I prepared the Saturday bake of Country sourdough; it costs 8.32 EUR. Please confirm it.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-12-20T17:51:06.0500351+00:00"
+        "createdAt": "2026-12-20T19:37:03.1155982+00:00"
       },
       "pendingAction": {
-        "actionId": "71a0cef5-265f-43fb-982b-14a8c4e7ecfd",
+        "actionId": "607dc1f9-ebfb-48c4-a7f4-f4d799319a3d",
         "kind": "create_batch",
-        "expiresAt": "2026-12-20T18:21:06.0358787+00:00",
+        "expiresAt": "2026-12-20T20:07:03.1026845+00:00",
         "plan": {
           "id": "00000000-0000-0000-0000-000000000000",
           "name": "Saturday bake",
@@ -39,7 +39,7 @@
           "items": [
             {
               "id": "00000000-0000-0000-0000-000000000000",
-              "recipeId": "32e814e4-f86f-4199-a6b8-5e5335adcf1f",
+              "recipeId": "6b6a9ede-d8bd-45f8-9334-5b45a3310e91",
               "recipeTitle": "Country sourdough",
               "loaves": 2,
               "starterId": null,
@@ -66,7 +66,7 @@
                   "actualTemperatureC": null,
                   "note": null,
                   "stepNo": 1,
-                  "equipmentId": "48ce21b2-20a7-4e29-9168-e48caf494e76",
+                  "equipmentId": "a8be043f-40e4-47e6-b328-ff1658e0ec4a",
                   "equipmentName": "Spiral mixer",
                   "loadNo": 1,
                   "loadCount": 1,
@@ -76,7 +76,7 @@
                   "instructions": null,
                   "temperatureC": null,
                   "media": [],
-                  "recipeStageId": "4b4213a9-26cb-4fae-af8c-9e57e41ed85c",
+                  "recipeStageId": "0d821512-8757-428f-8942-9f5b24f94396",
                   "pausedSeconds": 0
                 },
                 {
@@ -107,7 +107,7 @@
                   "instructions": null,
                   "temperatureC": 24.0,
                   "media": [],
-                  "recipeStageId": "479d47a7-f4c6-4f30-a98e-b526e4f7d1e0",
+                  "recipeStageId": "33848c5c-3fef-4d99-a124-4db01efb0836",
                   "pausedSeconds": 0
                 },
                 {
@@ -138,7 +138,7 @@
                   "instructions": null,
                   "temperatureC": null,
                   "media": [],
-                  "recipeStageId": "5ef5fb63-4da7-4611-959a-e9a25f1918b9",
+                  "recipeStageId": "38090fa7-fc62-4bca-a20b-008d93f65bfc",
                   "pausedSeconds": 0
                 },
                 {
@@ -169,7 +169,7 @@
                   "instructions": null,
                   "temperatureC": 4.0,
                   "media": [],
-                  "recipeStageId": "e54e1ae6-c0c2-42ea-a896-f8d087177062",
+                  "recipeStageId": "e8dad89f-0fa4-4435-b28b-b51133e915b8",
                   "pausedSeconds": 0
                 },
                 {
@@ -190,7 +190,7 @@
                   "actualTemperatureC": null,
                   "note": null,
                   "stepNo": 5,
-                  "equipmentId": "1a61abc4-a9eb-426a-b289-c9a0c2e9050d",
+                  "equipmentId": "8fb481d7-f1b8-4622-8ebe-7c2cf1f176d7",
                   "equipmentName": "Deck oven",
                   "loadNo": 1,
                   "loadCount": 1,
@@ -200,7 +200,7 @@
                   "instructions": null,
                   "temperatureC": 240.0,
                   "media": [],
-                  "recipeStageId": "9654d819-1005-4f06-b9f6-e06c021a6495",
+                  "recipeStageId": "c5187b8f-cc12-441e-b2e5-74cdf93fba25",
                   "pausedSeconds": 0
                 }
               ]
@@ -235,7 +235,7 @@
   {
     "case": "empty message",
     "method": "POST",
-    "path": "/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/messages",
+    "path": "/api/v1/conversations/b3fe0e20-57d4-4340-a6b0-7e2017ab0a5c/messages",
     "authenticated": true,
     "requestBody": {
       "content": ""
@@ -246,21 +246,21 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/messages",
+      "instance": "/api/v1/conversations/b3fe0e20-57d4-4340-a6b0-7e2017ab0a5c/messages",
       "errors": {
         "content": [
           "'Content' должно быть заполнено.",
           "Не выполнено указанное условие для 'Content'."
         ]
       },
-      "traceId": "00-6eb64cdf3335bb418fefbf817896a1c5-8fa0992929a44d89-02",
-      "correlationId": "b6bb9287e5d44bb5b1a9c909c08f6f65"
+      "traceId": "00-366172523c34c4016481747f4ab3b268-29f0207fb6278111-02",
+      "correlationId": "ad0a37aa852449c398f5e6cf431dd4c6"
     }
   },
   {
     "case": "second proposal",
     "method": "POST",
-    "path": "/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/messages",
+    "path": "/api/v1/conversations/b3fe0e20-57d4-4340-a6b0-7e2017ab0a5c/messages",
     "authenticated": true,
     "requestBody": {
       "content": "And one loaf on Sunday."
@@ -269,17 +269,17 @@
     "responseContentType": "application/json",
     "responseBody": {
       "message": {
-        "id": "e2cced76-8a14-4b80-8658-1c88a74af742",
+        "id": "909cb1e9-38d4-4a24-99eb-2542c712e0f4",
         "role": "assistant",
         "content": "I prepared the Sunday bake as well. Confirm or decline it.",
         "toolName": null,
         "toolPayload": null,
-        "createdAt": "2026-12-20T17:51:06.1896902+00:00"
+        "createdAt": "2026-12-20T19:37:03.2489051+00:00"
       },
       "pendingAction": {
-        "actionId": "816634b2-9d9b-41b9-9538-38cad7b04e1c",
+        "actionId": "828270ec-512e-43c9-9952-3c51e8745c40",
         "kind": "create_batch",
-        "expiresAt": "2026-12-20T18:21:06.1852434+00:00",
+        "expiresAt": "2026-12-20T20:07:03.2448456+00:00",
         "plan": {
           "id": "00000000-0000-0000-0000-000000000000",
           "name": "Sunday bake",
@@ -297,7 +297,7 @@
           "items": [
             {
               "id": "00000000-0000-0000-0000-000000000000",
-              "recipeId": "32e814e4-f86f-4199-a6b8-5e5335adcf1f",
+              "recipeId": "6b6a9ede-d8bd-45f8-9334-5b45a3310e91",
               "recipeTitle": "Country sourdough",
               "loaves": 1,
               "starterId": null,
@@ -324,7 +324,7 @@
                   "actualTemperatureC": null,
                   "note": null,
                   "stepNo": 1,
-                  "equipmentId": "48ce21b2-20a7-4e29-9168-e48caf494e76",
+                  "equipmentId": "a8be043f-40e4-47e6-b328-ff1658e0ec4a",
                   "equipmentName": "Spiral mixer",
                   "loadNo": 1,
                   "loadCount": 1,
@@ -334,7 +334,7 @@
                   "instructions": null,
                   "temperatureC": null,
                   "media": [],
-                  "recipeStageId": "4b4213a9-26cb-4fae-af8c-9e57e41ed85c",
+                  "recipeStageId": "0d821512-8757-428f-8942-9f5b24f94396",
                   "pausedSeconds": 0
                 },
                 {
@@ -365,7 +365,7 @@
                   "instructions": null,
                   "temperatureC": 24.0,
                   "media": [],
-                  "recipeStageId": "479d47a7-f4c6-4f30-a98e-b526e4f7d1e0",
+                  "recipeStageId": "33848c5c-3fef-4d99-a124-4db01efb0836",
                   "pausedSeconds": 0
                 },
                 {
@@ -396,7 +396,7 @@
                   "instructions": null,
                   "temperatureC": null,
                   "media": [],
-                  "recipeStageId": "5ef5fb63-4da7-4611-959a-e9a25f1918b9",
+                  "recipeStageId": "38090fa7-fc62-4bca-a20b-008d93f65bfc",
                   "pausedSeconds": 0
                 },
                 {
@@ -427,7 +427,7 @@
                   "instructions": null,
                   "temperatureC": 4.0,
                   "media": [],
-                  "recipeStageId": "e54e1ae6-c0c2-42ea-a896-f8d087177062",
+                  "recipeStageId": "e8dad89f-0fa4-4435-b28b-b51133e915b8",
                   "pausedSeconds": 0
                 },
                 {
@@ -448,7 +448,7 @@
                   "actualTemperatureC": null,
                   "note": null,
                   "stepNo": 5,
-                  "equipmentId": "1a61abc4-a9eb-426a-b289-c9a0c2e9050d",
+                  "equipmentId": "8fb481d7-f1b8-4622-8ebe-7c2cf1f176d7",
                   "equipmentName": "Deck oven",
                   "loadNo": 1,
                   "loadCount": 1,
@@ -458,7 +458,7 @@
                   "instructions": null,
                   "temperatureC": 240.0,
                   "media": [],
-                  "recipeStageId": "9654d819-1005-4f06-b9f6-e06c021a6495",
+                  "recipeStageId": "c5187b8f-cc12-441e-b2e5-74cdf93fba25",
                   "pausedSeconds": 0
                 }
               ]
@@ -489,7 +489,7 @@
   {
     "case": "Claude unavailable",
     "method": "POST",
-    "path": "/api/v1/conversations/a2b013f9-2d79-4560-9691-5baaa5bfb4b2/messages",
+    "path": "/api/v1/conversations/162b1c58-91f4-4c11-ab1b-53de94bcba6c/messages",
     "authenticated": true,
     "requestBody": {
       "content": "When should I start for bread at 8 am?"
@@ -501,9 +501,9 @@
       "title": "A required service is temporarily unavailable.",
       "status": 503,
       "detail": "The assistant is temporarily unavailable. Use the planning form or try again later.",
-      "instance": "/api/v1/conversations/a2b013f9-2d79-4560-9691-5baaa5bfb4b2/messages",
-      "traceId": "00-0afbf52553f7381328cae3fe68287cf7-24e0a05d31b491d8-02",
-      "correlationId": "6f3f7dd97f1f46adb41bd88ad06b3708"
+      "instance": "/api/v1/conversations/162b1c58-91f4-4c11-ab1b-53de94bcba6c/messages",
+      "traceId": "00-cf1f28c17ffd3181271038269f4b08ed-997310f5a8039e69-02",
+      "correlationId": "f67cf5e37b3c4324b16c36587f189716"
     }
   }
 ]

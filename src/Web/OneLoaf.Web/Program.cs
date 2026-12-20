@@ -10,6 +10,7 @@ using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Auth;
 using OneLoaf.Web.Shared.Device;
 using OneLoaf.Web.Shared.State;
+using OneLoaf.Web.Tour;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
@@ -32,6 +33,8 @@ services.AddScoped<DeviceContext>();
 services.AddScoped<LanguageService>();
 services.AddScoped<AccountApi>();
 services.AddScoped<ISettingsService, SettingsService>();
+services.AddScoped<TourBridge>();
+services.AddScoped<ITourApi, TourApi>();
 
 services.AddRecipesFeature()
     .AddProductionFeature();

@@ -9,29 +9,29 @@
     "responseBody": {
       "items": [
         {
-          "id": "23e01b86-c144-4e99-9e4d-c04bbf56aa7e",
+          "id": "97c6fbf2-03e9-4706-a659-a0450efc2194",
           "title": "Country sourdough",
           "authorName": "Docs Baker",
           "status": "removed",
-          "publishedAt": "2026-12-20T17:51:05.108171+00:00",
+          "publishedAt": "2026-12-20T19:37:02.148917+00:00",
           "commentCount": 0,
           "removedReason": "Duplicate of an earlier publication."
         },
         {
-          "id": "14c0af3d-f337-478e-8cc7-c9a74d095f03",
+          "id": "e06e3ffe-bd77-4fd9-aef6-6358fba00183",
           "title": "Country sourdough",
           "authorName": "Docs Baker",
           "status": "unpublished",
-          "publishedAt": "2026-12-20T17:51:05.019587+00:00",
+          "publishedAt": "2026-12-20T19:37:02.060716+00:00",
           "commentCount": 0,
           "removedReason": null
         },
         {
-          "id": "65b11a78-54e6-4edb-830f-183227d074b9",
+          "id": "38245c57-0cd0-48bb-95d8-5e9386f8ec62",
           "title": "My first sourdough",
           "authorName": "Boris Novak",
           "status": "removed",
-          "publishedAt": "2026-12-20T17:50:44.611051+00:00",
+          "publishedAt": "2026-12-20T19:36:41.709566+00:00",
           "commentCount": 0,
           "removedReason": "Copyright complaint upheld"
         }

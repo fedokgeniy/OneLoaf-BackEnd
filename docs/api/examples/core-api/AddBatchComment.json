@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments",
+    "path": "/api/v1/batches/26b9ce37-ba40-4b42-a908-589f502d3a6b/comments",
     "authenticated": true,
     "requestBody": {
       "text": "The dough is slow today, the kitchen is cold"
@@ -10,15 +10,15 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "bd16584a-8043-419a-aa0f-dbc5fed103d5",
+      "id": "7b43cd90-9a55-4086-a240-f055f56e899c",
       "text": "The dough is slow today, the kitchen is cold",
-      "createdAt": "2026-12-20T17:51:04.8638888+00:00"
+      "createdAt": "2026-12-20T19:37:01.9061571+00:00"
     }
   },
   {
     "case": "blank text",
     "method": "POST",
-    "path": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments",
+    "path": "/api/v1/batches/26b9ce37-ba40-4b42-a908-589f502d3a6b/comments",
     "authenticated": true,
     "requestBody": {
       "text": " "
@@ -29,15 +29,15 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments",
+      "instance": "/api/v1/batches/26b9ce37-ba40-4b42-a908-589f502d3a6b/comments",
       "errors": {
         "text": [
           "'Text' должно быть заполнено.",
           "Не выполнено указанное условие для 'Text'."
         ]
       },
-      "traceId": "00-d01603561dfb4c9bae54521784a97553-021d92011503c995-02",
-      "correlationId": "8d8380ae63a641abb11d518feed306fd"
+      "traceId": "00-f5c259cca3b3133bf3266839aacf75ab-0f60ea4c6792fc11-02",
+      "correlationId": "3a93f95dd7234c32860043c3546f8330"
     }
   }
 ]

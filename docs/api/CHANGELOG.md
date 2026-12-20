@@ -7,6 +7,10 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
 
 ### Added
 
+- **Tour question**: `POST /tour/questions` (Assistant) answers one question about the screen the tour of the app is
+  showing (`screen` is one of `menu`, `recipe`, `recipes`, `batches`, `starters`, `proofing`, `assistant`, `finish`).
+  No tool is called and nothing is stored or changed; the question counts against the daily limit of `GET /usage/me`
+  (`429` when it is used up, `503` when the model is unavailable).
 - **Administration panel** (administrators only): `GET /admin/overview` gives the counters of the application;
   `GET /admin/users` lists the accounts with a search by e-mail and name; `POST /admin/users/{id}/block` and
   `/unblock` close and open the sign-in of an account, `PUT /admin/users/{id}/role` makes it an administrator or a

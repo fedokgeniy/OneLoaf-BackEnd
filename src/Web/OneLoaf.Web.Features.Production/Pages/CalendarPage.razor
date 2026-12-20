@@ -12,19 +12,19 @@
 
 <ShellTitle Text="@L.T("Batches")">
     <Actions>
-        <OlButton Variant="ButtonVariant.Secondary" Href="batches/new" Icon="IconName.Plus" class="app-hide-compact">@L.T("New batch")</OlButton>
+        <OlButton Variant="ButtonVariant.Secondary" Href="batches/new" Icon="IconName.Plus" data-tour="batches-new" class="app-hide-compact">@L.T("New batch")</OlButton>
     </Actions>
 </ShellTitle>
 
 <div class="ol-container calendar">
     <div class="calendar__bar">
-        <div class="calendar__nav">
+        <div class="calendar__nav" data-tour="batches-calendar">
             <OlIconButton Icon="IconName.ChevronLeft" Label="@L.T("Previous week")" OnClick="() => Go(Week.Shift(-1))" />
             <h2 class="title calendar__week" aria-live="polite">@WeekLabel</h2>
             <OlIconButton Icon="IconName.ChevronRight" Label="@L.T("Next week")" OnClick="() => Go(Week.Shift(1))" />
             <OlButton Variant="ButtonVariant.Ghost" Disabled="@(Week == ThisWeek)" OnClick="() => Go(ThisWeek)">@L.T("Today")</OlButton>
         </div>
-        <OlButton Href="batches/new" Icon="IconName.Plus" class="calendar__new">@L.T("New batch")</OlButton>
+        <OlButton Href="batches/new" Icon="IconName.Plus" data-tour="batches-new" class="calendar__new">@L.T("New batch")</OlButton>
     </div>
     <ul class="calendar__legend" aria-label="@L.T("Status legend")">
         <li><span class="ol-badge ol-badge--planned">@L.T("Planned")</span></li>
@@ -50,12 +50,12 @@
             @if (plan.Batches.Count == 0 && plan.Reminders.Count == 0)
             {
                 <OlEmptyState Title="@L.T("Nothing planned this week")" Icon="IconName.Batches" Text="@L.T("Plan a batch and its stages appear here with their reminders.")">
-                    <Action><OlButton Href="batches/new" Icon="IconName.Plus">@L.T("New batch")</OlButton></Action>
+                    <Action><OlButton Href="batches/new" Icon="IconName.Plus" data-tour="batches-new">@L.T("New batch")</OlButton></Action>
                 </OlEmptyState>
             }
             else
             {
-                <ol class="calendar__days" aria-busy="@(State.Value.Plan is Loadable<WeekPlan>.Loading ? "true" : "false")">
+                <ol class="calendar__days" data-tour="batches-calendar" aria-busy="@(State.Value.Plan is Loadable<WeekPlan>.Loading ? "true" : "false")">
                     @for (var d = 0; d < 7; d++)
                     {
                         var day = Week.Start.AddDays(d);

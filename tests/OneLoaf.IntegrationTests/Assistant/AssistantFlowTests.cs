@@ -3,9 +3,11 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using OneLoaf.Assistant.Application.Budget;
 using OneLoaf.Assistant.Application.Chat;
 using OneLoaf.Assistant.Application.Claude;
 using OneLoaf.Assistant.Application.Tools;
+using OneLoaf.Assistant.Application.Tour;
 using OneLoaf.CoreApi.Application.Batches;
 using OneLoaf.Domain;
 using OneLoaf.IntegrationTests.Infrastructure;
@@ -88,6 +90,31 @@ public sealed class AssistantFlowTests(ApiFixture fixture)
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.NotNull(response.Headers.RetryAfter);
+    }
+
+    [Fact]
+    public async Task AskTourQuestion_KnownScreen_AnswersWithoutToolsAndCountsUsage()
+    {
+        ClaudeRequest? sent = null;
+        var assistant = fixture.CreateAssistant(new ScriptedClaude(request =>
+        {
+            sent = request;
+            return Text("Each stage has a shortest and a longest duration.");
+        }));
+        using var client = AuthorizedClient(assistant, Seed.Boris);
+        var before = await (await client.GetAsync("/api/v1/usage/me", Ct)).ReadAsync<UsageDto>();
+
+        var answer = await (await client.PostAsJsonAsync("/api/v1/tour/questions",
+            new TourQuestionRequest("Why is Ready a range?", "recipe"), CoreApiFactory.Json, Ct)).ReadAsync<TourAnswerDto>();
+        using var unknown = await client.PostAsJsonAsync("/api/v1/tour/questions",
+            new TourQuestionRequest("Why is Ready a range?", "elsewhere"), CoreApiFactory.Json, Ct);
+
+        var after = await (await client.GetAsync("/api/v1/usage/me", Ct)).ReadAsync<UsageDto>();
+        Assert.Equal("Each stage has a shortest and a longest duration.", answer.Answer);
+        Assert.Empty(sent!.Tools);
+        Assert.Contains("recipe page", sent.Context, StringComparison.Ordinal);
+        Assert.Equal(before.Requests + 1, after.Requests);
+        Assert.False(unknown.IsSuccessStatusCode);
     }
 
     [Fact]

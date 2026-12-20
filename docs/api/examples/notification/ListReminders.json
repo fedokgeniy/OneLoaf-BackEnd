@@ -11,8 +11,8 @@
       "title": "A valid bearer token is required.",
       "status": 401,
       "instance": "/api/v1/reminders",
-      "traceId": "00-88fe2413a3bb1076949ab7e975640c76-f3053f908f15d813-02",
-      "correlationId": "1282eea3ded549748cab62b065186698"
+      "traceId": "00-757f0bb2abae7486a1d0ad7484004e74-64e955df5c59c0a6-02",
+      "correlationId": "d9a4eb04d4894957a029c13d9983c75a"
     }
   },
   {
@@ -24,19 +24,19 @@
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "e4956878-b666-42f0-8be6-da8157b907fd",
+        "id": "1936664f-ee51-4823-86cd-a955700c299f",
         "kind": "starter_feeding",
         "channel": "push",
         "status": "scheduled",
         "message": "Time to feed starter \"Rye mother\"",
-        "dueAt": "2026-12-21T04:51:04.245585+00:00",
+        "dueAt": "2026-12-21T06:37:01.268625+00:00",
         "sentAt": null,
         "attempts": 0,
         "batchId": null,
-        "starterId": "e13a4d42-2993-43cd-9c53-1419fbf47137"
+        "starterId": "f1a2ecc5-d9ee-48a0-888d-fc6d83a08b84"
       },
       {
-        "id": "529421c5-4725-4eb8-a4ad-7caa996eba4d",
+        "id": "9eb07d73-f82a-4954-a0f2-695075b845d6",
         "kind": "oven_preheat",
         "channel": "push",
         "status": "scheduled",
@@ -44,7 +44,7 @@
         "dueAt": "2026-12-29T23:05:00+00:00",
         "sentAt": null,
         "attempts": 0,
-        "batchId": "a9fc4ab4-96ff-44a0-8034-380fc25a6237",
+        "batchId": "b851948b-046b-4d89-a86c-bd59867d4eb5",
         "starterId": null
       }
     ]
