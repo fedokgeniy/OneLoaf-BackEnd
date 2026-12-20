@@ -509,3 +509,23 @@
 .now-card--paused .now-card__count {
     color: var(--ink-muted);
 }
+
+@media (max-width: 37.49em) {
+    .now-card__actions {
+        position: relative;
+    }
+
+    .now-card__actions ::deep .ol-popover {
+        position: static;
+    }
+
+    .now-card__actions ::deep .ol-popover__panel:not(.ol-popover__panel--menu) {
+        left: 0;
+        width: auto;
+        max-width: none;
+    }
+
+    .stage-adjust {
+        width: auto;
+    }
+}
