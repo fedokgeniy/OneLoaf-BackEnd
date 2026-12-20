@@ -47,8 +47,6 @@ internal class CatalogApiStub : ICatalogApi
 
     public virtual Task<ApiResult<IReadOnlyList<PriceDto>>> GetPricesAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
 
-    public virtual Task<ApiResult<PriceDto>> AddPriceAsync(Guid id, PriceRequest request, CancellationToken ct = default) => throw new NotSupportedException();
-
     public virtual Task<ApiResult<PriceDto>> UpdatePriceAsync(Guid id, Guid priceId, PriceRequest request, CancellationToken ct = default) => throw new NotSupportedException();
 
     public virtual Task<ApiResult> DeletePriceAsync(Guid id, Guid priceId, CancellationToken ct = default) => throw new NotSupportedException();

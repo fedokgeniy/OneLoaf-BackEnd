@@ -379,7 +379,11 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
                 dispatcher.Dispatch(new ShowToast(done.BakeRecordId is { } record
                     ? Toast.Success(L.T("Batch completed — rate it in your history"), L.T("Rate the bake"), $"history/{record}")
                     : Toast.Success(L.T("Batch completed"))));
-                dispatcher.Dispatch(new BatchLoaded(action.Id, (await api.GetBatchAsync(action.Id)).ToLoadable(), state.Value.Plan));
+                if (await api.GetBatchAsync(action.Id) is ApiResult<BatchDto>.Success { Value: var batch })
+                {
+                    dispatcher.Dispatch(new BatchLoaded(action.Id, new Loadable<BatchDto>.Loaded(batch), state.Value.Plan));
+                }
+
                 break;
             case ApiResult<CompleteBatchResponse>.Failure { Error: var error }:
                 Fail(error, dispatcher, reloadBatchId: null);
@@ -434,6 +438,7 @@ public sealed class BatchEffects(IProductionApi api, IState<BatchState> state)
         {
             case ApiResult<SaveAsVariantResponse>.Success { Value: var response }:
                 dispatcher.Dispatch(new BatchSavedAsVariant(response));
+                dispatcher.Dispatch(new RecipesChanged());
                 dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Variant “{0}” saved", response.Recipe.Title), L.T("Open recipe"), $"recipes/{response.Recipe.Id}")));
                 break;
             case ApiResult<SaveAsVariantResponse>.Failure { Error: var error }:

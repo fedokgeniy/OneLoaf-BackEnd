@@ -48,7 +48,10 @@ What the assistant cannot do, what it must not do, and what makes sure of it. Th
 | lifetime of a proposal | 30 minutes, confirmed or declined once | `409` afterwards (dialog 1) |
 
 The baker sees today's usage under the message field ("Today: 31 of 50 requests"); the same figures come from
-`GET /api/v1/usage/me`.
+`GET /api/v1/usage/me`. A question asked during the tour of the app (`POST /api/v1/tour/questions`, up to 500
+characters) counts as a message of the day. The token and cost counters take everything the model bills: input,
+output, cache-read and cache-write tokens; a turn that ends with an error still counts the tokens of the model calls
+made before it failed.
 
 ## Known weaknesses
 
@@ -58,12 +61,16 @@ The baker sees today's usage under the message field ("Today: 31 of 50 requests"
   through the tools: about 9 to 20 seconds instead of 3 to 6 (see [dialogs.md](dialogs.md) § Protective behaviour).
 - **The number check is strict.** A correct figure worded differently from the tool result (for example a duration the
   model converted from minutes to hours) is treated as unsourced and replaced by `[?]`. This errs on the safe side.
+- **The number check looks at the current turn only.** A figure is accepted when a tool returned it in the same
+  turn. A figure repeated from an earlier answer of the conversation has no source in the new turn, so the model
+  fetches it again with a tool or the figure is marked `[?]`.
 - **Small numbers are not checked.** Integers from 1 to 10 are always accepted, because they are also list numbers and
   ordinary words ("2 loaves"). A wrong small count would pass the check.
 - **A suggested recipe is not verified.** Quantities and durations of `propose_recipe` are the model's own; the baker is
   told that it is a suggestion to edit and has to confirm it.
-- **The analysis depends on the log.** If the baker did not press Start and Complete at the real times, the deviations in
-  the stage log are wrong and so are the causes drawn from them.
+- **The analysis depends on the log.** The stages of a started batch follow the clock. If the baker did not start the
+  batch at the real time, or did not end a stage early or add time when the dough asked for it, the deviations in the
+  stage log are wrong and so are the causes drawn from them.
 - **English and Russian were tried.** Other languages are answered in kind by the model but were not tested. The
   service detects the language by script only: it tells Russian, Ukrainian and Belarusian apart and leaves every
   Latin-script language to the model.

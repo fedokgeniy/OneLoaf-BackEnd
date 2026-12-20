@@ -406,7 +406,6 @@
     outline: none;
 }
 
-/* The control's own line is not shown. */
 .stage-adjust__slider::-webkit-slider-runnable-track {
     height: var(--line);
     background: transparent;
@@ -417,7 +416,6 @@
     background: transparent;
 }
 
-/* The circle. */
 .stage-adjust__slider::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;

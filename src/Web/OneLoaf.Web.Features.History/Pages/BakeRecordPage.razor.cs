@@ -51,7 +51,13 @@ public partial class BakeRecordPage : FluxorComponent
                 _form ??= FeedbackForm.From(record);
             }
         });
-        SubscribeToAction<BakeRated>(a => _form = FeedbackForm.From(a.Record));
+        SubscribeToAction<BakeRated>(a =>
+        {
+            if (a.Record.Id == Id)
+            {
+                _form = FeedbackForm.From(a.Record);
+            }
+        });
         SubscribeToAction<BakeRecordCommandFailed>(OnFailed);
         SubscribeToAction<BakeRecordDeleted>(deleted =>
         {

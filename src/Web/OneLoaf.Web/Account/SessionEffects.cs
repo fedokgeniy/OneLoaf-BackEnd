@@ -60,7 +60,8 @@ public sealed class SessionEffects(AccountApi account, TokenStore tokens, Sessio
         await account.LogoutAsync();
         await tokens.ClearAsync();
         dispatcher.Dispatch(new LoggedOut());
-        navigation.NavigateTo(ReturnUrl.LoginPath);
+        // A full reload drops every slice of the store, so the next user of this tab starts empty.
+        navigation.NavigateTo(ReturnUrl.LoginPath, forceLoad: true);
     }
 
     /// <summary>Session ended (expiry or 401): drop the token, explain, return here after signing in again.</summary>

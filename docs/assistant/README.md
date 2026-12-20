@@ -20,6 +20,7 @@ say it in one sentence, in English or Russian, and get the same result the forms
 | Look up | "When should I feed my starter?", "How did the price of my flour change?" | recipes, ingredients with prices and stock, starters, data that is missing |
 | Suggest a recipe | "Add a simple beginner sourdough recipe" | a complete recipe, saved only after **Confirm** |
 | Analyse a bake | the *Ask the assistant* button on a bake record | probable causes of the result from the stage log and the baker's comment |
+| Answer during the tour | a question about the screen the tour of the app is showing | a short explanation of the screen, without the baker's data |
 
 Two rules shape everything else:
 
@@ -39,7 +40,7 @@ Two rules shape everything else:
 | [User guide](user-guide.md) | how a baker uses the chat, step by step |
 | [Evidence](evidence.md) | tool use, monitoring, logs, tests and screenshots |
 | [Developer guide](developer-guide.md) | how to add a tool, change a prompt, add a model or provider, and run the tests and the load scenario |
-| [API reference](../api/reference/assistant.md) | all 9 operations of the assistant service with recorded request/response examples; [OpenAPI](../api/reference/assistant.openapi.json); [integration guide](../api/guides/assistant.md) |
+| [API reference](../api/reference/assistant.md) | all 10 operations of the assistant service with recorded request/response examples; [OpenAPI](../api/reference/assistant.openapi.json); [integration guide](../api/guides/assistant.md) |
 
 ## Criteria: where it is implemented and how to check
 
@@ -51,7 +52,7 @@ Two rules shape everything else:
 | Architecture: diagram | [architecture.md](architecture.md) § Components, § One message | compare with `src/Services/Assistant` (three projects: API, Application, Infrastructure) |
 | Choice of the model with reasons | [architecture.md](architecture.md) § Model | model id in `AnthropicClaudeClient.cs` and `Anthropic__Model`; measurements in [dialogs.md](dialogs.md) § Totals |
 | System prompt with explanations | [prompts.md](prompts.md) § System prompt | the prompt itself: `src/Services/Assistant/OneLoaf.Assistant.Application/Prompts/system.md` |
-| At least 3 prompt templates | [prompts.md](prompts.md) § Templates (6 templates) | `Prompts/system.md`, `Prompts/analysis.md`, `Chat/Prompts.cs` |
+| At least 3 prompt templates | [prompts.md](prompts.md) § Templates (8 templates) | `Prompts/system.md`, `Prompts/analysis.md`, `Prompts/tour.md`, `Chat/Prompts.cs` |
 | Typical dialogs | [prompts.md](prompts.md) § Typical dialogs | repeat them in the chat |
 | API description | [API reference](../api/reference/assistant.md), [OpenAPI](../api/reference/assistant.openapi.json) | Swagger UI of the running service: `/swagger` (local `http://localhost:5081/swagger`) |
 | Limitations | [limitations.md](limitations.md) | dialogs 5 and 11–16 in [dialogs.md](dialogs.md) |
@@ -59,7 +60,7 @@ Two rules shape everything else:
 | At least 10 dialog examples, with incorrect requests | [dialogs.md](dialogs.md): 17 dialogs, 7 of them incorrect or out of scope | send the same messages in the chat; answers vary in wording, not in numbers |
 | Tool use (3 and more) | 14 tools: [architecture.md](architecture.md) § Tools, `src/Services/Assistant/OneLoaf.Assistant.Application/Tools` | [evidence.md](evidence.md) § Tool use; `GET /api/v1/conversations/{id}/messages?includeTools=true` shows every call |
 | Monitoring | token, request and cost counters, dashboard, alert: [evidence.md](evidence.md) § Monitoring | `/metrics` of the service; `deploy/grafana/dashboards/oneloaf-overview.json`, `deploy/prometheus/alerts.yml` |
-| Tests | `tests/OneLoaf.Assistant.UnitTests` (12), `tests/OneLoaf.IntegrationTests/Assistant` (3): [evidence.md](evidence.md) § Tests | `dotnet test tests/OneLoaf.Assistant.UnitTests`; the `assistant` workflow in GitHub Actions |
+| Tests | `tests/OneLoaf.Assistant.UnitTests` (15), `tests/OneLoaf.IntegrationTests/Assistant` (4): [evidence.md](evidence.md) § Tests | `dotnet test tests/OneLoaf.Assistant.UnitTests`; the `assistant` workflow in GitHub Actions |
 
 ## Run it locally
 

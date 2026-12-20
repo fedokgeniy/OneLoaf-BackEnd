@@ -47,9 +47,9 @@ immediately, so it is already clean. Instead of data marts there is a layer of v
 
 | Layer | Objects | Used by |
 |---|---|---|
-| Storage (3NF) | 32 tables | Core API, AI Assistant, Notification service (role `app_write`) |
+| Storage (3NF) | 34 tables | Core API, AI Assistant, Notification service (role `app_write`) |
 | Logic | functions, procedures, triggers | all services; calculations for the assistant tools |
-| Views | `v_recipe_effective_ingredients`, `v_ingredient_current_prices`, `v_batch_stage_log`, `v_batch_log_completeness`, `v_public_catalog`, `v_data_quality_issues`, `v_users_masked` | application screens, assistant, reports (`app_read`) |
+| Views | `v_recipe_effective_ingredients`, `v_ingredient_current_prices`, `v_batch_stage_log`, `v_batch_log_completeness`, `v_public_catalog`, `v_data_quality_issues`, `v_low_stock`, `v_users_masked` | application screens, assistant, reports (`app_read`) |
 | Aggregates | `mv_bake_statistics` (materialized) | history screen, analysis by the assistant, reports |
 
 ## Normalization
@@ -75,7 +75,7 @@ not by the application:
 | Column | Derivable from | Why it is stored |
 |---|---|---|
 | `batch_stages.name`, `stage_type_code`, `planned_min_minutes`, `planned_max_minutes` | recipe stage | The plan of a batch must not change when the baker edits the recipe; a duration can be changed for one batch only (US-21) |
-| `batches.total_cost`, `planned_ready_from/to` | recipes, prices, stages | Snapshot of the plan at the time it was saved; recalculated only by `sp_build_batch_plan` |
+| `batches.total_cost`, `planned_ready_from/to` | recipes, prices, stages | Snapshot of the plan: `sp_build_batch_plan` sets `total_cost`; the ready window is written by `sp_schedule_equipment` when the plan is laid on the equipment and by `sp_begin_batch_stage` when a stage starts |
 | `bake_records.total_loaves`, `total_cost`; `bake_record_items.recipe_title`, `cost` | items, recipe, prices | The baking history is a fact of the past: it must not change when the recipe is edited or deleted or when prices change (US-31) |
 | `starter_feedings.next_feeding_at`, `expected_peak_at` | feeding interval and rise time of the starter | The schedule is fixed at feeding time; changing the starter settings does not rewrite past records |
 | `reminders.owner_id` | starter / batch | The Notification service selects the queue by owner without joins; consistency is checked by the trigger `trg_reminders_validate` |
@@ -205,6 +205,15 @@ The database structure is created and changed **only by EF Core migrations** sto
 | 10 | `RefreshTokens` | Table `refresh_tokens`: SHA-256 hashes of the rotating refresh tokens with the family of one sign-in, the expiry and the rotation and revocation times; `sp_anonymize_user` also deletes the tokens of the user |
 | 11 | `StarterFeedingIngredients` | A feeding names the flour and the water it used (`starter_feedings.flour_ingredient_id`, `water_ingredient_id`, default: the usual ones of the starter); `fn_starter_feeding_cost` and the feeding trigger store the cost of the fed starter as the price of its ingredient |
 | 12 | `StarterFeedingReminder` | The reminder of a batch item with a starter tells the baker to feed it: `sp_build_batch_plan` writes it for the time to peak of the starter before the first kneading stage (the lead the Core API stores in `batch_items.starter_reminder_minutes`) |
+| 13 | `StageCountdown` | Stages follow the clock: `fn_advance_batches` ends the running stages whose time is over and starts the next ones; the procedures that start a batch and start or complete a stage count the plan from the actual moment |
+| 14 | `EquipmentQueue` | Table `kitchen_equipment` (ovens and mixers of a kitchen); a stage that uses the oven or the mixer becomes one stage per load, every load takes a free oven or mixer and all active batches of a kitchen share one queue (`fn_equipment_loads`, `sp_schedule_equipment`, `sp_begin_batch_stage`, `sp_start_ready_stages`, `sp_replan_planned_batches`) |
+| 15 | `KitchenLocalDate` | "Today" of a kitchen is the date in its time zone (`fn_kitchen_today`): prices, stock movements and the views of current prices and data quality use the local date |
+| 16 | `StageMedia` | Table `recipe_stage_media`: photos and videos of a recipe stage (the files live in the storage, the table keeps the key) |
+| 17 | `BatchPauseAndComments` | Pause of a batch (`batches.paused_at`, `sp_pause_batch`, `sp_resume_batch`) and the table `batch_comments` |
+| 18 | `BatchPauseAccounting` | `batch_stages.paused_seconds`: the time a stage stood paused is kept apart from its duration in the procedures and in `v_batch_stage_log` |
+| 19 | `StageStartAfterLongestEnd` | A stage is planned to start when the previous stages have taken their longest time (`fn_recipe_timeline`, `sp_build_batch_plan`, `sp_schedule_equipment`) |
+| 20 | `UserBlocking` | `users.blocked_at`: an administrator blocks and unblocks an account |
+| 21 | `DataCorrections` | `fn_kitchen_date`: history records, feedings and their stock movements take the local date of the kitchen; the history record follows the ingredient scale of its batch; a feeding entered for an earlier time keeps the feeding reminder; `sp_anonymize_user` removes the kitchen equipment; `sp_skip_batch_stage`; `fn_batch_kneading_figures` |
 
 **Rules**
 

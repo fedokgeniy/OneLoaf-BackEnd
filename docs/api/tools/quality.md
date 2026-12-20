@@ -43,7 +43,7 @@ k6 run -e BASE_URL=http://localhost:5080 tests/load/core-api.js
 
 Result on 2026-11-23 (local Docker stack with the seed data, Production settings, k6 1.3 in a container): 14 286
 requests in 2 min 50 s at up to 20 virtual users, **0 % failed**, p95 **5.3 ms** overall (cost 3.7 ms, timeline 6.0 ms),
-max 381 ms. All thresholds passed. A server VM will be slower than a workstation; rerun against it after deployment.
+max 381 ms. All thresholds passed.
 
 ## Backup and restore test
 
@@ -55,6 +55,6 @@ on the copy and drops it:
 docker compose exec -T -e PGPASSWORD=<admin password> db sh -s < deploy/backup/restore-test.sh
 ```
 
-Result on 2026-11-23 with the seed data: dump 232 KB, row counts equal in all 30 tables, functions present and
-`fn_recipe_cost` working on the restored copy. Photos (US-51) are files on the `photos` volume; back that volume up
-together with the dumps.
+Result on 2026-11-23 with the seed data: dump 232 KB, row counts equal in every table, functions present and
+`fn_recipe_cost` working on the restored copy. Photos and stage media are outside the dump: with `Storage__Provider=local` they are files on the `photos` volume, which
+the `db-backup` service archives together with the dumps; with `s3` they are objects in the bucket.

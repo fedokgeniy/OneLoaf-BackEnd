@@ -203,7 +203,13 @@ public sealed class PublicationEffects(ILibraryApi api, IReferenceApi reference,
             return;
         }
 
-        dispatcher.Dispatch(new CommentsLoaded(id, ToComments(await api.ListCommentsAsync(id, comments.Page + 1), comments)));
+        var more = await api.ListCommentsAsync(id, comments.Page + 1);
+        if (more is ApiResult<PagedResult<CommentDto>>.Failure { Error: var error })
+        {
+            dispatcher.Dispatch(new ShowToast(Toast.Error(error)));
+        }
+
+        dispatcher.Dispatch(new CommentsLoaded(id, ToComments(more, comments)));
     }
 
     /// <summary>Adds a comment.</summary>

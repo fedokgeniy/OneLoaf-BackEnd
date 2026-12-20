@@ -74,7 +74,7 @@ public sealed class ReportRequestValidator : AbstractValidator<ReportRequest>
 {
     /// <summary>Creates the rules.</summary>
     public ReportRequestValidator() =>
-        RuleFor(x => x.Reason).NotEmpty().Must(r => r.Trim().Length >= LibraryLimits.MinReasonLength)
+        RuleFor(x => x.Reason).NotEmpty().Must(r => r is null || r.Trim().Length >= LibraryLimits.MinReasonLength)
             .WithMessage($"reason must have at least {LibraryLimits.MinReasonLength} characters.")
             .MaximumLength(LibraryLimits.MaxReportReasonLength);
 }
@@ -86,7 +86,7 @@ public sealed class ResolveReportRequestValidator : AbstractValidator<ResolveRep
     public ResolveReportRequestValidator()
     {
         RuleFor(x => x.Action).IsInEnum();
-        RuleFor(x => x.Reason).NotEmpty().Must(r => r.Trim().Length >= LibraryLimits.MinReasonLength)
+        RuleFor(x => x.Reason).NotEmpty().Must(r => r is null || r.Trim().Length >= LibraryLimits.MinReasonLength)
             .WithMessage($"reason must have at least {LibraryLimits.MinReasonLength} characters.")
             .MaximumLength(LibraryLimits.MaxRemovedReasonLength);
     }
@@ -97,7 +97,7 @@ public sealed class RemovePublicationRequestValidator : AbstractValidator<Remove
 {
     /// <summary>Creates the rules.</summary>
     public RemovePublicationRequestValidator() =>
-        RuleFor(x => x.Reason).NotEmpty().Must(r => r.Trim().Length >= LibraryLimits.MinReasonLength)
+        RuleFor(x => x.Reason).NotEmpty().Must(r => r is null || r.Trim().Length >= LibraryLimits.MinReasonLength)
             .WithMessage($"reason must have at least {LibraryLimits.MinReasonLength} characters.")
             .MaximumLength(LibraryLimits.MaxRemovedReasonLength);
 }

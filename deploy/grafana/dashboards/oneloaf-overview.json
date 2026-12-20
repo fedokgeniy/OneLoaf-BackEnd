@@ -301,7 +301,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (queue) (rabbitmq_detailed_queue_messages)",
+          "expr": "sum by (queue) (rabbitmq_queue_messages)",
           "legendFormat": "{{queue}}"
         }
       ]

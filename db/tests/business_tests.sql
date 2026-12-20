@@ -33,6 +33,9 @@ SELECT pg_temp.check_equal('US-15 price as of 15 Sep = 1.20', (SELECT price FROM
 SELECT pg_temp.check_equal('US-15 price as of 1 Oct = 1.35',  (SELECT price FROM fn_price_on_date(:flour, '2026-10-01')), 1.35::numeric);
 SELECT pg_temp.check_equal('US-12 old prices are kept (3 rows)', (SELECT count(*) FROM ingredient_prices WHERE ingredient_id = :flour), 3::bigint);
 SELECT pg_temp.check_equal('no price before the first one', (SELECT count(*) FROM fn_price_on_date(:flour, '2026-01-01')), 0::bigint);
+SELECT pg_temp.check_equal('a moment has the date of the time zone of the kitchen',
+    fn_kitchen_date(:anna, '2026-06-30 23:30+00'),
+    ('2026-06-30 23:30+00'::timestamptz AT TIME ZONE (SELECT time_zone FROM kitchen_settings WHERE user_id = :anna))::date);
 SELECT pg_temp.check_equal('today of a kitchen is the date in its time zone',
     fn_kitchen_today(:anna), (now() AT TIME ZONE (SELECT time_zone FROM kitchen_settings WHERE user_id = :anna))::date);
 
@@ -321,6 +324,39 @@ SELECT pg_temp.check_equal('cancelled batch returns what it took', fn_stock_bala
 CALL sp_return_batch_stock(:stockb);
 SELECT pg_temp.check_equal('nothing is returned twice', fn_stock_balance(:flour), 2000::numeric);
 
+SELECT pg_temp.check_equal('kneading figures of a batch follow its ingredient scale',
+    (SELECT trim_scale(dough_weight_g) || ' / ' || trim_scale(starter_amount_g) FROM fn_batch_kneading_figures(:stockb)),
+    trim_scale(fn_dough_weight_g(:r1, 2) * 0.5) || ' / 100');
+
+-- The batch runs, its first stage is over and one stage is left: skipping that stage completes the batch.
+DO $$
+DECLARE
+    v_batch uuid := '00000000-0000-4000-6001-0000000000f1';
+    v_first uuid;
+    v_last  uuid;
+BEGIN
+    SELECT bs.id INTO v_first FROM batch_stages bs JOIN batch_items bi ON bi.id = bs.batch_item_id
+    WHERE bi.batch_id = v_batch ORDER BY bs.step_no, bs.sort_order LIMIT 1;
+    SELECT bs.id INTO v_last FROM batch_stages bs JOIN batch_items bi ON bi.id = bs.batch_item_id
+    WHERE bi.batch_id = v_batch ORDER BY bs.step_no DESC, bs.sort_order DESC LIMIT 1;
+    DELETE FROM batch_stages bs USING batch_items bi
+    WHERE bi.id = bs.batch_item_id AND bi.batch_id = v_batch AND bs.id NOT IN (v_first, v_last);
+    CALL sp_start_batch_stage(v_first, now());
+    UPDATE batch_stages SET actual_end_at = now() WHERE id = v_first;
+    UPDATE batch_stages SET status = 'pending', actual_start_at = NULL WHERE id = v_last AND status = 'running';
+    CALL sp_skip_batch_stage(v_last, now(), 'not needed');
+END;
+$$;
+SELECT pg_temp.check_equal('skipping the last open stage completes the batch',
+    (SELECT b.status || ' / ' || (SELECT string_agg(bs.status, ',' ORDER BY bs.step_no) FROM batch_stages bs
+                                  JOIN batch_items bi ON bi.id = bs.batch_item_id WHERE bi.batch_id = b.id)
+     FROM batches b WHERE b.id = :stockb), 'done / done,skipped');
+SELECT pg_temp.check_equal('the history record costs what the batch with half of the ingredients cost',
+    (SELECT r.total_cost FROM bake_records r WHERE r.batch_id = :stockb), (SELECT total_cost FROM batches WHERE id = :stockb));
+SELECT pg_temp.check_equal('the history record has the local date of the kitchen',
+    (SELECT r.baked_on FROM bake_records r WHERE r.batch_id = :stockb), fn_kitchen_today(:anna));
+DELETE FROM bake_records WHERE batch_id = :stockb;
+
 DELETE FROM batches WHERE id = :stockb;
 SELECT pg_temp.check_equal('ledger rows stay after the batch is deleted',
     (SELECT count(*) FROM stock_movements WHERE ingredient_id = :flour AND batch_id IS NULL AND movement_type LIKE 'batch%'), 2::bigint);
@@ -357,6 +393,9 @@ UPDATE starters SET name = 'Rye mother renamed' WHERE id = :mother;
 SELECT pg_temp.check_equal('renaming a starter renames its ingredient',
     (SELECT i.name FROM starters s JOIN ingredients i ON i.id = s.ingredient_id WHERE s.id = :mother), 'Rye mother renamed');
 UPDATE starters SET name = 'Rye mother' WHERE id = :mother;
+INSERT INTO starter_feedings (starter_id, fed_at, flour_g, water_g) VALUES (:mother, now() - interval '1 day', 10, 10);
+SELECT pg_temp.check_equal('a feeding entered for an earlier time keeps the reminder of the latest feeding',
+    (SELECT count(*) FROM reminders WHERE starter_id = :mother AND kind = 'starter_feeding' AND status = 'scheduled'), 1::bigint);
 
 DELETE FROM starter_feedings WHERE id IN (SELECT feeding_id FROM stock_movements WHERE feeding_id IS NOT NULL);
 DELETE FROM ingredient_prices WHERE ingredient_id IN (SELECT ingredient_id FROM starters WHERE owner_id = :anna);
@@ -375,6 +414,8 @@ SELECT pg_temp.check_equal('anonymize: workspace removed',
   + (SELECT count(*) FROM chat_conversations WHERE owner_id = :anna), 0::bigint);
 SELECT pg_temp.check_equal('anonymize: publications stay, author shown as Anonymous baker',
     (SELECT count(*) FROM v_public_catalog WHERE author_name = 'Anonymous baker'), 2::bigint);
+SELECT pg_temp.check_equal('anonymize: kitchen equipment removed',
+    (SELECT count(*) FROM kitchen_equipment WHERE owner_id = :anna), 0::bigint);
 SET CONSTRAINTS ALL IMMEDIATE;  -- deferred keys are consistent after the anonymization
 
 -- Report

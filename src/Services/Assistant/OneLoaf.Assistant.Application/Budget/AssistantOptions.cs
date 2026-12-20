@@ -16,6 +16,10 @@ public sealed class PricingOptions
     /// <summary>Input tokens read from the cache.</summary>
     [Range(0, 1000)]
     public decimal CacheReadPerMTok { get; set; } = 0.01m;
+
+    /// <summary>Input tokens written to the cache.</summary>
+    [Range(0, 1000)]
+    public decimal CacheWritePerMTok { get; set; } = 0.125m;
 }
 
 /// <summary>Limits and loop settings of the assistant (<c>Assistant__*</c>).</summary>
@@ -54,5 +58,5 @@ public sealed class AssistantOptions
 
     /// <summary>Token prices of the reserve model (<c>Anthropic__FallbackModel</c>); the defaults are those of Claude Haiku 4.5.</summary>
     [Required]
-    public PricingOptions FallbackPricing { get; set; } = new() { InputPerMTok = 1.00m, OutputPerMTok = 5.00m, CacheReadPerMTok = 0.10m };
+    public PricingOptions FallbackPricing { get; set; } = new() { InputPerMTok = 1.00m, OutputPerMTok = 5.00m, CacheReadPerMTok = 0.10m, CacheWritePerMTok = 1.25m };
 }

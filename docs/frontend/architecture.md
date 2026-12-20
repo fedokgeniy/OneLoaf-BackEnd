@@ -42,24 +42,28 @@ src/Web/
 ├── OneLoaf.Web/                         ← HOST (Blazor WebAssembly app, the only executable)
 │   ├── Program.cs                       DI, Fluxor, HttpClients, features, logging
 │   ├── App.razor                        Router + lazy loading + AuthorizeRouteView + ErrorBoundary
-│   ├── Layout/                          MainLayout, AuthLayout, AppShell (BottomBar / Rail / Sidebar), PageHeader
-│   ├── Pages/                           Home, Login, Register, Settings, NotFound, Offline
-│   ├── Account/                         AccountApi, SessionEffects (login, logout, delete account)
+│   ├── Layout/                          MainLayout, AuthLayout, AppShell (bottom bar / rail / sidebar), NavItem
+│   ├── Pages/                           Home, Login, Register, Settings, NotFound
+│   ├── Account/                         AccountApi, SessionEffects, SessionRefresher, SettingsService (push, export, delete account)
+│   ├── Home/                            HomeState (slice of the home page)
+│   ├── Tour/                            TourHost, TourScript, TourState, TourApi (tour of the app)
 │   └── wwwroot/
 │       ├── index.html                   viewport meta, theme bootstrap script, service worker registration
 │       ├── manifest.webmanifest, service-worker.js, service-worker.published.js, icons/
-│       ├── css/tokens.css, css/components.css, css/app.css   ← design system (copied from docs/frontend/design-system)
-│       ├── js/device.js                 matchMedia / visualViewport / theme interop (ES module)
+│       ├── css/tokens.css, css/components.css                ← design system (copied from docs/frontend/design-system)
+│       ├── css/app.css, css/editor.css                       shell and shared page styles
+│       ├── js/device.js, js/push.js, js/tour.js              device and theme, Web Push, tour highlight (ES modules)
 │       └── appsettings.json, appsettings.Development.json    API base URLs only (no secrets)
 ├── OneLoaf.Web.Shared/                  ← SHARED layer (Razor class library)
 │   ├── Api/                             ApiClient, ApiResult<T>, ApiError, handlers, ServiceEndpoints options
 │   ├── Contracts/Core|Assistant|Notification/   request/response records (one file per resource)
-│   ├── Auth/                            TokenStore, JwtAuthenticationStateProvider, SessionState slice
-│   ├── State/                           global slices: Display, Notifications (toasts), Connectivity
+│   ├── Auth/                            TokenStore, JwtAuthenticationStateProvider, SessionMonitor, SessionState slice
+│   ├── State/                           global slices: Display, Notifications (toasts), Connectivity, Photos, Media (stage media)
+│   ├── Reference/                       ReferenceApi (reference data, cached for the session)
 │   ├── Device/                          DeviceContext (size class, orientation, pointer, motion, segments)
-│   ├── Ui/                              design-system components: OlButton, OlTextField, OlSelect, OlCard, …
-│   ├── Forms/                           OlForm, validation attributes, ServerValidator (ProblemDetails → field errors)
-│   ├── Formatting/                      Quantity, Money, Duration, TimeWindow, DateTime (in the interface language)
+│   ├── Ui/                              design-system components: OlButton, OlTextField, OlSelect, OlDialog, …
+│   ├── Forms/                           ObjectGraphValidation, ServerValidation (ProblemDetails → field errors), flour form
+│   ├── Formatting/                      DisplayFormat (quantities, money, durations, dates in the interface language), MarkdownParser
 │   └── Localization/                    L (texts), Language, Translations, LanguageService, Languages/ru/*.json
 ├── OneLoaf.Web.Features.Recipes/        ← FEATURE: recipes, editor, variants, calculator, ingredients, prices, kitchen, flours
 ├── OneLoaf.Web.Features.Production/     ← FEATURE: batches, new batch, batch execution, calendar, starters, feedings
@@ -67,7 +71,7 @@ src/Web/
 ├── OneLoaf.Web.Features.Assistant/      ← FEATURE (lazy): conversations, chat, plan card, confirm/decline, usage
 └── OneLoaf.Web.Features.Library/        ← FEATURE (lazy): public catalog, detail, comments, reactions, copy, publish, moderation
 tests/
-├── OneLoaf.Web.UnitTests/               bUnit + xUnit v3: components, reducers, effects, handlers, contract tests
+├── OneLoaf.Web.UnitTests/               bUnit + xUnit v3: components, reducers, effects, handlers, contract and architecture tests
 └── OneLoaf.Web.E2ETests/                Playwright for .NET: user journeys against the published app
 ```
 
@@ -76,10 +80,10 @@ Every feature library has the same inner structure:
 ```text
 OneLoaf.Web.Features.Recipes/
 ├── Pages/          routable containers (@page), one folder per screen when it has sub-components
-├── Components/     feature components (RecipeCard, RecipeIngredients, RecipeStages, StageLineEditor, VariantDiffRow, …)
-├── State/          Fluxor: RecipesState, Actions, Reducers, Effects, Selectors
-├── Services/       RecipesApi, IngredientsApi, CalculatorApi, KitchenApi (typed, over ApiClient)
-├── Models/         form models (RecipeForm, IngredientPriceForm) + view models + mapping from contracts
+├── Components/     feature components (RecipeCard, RecipeIngredients, RecipeStages, StageLineEditor, …)
+├── State/          Fluxor: one file per slice with its state record, actions and reducers; effects beside it
+├── Services/       RecipesApi, CatalogApi (typed, over ApiClient)
+├── Models/         form models (RecipeForm, KitchenForm, …) and their mapping to and from contracts
 ├── _Imports.razor
 └── RecipesFeature.cs   public static IServiceCollection AddRecipesFeature(this IServiceCollection s)
 ```
@@ -113,10 +117,10 @@ flowchart TB
 flowchart TB
     subgraph Page["Page (container) — e.g. RecipeDetailPage  /recipes/{id}"]
       direction TB
-      st[(IState&lt;RecipesState&gt;<br/>selectors)] --> page
-      page[RecipeDetailPage.razor] -->|Dispatch LoadRecipe, ChangeLoaves| disp[IDispatcher]
+      st[(IState&lt;RecipeDetailState&gt;)] --> page
+      page[RecipeDetailPage.razor] -->|Dispatch OpenRecipe, ChangeLoaves| disp[IDispatcher]
     end
-    page --> hdr[PageHeader]
+    page --> hdr[ShellTitle — title and actions in the top bar]
     page --> media[RecipeMediaGrid — feature component]
     page --> plan[Plan block: OlNumberStepper, start dialog]
     page --> ing[RecipeIngredients — feature component]
@@ -130,7 +134,7 @@ flowchart TB
 |---|---|---|
 | **Design-system component** (`Shared/Ui`) | Only its parameters and `EventCallback`s; renders `ol-*` classes; owns its ARIA | `OlButton`, `OlTextField`, `OlPopover`, `OlSkeleton`, `OlDialog` |
 | **Layout component** | Navigation, device class, session | `MainLayout`, `AppShell`, `NavItem`, `ShellTitle` |
-| **Feature component** | Feature view models; may dispatch feature actions through a callback from the page | `RecipeIngredients`, `StageLineEditor`, `PlanCard`, `FeedingForm` |
+| **Feature component** | Feature view models; may dispatch feature actions through a callback from the page | `RecipeIngredients`, `StageLineEditor`, `PlanCard`, `CurrentStageCard` |
 | **Page (container)** | Route parameters, `IState<>`, `IDispatcher`, `NavigationManager` | `RecipesPage`, `BatchPage`, `AssistantPage` |
 
 ## 4. State management
@@ -153,52 +157,54 @@ sequenceDiagram
     autonumber
     participant P as RecipeDetailPage
     participant D as Dispatcher
-    participant E as RecipesEffects
-    participant A as CalculatorApi
-    participant R as RecipesReducers
-    participant S as Store (RecipesState)
-    P->>D: Dispatch(ChangeLoaves(recipeId, 3))
-    D->>R: reduce → Calculator = Loading
+    participant E as RecipeDetailEffects
+    participant A as RecipesApi
+    participant R as Reducers of RecipeDetailState
+    participant S as Store (RecipeDetailState)
+    P->>D: Dispatch(ChangeLoaves(3))
+    D->>R: reduce → Loaves = 3
+    R-->>S: new state
+    D->>E: effect waits for the end of the stepping (debounce)
+    E->>D: Dispatch(LoadCalculation(input))
+    D->>R: reduce → Scaled, Cost, Figures = Loading
     R-->>S: new state
     S-->>P: re-render (skeleton)
-    D->>E: HandleChangeLoaves
-    E->>A: GetCost(id, 3, asOf) · GetProductionFigures(id, 3) · GetTimeline(id, start) (parallel)
+    E->>A: scaled recipe · cost · production figures (parallel)
     A-->>E: ApiResult<…> ×3
-    alt all succeeded
-        E->>D: Dispatch(CalculatorLoaded(cost, figures, timeline))
-    else any failed
-        E->>D: Dispatch(CalculatorLoadFailed(ApiError))
-    end
-    D->>R: reduce → Calculator = Loaded / Failed
+    E->>D: Dispatch(CalculationLoaded(input, scaled, cost, figures))
+    D->>R: reduce → each result Loaded or Failed on its own
     R-->>S: new state
-    S-->>P: re-render (stats, cost table / alert)
+    S-->>P: re-render (quantities, cost table / alert per block)
 ```
 
 ### Slices
 
 | Slice | State (records) | Main actions | Effects call |
 |---|---|---|---|
-| `Session` | `User?`, `ExpiresAt`, `Role`, `Status` | `Login`, `LoggedIn`, `Logout`, `SessionExpired` | `AccountApi` |
-| `Display` | `Theme`, `Scale`, `ReduceMotion`, `NavCollapsed`, `SizeClass`, `Orientation`, `IsOnline` | `SetTheme`, `SetScale`, `SetNavCollapsed`, `DeviceChanged` | `device.js`, `localStorage` |
-| `Tour` | status (offer, running, paused), branch, step, the baker's first recipe, question and answer, used-up daily limit | `OfferTour`, `StartTour`, `GoToTourStep`, `PauseTour`, `ResumeTour`, `EndTour`, `AskTourQuestion` | `TourApi`, `RecipesApi`, `tour.js`, `localStorage` |
+| `Session` | `Status`, `User?`, `ExpiresAt`, `Error` | `Login`, `Register`, `LoggedIn`, `Logout`, `RefreshSession`, `SessionExpired` | `AccountApi` |
+| `Display` | preferences (`Theme`, `Scale`, `ReduceMotion`), device (size class, orientation, pointer), collapsed navigation | `SetTheme`, `SetScale`, `SetReduceMotion`, `SetNavCollapsed`, `DeviceChanged` | `device.js`, `localStorage` |
+| `Connectivity` | `IsOnline` | `ConnectivityChanged` | `device.js` |
 | `Notifications` | `ImmutableList<Toast>` | `ShowToast`, `DismissToast` | timer |
-| `Recipes` | list (`Loadable<Page<RecipeSummary>>`), filter, current recipe, calculator, comparison | `LoadRecipes`, `SetRecipeFilter`, `LoadRecipe`, `ChangeLoaves`, `ChangeAsOf`, `SaveRecipe`, `CreateVariant` | `RecipesApi`, `CalculatorApi` |
-| `Catalog` | ingredients, selected ingredient + price history and stock ledger, flours, kitchen settings, reference data (cached) | `LoadIngredients`, `AddPrice`, `UpdatePrice`, `AddPurchase`, `AdjustStock`, `SaveFlour`, `SaveKitchen` | `IngredientsApi`, `KitchenApi`, `ReferenceApi` |
-| `Production` | batches (week), current batch, preview, kneading plan | `LoadWeek`, `PreviewBatch` (debounced), `CreateBatch`, `StartStage`, `CompleteStage`, `ExtendStage`, `ResetStage` | `BatchesApi` |
-| `Starters` | starters, feedings of selected | `LoadStarters`, `LogFeeding`, `SaveStarter` | `StartersApi` |
-| `History` (lazy) | records, filter, statistics, selected record + stage log | `LoadHistory`, `RateBake`, `RequestAnalysis` | `BakeRecordsApi`, `InsightsApi` |
-| `Assistant` (lazy) | conversations, messages, pending action, sending, usage | `SendMessage`, `ConfirmAction`, `DeclineAction` | `ConversationsApi` |
-| `Library` (lazy) | catalog page, search, detail, comments, administration panel (admin) | `SearchLibrary`, `AddComment`, `React`, `CopyToMine`, `Publish`, `Report`, `LoadAdminUsers`, `RunAdminAction` | `LibraryApi`, `AdminApi` |
+| `Photos`, `StageMedia` | downloaded photos by key; media of recipe stages, uploads in progress, video links | `LoadStagePhotos`, `OpenStageVideo`, `UploadStageMedia`, `RemoveStageMedia` | `StageMediaApi` |
+| `Home` (Host) | active and next batch, starters, reminders of the next 24 hours | `LoadHome` | `ApiClient` of the Core API and Notification |
+| `Tour` (Host) | status (offer, running, paused), branch, step, the baker's first recipe, question and answer, used-up daily limit | `OfferTour`, `StartTour`, `GoToTourStep`, `PauseTour`, `ResumeTour`, `EndTour`, `AskTourQuestion` | `TourApi`, `tour.js`, `localStorage` |
+| `Recipes`, `RecipeDetail`, `RecipeEditor`, `RecipePhoto`, `VariantCompare` | list (query, paging), current recipe with scaled quantities, cost, figures, timeline and start window, editor data, comparison | `LoadRecipes`, `SetRecipeQuery`, `OpenRecipe`, `ChangeLoaves`, `ChangeTimelineStart`, `PlanReadyBy`, `SaveRecipe`, `CreateVariant` | `RecipesApi` |
+| `Catalog`, `Kitchen` | ingredients, selected ingredient with price history and stock ledger, flours, reference data, kitchen settings | `LoadIngredients`, `SaveIngredient`, `AddRecord`, `UpdatePrice`, `AdjustStock`, `SaveFlour`, `SaveKitchen` | `CatalogApi`, `ReferenceApi` |
+| `Calendar`, `NewBatch`, `Batch` | batches and reminders of a week, form data and preview of a new batch, current batch | `LoadWeek`, `PreviewBatch` (debounced), `CreateBatch`, `OpenBatch`, `RunStageCommand`, `SetBatchPaused`, `CompleteBatch` | `ProductionApi` |
+| `Starters` | starters, feedings of the selected one | `LoadStarters`, `LogFeeding`, `SaveStarter` | `ProductionApi` |
+| `History`, `BakeRecord` (lazy) | records, filter, statistics, selected record with stage log and photos | `LoadHistory`, `RateBake`, `AnalyseBake` | `HistoryApi` |
+| `Assistant` (lazy) | conversations, messages, proposal, sending, usage | `SendChatMessage`, `ConfirmProposal`, `DeclineProposal` | `AssistantApi` |
+| `Library`, `Publication`, `Publish`, `Moderation`, `Admin` (lazy) | catalog page, search, publication with comments, reports, administration panel | `SearchLibrary`, `AddComment`, `SetReaction`, `CopyPublication`, `PublishRecipe`, `ReportContent`, `LoadAdminUsers`, `RunAdminAction` | `LibraryApi`, `AdminApi` |
 
 Conventions:
 
 - `Loadable<T>` = `NotAsked | Loading | Loaded(T) | Failed(ApiError)` (a small discriminated record hierarchy in Shared)
   — every view renders all four cases; this is how "loading states for all async operations" is enforced by types.
-- Selectors are static functions over state (`RecipesSelectors.VisibleRecipes(state)`) returning derived records;
-  expensive projections are memoized by input reference (`Selector.Memoize`, a 20-line helper in Shared).
-- Cross-feature chain example: `Assistant.ConfirmAction` → effect calls confirm → dispatches **`BatchCreated(batchId)`**
-  (Shared action) → Production reducer invalidates the week, Home reloads the active batch, `Notifications` shows
-  "Batch saved", and the page offers *Open batch*.
+- Selectors are static functions over state (`RecipesSelectors.VisibleCards(state)`) that return derived values; the
+  result is memoized by input reference.
+- Cross-feature chain example: `ConfirmProposal` in the Assistant → the effect calls confirm → dispatches
+  **`BatchCreated`** (an action in Shared) → the Production and Home slices load their batches again, and the plan card
+  links to the new batch.
 
 ### Lazy-loaded features and Fluxor
 
@@ -229,10 +235,10 @@ flowchart LR
 ```
 
 - `App.razor`: `<Router AppAssembly=… AdditionalAssemblies=@_assemblies OnNavigateAsync=…>` with `AuthorizeRouteView`
-  (`RedirectToLogin` for anonymous users, `Forbidden` for missing role) and `<Navigating>` showing a skeleton while a
-  lazy feature downloads.
+  (`RedirectToLogin` for anonymous users, `ForbiddenView` for a missing role), `NotFoundPage` for an unknown path and
+  `<Navigating>` showing a skeleton while a lazy feature downloads.
 - Pages use `[Authorize]` by default (an `_Imports.razor` attribute in each feature); anonymous pages use
-  `[AllowAnonymous]` (`/login`, `/register`, `/library`, `/library/{id}`, `/offline`).
+  `[AllowAnonymous]` (`/login`, `/register`, `/library`, `/library/{id}`, `/not-found`).
 - Query-string state for shareable views: `/recipes?search=rye&archived=true`, `/batches?week=2026-W48`
   (`[SupplyParameterFromQuery]`).
 
@@ -257,10 +263,10 @@ HTTP error. Details: `api-client.md`.
 | Concern | Implementation |
 |---|---|
 | Authentication | `JwtAuthenticationStateProvider` reads claims from the token in `TokenStore` (memory + `sessionStorage`), checks `exp`; `SessionMonitor` dispatches `RefreshSession` 1 min before expiry and after a 401, `SessionRefresher` exchanges the HttpOnly refresh cookie for a new access token (`POST auth/refresh`, also at start-up when the tab has no token); `SessionExpired` follows only when the exchange fails (ADR-F07) |
-| Errors | handler pipeline → `ApiError`; `ErrorBoundary` in `MainLayout` with "Something went wrong — reload" and the correlation id; `Notifications` toasts |
+| Errors | handler pipeline → `ApiError`; `AppErrorBoundary` in `MainLayout` with a recoverable error panel (*Try again*); `Notifications` toasts |
 | Logging | `ILogger<T>`; `builder.Logging.SetMinimumLevel(Information)` in Release, `Debug` in Development; never logs tokens or bodies |
 | Device / adaptive | `DeviceContext` (Shared/Device) + `device.js` → `Display` slice; CSS does the layout, C# only switches the navigation component and pane count |
-| PWA / offline | service worker caches the app shell and `GET` responses of recipes the user opened (stale-while-revalidate); `Connectivity` slice shows the offline banner and disables writes |
+| PWA / offline | the service worker caches the app shell; recipe and reference reads are network-first with a cached copy as fallback, so recipes opened before stay readable. The `Connectivity` slice shows an offline banner in the shell; a write made offline fails with the usual network error |
 | Tour of the app | `TourHost` (Host/Tour) sits next to the shell in `MainLayout`. `TourScript` lists the steps (five, or seven for a baker new to sourdough) with the page each opens and the `data-tour` names it highlights; `tour.js` waits for those elements, dims the page around them and keeps the cut-outs in place on scroll and resize. The texts of the steps are part of the client, so the tour works without the assistant; only a typed question goes to `POST /tour/questions`. Progress is kept in `localStorage` (`oneloaf.tour`) |
 | Localization | English and Russian (ADR-F13): `L.T` / `L.N` return the text in the language chosen in Settings (stored in `localStorage`, default: browser language); `DisplayFormat` formats durations, dates and unit codes in that language, numbers keep one format; currency comes from the API |
-| Performance | lazy assemblies, `<Virtualize>` for long lists, `ShouldRender` overrides only where measured, trimming on |
+| Performance | lazy assemblies, paged lists (*Show more*), debounced calculator and preview requests, trimming on publish |

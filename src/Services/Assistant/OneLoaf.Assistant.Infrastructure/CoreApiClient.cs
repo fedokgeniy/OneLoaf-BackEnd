@@ -39,7 +39,8 @@ public sealed class CoreApiClient(HttpClient http, IHttpContextAccessor httpCont
             using var response = await http.SendAsync(request, cancellationToken);
             return new CoreApiResponse(response.StatusCode, await response.Content.ReadAsStringAsync(cancellationToken));
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (ex is HttpRequestException or Polly.ExecutionRejectedException
+                                       or TaskCanceledException && !cancellationToken.IsCancellationRequested)
         {
             throw new ExternalServiceUnavailableException(UnavailableMessage, ex);
         }

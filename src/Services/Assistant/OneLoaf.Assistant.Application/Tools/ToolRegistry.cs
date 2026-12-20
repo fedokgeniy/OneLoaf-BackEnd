@@ -1,5 +1,6 @@
 using System.Text.Json;
 using OneLoaf.Assistant.Application.Claude;
+using OneLoaf.SharedKernel.Exceptions;
 
 namespace OneLoaf.Assistant.Application.Tools;
 
@@ -17,8 +18,21 @@ public sealed class ToolRegistry(IEnumerable<IAssistantTool> tools)
         Definitions.Where(d => names.Contains(d.Name, StringComparer.Ordinal)).ToList();
 
     /// <summary>Executes a tool; an unknown tool or a failure becomes an error result for the model.</summary>
-    public async Task<ToolResult> ExecuteAsync(string name, JsonElement input, ToolContext context, CancellationToken cancellationToken) =>
-        _tools.TryGetValue(name, out var tool)
-            ? await tool.ExecuteAsync(input, context, cancellationToken)
-            : ToolResult.Error($"Unknown tool '{name}'.");
+    public async Task<ToolResult> ExecuteAsync(string name, JsonElement input, ToolContext context, CancellationToken cancellationToken)
+    {
+        if (!_tools.TryGetValue(name, out var tool))
+        {
+            return ToolResult.Error($"Unknown tool '{name}'.");
+        }
+
+        try
+        {
+            return await tool.ExecuteAsync(input, context, cancellationToken);
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException or KeyNotFoundException
+                                       or ExternalServiceUnavailableException)
+        {
+            return ToolResult.Error($"The tool '{name}' failed: {ex.Message}");
+        }
+    }
 }

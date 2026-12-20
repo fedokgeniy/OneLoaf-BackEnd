@@ -32,7 +32,8 @@ Content-Type: application/json
 ```
 
 Send the token on every other call: `Authorization: Bearer <accessToken>`. It is valid for 60 minutes; when a call
-returns `401`, log in again. Details: [authentication](authentication.md).
+returns `401`, exchange the refresh cookie for a new token (`POST /api/v1/auth/refresh`) or, when that fails, log in
+again. Details: [authentication](authentication.md).
 
 ```javascript
 // A minimal client used in the next steps (browser or Node 18+).

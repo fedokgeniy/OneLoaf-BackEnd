@@ -21,11 +21,20 @@ groups:
 
       - alert: HighLatency
         expr: |
-          histogram_quantile(0.95, sum by (job, le) (rate(http_server_request_duration_seconds_bucket{http_route!~"/health.*|/metrics"}[5m]))) > 1
+          histogram_quantile(0.95, sum by (job, le) (rate(http_server_request_duration_seconds_bucket{job!="assistant",http_route!~"/health.*|/metrics"}[5m]))) > 1
         for: 10m
         labels: { severity: warning }
         annotations:
           summary: "{{ $labels.job }}: p95 latency above 1 s"
+          description: "p95 is {{ $value | humanizeDuration }} for 10 minutes."
+
+      - alert: AssistantHighLatency
+        expr: |
+          histogram_quantile(0.95, sum by (job, le) (rate(http_server_request_duration_seconds_bucket{job="assistant",http_route!~"/health.*|/metrics"}[5m]))) > 20
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "assistant: p95 latency above 20 s"
           description: "p95 is {{ $value | humanizeDuration }} for 10 minutes."
 
   - name: oneloaf-business
@@ -38,7 +47,7 @@ groups:
           description: "{{ $value }} reminders failed after all attempts in the last 15 minutes."
 
       - alert: DeadLetterQueueNotEmpty
-        expr: rabbitmq_detailed_queue_messages{queue="oneloaf.dead-letter"} > 0
+        expr: rabbitmq_queue_messages{queue="oneloaf.dead-letter"} > 0
         for: 5m
         labels: { severity: warning }
         annotations:

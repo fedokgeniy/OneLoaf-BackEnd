@@ -26,9 +26,6 @@ public interface ICatalogApi
     /// <summary><c>GET ingredients/{id}/prices</c>: price history, newest first.</summary>
     Task<ApiResult<IReadOnlyList<PriceDto>>> GetPricesAsync(Guid id, CancellationToken ct = default);
 
-    /// <summary><c>POST ingredients/{id}/prices</c>: 409 when a price for that date exists (US-12).</summary>
-    Task<ApiResult<PriceDto>> AddPriceAsync(Guid id, PriceRequest request, CancellationToken ct = default);
-
     /// <summary><c>PUT ingredients/{id}/prices/{priceId}</c>: 409 when another price has the new date.</summary>
     Task<ApiResult<PriceDto>> UpdatePriceAsync(Guid id, Guid priceId, PriceRequest request, CancellationToken ct = default);
 
@@ -101,10 +98,6 @@ public sealed class CatalogApi(ApiClientFactory api) : ICatalogApi
     /// <inheritdoc />
     public Task<ApiResult<IReadOnlyList<PriceDto>>> GetPricesAsync(Guid id, CancellationToken ct = default) =>
         api.Core.GetAsync<IReadOnlyList<PriceDto>>($"api/v1/ingredients/{id}/prices", ct);
-
-    /// <inheritdoc />
-    public Task<ApiResult<PriceDto>> AddPriceAsync(Guid id, PriceRequest request, CancellationToken ct = default) =>
-        api.Core.PostAsync<PriceRequest, PriceDto>($"api/v1/ingredients/{id}/prices", request, ct);
 
     /// <inheritdoc />
     public Task<ApiResult<PriceDto>> UpdatePriceAsync(Guid id, Guid priceId, PriceRequest request, CancellationToken ct = default) =>

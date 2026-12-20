@@ -27,8 +27,6 @@ public sealed class WorkspaceServiceTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // ---- Kitchen ----
-
     [Fact]
     public async Task Kitchen_UpdateWithKnownCurrency_ReturnsStoredSettings()
     {
@@ -65,8 +63,6 @@ public sealed class WorkspaceServiceTests
         Assert.Equal(TimeZoneInfo.Utc, await service.GetTimeZoneAsync(Ct));
     }
 
-    // ---- Flours ----
-
     [Fact]
     public async Task Flour_CreateUpdateDelete()
     {
@@ -97,8 +93,6 @@ public sealed class WorkspaceServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => foreign.UpdateAsync(created.Id, new FlourRequest("X", "rye", null, null, null), Ct));
         await Assert.ThrowsAsync<NotFoundException>(() => foreign.DeleteAsync(created.Id, Ct));
     }
-
-    // ---- Ingredients and prices ----
 
     [Fact]
     public async Task Ingredient_CreateWithOwnFlourAndUpdate()
@@ -183,8 +177,6 @@ public sealed class WorkspaceServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => service.DeletePriceAsync(id, june.Id, Ct));
     }
 
-    // ---- Stock ----
-
     [Fact]
     public async Task Stock_Record_AddsPacksTimesPackSizeUnlessItIsPriceOnly()
     {
@@ -239,8 +231,6 @@ public sealed class WorkspaceServiceTests
         Assert.Equal([0m, null, null, null], history.Select(p => p.ChangePercent));
         Assert.Equal(3m, history[0].UnitPrice);
     }
-
-    // ---- Recipes ----
 
     [Fact]
     public async Task Recipe_Create_ValidatesStagesAndIngredientOwnership()
@@ -350,8 +340,6 @@ public sealed class WorkspaceServiceTests
 
         Assert.Equal(expected, StageMediaFormats.Detect(header)?.ContentType);
     }
-
-    // ---- Calculations ----
 
     [Fact]
     public async Task Cost_MapsLinesTotalAndMissingPrices()

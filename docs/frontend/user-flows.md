@@ -30,7 +30,7 @@ flowchart TB
     recipes --> newRecipe[/recipes/new/]
     recipe --> edit[/recipes/:id/edit/]
     recipe --> compare[/recipes/:id/compare/]
-    recipe -->|Plan batch| newBatch[/batches/new?recipeId=/]
+    recipe -->|Plan a batch| newBatch[/batches/new?recipeId=/]
     recipe -->|Publish| publish[[Publish dialog]]
     recipe -->|Create variant| variant[[Variant dialog]] --> edit
     batches --> newBatch --> batch[/batches/:id/]
@@ -44,8 +44,7 @@ flowchart TB
     library --> libDetail[/library/:id/]
     libDetail -->|Save to my recipes| recipe
     settings --> kitchen[/settings/kitchen/]
-    settings --> ingredients[/ingredients/]
-    settings -->|Sign out| login
+    account([account menu]) -->|Sign out| login
     admin([admin]) --> reports[/admin · users · content · reports/]
 ```
 
@@ -57,9 +56,9 @@ compact. Deep links work after a reload (static host serves `index.html` for unk
 ```mermaid
 flowchart LR
     a[/register/] -->|valid form| b[POST /auth/register] --> c[POST /auth/login] --> d[Home — empty states]
-    d -->|"Set up your kitchen" card| e[/settings/kitchen/] -->|Save| d
-    d -->|"Add ingredients"| f[/ingredients/] -->|New ingredient + price| f
-    d -->|"New recipe"| g[/recipes/new/] -->|4 ingredients, 3 stages, Save| h[/recipes/:id/]
+    d -->|My kitchen| e[/settings/kitchen/] -->|Save settings| d
+    d -->|Ingredients| f[/ingredients/] -->|New ingredient + price| f
+    d -->|Recipes → New recipe| g[/recipes/new/] -->|ingredients, stages, Save| h[/recipes/:id/]
     h --> i{cost complete?}
     i -- no --> j[warning: prices missing → link to /ingredients] --> f
     i -- yes --> k[cost, timeline, figures shown]
@@ -95,16 +94,16 @@ sequenceDiagram
     actor B as Baker
     participant UI as Web
     participant C as Core API
-    B->>UI: Recipe → "Plan batch"
+    B->>UI: Recipe → "Plan a batch"
     UI->>UI: /batches/new?recipeId=…  (form prefilled)
     loop while editing (debounced 400 ms)
         UI->>C: POST /batches/preview
         C-->>UI: plan: ready window, cost, cycles, starter, stages
     end
-    B->>UI: Create batch
+    B->>UI: Save batch
     UI->>C: POST /batches
     C-->>UI: 201 batch (planned)
-    UI->>UI: navigate /batches/:id, toast "Batch planned"
+    UI->>UI: navigate /batches/:id, toast "Batch saved"
     B->>UI: Start
     UI->>C: POST …/stages/{id}/start
     C-->>UI: batch in progress, plan counted from now
@@ -146,7 +145,7 @@ sequenceDiagram
         B->>UI: Confirm plan
         UI->>A: POST …/actions/{actionId}/confirm
         A-->>UI: {batchId}
-        UI->>UI: dispatch BatchCreated → toast + "Open batch"
+        UI->>UI: dispatch BatchCreated → the card says "Saved as a batch." with "Open the batch"
     else Change
         B->>UI: "Make it 4 loaves instead"
         UI->>A: POST …/messages (new plan replaces the old card)

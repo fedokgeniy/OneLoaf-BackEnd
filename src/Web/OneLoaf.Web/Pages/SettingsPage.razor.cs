@@ -1,6 +1,7 @@
 using Fluxor;
 using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using OneLoaf.Web.Account;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Auth;
@@ -51,17 +52,27 @@ public partial class SettingsPage : FluxorComponent
     {
         _pushBusy = true;
         _pushError = null;
-        if (on)
+        try
         {
-            (_push, _pushError) = await Settings.EnablePushAsync();
+            if (on)
+            {
+                (_push, _pushError) = await Settings.EnablePushAsync();
+            }
+            else
+            {
+                _pushError = await Settings.DisablePushAsync();
+                _push = await Settings.GetPushStatusAsync();
+            }
         }
-        else
+        catch (JSException)
         {
-            _pushError = await Settings.DisablePushAsync();
-            _push = await Settings.GetPushStatusAsync();
+            _pushError = new ApiError(ApiErrorKind.Unknown, null, L.T("The browser could not change the reminders. Please try again."),
+                null, new Dictionary<string, string[]>(), null, null);
         }
-
-        _pushBusy = false;
+        finally
+        {
+            _pushBusy = false;
+        }
     }
 
     private async Task SendTest()

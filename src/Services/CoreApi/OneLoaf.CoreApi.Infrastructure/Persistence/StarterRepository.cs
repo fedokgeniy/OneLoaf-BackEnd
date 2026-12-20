@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using OneLoaf.CoreApi.Application.Common;
 using OneLoaf.CoreApi.Application.Starters;
+using OneLoaf.Domain;
 using OneLoaf.Domain.Entities;
 using OneLoaf.Infrastructure.Persistence;
 using static OneLoaf.CoreApi.Infrastructure.Persistence.BatchRepository;
@@ -57,8 +58,15 @@ public sealed class StarterRepository(OneLoafDbContext db) : IStarterRepository
             return false;
         }
 
+        var deactivated = entity.IsActive && !starter.IsActive;
         Apply(entity, starter);
         await db.SaveChangesAsync(cancellationToken);
+        if (deactivated)
+        {
+            await db.Reminders.Where(r => r.StarterId == id && r.Status == ReminderStatus.Scheduled)
+                .ExecuteUpdateAsync(s => s.SetProperty(r => r.Status, ReminderStatus.Cancelled), cancellationToken);
+        }
+
         return true;
     }
 

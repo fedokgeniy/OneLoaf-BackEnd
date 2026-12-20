@@ -29,6 +29,7 @@ public sealed class BakeRecordService(
             throw new NotFoundException(NotFoundMessage);
         }
 
+        await records.RefreshStatisticsAsync(cancellationToken);
         return await GetAsync(id, cancellationToken);
     }
 

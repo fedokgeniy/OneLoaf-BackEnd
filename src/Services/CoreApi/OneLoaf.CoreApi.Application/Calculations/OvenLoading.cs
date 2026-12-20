@@ -51,7 +51,7 @@ public sealed class OvenLoadingRequestValidator : AbstractValidator<OvenLoadingR
     /// <summary>Creates the rules.</summary>
     public OvenLoadingRequestValidator()
     {
-        RuleFor(x => x.Items).NotEmpty().Must(i => i.Count <= MaxItems).WithMessage($"items can contain at most {MaxItems} recipes.");
+        RuleFor(x => x.Items).NotEmpty().Must(i => i is null || i.Count <= MaxItems).WithMessage($"items can contain at most {MaxItems} recipes.");
         RuleForEach(x => x.Items).ChildRules(item =>
         {
             item.RuleFor(i => i.RecipeId).NotEmpty();

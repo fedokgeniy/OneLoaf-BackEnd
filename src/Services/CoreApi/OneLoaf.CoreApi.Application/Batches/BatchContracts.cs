@@ -1,3 +1,4 @@
+using OneLoaf.CoreApi.Application.Calculations;
 using OneLoaf.CoreApi.Application.Common;
 using OneLoaf.CoreApi.Application.Recipes;
 using OneLoaf.Domain;
@@ -367,4 +368,10 @@ public interface IBatchRepository
 
     /// <summary>Items of an owned batch for the kneading plan; null when the batch is not found.</summary>
     Task<IReadOnlyList<KneadingItem>?> GetKneadingItemsAsync(Guid ownerId, Guid batchId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Figures per recipe of the batch for the merged loaves and the ingredient scale of the batch
+    /// (<c>fn_batch_kneading_figures</c>).
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, ProductionFigures>> GetKneadingFiguresAsync(Guid batchId, CancellationToken cancellationToken);
 }

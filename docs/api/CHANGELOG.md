@@ -59,8 +59,32 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
   with the measured durations of finished stages and the changed or extended durations of the others; `422` when the
   batch followed the recipe.
 - **Crumb photos** (US-51): upload (`multipart/form-data`, JPEG/PNG/WebP checked by file signature, up to 5 MB and 10 per
-  record), list, download and delete; bake records show their photos and the list shows `photoCount`. Files live on a
-  volume (`Storage__PhotosPath`), the database keeps the key.
+  record), list, download and delete; bake records show their photos and the list shows `photoCount`. Files live in the
+  configured storage (`Storage__Provider`: a volume or an S3 bucket), the database keeps the key.
+
+### Fixed
+
+- Completing or cancelling a batch ends its running stages, so its oven and mixer are free for the other batches.
+- Saving the kitchen settings rebuilds the plans of the planned batches only when the equipment changed; durations
+  changed in a planned batch are no longer lost when a tariff or the time zone is saved.
+- `PATCH /bake-records/{id}` refreshes the statistics, so `GET /bake-records/statistics` shows the new rating at once.
+- A request with a missing list or reason (`POST /recipes`, `POST /batches`, `POST /library/{id}/reports`,
+  `POST /calculations/oven-loading`) answers `400` with the field errors instead of `500`.
+- `POST /batches` and `/batches/preview` no longer fail when the only short ingredient has a zero quantity in the recipe.
+- `GET /library/{id}` reports `hasPhoto` only for a published recipe, the state in which the photo is served.
+- A starter that is made inactive loses its scheduled feeding reminder; the ingredient of a starter cannot get a name
+  longer than a starter name (`422`).
+- `POST /auth/register` rejects the reserved domain of deleted accounts.
+- Skipping the last open stage of a running batch completes the batch and creates its history record
+  (`POST /batches/{id}/stages/{stageId}/skip`); a stage that is no longer pending answers `409`.
+- `GET /batches/{id}/kneading-plan` applies the ingredient scale of the batch to the merged dough weight and cycles.
+- The history record of a batch baked with reduced ingredients costs what that batch cost, and its date is the local
+  date of the kitchen; feedings, their stock movements and the price of a starter use the local date as well.
+- A feeding entered for an earlier time no longer cancels the reminder of the latest feeding.
+- Deleting an account by an administrator removes its kitchen equipment.
+- Assistant: usage counts cache tokens and the tokens of a turn that failed after the model answered; a tool that fails
+  returns an error to the model instead of ending the turn; requests to the Core API that change data are not retried;
+  a reminder whose stage was moved later is not sent early.
 
 ### Changed
 
@@ -74,13 +98,9 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
 - The assistant uses `claude-haiku-5-5` by default (`Anthropic__Model`), with thinking switched off; the default token
   prices of the cost accounting follow that model (`Assistant__Pricing__*`).
 
-### Fixed
-
-- Security workflow: existing Trivy action tag, gitleaks allowlist for public example keys and placeholders.
-
 ## [1.0.0] — 2026-11-23
 
-First complete version of all three services under `/api/v1`. Pull requests: phases 1–5.
+First complete version of all three services under `/api/v1`.
 
 ### Added
 
@@ -108,7 +128,7 @@ First complete version of all three services under `/api/v1`. Pull requests: pha
   types instead of the generic RFC 9110 links.
 - Business rules enforced by database triggers return their message in `detail` (status `422` or `409`).
 
-## [0.3.0] — 2026-11-22 (Phase 3)
+## [0.3.0] — 2026-11-22
 
 ### Added
 
@@ -116,7 +136,7 @@ First complete version of all three services under `/api/v1`. Pull requests: pha
   baker's token, batch proposals confirmed or declined by the baker, number provenance check, bake analysis, usage and
   budgets (per-user daily limits, global monthly budget, 10 messages/minute).
 
-## [0.2.0] — 2026-11-21 (Phase 2)
+## [0.2.0] — 2026-11-21
 
 ### Added
 
@@ -124,7 +144,7 @@ First complete version of all three services under `/api/v1`. Pull requests: pha
   feedings, baking history with ratings, stage log and statistics, RabbitMQ events `batch.planned`, `batch.completed`,
   `starter.fed`, `account.deleted`.
 
-## [0.1.0] — 2026-11-20 (Phases 0–1)
+## [0.1.0] — 2026-11-20
 
 ### Added
 

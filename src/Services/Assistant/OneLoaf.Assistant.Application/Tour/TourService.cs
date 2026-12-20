@@ -84,7 +84,8 @@ public sealed partial class TourService(IClaudeClient claude, UsageGuard usageGu
         var response = await claude.SendAsync(
             new ClaudeRequest(Prompts.Tour, context, [], [ClaudeMessage.Text(ClaudeRole.User, MessagePreprocessor.Wrap(prepared.Text))]),
             cancellationToken);
-        await usageGuard.RecordAsync(response.InputTokens, response.OutputTokens, usageGuard.Cost(response), cancellationToken);
+        await usageGuard.RecordAsync(response.InputTokens + response.OutputTokens + response.CacheReadTokens + response.CacheWriteTokens,
+            usageGuard.Cost(response), cancellationToken);
         LogAnswered(logger, request.Screen, response.InputTokens, response.OutputTokens);
 
         var answer = response.StopReason == StopReasons.Refusal || response.Text.Length == 0 ? Prompts.RefusalAnswer : response.Text;

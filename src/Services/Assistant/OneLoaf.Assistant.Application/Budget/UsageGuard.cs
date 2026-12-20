@@ -48,13 +48,13 @@ public sealed class UsageGuard(IUsageStore usage, AssistantOptions options, Time
         ArgumentNullException.ThrowIfNull(response);
         var pricing = response.Fallback ? options.FallbackPricing : options.Pricing;
         return Math.Round((response.InputTokens * pricing.InputPerMTok + response.OutputTokens * pricing.OutputPerMTok
-                           + response.CacheReadTokens * pricing.CacheReadPerMTok) / TokensPerMillion, CostDigits);
+                           + response.CacheReadTokens * pricing.CacheReadPerMTok
+                           + response.CacheWriteTokens * pricing.CacheWritePerMTok) / TokensPerMillion, CostDigits);
     }
 
     /// <summary>Records a finished turn.</summary>
-    public Task RecordAsync(int inputTokens, int outputTokens, decimal costUsd, CancellationToken cancellationToken) =>
-        usage.AddAsync(currentUser.Id, DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime), (long)inputTokens + outputTokens,
-            costUsd, cancellationToken);
+    public Task RecordAsync(int tokens, decimal costUsd, CancellationToken cancellationToken) =>
+        usage.AddAsync(currentUser.Id, DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime), tokens, costUsd, cancellationToken);
 
     /// <summary>Today's usage of the current user.</summary>
     public async Task<UsageDto> GetTodayAsync(CancellationToken cancellationToken)

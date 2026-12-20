@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using OneLoaf.CoreApi.Application.Batches;
+using OneLoaf.CoreApi.Application.Calculations;
 using OneLoaf.CoreApi.Application.Common;
 using OneLoaf.CoreApi.Application.Recipes;
 using OneLoaf.Domain;
@@ -180,9 +181,30 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
             .Select(b => (BatchStatus?)b.Status).SingleOrDefaultAsync(cancellationToken);
 
     /// <inheritdoc />
-    public Task SetStatusAsync(Guid ownerId, Guid id, BatchStatus status, CancellationToken cancellationToken) =>
-        db.Batches.Where(b => b.OwnerId == ownerId && b.Id == id)
+    public async Task SetStatusAsync(Guid ownerId, Guid id, BatchStatus status, CancellationToken cancellationToken)
+    {
+        await using var transaction = db.Database.CurrentTransaction is null
+            ? await db.Database.BeginTransactionAsync(cancellationToken)
+            : null;
+        if (status is BatchStatus.Done or BatchStatus.Cancelled)
+        {
+            // A stage left running would keep its oven or mixer busy for the other batches.
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                UPDATE batch_stages s
+                SET actual_end_at = greatest(now(), s.actual_start_at)
+                FROM batch_items i
+                JOIN batches b ON b.id = i.batch_id
+                WHERE s.batch_item_id = i.id AND b.id = {id} AND b.owner_id = {ownerId} AND s.status = 'running'
+                """, cancellationToken);
+        }
+
+        await db.Batches.Where(b => b.OwnerId == ownerId && b.Id == id)
             .ExecuteUpdateAsync(s => s.SetProperty(b => b.Status, status).SetProperty(b => b.PausedAt, (DateTime?)null), cancellationToken);
+        if (transaction is not null)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+    }
 
     /// <inheritdoc />
     public async Task<BatchState?> GetStateAsync(Guid ownerId, Guid id, CancellationToken cancellationToken) =>
@@ -295,17 +317,11 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
     }
 
     /// <inheritdoc />
-    public async Task SkipStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken)
+    public Task SkipStageAsync(Guid stageId, DateTimeOffset at, StageActionRequest action, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(action);
         var utc = at.UtcDateTime;
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        await db.BatchStages.Where(s => s.Id == stageId).ExecuteUpdateAsync(s => s
-            .SetProperty(x => x.Status, StageStatus.Skipped)
-            .SetProperty(x => x.Note, x => action.Note ?? x.Note), cancellationToken);
-        var batchId = await db.BatchStages.Where(s => s.Id == stageId).Select(s => s.BatchItem.BatchId).SingleAsync(cancellationToken);
-        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_start_batch({batchId}, {utc})", cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
+        return db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_skip_batch_stage({stageId}, {utc}, {action.Note})", cancellationToken);
     }
 
     /// <inheritdoc />
@@ -352,6 +368,15 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
             .Select(i => new KneadingItem(i.Id, i.RecipeId, i.Recipe.Title, i.Loaves, i.KneadingCycles))
             .ToListAsync(cancellationToken);
     }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<Guid, ProductionFigures>> GetKneadingFiguresAsync(Guid batchId, CancellationToken cancellationToken) =>
+        await db.Database.SqlQuery<KneadingFiguresRow>($"""
+            SELECT recipe_id AS "RecipeId", dough_weight_g AS "DoughWeightG", kneading_cycles AS "KneadingCycles",
+                   coalesce(starter_amount_g, 0) AS "StarterAmountG"
+            FROM fn_batch_kneading_figures({batchId})
+            """).ToDictionaryAsync(r => r.RecipeId, r => new ProductionFigures(r.DoughWeightG, r.KneadingCycles, r.StarterAmountG),
+            cancellationToken);
 
     private async Task<BatchStockDto?> CheckStockAsync(Guid batchId, NewBatch batch, CancellationToken cancellationToken)
     {
@@ -413,4 +438,15 @@ public sealed class BatchRepository(OneLoafDbContext db) : IBatchRepository
     internal static DateTimeOffset Utc(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
 
     internal static DateTimeOffset? Utc(DateTime? value) => value is { } v ? Utc(v) : null;
+
+    private sealed class KneadingFiguresRow
+    {
+        public Guid RecipeId { get; set; }
+
+        public decimal DoughWeightG { get; set; }
+
+        public int? KneadingCycles { get; set; }
+
+        public decimal StarterAmountG { get; set; }
+    }
 }

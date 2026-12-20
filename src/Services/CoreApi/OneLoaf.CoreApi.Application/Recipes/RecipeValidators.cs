@@ -49,9 +49,9 @@ public sealed class RecipeRequestValidator : AbstractValidator<RecipeRequest>
         RuleFor(x => x.Notes).MaximumLength(RecipeLimits.TextMaxLength);
         RuleFor(x => x.YieldLoaves).InclusiveBetween(1, RecipeLimits.MaxLoaves);
         RuleFor(x => x.LoafWeightG).GreaterThan(0).LessThan(RecipeLimits.MaxLoafWeightG);
-        RuleFor(x => x.Ingredients).NotNull().Must(l => l.Count <= RecipeLimits.MaxLines)
+        RuleFor(x => x.Ingredients).NotNull().Must(l => l is null || l.Count <= RecipeLimits.MaxLines)
             .Must(HaveDistinctLineIds).WithMessage("Line ids must be unique.");
-        RuleFor(x => x.Stages).NotNull().Must(l => l.Count <= RecipeLimits.MaxLines)
+        RuleFor(x => x.Stages).NotNull().Must(l => l is null || l.Count <= RecipeLimits.MaxLines)
             .Must(HaveDistinctLineIds).WithMessage("Line ids must be unique.");
         RuleForEach(x => x.Ingredients).ChildRules(line =>
         {
@@ -103,10 +103,10 @@ public sealed class RecipeDraftRequestValidator : AbstractValidator<RecipeDraftR
         RuleFor(x => x.Notes).MaximumLength(RecipeLimits.TextMaxLength);
         RuleFor(x => x.YieldLoaves).InclusiveBetween(1, RecipeLimits.MaxLoaves);
         RuleFor(x => x.LoafWeightG).GreaterThan(0).LessThan(RecipeLimits.MaxLoafWeightG);
-        RuleFor(x => x.Ingredients).NotNull().NotEmpty().Must(l => l.Count <= RecipeLimits.MaxLines)
+        RuleFor(x => x.Ingredients).NotNull().NotEmpty().Must(l => l is null || l.Count <= RecipeLimits.MaxLines)
             .Must(l => l is null || l.Select(i => i.Name?.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() == l.Count)
             .WithMessage("Ingredient names must be unique.");
-        RuleFor(x => x.Stages).NotNull().NotEmpty().Must(l => l.Count <= RecipeLimits.MaxLines);
+        RuleFor(x => x.Stages).NotNull().NotEmpty().Must(l => l is null || l.Count <= RecipeLimits.MaxLines);
         RuleForEach(x => x.Ingredients).ChildRules(line =>
         {
             line.RuleFor(i => i.Name).NotEmpty().Must(n => !string.IsNullOrWhiteSpace(n)).MaximumLength(CatalogLimits.NameMaxLength);

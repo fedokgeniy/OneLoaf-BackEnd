@@ -84,7 +84,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         using var api = new DocClient("core-api", fixture.Api.Server.CreateHandler(), fixture.Api.Server.BaseAddress, _store);
         var email = $"docs.baker.{Guid.NewGuid():N}"[..20] + "@example.com";
 
-        // Auth
         await api.CallAsync("Register", "typical", HttpMethod.Post, "/api/v1/auth/register",
             new { email, password = Password, displayName = "Docs Baker" });
         await api.CallAsync("Register", "e-mail already registered", HttpMethod.Post, "/api/v1/auth/register",
@@ -101,14 +100,12 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         api.As(token);
         await api.CallAsync("GetMe", "typical", HttpMethod.Get, "/api/v1/me");
 
-        // Reference data
         await api.CallAsync("GetUnits", "typical", HttpMethod.Get, "/api/v1/reference/units");
         await api.CallAsync("GetCurrencies", "typical", HttpMethod.Get, "/api/v1/reference/currencies");
         await api.CallAsync("GetStageTypes", "typical", HttpMethod.Get, "/api/v1/reference/stage-types");
         await api.CallAsync("GetIngredientCategories", "typical", HttpMethod.Get, "/api/v1/reference/ingredient-categories");
         await api.CallAsync("GetFlourTypes", "typical", HttpMethod.Get, "/api/v1/reference/flour-types");
 
-        // Kitchen
         await api.CallAsync("GetKitchenSettings", "defaults after registration", HttpMethod.Get, "/api/v1/kitchen-settings");
         var kitchen = new
         {
@@ -125,7 +122,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("UpdateKitchenSettings", "unknown time zone", HttpMethod.Put, "/api/v1/kitchen-settings",
             kitchen with { timeZone = "Mars/Olympus" });
 
-        // Flours
         var flour = await api.CallAsync("CreateFlour", "typical", HttpMethod.Post, "/api/v1/flours",
             new { name = "Bread flour T550", flourTypeCode = "wheat", proteinPercent = 12.5m, grind = "fine", notes = (string?)null });
         var flourId = Id(flour);
@@ -140,7 +136,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
             new { name = "Spare spelt", flourTypeCode = "spelt", proteinPercent = 11m, grind = (string?)null, notes = (string?)null });
         await api.CallAsync("DeleteFlour", "typical", HttpMethod.Delete, $"/api/v1/flours/{Id(spareFlour)}");
 
-        // Ingredients and prices
         var flourIngredient = Id(await api.CallAsync("CreateIngredient", "flour linked to a flour", HttpMethod.Post, "/api/v1/ingredients",
             new { name = "Bread flour", categoryCode = "flour", unitCode = "g", flourId }));
         var water = Id(await api.CallAsync("CreateIngredient", "typical", HttpMethod.Post, "/api/v1/ingredients",
@@ -215,7 +210,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("DeleteIngredientPrice", "already deleted", HttpMethod.Delete, $"/api/v1/ingredients/{seeds}/prices/{wrongPrice}");
         await api.CallAsync("DeleteIngredient", "typical", HttpMethod.Delete, $"/api/v1/ingredients/{sesame}");
 
-        // Recipes
         var recipeBody = new
         {
             title = "Country sourdough",
@@ -314,7 +308,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("UnarchiveRecipe", "typical", HttpMethod.Post, $"/api/v1/recipes/{variant}/unarchive");
         await api.CallAsync("DeleteRecipe", "has variants", HttpMethod.Delete, $"/api/v1/recipes/{recipe}");
 
-        // Starters
         var starter = Id(await api.CallAsync("CreateStarter", "typical", HttpMethod.Post, "/api/v1/starters",
             new { name = "Rye mother", hydrationPercent = 100m, feedingMode = "regular", feedingIntervalHours = 24, flourId, riseHours = 8m }));
         await api.CallAsync("ListStarters", "typical", HttpMethod.Get, "/api/v1/starters");
@@ -406,7 +399,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("CancelBatch", "typical", HttpMethod.Post, $"/api/v1/batches/{second}/cancel");
         await api.CallAsync("CancelBatch", "not found or another user's", HttpMethod.Post, $"/api/v1/batches/{Missing}/cancel");
 
-        // History
         var bakeRecord = completed?["bakeRecordId"]?.GetValue<string>();
         await api.CallAsync("ListBakeRecords", "typical", HttpMethod.Get, "/api/v1/bake-records?page=1&pageSize=20");
         if (bakeRecord is not null)
@@ -438,7 +430,6 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("ExportRecipes", "typical", HttpMethod.Get, "/api/v1/export/recipes.csv");
         await api.CallAsync("ExportBakeRecords", "typical", HttpMethod.Get, "/api/v1/export/bake-records.csv");
 
-        // Library and moderation
         var publication = Id(await api.CallAsync("PublishRecipe", "typical", HttpMethod.Post, $"/api/v1/recipes/{recipe}/publish"), "publishedRecipeId");
         api.As(null);
         await api.CallAsync("SearchLibrary", "anonymous search", HttpMethod.Get, "/api/v1/library?search=sourdough&page=1&pageSize=20");

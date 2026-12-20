@@ -105,6 +105,7 @@
   "This browser cannot receive push reminders here. Install the app or open it in a browser with notifications.": "Этот браузер не может получать здесь push-напоминания. Установите приложение или откройте его в браузере с поддержкой уведомлений.",
   "Notifications are blocked for OneLoaf. Allow them in the browser's site settings, then come back.": "Уведомления для OneLoaf заблокированы. Разрешите их в настройках сайта в браузере и вернитесь сюда.",
   "Push reminders on this device": "Push-напоминания на этом устройстве",
+  "The browser could not change the reminders. Please try again.": "Браузер не смог изменить напоминания. Попробуйте ещё раз.",
   "Send test": "Отправить тестовое",
   "Test reminder sent": "Тестовое напоминание отправлено",
   "No device received the test. Turn reminders off and on again.": "Ни одно устройство не получило тестовое напоминание. Выключите и снова включите напоминания.",

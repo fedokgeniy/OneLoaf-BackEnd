@@ -55,6 +55,11 @@ public sealed class LibraryRepository(OneLoafDbContext db, HybridCache cache, Ca
     {
         ArgumentNullException.ThrowIfNull(query);
         var search = query.Search?.Trim() ?? string.Empty;
+        if (search.Length > 0)
+        {
+            return LoadPageAsync(search, query.Page, query.PageSize, cancellationToken);
+        }
+
         return metrics.GetOrCreateAsync(cache, CacheKeys.LibraryPage(search, query.Page, query.PageSize), CacheArea,
             ct => LoadPageAsync(search, query.Page, query.PageSize, ct), CacheLifetimes.Library, [CacheKeys.LibraryTag], cancellationToken);
     }
@@ -76,7 +81,7 @@ public sealed class LibraryRepository(OneLoafDbContext db, HybridCache cache, Ca
                 p.Snapshot,
                 Comments = p.Comments.Count(c => !c.IsRemoved),
                 MyReaction = p.Reactions.Where(r => r.UserId == viewerId).Select(r => (ReactionType?)r.Reaction).FirstOrDefault(),
-                HasPhoto = p.SourceRecipe != null && p.SourceRecipe.PhotoKey != null,
+                HasPhoto = p.Status == PublicationStatus.Published && p.SourceRecipe != null && p.SourceRecipe.PhotoKey != null,
             })
             .FirstOrDefaultAsync(cancellationToken);
         if (row is null)

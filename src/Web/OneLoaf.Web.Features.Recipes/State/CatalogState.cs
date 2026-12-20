@@ -74,12 +74,6 @@ public sealed record DeleteIngredient(Guid Id);
 /// <summary>Result: deleted.</summary>
 public sealed record IngredientDeleted(Guid Id);
 
-/// <summary>Intent: add a price (US-12).</summary>
-public sealed record AddPrice(Guid IngredientId, PriceRequest Request);
-
-/// <summary>Result: price added.</summary>
-public sealed record PriceAdded(Guid IngredientId, PriceDto Price);
-
 /// <summary>Intent: replace a price entered by mistake.</summary>
 public sealed record UpdatePrice(Guid IngredientId, Guid PriceId, PriceRequest Request);
 

@@ -83,6 +83,10 @@ public sealed class BakeRecordRepository(OneLoafDbContext db) : IBakeRecordRepos
             .SetProperty(r => r.Comment, comment), cancellationToken) > 0;
 
     /// <inheritdoc />
+    public Task RefreshStatisticsAsync(CancellationToken cancellationToken) =>
+        db.Database.ExecuteSqlInterpolatedAsync($"SELECT fn_refresh_bake_statistics()", cancellationToken);
+
+    /// <inheritdoc />
     public async Task<bool> SaveAnalysisAsync(Guid ownerId, Guid id, string analysis, DateTimeOffset at, CancellationToken cancellationToken)
     {
         var utc = at.UtcDateTime;

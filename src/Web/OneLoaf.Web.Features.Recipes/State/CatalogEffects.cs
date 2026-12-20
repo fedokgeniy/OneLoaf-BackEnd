@@ -251,26 +251,6 @@ public sealed class CatalogEffects(ICatalogApi api, IReferenceApi reference, ISt
         }
     }
 
-    /// <summary>Adds a price; the list (current price) and the history reload.</summary>
-    [EffectMethod]
-    public async Task HandleAddPrice(AddPrice action, IDispatcher dispatcher)
-    {
-        ArgumentNullException.ThrowIfNull(action);
-        ArgumentNullException.ThrowIfNull(dispatcher);
-        switch (await api.AddPriceAsync(action.IngredientId, action.Request))
-        {
-            case ApiResult<PriceDto>.Success { Value: var price }:
-                dispatcher.Dispatch(new PriceAdded(action.IngredientId, price));
-                dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Price added"))));
-                dispatcher.Dispatch(new SelectIngredient(action.IngredientId));
-                dispatcher.Dispatch(new LoadIngredients(state.Value.Search, state.Value.Category));
-                break;
-            case ApiResult<PriceDto>.Failure { Error: var error }:
-                dispatcher.Dispatch(new CatalogCommandFailed(nameof(AddPrice), error));
-                break;
-        }
-    }
-
     private async Task LoadReference(IDispatcher dispatcher)
     {
         var categories = reference.GetIngredientCategoriesAsync();

@@ -78,6 +78,9 @@ public sealed class IngredientService(
     /// <summary>Message for a duplicate name.</summary>
     public const string NameTakenMessage = "An ingredient with this name already exists.";
 
+    /// <summary>Message when the ingredient of a starter gets a name longer than a starter name.</summary>
+    public const string StarterNameTooLongMessage = "The name of a starter can have at most 100 characters.";
+
     /// <summary>Message when an ingredient used in recipes is deleted.</summary>
     public const string InUseMessage = "The ingredient is used in recipes and cannot be deleted.";
 
@@ -107,6 +110,12 @@ public sealed class IngredientService(
     public async Task<IngredientDto> UpdateAsync(Guid id, IngredientRequest request, CancellationToken cancellationToken)
     {
         var normalized = await PrepareAsync(request, id, cancellationToken);
+        var current = await GetAsync(id, cancellationToken);
+        if (current.StarterId is not null && normalized.Name.Length > Starters.StarterLimits.NameMaxLength)
+        {
+            throw new BusinessRuleException(StarterNameTooLongMessage);
+        }
+
         if (!await ingredients.UpdateAsync(currentUser.Id, id, normalized, cancellationToken))
         {
             throw new NotFoundException(NotFoundMessage);

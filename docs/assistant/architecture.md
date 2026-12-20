@@ -36,7 +36,7 @@ flowchart LR
 | Part | Technology | Role |
 |---|---|---|
 | Chat screen | Blazor WebAssembly, Fluxor | sends messages, shows answers as Markdown, shows a proposal as a card with **Confirm** and **Decline** |
-| Assistant API (`OneLoaf.Assistant`) | ASP.NET Core minimal APIs, JWT validation | 9 endpoints: conversations, messages, confirm, decline, bake analysis, usage |
+| Assistant API (`OneLoaf.Assistant`) | ASP.NET Core minimal APIs, JWT validation | 10 endpoints: conversations, messages, confirm, decline, bake analysis, tour question, usage |
 | Application (`OneLoaf.Assistant.Application`) | plain C# | the tool loop, the tools, the number check, limits and budget, prompts |
 | Infrastructure (`OneLoaf.Assistant.Infrastructure`) | official `Anthropic` SDK, `HttpClient`, Redis, EF Core | Claude client, Core API client, proposal store, usage counters, metrics |
 | Claude API | `claude-haiku-5-5` | understands the request, chooses tools, writes the answer |
@@ -78,6 +78,15 @@ sequenceDiagram
         A-->>B: 200 {batchId or recipeId}
     end
 ```
+
+## Tour question
+
+The tour of the app lets a new baker ask about the screen it is showing: `POST /api/v1/tour/questions` with the
+question (up to 500 characters) and the key of the screen (`menu`, `recipe`, `recipes`, `batches`, `starters`,
+`proofing`, `assistant`, `finish`). The service sends one request to the model with the prompt `Prompts/tour.md` and
+the description of that screen, without tools and without a conversation: nothing is stored, and the model sees none
+of the baker's data. The question is cleaned and wrapped like a chat message, and it counts against the daily limit
+like one (`Tour/TourService.cs`).
 
 ## Tools
 
@@ -130,7 +139,7 @@ The cleaned text is what is stored and shown; the tags exist only in the request
 | A message that tries to replace the rules (prompt injection) | the message is cleaned of hidden characters and forged tags, sent inside `<baker_message>` tags that rule 15 of the system prompt defines, and counted when it matches an injection pattern; whatever the model then says, it has no tool that writes | `Chat/MessagePreprocessor.cs`, `Prompts/system.md` |
 | The baker does not know that an AI answers | the first answer of a conversation says so; when the model forgets, the service adds the sentence | `Chat/ChatService.cs` |
 | General advice is taken for a fact about the baker's data | an answer produced without any tool gets the disclaimer "General information, not based on your data…" | `Chat/ChatService.cs` |
-| Runaway cost or abuse | 10 messages per minute, 50 messages and 200 000 tokens per baker per day, a monthly budget in USD for the whole service, at most 6 tool rounds and 4096 output tokens per request | `Budget/UsageGuard.cs`, `AssistantOptions.cs` |
+| Runaway cost or abuse | 10 messages per minute, 50 messages and 200 000 tokens per baker per day, a monthly budget in USD for the whole service, at most 6 tool rounds and 4096 output tokens per request; the counters take input, output, cache-read and cache-write tokens, and a turn that fails still counts what the model billed | `Budget/UsageGuard.cs`, `AssistantOptions.cs` |
 | Claude is slow or down | 60 s timeout and one retry on the main model, then one request to the reserve model; when both fail, `503` with `Retry-After`, and the client offers the planning form | `Claude/AnthropicClaudeClient.cs`, `Claude/FallbackClaudeClient.cs` |
 | Private text in logs | logs carry ids, token counts and the correlation id, never message contents | `Chat/ChatService.cs` |
 

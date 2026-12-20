@@ -61,8 +61,10 @@ public sealed record ClaudeRequest(
 /// <param name="OutputTokens">Output tokens billed.</param>
 /// <param name="CacheReadTokens">Input tokens read from the prompt cache.</param>
 /// <param name="Fallback">The reserve model answered: the main one was unavailable.</param>
+/// <param name="CacheWriteTokens">Input tokens written to the prompt cache.</param>
 public sealed record ClaudeResponse(
-    string StopReason, IReadOnlyList<ClaudeBlock> Content, int InputTokens, int OutputTokens, int CacheReadTokens, bool Fallback = false)
+    string StopReason, IReadOnlyList<ClaudeBlock> Content, int InputTokens, int OutputTokens, int CacheReadTokens, bool Fallback = false,
+    int CacheWriteTokens = 0)
 {
     /// <summary>Tool calls of the reply.</summary>
     public IReadOnlyList<ClaudeToolUseBlock> ToolUses => Content.OfType<ClaudeToolUseBlock>().ToList();

@@ -58,9 +58,6 @@ public sealed record RecipeLoadFailed(Guid Id, ApiError Error);
 /// <summary>Intent: calculate for another number of loaves (debounced while the user steps).</summary>
 public sealed record ChangeLoaves(int Loaves);
 
-/// <summary>Intent: price the batch as of another date (null = today).</summary>
-public sealed record ChangeAsOf(DateOnly? AsOf);
-
 /// <summary>Intent: plan the timeline from another start.</summary>
 public sealed record ChangeTimelineStart(DateTimeOffset Start);
 
@@ -133,11 +130,6 @@ public static class RecipeDetailReducers
             Cost = state.Cost.Reload(),
             Figures = state.Figures.Reload(),
         };
-
-    /// <summary>New price date; only the cost reloads.</summary>
-    [ReducerMethod]
-    public static RecipeDetailState OnChangeAsOf(RecipeDetailState state, ChangeAsOf action) =>
-        state with { AsOf = action.AsOf, Cost = state.Cost.Reload() };
 
     /// <summary>New timeline start.</summary>
     [ReducerMethod]

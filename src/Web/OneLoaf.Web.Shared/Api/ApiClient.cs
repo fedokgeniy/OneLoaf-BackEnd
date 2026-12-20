@@ -34,11 +34,11 @@ public sealed partial class ApiClient(HttpClient http, ApiJsonOptions json, ILog
     public Task<ApiResult<T>> PutAsync<TBody, T>(string path, TBody body, CancellationToken ct = default) =>
         SendAsync<T>(WithBody(HttpMethod.Put, path, body), ct);
 
-    /// <summary>POST without a request body, returning a body (e.g. complete a batch).</summary>
     /// <summary>PUT with a JSON body and no response body (204).</summary>
     public Task<ApiResult> PutAsync<TBody>(string path, TBody body, CancellationToken ct = default) =>
         SendAsync(WithBody(HttpMethod.Put, path, body), ct);
 
+    /// <summary>POST without a request body, returning a body (e.g. complete a batch).</summary>
     public Task<ApiResult<T>> PostEmptyAsync<T>(string path, CancellationToken ct = default) =>
         SendAsync<T>(new HttpRequestMessage(HttpMethod.Post, path), ct);
 

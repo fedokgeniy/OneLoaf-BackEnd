@@ -25,7 +25,6 @@ public sealed class ProductionServiceTests
     private readonly FakeStarterRepository _starters = new();
     private readonly FakeKitchenRepository _kitchen = new();
     private readonly FakeEventPublisher _events = new();
-    private readonly FakeCalculations _calculations = new();
     private readonly Guid _recipeId = Guid.NewGuid();
 
     public ProductionServiceTests() =>
@@ -37,14 +36,12 @@ public sealed class ProductionServiceTests
     {
         var current = new FakeCurrentUser(user ?? Me);
         var kitchen = new KitchenSettingsService(_kitchen, new ReferenceGuard(new FakeReferenceReader()), current);
-        return new BatchService(_batches, _recipes, _starters, _calculations, kitchen, _events, new FixedTimeProvider(Now), current,
+        return new BatchService(_batches, _recipes, _starters, kitchen, _events, new FixedTimeProvider(Now), current,
             NullLogger<BatchService>.Instance);
     }
 
     private BatchRequest Request(Guid? starterId = null, DateOnly? priceDate = null) =>
         new(" Weekend ", Now.AddDays(1), [new(_recipeId, 3, starterId, true)], priceDate, "  ");
-
-    // ---- Batches ----
 
     [Fact]
     public async Task US20_Create_PlansWithKitchenCurrencyAndPublishesBatchPlanned()
@@ -281,8 +278,6 @@ public sealed class ProductionServiceTests
         Assert.Contains("1 kneading cycle", single.Groups[0].Explanation, StringComparison.Ordinal);
     }
 
-    // ---- Starters ----
-
     [Fact]
     public async Task US27_US28_StarterLifecycleAndFeeding()
     {
@@ -329,8 +324,6 @@ public sealed class ProductionServiceTests
         Assert.Equal("flourId", Assert.Single(flourError.Errors).PropertyName);
     }
 
-    // ---- History ----
-
     [Fact]
     public async Task US32_US36_BakeRecordFeedbackAnalysisLogAndStatistics()
     {
@@ -364,8 +357,6 @@ public sealed class ProductionServiceTests
         Assert.Single(storage.Deleted);
         Assert.Contains(theirs, records.Records.Keys);
     }
-
-    // ---- Validators ----
 
     [Fact]
     public void Validators_Rules()
