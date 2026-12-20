@@ -25,6 +25,7 @@ public sealed partial class ChatService(
     AssistantOptions options,
     TimeProvider timeProvider,
     ICurrentUser currentUser,
+    IAssistantTelemetry telemetry,
     ILogger<ChatService> logger)
 {
     /// <summary>Message for a missing conversation.</summary>
@@ -72,18 +73,27 @@ public sealed partial class ChatService(
         await usageGuard.EnsureAllowedAsync(cancellationToken);
 
         var history = await conversations.GetMessagesAsync(id, includeTools: false, cancellationToken);
-        var content = request.Content.Trim();
+        var prepared = MessagePreprocessor.Prepare(request.Content);
+        var content = prepared.Text;
+        telemetry.MessageReceived(prepared.Language, prepared.Suspicious);
+        if (prepared.Suspicious)
+        {
+            LogSuspicious(logger, id, currentUser.Id);
+        }
+
         await conversations.AddMessageAsync(id, new NewMessage(ChatRole.User, content), cancellationToken);
         await conversations.SetTitleIfEmptyAsync(id, content.Length <= TitleLength ? content : content[..TitleLength], cancellationToken);
 
         var zone = await GetTimeZoneAsync(cancellationToken);
         var messages = history.TakeLast(options.HistoryWindow)
-            .Select(m => ClaudeMessage.Text(m.Role == ChatRole.User ? ClaudeRole.User : ClaudeRole.Assistant, m.Content))
-            .Append(ClaudeMessage.Text(ClaudeRole.User, content))
+            .Select(m => m.Role == ChatRole.User
+                ? ClaudeMessage.Text(ClaudeRole.User, MessagePreprocessor.Wrap(m.Content))
+                : ClaudeMessage.Text(ClaudeRole.Assistant, m.Content))
+            .Append(ClaudeMessage.Text(ClaudeRole.User, MessagePreprocessor.Wrap(content)))
             .ToList();
 
         var turn = new Turn(new ToolContext(currentUser.Id, id)) { TimeZone = zone };
-        var context = Prompts.Context(timeProvider.GetUtcNow(), zone);
+        var context = Prompts.Context(timeProvider.GetUtcNow(), zone, MessagePreprocessor.LanguageName(prepared.Language));
         var claudeRequest = new ClaudeRequest(Prompts.System, context, tools.Definitions, messages);
         var answer = await RunLoopAsync(claudeRequest, turn, cancellationToken);
 
@@ -107,10 +117,10 @@ public sealed partial class ChatService(
         // The first answer of a conversation says that an AI is answering, whether or not the model remembered to.
         if (!history.Any(m => m.Role == ChatRole.Assistant) && !AiMentionRegex().IsMatch(answer))
         {
-            answer = $"{Prompts.AiNotice} {answer}";
+            answer = $"{(prepared.Language == "ru" ? Prompts.AiNoticeRussian : Prompts.AiNotice)} {answer}";
         }
 
-        var cost = usageGuard.Cost(turn.InputTokens, turn.OutputTokens, turn.CacheReadTokens);
+        var cost = turn.CostUsd;
         var stored = await conversations.AddMessageAsync(id,
             new NewMessage(ChatRole.Assistant, answer, InputTokens: turn.InputTokens, OutputTokens: turn.OutputTokens), cancellationToken);
         await usageGuard.RecordAsync(turn.InputTokens, turn.OutputTokens, cost, cancellationToken);
@@ -164,7 +174,7 @@ public sealed partial class ChatService(
         for (var round = 0; round <= options.MaxToolRounds; round++)
         {
             var response = await claude.SendAsync(request with { Messages = messages }, cancellationToken);
-            turn.Add(response);
+            turn.Add(response, usageGuard.Cost(response));
             if (response.StopReason == StopReasons.Refusal)
             {
                 return Prompts.RefusalAnswer;
@@ -259,6 +269,9 @@ public sealed partial class ChatService(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Conversation {ConversationId}: {Count} unverified numbers removed")]
     private static partial void LogUnverified(ILogger logger, Guid conversationId, int count);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Conversation {ConversationId}: the message of {UserId} looks like a prompt injection")]
+    private static partial void LogSuspicious(ILogger logger, Guid conversationId, Guid userId);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Proposal {Kind} saved from the assistant as {EntityId} for {UserId}")]
     private static partial void LogConfirmed(ILogger logger, string kind, Guid entityId, Guid userId);
 }
@@ -277,12 +290,15 @@ internal sealed class Turn(ToolContext context)
 
     public int CacheReadTokens { get; private set; }
 
+    public decimal CostUsd { get; private set; }
+
     public List<ToolCallDto> ToolCalls { get; } = [];
 
     public List<string> ToolOutputs { get; } = [];
 
-    public void Add(ClaudeResponse response)
+    public void Add(ClaudeResponse response, decimal costUsd)
     {
+        CostUsd += costUsd;
         InputTokens += response.InputTokens;
         OutputTokens += response.OutputTokens;
         CacheReadTokens += response.CacheReadTokens;

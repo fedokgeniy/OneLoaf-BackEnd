@@ -17,7 +17,8 @@ public sealed class SendMessageRequestValidator : AbstractValidator<SendMessageR
 {
     /// <summary>Creates the rules.</summary>
     public SendMessageRequestValidator() =>
-        RuleFor(x => x.Content).NotEmpty().Must(c => !string.IsNullOrWhiteSpace(c)).MaximumLength(ChatLimits.MaxMessageLength);
+        RuleFor(x => x.Content).NotEmpty().Must(c => c is null || MessagePreprocessor.Prepare(c).Text.Length > 0)
+            .MaximumLength(ChatLimits.MaxMessageLength);
 }
 
 /// <summary>Validates <see cref="CreateConversationRequest"/>.</summary>

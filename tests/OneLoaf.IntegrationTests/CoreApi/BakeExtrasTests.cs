@@ -39,6 +39,7 @@ public sealed class BakeExtrasTests(ApiFixture fixture)
         Assert.Equal(change.VariantMaxMinutes, result.Recipe.Stages.Single(s => s.Name == change.Name).MaxDurationMinutes);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, nothing.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        (await anna.PostAsync($"/api/v1/batches/{diverged.Id}/cancel", null, Ct)).EnsureSuccessStatusCode();
     }
 
     [Fact]

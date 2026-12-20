@@ -57,7 +57,8 @@ public sealed partial class AnalysisService(
         await usageGuard.EnsureAllowedAsync(cancellationToken);
         var context = new ToolContext(currentUser.Id, Guid.Empty);
         var outputs = new List<string>();
-        int input = 0, output = 0, cacheRead = 0;
+        int input = 0, output = 0;
+        var cost = 0m;
         var messages = new List<ClaudeMessage>
         {
             ClaudeMessage.Text(ClaudeRole.User, $"Analyse the bake record <user_data>{bakeRecordId}</user_data>."),
@@ -71,7 +72,7 @@ public sealed partial class AnalysisService(
             var response = await claude.SendAsync(request with { Messages = messages }, cancellationToken);
             input += response.InputTokens;
             output += response.OutputTokens;
-            cacheRead += response.CacheReadTokens;
+            cost += usageGuard.Cost(response);
             if (response.StopReason != StopReasons.ToolUse)
             {
                 text = response.StopReason == StopReasons.Refusal ? Prompts.RefusalAnswer : response.Text;
@@ -103,7 +104,6 @@ public sealed partial class AnalysisService(
             throw new ConflictException(CoreApiTool.ToResult(saved).Content);
         }
 
-        var cost = usageGuard.Cost(input, output, cacheRead);
         await usageGuard.RecordAsync(input, output, cost, cancellationToken);
         LogAnalysed(logger, bakeRecordId, input, output);
         return new AnalysisDto(bakeRecordId, analysis, check.Unverified);

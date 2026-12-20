@@ -42,7 +42,15 @@ public static class DependencyInjection
         services.AddValidatedOptions<AssistantOptions>(AssistantOptions.SectionName);
         services.AddSingleton(sp => sp.GetRequiredService<IOptions<AssistantOptions>>().Value);
         services.AddValidatedOptions<AnthropicOptions>(AnthropicOptions.SectionName);
-        services.AddSingleton<IClaudeClient, AnthropicClaudeClient>();
+        services.AddSingleton<IClaudeClient>(sp =>
+        {
+            var anthropic = sp.GetRequiredService<IOptions<AnthropicOptions>>();
+            var reserve = string.IsNullOrWhiteSpace(anthropic.Value.FallbackModel)
+                ? null
+                : new AnthropicClaudeClient(anthropic, anthropic.Value.FallbackModel);
+            return new FallbackClaudeClient(new AnthropicClaudeClient(anthropic), reserve,
+                sp.GetRequiredService<IAssistantTelemetry>(), sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<FallbackClaudeClient>>());
+        });
 
         services.AddValidatedOptions<CoreApiOptions>(CoreApiOptions.SectionName);
         services.AddHttpClient<ICoreApiClient, CoreApiClient>((sp, http) =>
@@ -59,6 +67,7 @@ public static class DependencyInjection
         });
         services.AddSingleton<IPendingActionStore, RedisPendingActionStore>();
         services.AddSingleton<AssistantMetrics>();
+        services.AddSingleton<IAssistantTelemetry>(sp => sp.GetRequiredService<AssistantMetrics>());
         services.AddSingleton<IUsageStore, RedisUsageStore>();
 
         services.AddHealthChecks()

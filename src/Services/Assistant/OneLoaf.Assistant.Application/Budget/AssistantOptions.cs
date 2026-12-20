@@ -51,4 +51,8 @@ public sealed class AssistantOptions
     /// <summary>Token prices.</summary>
     [Required]
     public PricingOptions Pricing { get; set; } = new();
+
+    /// <summary>Token prices of the reserve model (<c>Anthropic__FallbackModel</c>); the defaults are those of Claude Haiku 4.5.</summary>
+    [Required]
+    public PricingOptions FallbackPricing { get; set; } = new() { InputPerMTok = 1.00m, OutputPerMTok = 5.00m, CacheReadPerMTok = 0.10m };
 }
