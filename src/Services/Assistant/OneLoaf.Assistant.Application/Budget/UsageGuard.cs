@@ -42,10 +42,14 @@ public sealed class UsageGuard(IUsageStore usage, AssistantOptions options, Time
         }
     }
 
-    /// <summary>Cost of tokens by the configured prices.</summary>
-    public decimal Cost(int inputTokens, int outputTokens, int cacheReadTokens) =>
-        Math.Round((inputTokens * options.Pricing.InputPerMTok + outputTokens * options.Pricing.OutputPerMTok
-                    + cacheReadTokens * options.Pricing.CacheReadPerMTok) / TokensPerMillion, CostDigits);
+    /// <summary>Cost of one reply by the prices of the model that gave it.</summary>
+    public decimal Cost(Claude.ClaudeResponse response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        var pricing = response.Fallback ? options.FallbackPricing : options.Pricing;
+        return Math.Round((response.InputTokens * pricing.InputPerMTok + response.OutputTokens * pricing.OutputPerMTok
+                           + response.CacheReadTokens * pricing.CacheReadPerMTok) / TokensPerMillion, CostDigits);
+    }
 
     /// <summary>Records a finished turn.</summary>
     public Task RecordAsync(int inputTokens, int outputTokens, decimal costUsd, CancellationToken cancellationToken) =>

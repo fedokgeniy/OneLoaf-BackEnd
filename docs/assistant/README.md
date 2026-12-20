@@ -32,12 +32,13 @@ Two rules shape everything else:
 
 | Document | Contents |
 |---|---|
-| [Architecture and model](architecture.md) | components and request flow (diagrams), the 14 tools, safeguards, the choice of the model with reasons and measurements |
+| [Architecture and model](architecture.md) | components and request flow (diagrams), the 14 tools, preprocessing, safeguards, the reserve model, the choice of the model with reasons and measurements |
 | [Prompts](prompts.md) | the system prompt with a comment on every rule, the prompt templates, typical dialogs |
 | [Dialog examples](dialogs.md) | 17 recorded dialogs with the real model, including incorrect requests and how the assistant reacts |
 | [Limitations](limitations.md) | what the assistant cannot do and must not do, and what enforces it |
 | [User guide](user-guide.md) | how a baker uses the chat, step by step |
 | [Evidence](evidence.md) | tool use, monitoring, logs, tests and screenshots |
+| [Developer guide](developer-guide.md) | how to add a tool, change a prompt, add a model or provider, and run the tests and the load scenario |
 | [API reference](../api/reference/assistant.md) | all 9 operations of the assistant service with recorded request/response examples; [OpenAPI](../api/reference/assistant.openapi.json); [integration guide](../api/guides/assistant.md) |
 
 ## Criteria: where it is implemented and how to check

@@ -138,6 +138,7 @@ services:
       <<: *dotnet-env
       Anthropic__ApiKey: ${Anthropic__ApiKey}
       Anthropic__Model: ${Anthropic__Model:-claude-haiku-5-5}
+      Anthropic__FallbackModel: ${Anthropic__FallbackModel:-claude-haiku-4-5}
       Assistant__CoreApiBaseUrl: http://core-api:8080
       Assistant__DailyRequestLimit: ${Assistant__DailyRequestLimit:-50}
       Assistant__DailyTokenLimit: ${Assistant__DailyTokenLimit:-200000}
@@ -145,6 +146,9 @@ services:
       Assistant__Pricing__InputPerMTok: ${Assistant__Pricing__InputPerMTok:-0.10}
       Assistant__Pricing__OutputPerMTok: ${Assistant__Pricing__OutputPerMTok:-0.50}
       Assistant__Pricing__CacheReadPerMTok: ${Assistant__Pricing__CacheReadPerMTok:-0.01}
+      Assistant__FallbackPricing__InputPerMTok: ${Assistant__FallbackPricing__InputPerMTok:-1.00}
+      Assistant__FallbackPricing__OutputPerMTok: ${Assistant__FallbackPricing__OutputPerMTok:-5.00}
+      Assistant__FallbackPricing__CacheReadPerMTok: ${Assistant__FallbackPricing__CacheReadPerMTok:-0.10}
     depends_on:
       redis: { condition: service_healthy }
       core-api: { condition: service_started }

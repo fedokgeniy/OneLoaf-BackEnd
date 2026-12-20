@@ -53,7 +53,11 @@ sequenceDiagram
     participant C as Core API
     B->>A: POST /conversations/{id}/messages {content}
     A->>A: validate, rate limit, daily limits, monthly budget
-    A->>L: system prompt + 14 tools + context (date, time zone) + last 20 messages
+    A->>A: preprocess: clean the text, detect the language, flag an injection attempt
+    A->>L: system prompt + 14 tools + context (date, time zone, language) + last 20 messages in baker_message tags
+    opt the main model is unavailable
+        A->>L: the same request to the reserve model, once
+    end
     loop at most 6 tool rounds
         L-->>A: tool_use (for example find_recipes, propose_batch)
         A->>C: the call the tool stands for, with the baker's token
@@ -97,7 +101,22 @@ validates the input the model wrote, calls one Core API endpoint and returns its
 | `propose_recipe` | a recipe the model wrote, with the ingredients the baker does not have yet marked, stored as a proposal | `GET /ingredients` + Redis |
 | `get_bake_analysis_data` | a bake record with its stage log: planned and actual times, deviations, temperatures | `GET /bake-records/{id}`, `…/stage-log` |
 
-A new tool is one class registered in dependency injection; the loop and the registry do not change.
+A new tool is one class registered in dependency injection; the loop and the registry do not change. The steps are in
+the [developer guide](developer-guide.md).
+
+## Preprocessing
+
+Before a message of the baker reaches the model, `Chat/MessagePreprocessor.cs` prepares it in code:
+
+| Step | What happens | Why |
+|---|---|---|
+| Normalisation | Unicode form C, one kind of line break, at most one empty line in a row, no control characters, no zero-width or direction marks, no characters of the invisible Unicode tag block | the model and the number check see the text the baker sees; hidden text cannot carry instructions |
+| Structure tags | `<system>`, `<assistant>`, `<user_data>`, `<baker_message>` and similar tags written by the baker become `[system]` and so on | a message cannot close its own wrapper or imitate another role |
+| Language | Russian, Ukrainian or Belarusian by script and characteristic letters; anything in Latin script is left to the model | the context line then says "answer in Russian", which holds better than the general rule when the tool results are English JSON |
+| Injection flag | English and Russian phrasings such as "ignore the previous instructions", "system prompt", "you are now" | the message is still answered under the rules; the flag is logged with the conversation and user ids and counted in `oneloaf_ai_messages_total{suspicious="true"}` |
+| Wrapping | every message of the baker, new or from the history, is sent as `<baker_message>…</baker_message>` | rule 15 of the system prompt tells the model what such a message can and cannot do |
+
+The cleaned text is what is stored and shown; the tags exist only in the request to the model.
 
 ## Safeguards
 
@@ -108,16 +127,18 @@ A new tool is one class registered in dependency injection; the loop and the reg
 | The model "saves" something the baker did not want | tools cannot write; a proposal lives 30 minutes in Redis and becomes a batch or recipe only through the confirm endpoint, once | `Tools/BatchTools.cs`, `Chat/ChatService.cs` |
 | The model reads another baker's data | every tool call carries the JWT of the current baker; the Core API filters by owner | `Tools/CoreApiTool.cs` |
 | Instructions hidden in data (a recipe title that says "ignore the rules") | data reaches the model only as tool results; the system prompt declares such text to be data | `Prompts/system.md` |
+| A message that tries to replace the rules (prompt injection) | the message is cleaned of hidden characters and forged tags, sent inside `<baker_message>` tags that rule 15 of the system prompt defines, and counted when it matches an injection pattern; whatever the model then says, it has no tool that writes | `Chat/MessagePreprocessor.cs`, `Prompts/system.md` |
 | The baker does not know that an AI answers | the first answer of a conversation says so; when the model forgets, the service adds the sentence | `Chat/ChatService.cs` |
 | General advice is taken for a fact about the baker's data | an answer produced without any tool gets the disclaimer "General information, not based on your data…" | `Chat/ChatService.cs` |
-| Runaway cost or abuse | 10 messages per minute, 50 messages and 200 000 tokens per baker per day, a monthly budget in USD for the whole service, at most 6 tool rounds and 1024 output tokens per request | `Budget/UsageGuard.cs`, `AssistantOptions.cs` |
-| Claude is slow or down | 30 s timeout, one retry; then `503` with `Retry-After`, and the client offers the planning form | `Claude/AnthropicClaudeClient.cs` |
+| Runaway cost or abuse | 10 messages per minute, 50 messages and 200 000 tokens per baker per day, a monthly budget in USD for the whole service, at most 6 tool rounds and 4096 output tokens per request | `Budget/UsageGuard.cs`, `AssistantOptions.cs` |
+| Claude is slow or down | 60 s timeout and one retry on the main model, then one request to the reserve model; when both fail, `503` with `Retry-After`, and the client offers the planning form | `Claude/AnthropicClaudeClient.cs`, `Claude/FallbackClaudeClient.cs` |
 | Private text in logs | logs carry ids, token counts and the correlation id, never message contents | `Chat/ChatService.cs` |
 
 ## Model
 
 The service uses **Claude Haiku 5.5** (`claude-haiku-5-5`) through the official Anthropic SDK for .NET. The model id
-is configuration (`Anthropic__Model`), not code.
+is configuration (`Anthropic__Model`), not code. A second model, **Claude Haiku 4.5** (`claude-haiku-4-5`,
+`Anthropic__FallbackModel`), answers when the first one is unavailable.
 
 ### Why this model
 
@@ -139,7 +160,7 @@ write long text. The reasons for the smallest current Claude model follow from t
 | Alternative | Why not |
 |---|---|
 | Claude Sonnet 5.5 or Opus 5.5 | 20 to 40 times the price per token for reasoning depth this task does not use: the numbers come from the backend, not from the model. The same code runs on them by changing `Anthropic__Model`. |
-| Claude Haiku 4.5 (the model of the first version) | ten times the price and a 200 000 token context; replaced by Haiku 5.5 without changing prompts or tools |
+| Claude Haiku 4.5 (the model of the first version) as the main model | ten times the price and a 200 000 token context; replaced by Haiku 5.5 without changing prompts or tools, and kept as the reserve model |
 | A model run on the own server | the server is a small virtual machine without a GPU; a model that fits on it does not call tools reliably |
 | No model: forms only | the forms exist and stay the fallback when Claude is unavailable; the assistant is the faster path for a request said in one sentence |
 
@@ -147,13 +168,27 @@ write long text. The reasons for the smallest current Claude model follow from t
 
 | Setting | Value | Reason |
 |---|---|---|
-| Thinking | off (`thinking: disabled`) | Haiku 5.5 thinks by default; the turns are short tool selections, thinking would spend the 1024-token limit and add latency, and the service replays only text and tool blocks |
-| `max_tokens` | 1024 | answers are short lists; a long answer is a sign of a problem |
+| Thinking | off (`thinking: disabled`) | Haiku 5.5 thinks by default; the turns are short tool selections, thinking would spend the output limit and add latency, and the service replays only text and tool blocks |
+| `max_tokens` | 4096 | answers are short lists, but a recipe proposal is one tool call that carries every ingredient and stage and must fit whole |
 | Sampling parameters | not sent | the model family no longer accepts them; consistency comes from the rules and the number check instead |
 | Prompt caching | the system prompt and the tool definitions are marked for caching | they are identical in every request; only the context line and the messages follow them |
 | History | the last 20 messages of the conversation | enough for a follow-up ("the rye one"), bounded cost |
 | Refusal | `stop_reason: refusal` is answered with a fixed sentence | the model family can decline a request; the answer is not read in that case |
-| Timeout and retry | 30 s, one retry on 429, 5xx and network errors | then `503` for the client |
+| Timeout and retry | 60 s, one retry on 429, 5xx and network errors | then the reserve model |
+
+### Reserve model
+
+`FallbackClaudeClient` wraps two implementations of `IClaudeClient`. A request goes to the main model; when that ends
+in a timeout, `429`, `5xx` or a network error after its retry, the same request is sent once to the reserve model. A
+refusal or an ordinary answer of the main model is never retried: the reserve covers outages, not disagreements.
+
+| Question | Answer |
+|---|---|
+| Which model | `claude-haiku-4-5`: the previous Haiku generation is served separately from Haiku 5.5, accepts the same request (tools, thinking off, prompt caching) and ran these prompts in the first version of the service |
+| What it costs | 1.00 and 5.00 USD per million input and output tokens; a turn answered by it is charged to the limits at these prices (`Assistant__FallbackPricing__*`) |
+| How it is seen | a warning in the log and the counter `oneloaf_ai_fallbacks_total` |
+| How to switch it off | leave `Anthropic__FallbackModel` empty: the service then answers `503` as before |
+| Another provider | the reserve is any `IClaudeClient`; a client for another provider is registered in its place in `Infrastructure/DependencyInjection.cs` and has to translate tool definitions, tool calls and tool results to that provider's format |
 
 The service depends on the model through one interface (`IClaudeClient`: request in, blocks and token counts out). The
 tests replace it with a scripted model, so the loop, the tools, the number check and the confirmation are tested

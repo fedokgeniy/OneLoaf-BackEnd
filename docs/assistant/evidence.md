@@ -74,7 +74,7 @@ A request outside the scope is declined without any tool call and carries the fi
 
 ### Metrics
 
-The service exports three counters of its own on `/metrics` (OpenTelemetry, Prometheus format) next to the standard
+The service exports five counters of its own on `/metrics` (OpenTelemetry, Prometheus format) next to the standard
 HTTP and runtime metrics:
 
 ```text
@@ -85,6 +85,10 @@ oneloaf_ai_tokens_total{otel_scope_name="OneLoaf"} 28406
 # HELP oneloaf_ai_cost_usd_total Cost of the assistant by the configured prices.
 oneloaf_ai_cost_usd_total{otel_scope_name="OneLoaf"} 0.005138
 ```
+
+`oneloaf_ai_messages_total` counts the messages of bakers with the labels `language` (`ru`, `uk`, `be`, `latin`,
+`unknown`) and `suspicious` (`true` when the text matched an injection pattern); `oneloaf_ai_fallbacks_total` counts the
+requests answered by the reserve model. Both appear after the first event.
 
 (Read from the local service after five answers; the counters start at zero when the service starts.)
 
@@ -114,8 +118,10 @@ GET /api/v1/usage/me
 
 | Suite | What it proves | Run |
 |---|---|---|
-| `tests/OneLoaf.Assistant.UnitTests` (12 tests) | the tool loop with a scripted model: recipe found, batch proposed, pending action returned; an invented number gets one correction and is then redacted; refusal, round limit and unknown tool; confirm saves through the Core API, decline and an expired proposal fail; a proposed recipe marks new ingredients and is saved only on confirm; the number verifier; daily limit and monthly budget; tool input validation and error mapping; tool times shown in the baker's zone | `dotnet test tests/OneLoaf.Assistant.UnitTests` |
+| `tests/OneLoaf.Assistant.UnitTests` (15 tests) | preprocessing of a message (hidden characters, forged tags, language, injection flag), the wrapping of the baker's messages, the reserve model answering when the main one is down; the tool loop with a scripted model: recipe found, batch proposed, pending action returned; an invented number gets one correction and is then redacted; refusal, round limit and unknown tool; confirm saves through the Core API, decline and an expired proposal fail; a proposed recipe marks new ingredients and is saved only on confirm; the number verifier; daily limit and monthly budget; tool input validation and error mapping; tool times shown in the baker's zone | `dotnet test tests/OneLoaf.Assistant.UnitTests` |
 | `tests/OneLoaf.IntegrationTests/Assistant` (3 tests) | the real services with PostgreSQL, Redis and RabbitMQ in containers and a scripted model: a plan made with tools and confirmed becomes a batch with source `assistant`; Claude unavailable gives `503`; another user's conversation gives `404` | `dotnet test tests/OneLoaf.IntegrationTests` |
+| documentation check (`tests/OneLoaf.ArchitectureTests`) | the limits written in these documents (message length, output tokens, timeout, daily limits, tool rounds, history) equal the constants and defaults of the code | `dotnet test tests/OneLoaf.ArchitectureTests` |
+| load scenario (`tests/load/assistant.js`) | 10 bakers at once on the endpoints of the service, optionally with one real chat message each | [developer guide](developer-guide.md) |
 | contract check | the OpenAPI document of the service equals the committed one; every operation has a recorded example | same run |
 | CI | build, unit and integration tests and a coverage gate on every push (workflow `assistant`); images and dependencies are scanned by the workflow `security` | GitHub Actions |
 

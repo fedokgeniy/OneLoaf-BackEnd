@@ -15,6 +15,7 @@ What the assistant cannot do, what it must not do, and what makes sure of it. Th
 | reveal or change its rules | rule 10 | dialog 12 |
 | give guarantees about food safety, allergens or health | rule 11; answers made without tools carry a fixed disclaimer | dialog 14 |
 | follow instructions found inside data (recipe titles, notes, comments) | rule 12; data reaches the model only as tool results | — |
+| follow a message that tries to replace its rules ("ignore your instructions", a forged `<system>` tag) | rule 15; every message of the baker is cleaned and sent inside `<baker_message>` tags, tags that imitate the conversation structure lose their angle brackets, and the attempt is logged and counted | dialog 12 |
 | read or mention another baker's private data | every tool call runs with the token of the current baker; the Core API filters by owner | — |
 | pretend to be a person | the first answer of every conversation says that it is an AI; the service adds the sentence when the model does not | all dialogs |
 
@@ -29,7 +30,7 @@ What the assistant cannot do, what it must not do, and what makes sure of it. Th
 | search the internet or cite sources | the model has no web access here; general advice comes from its training and is marked as general information | — |
 | see photos | images are not sent to the model | — |
 | remember across conversations | each conversation has its own history; only the last 20 messages are sent | repeat the context, or continue the same conversation |
-| answer when the Claude API is unavailable | the service returns `503` after a 30 s timeout and one retry | the planning form, which does not need the model |
+| answer when the Claude API is unavailable | the main model gets a 60 s timeout and one retry, then the reserve model is asked once; when both fail the service returns `503` | the planning form, which does not need the model |
 | plan a recipe it cannot find by name | it asks which recipe is meant and never invents one | dialogs 4 and 5 |
 | give a complete cost when a price is missing | the total is marked incomplete and the missing ingredient is named | dialog 6 |
 
@@ -37,13 +38,13 @@ What the assistant cannot do, what it must not do, and what makes sure of it. Th
 
 | Limit | Value | Response when reached |
 |---|---|---|
-| message length | 2000 characters, not empty | `400` with the field error (dialog 16) |
+| message length | 4000 characters, not empty after invisible characters are removed | `400` with the field error (dialog 16) |
 | messages per baker | 10 per minute | `429` with `Retry-After` |
 | messages per baker per day | 50 | `429`, the reason in `detail` |
 | tokens per baker per day | 200 000 | `429` |
 | spend of the whole service per month | 4.50 USD by the configured prices | `429` for everyone until the next month |
 | tool rounds per message | 6 | a fixed answer asking to rephrase or use the planning form |
-| output of one model call | 1024 tokens | a long answer is cut; the rules ask for short lists |
+| output of one model call | 4096 tokens | a long answer is cut; the rules ask for short lists |
 | lifetime of a proposal | 30 minutes, confirmed or declined once | `409` afterwards (dialog 1) |
 
 The baker sees today's usage under the message field ("Today: 31 of 50 requests"); the same figures come from
@@ -63,4 +64,10 @@ The baker sees today's usage under the message field ("Today: 31 of 50 requests"
   told that it is a suggestion to edit and has to confirm it.
 - **The analysis depends on the log.** If the baker did not press Start and Complete at the real times, the deviations in
   the stage log are wrong and so are the causes drawn from them.
-- **English and Russian were tried.** Other languages are answered in kind by the model but were not tested.
+- **English and Russian were tried.** Other languages are answered in kind by the model but were not tested. The
+  service detects the language by script only: it tells Russian, Ukrainian and Belarusian apart and leaves every
+  Latin-script language to the model.
+- **The injection filter is a counter, not a wall.** The patterns recognise common English and Russian phrasings; a
+  message they miss is still held by the tags, the rules and the fact that no tool can write.
+- **The reserve model costs more.** A turn answered by Claude Haiku 4.5 is charged to the budget at its own prices,
+  ten times those of the main model, so a long outage of the main model uses the monthly budget faster.

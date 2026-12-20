@@ -17,6 +17,9 @@ public static class Prompts
     /// </summary>
     public const string AiNotice = "I am the OneLoaf AI assistant.";
 
+    /// <summary><see cref="AiNotice"/> for a conversation in Russian.</summary>
+    public const string AiNoticeRussian = "Я ИИ-ассистент OneLoaf.";
+
     /// <summary>Disclaimer for general advice (no tool was used).</summary>
     public const string AdviceDisclaimer =
         "General information, not based on your data. No guarantee of food safety or allergen content.";
@@ -47,12 +50,13 @@ public static class Prompts
         return reader.ReadToEnd();
     }
 
-    /// <summary>Per-request context: the baker's local date and time zone.</summary>
-    public static string Context(DateTimeOffset now, TimeZoneInfo zone)
+    /// <summary>Per-request context: the baker's local date and time zone and, when detected, the language to answer in.</summary>
+    public static string Context(DateTimeOffset now, TimeZoneInfo zone, string? language = null)
     {
         ArgumentNullException.ThrowIfNull(zone);
         var local = TimeZoneInfo.ConvertTime(now, zone);
-        return string.Create(CultureInfo.InvariantCulture,
+        var context = string.Create(CultureInfo.InvariantCulture,
             $"Today is {local:yyyy-MM-dd dddd}, the time is {local:HH:mm}, the baker's time zone is {zone.Id} (UTC offset {local:zzz}).");
+        return language is null ? context : $"{context} The baker's latest message is written in {language}: answer in {language}.";
     }
 }

@@ -23,6 +23,12 @@ public sealed class AnthropicOptions
     [Required]
     public string Model { get; set; } = "claude-haiku-5-5";
 
+    /// <summary>
+    /// Model that answers when <see cref="Model"/> is unavailable; empty switches the reserve off. It must accept
+    /// requests with thinking disabled.
+    /// </summary>
+    public string FallbackModel { get; set; } = string.Empty;
+
     /// <summary>Output token limit per request.</summary>
     [Range(256, 64_000)]
     public int MaxTokens { get; set; } = 4096;
@@ -46,12 +52,20 @@ public sealed class AnthropicClaudeClient : IClaudeClient, IDisposable
     private const string UnavailableMessage = "The assistant is temporarily unavailable. Use the planning form or try again later.";
     private readonly AnthropicClient _client;
     private readonly AnthropicOptions _options;
+    private readonly string _model;
 
-    /// <summary>Creates the SDK client from the options.</summary>
+    /// <summary>Creates the SDK client for the main model of the options.</summary>
     public AnthropicClaudeClient(IOptions<AnthropicOptions> options)
+        : this(options, null)
+    {
+    }
+
+    /// <summary>Creates the SDK client for the given model, or for the main one of the options.</summary>
+    public AnthropicClaudeClient(IOptions<AnthropicOptions> options, string? model)
     {
         ArgumentNullException.ThrowIfNull(options);
         _options = options.Value;
+        _model = string.IsNullOrWhiteSpace(model) ? _options.Model : model;
         _client = new AnthropicClient
         {
             ApiKey = _options.ApiKey,
@@ -66,7 +80,7 @@ public sealed class AnthropicClaudeClient : IClaudeClient, IDisposable
         ArgumentNullException.ThrowIfNull(request);
         var parameters = new MessageCreateParams
         {
-            Model = _options.Model,
+            Model = _model,
             MaxTokens = _options.MaxTokens,
 
             // Claude Haiku 5.5 thinks by default. The assistant answers short questions with tool calls and replays only
