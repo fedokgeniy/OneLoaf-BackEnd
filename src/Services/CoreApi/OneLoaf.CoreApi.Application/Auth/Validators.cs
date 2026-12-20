@@ -13,7 +13,9 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
         RuleFor(x => x.Email)
             .NotEmpty()
             .MaximumLength(ValidationLimits.EmailMaxLength)
-            .Matches(ValidationLimits.EmailPattern).WithMessage("'Email' is not a valid e-mail address.");
+            .Matches(ValidationLimits.EmailPattern).WithMessage("'Email' is not a valid e-mail address.")
+            .Must(e => e is null || !e.Trim().EndsWith(ValidationLimits.DeletedAccountDomain, StringComparison.OrdinalIgnoreCase))
+            .WithMessage("'Email' is not a valid e-mail address.");
         RuleFor(x => x.Password)
             .NotEmpty()
             .Length(ValidationLimits.PasswordMinLength, ValidationLimits.PasswordMaxLength);

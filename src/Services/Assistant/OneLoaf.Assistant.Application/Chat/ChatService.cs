@@ -86,6 +86,8 @@ public sealed partial class ChatService(
 
         var zone = await GetTimeZoneAsync(cancellationToken);
         var messages = history.TakeLast(options.HistoryWindow)
+            .Where(m => m.Content.Length > 0)
+            .SkipWhile(m => m.Role != ChatRole.User)
             .Select(m => m.Role == ChatRole.User
                 ? ClaudeMessage.Text(ClaudeRole.User, MessagePreprocessor.Wrap(m.Content))
                 : ClaudeMessage.Text(ClaudeRole.Assistant, m.Content))
@@ -95,23 +97,37 @@ public sealed partial class ChatService(
         var turn = new Turn(new ToolContext(currentUser.Id, id)) { TimeZone = zone };
         var context = Prompts.Context(timeProvider.GetUtcNow(), zone, MessagePreprocessor.LanguageName(prepared.Language));
         var claudeRequest = new ClaudeRequest(Prompts.System, context, tools.Definitions, messages);
-        var answer = await RunLoopAsync(claudeRequest, turn, cancellationToken);
-
-        // Numbers the model was given: the baker's messages and the context (today's date, the time, the UTC offset).
-        var userTexts = history.Where(m => m.Role == ChatRole.User).Select(m => m.Content).Append(content).Append(context).ToList();
-        var check = NumberProvenanceVerifier.Verify(answer, turn.ToolOutputs, userTexts, zone);
-        if (!check.IsValid)
+        string answer;
+        VerificationResult check;
+        try
         {
-            messages.Add(ClaudeMessage.Text(ClaudeRole.Assistant, answer));
-            messages.Add(ClaudeMessage.Text(ClaudeRole.User,
-                string.Format(CultureInfo.InvariantCulture, NumberCorrectionFormat, string.Join(", ", check.Unverified))));
-            answer = await RunLoopAsync(claudeRequest with { Messages = messages }, turn, cancellationToken);
+            answer = await RunLoopAsync(claudeRequest, messages, turn, cancellationToken);
+
+            // Numbers the model was given: the baker's messages and the context (today's date, the time, the UTC offset).
+            var userTexts = history.Where(m => m.Role == ChatRole.User).Select(m => m.Content).Append(content).Append(context).ToList();
             check = NumberProvenanceVerifier.Verify(answer, turn.ToolOutputs, userTexts, zone);
             if (!check.IsValid)
             {
-                LogUnverified(logger, id, check.Unverified.Count);
-                answer = NumberProvenanceVerifier.Redact(answer, check.Unverified);
+                messages.Add(ClaudeMessage.Text(ClaudeRole.Assistant, answer));
+                messages.Add(ClaudeMessage.Text(ClaudeRole.User,
+                    string.Format(CultureInfo.InvariantCulture, NumberCorrectionFormat, string.Join(", ", check.Unverified))));
+                answer = await RunLoopAsync(claudeRequest, messages, turn, cancellationToken);
+                check = NumberProvenanceVerifier.Verify(answer, turn.ToolOutputs, userTexts, zone);
+                if (!check.IsValid)
+                {
+                    LogUnverified(logger, id, check.Unverified.Count);
+                    answer = NumberProvenanceVerifier.Redact(answer, check.Unverified);
+                }
             }
+        }
+        catch
+        {
+            if (turn.TotalTokens > 0)
+            {
+                await usageGuard.RecordAsync(turn.TotalTokens, turn.CostUsd, CancellationToken.None);
+            }
+
+            throw;
         }
 
         // The first answer of a conversation says that an AI is answering, whether or not the model remembered to.
@@ -123,7 +139,7 @@ public sealed partial class ChatService(
         var cost = turn.CostUsd;
         var stored = await conversations.AddMessageAsync(id,
             new NewMessage(ChatRole.Assistant, answer, InputTokens: turn.InputTokens, OutputTokens: turn.OutputTokens), cancellationToken);
-        await usageGuard.RecordAsync(turn.InputTokens, turn.OutputTokens, cost, cancellationToken);
+        await usageGuard.RecordAsync(turn.TotalTokens, cost, cancellationToken);
         LogTurn(logger, id, turn.ToolCalls.Count, turn.InputTokens, turn.OutputTokens);
 
         return new ChatReplyDto(stored, turn.Context.PendingAction, turn.ToolCalls,
@@ -149,7 +165,7 @@ public sealed partial class ChatService(
             payload.RootElement, cancellationToken);
         if (!response.IsSuccess)
         {
-            throw new ConflictException(CoreApiTool.ToResult(response).Content);
+            throw new ConflictException(CoreApiTool.ProblemText(response));
         }
 
         using var created = JsonDocument.Parse(response.Body);
@@ -167,10 +183,12 @@ public sealed partial class ChatService(
         await pendingActions.DeleteAsync(actionId, cancellationToken);
     }
 
-    /// <summary>Runs Claude with tools until it answers or the round limit is reached; returns the final text.</summary>
-    internal async Task<string> RunLoopAsync(ClaudeRequest request, Turn turn, CancellationToken cancellationToken)
+    /// <summary>
+    /// Runs Claude with tools until it answers or the round limit is reached; returns the final text. Tool calls and
+    /// their results are appended to <paramref name="messages"/>, so a later request still carries them.
+    /// </summary>
+    internal async Task<string> RunLoopAsync(ClaudeRequest request, List<ClaudeMessage> messages, Turn turn, CancellationToken cancellationToken)
     {
-        var messages = request.Messages.ToList();
         for (var round = 0; round <= options.MaxToolRounds; round++)
         {
             var response = await claude.SendAsync(request with { Messages = messages }, cancellationToken);
@@ -182,7 +200,7 @@ public sealed partial class ChatService(
 
             if (response.StopReason != StopReasons.ToolUse || response.ToolUses.Count == 0)
             {
-                return response.Text;
+                return response.Text.Length == 0 ? Prompts.RoundLimitAnswer : response.Text;
             }
 
             if (round == options.MaxToolRounds)
@@ -288,7 +306,9 @@ internal sealed class Turn(ToolContext context)
 
     public int OutputTokens { get; private set; }
 
-    public int CacheReadTokens { get; private set; }
+    public int CacheTokens { get; private set; }
+
+    public int TotalTokens => InputTokens + OutputTokens + CacheTokens;
 
     public decimal CostUsd { get; private set; }
 
@@ -301,7 +321,7 @@ internal sealed class Turn(ToolContext context)
         CostUsd += costUsd;
         InputTokens += response.InputTokens;
         OutputTokens += response.OutputTokens;
-        CacheReadTokens += response.CacheReadTokens;
+        CacheTokens += response.CacheReadTokens + response.CacheWriteTokens;
     }
 
     public void Record(string tool, ToolResult result)

@@ -81,9 +81,9 @@ SELECT b.id, (SELECT r.id FROM recipes r WHERE r.owner_id = b.owner_id ORDER BY 
        1 + (random() * 5)::int, 1
 FROM v_batches b;
 
-INSERT INTO batch_stages (batch_item_id, sort_order, name, stage_type_code, planned_min_minutes, planned_max_minutes,
+INSERT INTO batch_stages (batch_item_id, sort_order, step_no, name, stage_type_code, planned_min_minutes, planned_max_minutes,
                           planned_start_at, planned_end_min_at, planned_end_max_at, status, extended_minutes, is_overridden)
-SELECT bi.id, s.ord, s.name, s.code, s.mn, s.mx,
+SELECT bi.id, s.ord, s.ord, s.name, s.code, s.mn, s.mx,
        b.start_at + make_interval(mins => s.off), b.start_at + make_interval(mins => s.off + s.mn),
        b.start_at + make_interval(mins => s.off + s.mx), 'pending', 0, false
 FROM v_batches b

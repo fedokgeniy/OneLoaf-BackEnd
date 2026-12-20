@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using OneLoaf.Assistant.Application.Budget;
 using OneLoaf.Assistant.Application.Chat;
@@ -56,7 +57,7 @@ public static class DependencyInjection
         services.AddHttpClient<ICoreApiClient, CoreApiClient>((sp, http) =>
                 http.BaseAddress = new Uri(sp.GetRequiredService<IOptions<CoreApiOptions>>().Value.CoreApiBaseUrl))
             .AddCorrelationIdPropagation()
-            .AddStandardResilienceHandler();
+            .AddStandardResilienceHandler(resilience => resilience.Retry.DisableForUnsafeHttpMethods());
 
         services.AddValidatedOptions<RedisOptions>(RedisOptions.SectionName);
         services.AddSingleton<IConnectionMultiplexer>(sp =>

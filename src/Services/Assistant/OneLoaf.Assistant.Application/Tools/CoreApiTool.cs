@@ -36,6 +36,12 @@ public abstract class CoreApiTool(ICoreApiClient coreApi) : IAssistantTool
             return new ToolResult(response.Body, false);
         }
 
+        return ToolResult.Error($"{(int)response.Status}: {ProblemText(response)}");
+    }
+
+    /// <summary>The title and detail of a failed Core API response as plain text.</summary>
+    internal static string ProblemText(CoreApiResponse response)
+    {
         var title = "The request failed.";
         try
         {
@@ -50,6 +56,6 @@ public abstract class CoreApiTool(ICoreApiClient coreApi) : IAssistantTool
             // Not a problem document; keep the generic message.
         }
 
-        return ToolResult.Error($"{(int)response.Status}: {title}");
+        return title;
     }
 }

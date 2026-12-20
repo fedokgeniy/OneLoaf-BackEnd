@@ -24,7 +24,7 @@ public sealed partial class ReminderDispatcher(
         ArgumentNullException.ThrowIfNull(integrationEvent);
         ArgumentNullException.ThrowIfNull(context);
         var reminder = await reminders.GetAsync(integrationEvent.ReminderId, cancellationToken);
-        if (reminder is not { Status: ReminderStatus.Scheduled })
+        if (reminder is not { Status: ReminderStatus.Scheduled } || reminder.DueAt > timeProvider.GetUtcNow())
         {
             return;
         }

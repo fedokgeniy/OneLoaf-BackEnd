@@ -9,6 +9,9 @@ public static class ValidationLimits
     /// <summary>Same pattern as <c>ck_users_email_format</c>, so a valid request never fails in the database.</summary>
     public const string EmailPattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
 
+    /// <summary>Domain of the e-mail a deleted account gets; nobody registers with it.</summary>
+    public const string DeletedAccountDomain = "@anonymized.invalid";
+
     /// <summary>Minimum password length.</summary>
     public const int PasswordMinLength = 8;
 

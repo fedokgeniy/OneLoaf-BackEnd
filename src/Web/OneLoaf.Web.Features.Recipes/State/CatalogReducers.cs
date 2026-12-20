@@ -135,10 +135,6 @@ public static class CatalogReducers
     [ReducerMethod(typeof(DeleteIngredient))]
     public static CatalogState OnDelete(CatalogState state) => state with { Busy = true };
 
-    /// <summary>A command runs.</summary>
-    [ReducerMethod(typeof(AddPrice))]
-    public static CatalogState OnAddPrice(CatalogState state) => state with { Busy = true };
-
     /// <summary>Saved: select it.</summary>
     [ReducerMethod]
     public static CatalogState OnSaved(CatalogState state, IngredientSaved action) =>
@@ -149,19 +145,11 @@ public static class CatalogReducers
     public static CatalogState OnDeleted(CatalogState state, IngredientDeleted action) =>
         state with { Busy = false, SelectedId = state.SelectedId == action.Id ? null : state.SelectedId };
 
-    /// <summary>Price added.</summary>
-    [ReducerMethod(typeof(PriceAdded))]
-    public static CatalogState OnPriceAdded(CatalogState state) => state with { Busy = false };
-
     /// <summary>Command failed.</summary>
     [ReducerMethod(typeof(CatalogCommandFailed))]
     public static CatalogState OnFailed(CatalogState state) => state with { Busy = false, PhotoBusy = false };
 
-    /// <summary>A new price changes recipe costs: the recipe detail recalculates on its next visit.</summary>
-    [ReducerMethod(typeof(PriceAdded))]
-    public static RecipeDetailState DetailAfterPrice(RecipeDetailState state) => RecipeDetailState.Initial;
-
-    /// <summary>A replaced or deleted price changes recipe costs as well.</summary>
+    /// <summary>A replaced or deleted price changes recipe costs: the recipe detail recalculates on its next visit.</summary>
     [ReducerMethod(typeof(PriceChanged))]
     public static RecipeDetailState DetailAfterPriceChange(RecipeDetailState state) => RecipeDetailState.Initial;
 

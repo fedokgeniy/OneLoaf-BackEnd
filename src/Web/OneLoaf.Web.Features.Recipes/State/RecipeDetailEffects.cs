@@ -68,18 +68,6 @@ public sealed class RecipeDetailEffects(IRecipesApi api, IState<RecipeDetailStat
         }
     }
 
-    /// <summary>Price date changed: only the cost depends on it.</summary>
-    [EffectMethod(typeof(ChangeAsOf))]
-    public Task HandleChangeAsOf(IDispatcher dispatcher)
-    {
-        ArgumentNullException.ThrowIfNull(dispatcher);
-        if (state.Value.Input is { } input)
-        {
-            dispatcher.Dispatch(new LoadCalculation(input, CostOnly: true));
-        }
-
-        return Task.CompletedTask;
-    }
 
     /// <summary>Timeline start changed.</summary>
     [EffectMethod]

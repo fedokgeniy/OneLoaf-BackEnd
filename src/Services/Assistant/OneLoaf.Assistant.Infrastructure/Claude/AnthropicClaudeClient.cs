@@ -104,7 +104,8 @@ public sealed class AnthropicClaudeClient : IClaudeClient, IDisposable
                 message.Content.Select(FromBlock).OfType<ClaudeBlock>().ToList(),
                 (int)message.Usage.InputTokens,
                 (int)message.Usage.OutputTokens,
-                (int)(message.Usage.CacheReadInputTokens ?? 0));
+                (int)(message.Usage.CacheReadInputTokens ?? 0),
+                CacheWriteTokens: (int)(message.Usage.CacheCreationInputTokens ?? 0));
         }
         catch (Exception ex) when (ex is AnthropicRateLimitException or Anthropic5xxException or AnthropicIOException
                                        or TaskCanceledException && !cancellationToken.IsCancellationRequested)

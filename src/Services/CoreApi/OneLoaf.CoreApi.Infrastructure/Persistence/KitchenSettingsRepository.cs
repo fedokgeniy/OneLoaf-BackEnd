@@ -69,8 +69,15 @@ public sealed class KitchenSettingsRepository(OneLoafDbContext db) : IKitchenSet
         }
 
         db.KitchenEquipment.RemoveRange(existing.Where(e => !kept.Contains(e.Id)));
+        db.ChangeTracker.DetectChanges();
+        var equipmentChanged = db.ChangeTracker.Entries<KitchenEquipment>().Any(e => e.State != EntityState.Unchanged);
         await db.SaveChangesAsync(cancellationToken);
-        await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_replan_planned_batches({ownerId})", cancellationToken);
+        if (equipmentChanged)
+        {
+            // Rebuilding a plan drops the durations the baker changed in it, so it is done only for new equipment.
+            await db.Database.ExecuteSqlInterpolatedAsync($"CALL sp_replan_planned_batches({ownerId})", cancellationToken);
+        }
+
         await transaction.CommitAsync(cancellationToken);
         db.ChangeTracker.Clear();
         return true;

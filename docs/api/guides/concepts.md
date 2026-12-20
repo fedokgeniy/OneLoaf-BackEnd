@@ -95,7 +95,7 @@ the same time; a load that has no free oven or mixer waits for one, and the next
 last load. All planned and running batches of a kitchen share one queue, so a change in one batch (a later start, an
 extended stage, a cancellation) moves the waiting loads of the others. An oven with a heat-up time is switched on that
 early: the load carries `preheatStartAt` and the baker gets an `oven_preheat` reminder. A kitchen without ovens or
-mixers is planned as before, one stage per recipe stage with no waiting.
+mixers is planned with one stage per recipe stage and no waiting.
 
 ```mermaid
 stateDiagram-v2
@@ -131,7 +131,7 @@ and deviations per recipe. Everything exports to CSV.
 
 ## Reminders and notifications
 
-Reminders (`starter_feeding`, `before_kneading`, `stage_start`) are rows in the database, created by procedures and
+Reminders (`starter_feeding`, `before_kneading`, `stage_start`, `oven_preheat`) are rows in the database, created by procedures and
 triggers. The Notification service polls them, publishes `reminder.due` to RabbitMQ and delivers by Web Push (or
 e-mail) — see [architecture](../architecture/overview.md#reminder-pipeline).
 

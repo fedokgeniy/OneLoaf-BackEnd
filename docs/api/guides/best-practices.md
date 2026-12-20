@@ -23,7 +23,7 @@
 | `429`, `503` | wait `Retry-After`, retry once; for the assistant offer the form-based path meanwhile |
 | network error on `GET`/`PUT`/`DELETE` | retry with backoff (1 s, 2 s, 4 s) |
 | network error on a create (`POST`) | read back before retrying — see [idempotency](idempotency.md) |
-| `401` | log in again, then repeat the request once |
+| `401` | refresh the session (`POST /auth/refresh`) or, when that fails, log in again; then repeat the request once |
 | `400`, `404`, `409`, `422` | do not retry unchanged |
 
 ## Caching

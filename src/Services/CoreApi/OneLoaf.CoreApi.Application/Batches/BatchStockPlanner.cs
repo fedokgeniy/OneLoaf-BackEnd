@@ -32,7 +32,13 @@ public static class BatchStockPlanner
         }
 
         // The scarcest ingredient decides: the share of the full recipe the stock covers.
-        var ratio = rows.Where(r => r.NeededFull > 0).Min(r => Math.Max(r.Available, 0m) / r.NeededFull);
+        var ratios = rows.Where(r => r.NeededFull > 0).Select(r => Math.Max(r.Available, 0m) / r.NeededFull).ToList();
+        if (ratios.Count == 0)
+        {
+            return new BatchStockDto(shortages, null, null);
+        }
+
+        var ratio = ratios.Min();
         var scale = Math.Min(1m, Math.Floor(ratio * 10_000m) / 10_000m);
         var maxLoaves = singleItemLoaves is { } loaves ? (int)Math.Floor(loaves * ratio) : 0;
         return new BatchStockDto(

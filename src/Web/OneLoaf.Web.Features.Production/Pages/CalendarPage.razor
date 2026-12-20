@@ -118,6 +118,8 @@
     [SupplyParameterFromQuery(Name = "week")]
     public string? WeekParameter { get; set; }
 
+    private CalendarWeek? _loadedWeek;
+
     private CalendarWeek ThisWeek => CalendarWeek.Of(Time.GetLocalNow());
 
     private CalendarWeek Week => CalendarWeek.Parse(WeekParameter) ?? ThisWeek;
@@ -127,8 +129,9 @@
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (State.Value.Week != Week || State.Value.Plan is Loadable<WeekPlan>.NotAsked)
+        if (_loadedWeek != Week)
         {
+            _loadedWeek = Week;
             Dispatcher.Dispatch(new LoadWeek(Week));
         }
     }

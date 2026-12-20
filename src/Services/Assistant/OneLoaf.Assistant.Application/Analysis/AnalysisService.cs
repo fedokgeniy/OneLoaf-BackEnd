@@ -35,15 +35,23 @@ public sealed partial class AnalysisService(
     /// <summary>Message for a missing record.</summary>
     public const string NotFoundMessage = "The bake record was not found.";
 
+    /// <summary>Message when the model gave no analysis.</summary>
+    public const string NoAnalysisMessage = "The assistant could not analyse this bake. Please try again later.";
+
     private const int MaxRounds = 3;
 
     /// <summary>Runs the analysis and stores it.</summary>
     public async Task<AnalysisDto> AnalyseAsync(Guid bakeRecordId, CancellationToken cancellationToken)
     {
         var record = await coreApi.SendAsync(HttpMethod.Get, $"{CoreApiRoutes.BakeRecords}/{bakeRecordId}", null, cancellationToken);
-        if (!record.IsSuccess)
+        if (record.Status == System.Net.HttpStatusCode.NotFound)
         {
             throw new NotFoundException(NotFoundMessage);
+        }
+
+        if (!record.IsSuccess)
+        {
+            throw new ExternalServiceUnavailableException(CoreApiTool.ProblemText(record));
         }
 
         using (var json = JsonDocument.Parse(record.Body))
@@ -57,7 +65,7 @@ public sealed partial class AnalysisService(
         await usageGuard.EnsureAllowedAsync(cancellationToken);
         var context = new ToolContext(currentUser.Id, Guid.Empty);
         var outputs = new List<string>();
-        int input = 0, output = 0;
+        int input = 0, output = 0, tokens = 0;
         var cost = 0m;
         var messages = new List<ClaudeMessage>
         {
@@ -67,32 +75,48 @@ public sealed partial class AnalysisService(
             tools.DefinitionsFor(ToolNames.GetBakeAnalysisData), messages);
 
         var text = string.Empty;
-        for (var round = 0; round < MaxRounds; round++)
+        try
         {
-            var response = await claude.SendAsync(request with { Messages = messages }, cancellationToken);
-            input += response.InputTokens;
-            output += response.OutputTokens;
-            cost += usageGuard.Cost(response);
-            if (response.StopReason != StopReasons.ToolUse)
+            for (var round = 0; round < MaxRounds; round++)
             {
-                text = response.StopReason == StopReasons.Refusal ? Prompts.RefusalAnswer : response.Text;
-                break;
-            }
-
-            messages.Add(new ClaudeMessage(ClaudeRole.Assistant, response.Content));
-            var results = new List<ClaudeBlock>();
-            foreach (var use in response.ToolUses)
-            {
-                var result = await tools.ExecuteAsync(use.Name, use.Input, context, cancellationToken);
-                if (!result.IsError)
+                var response = await claude.SendAsync(request with { Messages = messages }, cancellationToken);
+                input += response.InputTokens;
+                output += response.OutputTokens;
+                tokens += response.InputTokens + response.OutputTokens + response.CacheReadTokens + response.CacheWriteTokens;
+                cost += usageGuard.Cost(response);
+                if (response.StopReason != StopReasons.ToolUse)
                 {
-                    outputs.Add(result.Content);
+                    text = response.StopReason == StopReasons.Refusal ? string.Empty : response.Text;
+                    break;
                 }
 
-                results.Add(new ClaudeToolResultBlock(use.Id, result.Content, result.IsError));
-            }
+                messages.Add(new ClaudeMessage(ClaudeRole.Assistant, response.Content));
+                var results = new List<ClaudeBlock>();
+                foreach (var use in response.ToolUses)
+                {
+                    var result = await tools.ExecuteAsync(use.Name, use.Input, context, cancellationToken);
+                    if (!result.IsError)
+                    {
+                        outputs.Add(result.Content);
+                    }
 
-            messages.Add(new ClaudeMessage(ClaudeRole.User, results));
+                    results.Add(new ClaudeToolResultBlock(use.Id, result.Content, result.IsError));
+                }
+
+                messages.Add(new ClaudeMessage(ClaudeRole.User, results));
+            }
+        }
+        finally
+        {
+            if (tokens > 0)
+            {
+                await usageGuard.RecordAsync(tokens, cost, CancellationToken.None);
+            }
+        }
+
+        if (text.Length == 0)
+        {
+            throw new ExternalServiceUnavailableException(NoAnalysisMessage);
         }
 
         var check = NumberProvenanceVerifier.Verify(text, outputs, [bakeRecordId.ToString()], TimeZoneInfo.Utc);
@@ -101,10 +125,9 @@ public sealed partial class AnalysisService(
             new { analysis }, cancellationToken);
         if (!saved.IsSuccess)
         {
-            throw new ConflictException(CoreApiTool.ToResult(saved).Content);
+            throw new ConflictException(CoreApiTool.ProblemText(saved));
         }
 
-        await usageGuard.RecordAsync(input, output, cost, cancellationToken);
         LogAnalysed(logger, bakeRecordId, input, output);
         return new AnalysisDto(bakeRecordId, analysis, check.Unverified);
     }

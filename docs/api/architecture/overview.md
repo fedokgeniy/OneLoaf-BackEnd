@@ -8,7 +8,7 @@ flowchart LR
     visitor([Visitor<br/>anonymous])
     admin([Administrator])
     subgraph oneloaf[OneLoaf]
-        web[Blazor Web App + PWA<br/><i>separate project</i>]
+        web[Blazor WebAssembly SPA + PWA<br/><i>src/Web</i>]
         api[OneLoaf backend<br/>Core API · AI Assistant · Notification]
     end
     claude[(Anthropic Claude API)]
@@ -197,6 +197,7 @@ flowchart LR
     gh[GitHub Actions<br/>per-service workflows] -->|images :sha, :latest| ghcr[(GHCR)]
     subgraph vm[Linux VM — docker compose]
         caddy2[caddy :80 :443]
+        web2[web<br/>static client]
         core2[core-api]
         asst2[assistant]
         notif2[notification]
@@ -207,12 +208,13 @@ flowchart LR
         backup[db-backup<br/>daily pg_dump]
     end
     ghcr -->|deploy.yml: pull, migrate, up, smoke test| vm
-    caddy2 --> core2 & asst2 & notif2
+    caddy2 --> web2 & core2 & asst2 & notif2
+    core2 -->|photos and stage media| s3[(Amazon S3)]
 ```
 
 Only Caddy publishes ports. Configuration is environment variables written from the GitHub Environment secret
-(`deploy/docker-compose.prod.yml`). Each service has its own workflow with path filters, so a change to one service
-builds, tests and ships only that service; `security.yml` scans secrets, dependencies and images. `deploy.yml` runs
+(`deploy/docker-compose.prod.yml`). Each service and the web client (`web.yml`) has its own workflow with path filters, so a change to one of them
+builds, tests and ships only that part; `security.yml` scans secrets, dependencies and images. `deploy.yml` runs
 only after such a workflow has succeeded on `master`: it copies `deploy/` to the server over SSH, writes `.env`, pulls
 the images, runs the migrator, recreates the changed containers and checks `/` and `/health/ready` of every service.
 

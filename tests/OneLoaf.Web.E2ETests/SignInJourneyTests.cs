@@ -46,6 +46,7 @@ public sealed class SignInJourneyTests(WebAppFixture app) : IClassFixture<WebApp
 
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
         await page.WaitForURLAsync("**/login");
+        await Assertions.Expect(page.GetByLabel("E-mail")).ToBeVisibleAsync();
         Assert.Null(await page.EvaluateAsync<string?>("sessionStorage.getItem('oneloaf.token')"));
     }
 

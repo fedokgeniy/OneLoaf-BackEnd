@@ -1,7 +1,7 @@
 # Database security
 
 Roles and privileges, storage of passwords and secrets, protection of personal data.
-Covered by the tests `db/tests/security_audit.sql` (57 checks), `security_app.sql` (17) and `security_reader.sql` (16).
+Covered by the tests `db/tests/security_audit.sql` (64 checks), `security_app.sql` (17) and `security_reader.sql` (16).
 
 ## 1. Roles
 
@@ -9,7 +9,7 @@ Covered by the tests `db/tests/security_audit.sql` (57 checks), `security_app.sq
 |---|---|---|---|
 | `app_admin` | LOGIN | The migrator (`OneLoaf.DbMigrator`, `dotnet ef`) | Owner of the database, the schema and all objects: DDL, changes of reference data, granting privileges. Not a superuser; cannot create roles or databases |
 | `app_write` | group (NOLOGIN) | Application services: Core API, AI Assistant, Notification | `SELECT, INSERT, UPDATE, DELETE` on workspace and library data; read-only reference data; execution of functions and procedures; reading views. No DDL, no `TRUNCATE`, no access to the migration history |
-| `app_read` | group (NOLOGIN) | Reports, support, analytics | Read-only access to tables without personal data and free text, to views and statistics; execution of calculation functions. Users only through the masking view |
+| `app_read` | group (NOLOGIN) | Reports, support, analytics | Read-only access to the tables without account data and without the text of conversations, comments and reports, to views and statistics; execution of calculation functions. Users only through the masking view |
 | `oneloaf_app` | LOGIN, member of `app_write` | Connection string of the services | Same as `app_write`; `statement_timeout = 30s`, at most 50 connections |
 | `oneloaf_reader` | LOGIN, member of `app_read` | Connection string of reports | Same as `app_read`; `statement_timeout = 60s`, at most 10 connections |
 
@@ -46,8 +46,11 @@ W - `SELECT/INSERT/UPDATE/DELETE`, R - `SELECT` only, C - `SELECT` on some colum
 | Calculation functions, masking functions | execute | execute |
 | `PUBLIC` | nothing: privileges on the schema, tables and functions are revoked | |
 
-`app_read` gets tables without personal data: numbers, recipes, schedules. Tables with free text written by users (chat,
-comments, reports, bake feedback) are not granted because the text may contain personal data.
+`app_read` gets the tables of the workspace: numbers, recipes, schedules. The tables that hold conversations, comments
+and reports (`chat_conversations`, `chat_messages`, `recipe_comments`, `content_reports`, `batch_comments`) are not
+granted, because their text may contain personal data. Two tables are granted by column: `stock_movements` without
+`note`, and `bake_records` without `comment` and `assistant_analysis`. The text a baker writes in a recipe or a batch
+(titles, descriptions, instructions, notes) belongs to the readable tables.
 
 ## 3. Privileges on new objects
 
@@ -87,7 +90,7 @@ bootstrap), not MD5.
 |---|---|---|
 | E-mail, name | `users` | No access for `app_read`; reports use `v_users_masked` (`fn_mask_email`: `anna.baker@example.com` becomes `a***@e***.com`, `fn_mask_name`: `Anna Baker` becomes `A*** B***`, dates without time) |
 | Password | `users.password_hash` | Strong hash only (section 4) |
-| Free text | chat, comments, reports, feedback | No access for `app_read`; column privileges on `bake_records` |
+| Free text | chat, comments, reports, feedback | No access for `app_read`; column privileges on `bake_records` and `stock_movements` |
 | Device subscriptions | `push_subscriptions` | No access for `app_read`; deleted together with the account |
 | Sign-ins | `refresh_tokens` | Only the SHA-256 hash of a refresh token is stored; no access for `app_read`; deleted together with the account and by anonymization |
 

@@ -28,8 +28,6 @@ public sealed class AssistantTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // ---- US-35 number provenance ----
-
     [Fact]
     public void US35_Verifier_AcceptsToolAndUserNumbers_RejectsInventedOnes()
     {
@@ -71,8 +69,6 @@ public sealed class AssistantTests
         Assert.True(result.IsValid);
     }
 
-    // ---- Budget ----
-
     [Fact]
     public async Task UsageGuard_DailyLimitAndMonthlyBudget_Throw429()
     {
@@ -88,12 +84,10 @@ public sealed class AssistantTests
 
         Assert.Equal(0.00016m, guard.Cost(new ClaudeResponse(StopReasons.EndTurn, [], 1000, 100, 1000)));
         Assert.Equal(0.0016m, guard.Cost(new ClaudeResponse(StopReasons.EndTurn, [], 1000, 100, 1000, Fallback: true)));
-        await guard.RecordAsync(1000, 100, 0.00016m, Ct);
+        await guard.RecordAsync(1100, 0.00016m, Ct);
         Assert.Equal(1100, _usage.AddedTokens);
         Assert.Equal(_options.DailyTokenLimit, (await guard.GetTodayAsync(Ct)).TokenLimit);
     }
-
-    // ---- Preprocessing, prompt injection and the reserve model ----
 
     [Fact]
     public void Preprocessor_CleansTheTextDetectsTheLanguageAndFlagsInjections()
@@ -152,8 +146,6 @@ public sealed class AssistantTests
         using var alone = new FallbackClaudeClient(new DownClaude(), null, _telemetry, NullLogger<FallbackClaudeClient>.Instance);
         await Assert.ThrowsAsync<ExternalServiceUnavailableException>(() => alone.SendAsync(new ClaudeRequest("s", "c", [], []), Ct));
     }
-
-    // ---- US-34 conversation loop ----
 
     [Fact]
     public async Task US34_Loop_FindsRecipeProposesBatchAndReturnsPendingAction()
@@ -288,8 +280,6 @@ public sealed class AssistantTests
         await Assert.ThrowsAsync<NotFoundException>(() => chat.DeleteAsync(created.Id, Ct));
     }
 
-    // ---- US-36 analysis ----
-
     [Fact]
     public async Task US36_Analysis_RequiresFeedbackAndStoresTheText()
     {
@@ -309,8 +299,6 @@ public sealed class AssistantTests
         await Assert.ThrowsAsync<BusinessRuleException>(() => Analysis(claude).AnalyseAsync(noFeedback, Ct));
         await Assert.ThrowsAsync<NotFoundException>(() => Analysis(claude).AnalyseAsync(Guid.NewGuid(), Ct));
     }
-
-    // ---- Tools ----
 
     [Fact]
     public async Task Tools_ValidateInputAndMapCoreApiErrors()

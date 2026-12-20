@@ -1,4 +1,5 @@
 using OneLoaf.CoreApi.Application.Batches;
+using OneLoaf.CoreApi.Application.Calculations;
 using OneLoaf.CoreApi.Application.Common;
 using OneLoaf.CoreApi.Application.History;
 using OneLoaf.CoreApi.Application.Starters;
@@ -185,6 +186,10 @@ internal sealed class FakeBatchRepository : IBatchRepository
     public Task<IReadOnlyList<KneadingItem>?> GetKneadingItemsAsync(Guid ownerId, Guid batchId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<KneadingItem>?>(Batches.TryGetValue(batchId, out var b) && b.Owner == ownerId ? KneadingItems : null);
 
+    public Task<IReadOnlyDictionary<Guid, ProductionFigures>> GetKneadingFiguresAsync(Guid batchId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, ProductionFigures>>(KneadingItems.GroupBy(i => i.RecipeId)
+            .ToDictionary(g => g.Key, g => new ProductionFigures(960m * g.Sum(i => i.Loaves), 1, 100m * g.Sum(i => i.Loaves))));
+
     private Task Record(string call)
     {
         Calls.Add(call);
@@ -283,6 +288,8 @@ internal sealed class FakePhotoStorage : IPhotoStorage
 internal sealed class FakeBakeRecordRepository : IBakeRecordRepository
 {
     public Dictionary<Guid, (Guid Owner, BakeRecordDto Record)> Records { get; } = [];
+
+    public Task RefreshStatisticsAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 
     public Guid Add(Guid owner)
     {

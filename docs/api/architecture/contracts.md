@@ -11,7 +11,7 @@ service exchange events over RabbitMQ. Both are contracts — changing them foll
 | Identity | the baker's bearer token, forwarded unchanged — no service account |
 | Correlation | `X-Correlation-ID` and `traceparent` forwarded |
 | Resilience | standard resilience handler: timeout, retries with jitter for transient errors, circuit breaker |
-| Endpoints used | `GET /recipes`, `GET /recipes/{id}`, the calculator endpoints, `GET /starters`, `GET /ingredients/{id}/prices`, `GET /warnings`, `POST /batches/preview`, `POST /batches`, `GET /bake-records/{id}`, `GET …/stage-log`, `PUT …/analysis` |
+| Endpoints used | `GET /recipes`, `GET /recipes/{id}`, the calculator endpoints, `GET /starters`, `GET /ingredients`, `GET /ingredients/{id}/prices`, `GET /kitchen-settings`, `GET /warnings`, `POST /recipes/drafts`, `POST /batches/preview`, `POST /batches`, `GET /bake-records/{id}`, `GET …/stage-log`, `PUT …/analysis` |
 | Errors | Core API problem details are passed to the model as a failed tool result (the turn continues) |
 
 These endpoints are part of the public Core API contract ([reference](../reference/core-api.md)); the assistant has no

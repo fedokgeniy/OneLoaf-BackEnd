@@ -1,67 +1,88 @@
 # Frontend decisions (ADR-F)
 
-Short records: context → decision → consequences. Add a new record instead of rewriting an accepted one.
+Each record has the same parts: context, decision, consequences. The numbers are stable: the code cites them in
+comments.
 
 ## ADR-F01 Blazor WebAssembly standalone SPA
 
-Context: the approved topic fixes Blazor; the general FE requirements ask for an SPA. Decision: standalone WebAssembly
-(no server render modes), PWA template. Consequences: static hosting behind Caddy, larger first load (mitigated by
-trimming, compression, lazy assemblies, service-worker cache), no prerendering.
+**Context.** The approved topic fixes Blazor; the general frontend requirements ask for an SPA.
+**Decision.** Standalone WebAssembly with the PWA template, no server render modes. The comparison of the options is in
+[tech-stack.md](tech-stack.md) §1.
+**Consequences.** Static hosting; a larger first load, reduced by trimming, compression, lazy assemblies and the
+service-worker cache; no prerendering.
 
 ## ADR-F02 Fluxor for global state, component state for local
 
-Decision: Fluxor slices per feature + app slices in Shared; `Loadable<T>` for every async value. Consequences:
-predictable data flow, testable reducers/effects; slight boilerplate per action.
+**Context.** Several screens react to the same change (a batch created by the assistant appears on Home and in the
+calendar).
+**Decision.** Fluxor slices per feature and application slices in Shared; `Loadable<T>` for every asynchronous value.
+The options are compared in [tech-stack.md](tech-stack.md) §2, the slices are listed in
+[architecture.md](architecture.md) §4.
+**Consequences.** Predictable data flow, reducers and effects are tested without rendering; some boilerplate per action.
 
 ## ADR-F03 Feature modules as Razor class libraries, feature-sliced dependencies
 
-Decision: `Host → Features.* → Shared`, no feature-to-feature references, enforced by an ArchUnitNET test.
-Consequences: lazy loading becomes possible per feature; cross-feature communication only via routes and Shared actions.
+**Context.** One developer, five functional areas; a page of one area must not depend on the internals of another.
+**Decision.** `Host → Features.* → Shared`, no feature-to-feature references, enforced by an ArchUnitNET test.
+**Consequences.** A feature can be loaded lazily; features communicate only through routes and actions in Shared.
 
 ## ADR-F04 Lazy loading of History, Assistant and Library
 
-Decision: `BlazorWebAssemblyLazyLoad` + `LazyAssemblyLoader` in `Router.OnNavigateAsync`; Recipes and Production load
-eagerly (used every session). Lazy features register their Fluxor feature at load time (`IFeatureModule`). A lazy
-feature whose state is used only by its own pages keeps it in a scoped page service instead.
+**Context.** History, the assistant and the library are not opened in every session; recipes and batches are.
+**Decision.** `BlazorWebAssemblyLazyLoad` and `LazyAssemblyLoader` in `Router.OnNavigateAsync`; Recipes and Production
+load eagerly. A lazy feature adds its Fluxor features, reducers and effects to the running store when its assembly is
+loaded, and its `IFeatureModule` supplies the services of its effects.
+**Consequences.** A smaller first download; the first visit of a lazy route shows a skeleton while the assembly loads.
 
 ## ADR-F05 Own design-system component kit, no third-party UI library
 
-Decision: `Ol*` components over `components.css`. Consequences: exact match with mockups and checked contrast; we own
-accessibility of every component (tested with bUnit).
+**Context.** The design system and the mockups exist and are checked against WCAG 2.1 AA.
+**Decision.** `Ol*` components over `components.css`. The options are compared in [tech-stack.md](tech-stack.md) §3,
+the components are listed in [design-system-in-blazor.md](design-system-in-blazor.md) §2.
+**Consequences.** The screens match the mockups and the checked contrast; the accessibility of every component is the
+project's own responsibility.
 
 ## ADR-F06 Hand-written contract records + contract tests on recorded examples
 
-Context: OpenAPI 3.1 documents; generators handle 3.1 nullability unevenly. Decision: C# records in `Shared/Contracts`,
-`System.Text.Json` source generation, a test that deserializes every recorded 2xx example with unmapped members
-disallowed. Consequences: types are readable and trimming-safe; drift is caught by CI when the backend regenerates the
+**Context.** The API is described by OpenAPI 3.1 documents; generators handle 3.1 nullability unevenly.
+**Decision.** C# records in `Shared/Contracts`, `System.Text.Json` source generation, and a test that deserializes the
+recorded 2xx examples of the operations the client reads with unmapped members disallowed.
+**Consequences.** The types are readable and trimming-safe; drift is caught by CI when the backend regenerates the
 examples.
 
 ## ADR-F07 Token storage: access token in memory + sessionStorage, refresh token in an HttpOnly cookie
 
-Context: the API issues 60-minute access tokens and a rotating refresh token that it sets as an `HttpOnly`,
-`SameSite=Strict` cookie. Decision: keep the access token in memory and `sessionStorage` (survives reload); never
-`localStorage`. The client never sees the refresh token: `SessionRefresher` calls `POST auth/refresh` with the browser's
-cookies at start-up when the tab has no access token, one minute before the access token ends (`SessionMonitor`) and
-once after a 401; only the three auth calls are sent with credentials. When the exchange fails the session ends as
-before: toast, sign-in page with `returnUrl`. Consequences: a baker stays signed in across tabs and browser restarts for
-as long as the refresh token lives; a script injected into the page can use the access token of the open tab but cannot
-take the sign-in with it.
+**Context.** The API issues 60-minute access tokens and a rotating refresh token that it sets as an `HttpOnly`,
+`SameSite=Strict` cookie.
+**Decision.** The access token is kept in memory and `sessionStorage` (it survives a reload), never in `localStorage`.
+The client never sees the refresh token: `SessionRefresher` calls `POST auth/refresh` with the browser's cookies at
+start-up when the tab has no access token, one minute before the access token ends (`SessionMonitor`) and once after a
+401; only the three auth calls are sent with credentials. When the exchange fails the session ends: toast, sign-in page
+with `returnUrl`.
+**Consequences.** A baker stays signed in across tabs and browser restarts for as long as the refresh token lives; a
+script injected into the page can use the access token of the open tab but cannot take the sign-in with it.
 
 ## ADR-F08 Same-origin production hosting
 
-Decision: web container behind the existing Caddy at `/`; APIs stay at `/core`, `/assistant`, `/notify`. Development
-uses CORS for `http://localhost:5090` only. Consequences: no CORS in production; one TLS certificate.
+**Context.** The three APIs are already served by Caddy under `/core`, `/assistant` and `/notify`.
+**Decision.** The web container is served by the same Caddy at `/` ([tech-stack.md](tech-stack.md) §6). Development
+uses CORS for `http://localhost:5090` only.
+**Consequences.** No CORS in production; one TLS certificate.
 
 ## ADR-F09 E2E tests with recorded API examples as route mocks
 
-Decision: Playwright intercepts `**/api/v1/**` and answers from `docs/api/examples` fixtures; one optional full-stack
-smoke test runs against docker compose. Consequences: fast, deterministic CI without Claude or a database; the
-full-stack test proves the wiring before the defense.
+**Context.** End-to-end tests against the real services need a database, a message broker and the Claude API.
+**Decision.** Playwright intercepts `**/api/v1/**` and answers from the recorded examples in `docs/api/examples`.
+**Consequences.** Fast, deterministic CI without Claude or a database; the wiring of the client to the running services
+is not covered by these tests.
 
-## ADR-F10 Charts as small SVG components
+## ADR-F10 No charts
 
-Decision: no chart library; SVG components with tokens and a data-table alternative. Consequences: tiny payload,
-accessible, themeable; limited to the three charts we need.
+**Context.** The figures the client shows (history statistics, the cost of a recipe, the progress of a batch) are few
+and come ready from the API.
+**Decision.** No chart library and no chart component: the figures are tables and stat tiles, the progress of a batch
+is a row of stage segments drawn with CSS from tokens.
+**Consequences.** No extra download; every figure is readable as text by assistive technology.
 
 ## ADR-F11 Assistant replies: an own Markdown subset rendered as elements
 
@@ -108,11 +129,12 @@ features are not loaded with them, and the amount of ICU data loaded depends on 
 translation loses a placeholder or when a counted text has not three forms. The wording of an English text and its key
 change together. Texts of all languages are downloaded with the shared assembly (tens of kilobytes).
 
-## Dependency policy
+## Libraries deliberately not used
 
-| Used | Deliberately not used |
-|---|---|
-| Fluxor.Blazor.Web (+ ReduxDevTools in Debug), Microsoft.AspNetCore.Components.* , Microsoft.Extensions.Http, System.Text.Json, bunit, xunit.v3, Microsoft.Playwright, Deque.AxeCore.Playwright (e2e accessibility checks), ArchUnitNET | any UI component library (MudBlazor, Radzen, Syncfusion, Telerik, Blazorise, FluentUI), jQuery or any JS framework, Newtonsoft.Json, Blazored.LocalStorage (a small JS interop is used instead), AutoMapper, chart libraries, analytics/trackers, CDN-loaded scripts other than Google Fonts |
+The libraries in use are listed in [tech-stack.md](tech-stack.md) §5. Not used: any UI component library (MudBlazor,
+Radzen, Syncfusion, Telerik, Blazorise, FluentUI), jQuery or any JS framework, Newtonsoft.Json, Blazored.LocalStorage
+(a small JS interop is used instead), AutoMapper, chart libraries, analytics and trackers, CDN-loaded scripts other than
+Google Fonts.
 
 All package versions are managed centrally in `Directory.Packages.props`; lock files are committed
 (`RestorePackagesWithLockFile`).

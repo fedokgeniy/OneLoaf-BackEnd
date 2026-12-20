@@ -48,7 +48,7 @@ public sealed class BatchRequestValidator : AbstractValidator<BatchRequest>
         RuleFor(x => x.Notes).MaximumLength(BatchLimits.NotesMaxLength);
         RuleFor(x => x.Source).IsInEnum();
         RuleFor(x => x.IngredientScale).InclusiveBetween(BatchStockPlanner.MinScale, 1m);
-        RuleFor(x => x.Items).NotNull().NotEmpty().Must(i => i.Count <= BatchLimits.MaxItems);
+        RuleFor(x => x.Items).NotNull().NotEmpty().Must(i => i is null || i.Count <= BatchLimits.MaxItems);
         RuleForEach(x => x.Items).ChildRules(item =>
         {
             item.RuleFor(i => i.RecipeId).NotEmpty();
@@ -113,7 +113,6 @@ public sealed partial class BatchService(
     IBatchRepository batches,
     IRecipeRepository recipes,
     IStarterRepository starters,
-    IRecipeCalculations calculations,
     KitchenSettingsService kitchen,
     IEventPublisher events,
     TimeProvider timeProvider,
@@ -354,7 +353,13 @@ public sealed partial class BatchService(
         var stage = await GetActiveStageAsync(batchId, stageId, cancellationToken);
         EnsureStage(stage.Status == StageStatus.Pending);
         await batches.SkipStageAsync(stageId, timeProvider.GetUtcNow(), action, cancellationToken);
-        return await GetAsync(batchId, cancellationToken);
+        var batch = await GetAsync(batchId, cancellationToken);
+        if (batch.Status == BatchStatus.Done)
+        {
+            await AnnounceCompletedAsync(batchId, cancellationToken);
+        }
+
+        return batch;
     }
 
     /// <summary>Extends a pending or running stage with <c>sp_extend_batch_stage</c> (US-24).</summary>
@@ -400,13 +405,7 @@ public sealed partial class BatchService(
     {
         var items = await batches.GetKneadingItemsAsync(currentUser.Id, batchId, cancellationToken)
             ?? throw new NotFoundException(NotFoundMessage);
-        var figures = new Dictionary<Guid, ProductionFigures>();
-        foreach (var group in items.GroupBy(i => i.RecipeId))
-        {
-            figures[group.Key] = await calculations.GetProductionFiguresAsync(group.Key, group.Sum(i => i.Loaves), cancellationToken);
-        }
-
-        return KneadingPlanner.Plan(batchId, items, figures);
+        return KneadingPlanner.Plan(batchId, items, await batches.GetKneadingFiguresAsync(batchId, cancellationToken));
     }
 
     /// <summary>What goes into every recipe of the batch: the recipe scaled to the loaves and the ingredient scale of the batch.</summary>

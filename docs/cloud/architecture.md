@@ -70,7 +70,8 @@ the container registry at GitHub.
 
 ## Managed service: Amazon S3
 
-Photos of ingredients, recipes and bakes are files; everything else is rows in PostgreSQL. The files are kept in S3
+Photos of ingredients, recipes and bakes and the media of recipe stages (photos and videos) are files; everything else is
+rows in PostgreSQL. The files are kept in S3
 rather than on the disk of the server:
 
 - they survive the server: the instance can be replaced or resized without copying files;
@@ -79,13 +80,16 @@ rather than on the disk of the server:
 
 How it works:
 
-1. The Core API depends on a three-method port, [`IPhotoStorage`](../../src/Services/CoreApi/OneLoaf.CoreApi.Application/History/IPhotoStorage.cs)
-   (save, open, delete). Two implementations exist: [`S3PhotoStorage`](../../src/Services/CoreApi/OneLoaf.CoreApi.Infrastructure/Persistence/S3PhotoStorage.cs)
+1. The Core API depends on a small port, [`IPhotoStorage`](../../src/Services/CoreApi/OneLoaf.CoreApi.Application/History/IPhotoStorage.cs)
+   (save, open, temporary link, delete). Two implementations exist: [`S3PhotoStorage`](../../src/Services/CoreApi/OneLoaf.CoreApi.Infrastructure/Persistence/S3PhotoStorage.cs)
    and `LocalPhotoStorage` (a Docker volume, used in development). `Storage__Provider` chooses one.
-2. An upload is checked by the API (JPEG, PNG or WebP by content, at most 5 MB) and written as
+2. An upload is checked by the API (a photo: JPEG, PNG or WebP by content, at most 5 MB; a video of a stage: MP4 or WebM,
+   at most 50 MB) and written as
    `photos/<owner>/<kind>/<id>-<random>.<ext>`; the database keeps the key.
 3. The bucket is private. A photo is always read through the API, which first checks that the reader may see it: the
-   owner for ingredients, recipes and bakes, anyone for a recipe published to the library.
+   owner for ingredients, recipes and bakes, anyone for a recipe published to the library. A video of a stage is the
+   exception, because a `<video>` element cannot send the bearer token: after the same check the API returns a
+   pre-signed S3 link that is valid for 30 minutes, and the browser plays the file from it.
 4. The service has no AWS key. The SDK takes temporary credentials from the IAM role of the instance, which allows
    exactly three actions on exactly this bucket.
 

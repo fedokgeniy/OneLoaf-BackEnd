@@ -14,6 +14,9 @@ public interface IBakeRecordRepository
     /// <summary>Sets rating and comment; false when not found.</summary>
     Task<bool> UpdateFeedbackAsync(Guid ownerId, Guid id, short? rating, string? comment, CancellationToken cancellationToken);
 
+    /// <summary>Refreshes the bake statistics, which include the ratings.</summary>
+    Task RefreshStatisticsAsync(CancellationToken cancellationToken);
+
     /// <summary>Stores the assistant's analysis; false when not found.</summary>
     Task<bool> SaveAnalysisAsync(Guid ownerId, Guid id, string analysis, DateTimeOffset at, CancellationToken cancellationToken);
 

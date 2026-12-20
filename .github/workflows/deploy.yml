@@ -69,8 +69,7 @@ jobs:
             && docker compose -f docker-compose.prod.yml --profile migrate pull \
             && docker compose -f docker-compose.prod.yml --profile migrate run --rm migrator \
             && docker compose -f docker-compose.prod.yml up -d --remove-orphans \
-            && docker image prune -f \
-            && docker logout ghcr.io"
+            && docker image prune -f; status=\$?; docker logout ghcr.io; exit \$status"
 
       - name: Smoke test
         env:

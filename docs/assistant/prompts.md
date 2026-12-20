@@ -96,7 +96,7 @@ Three rules matter too much to rest on wording alone, so the service enforces th
 
 ## Templates
 
-Seven prompt templates are used. Placeholders are in braces.
+Eight prompt templates are used. Placeholders are in braces.
 
 ### 1. Chat system prompt
 
@@ -166,6 +166,19 @@ Not sent to the model: the service writes them itself, so their wording never va
 | six tool rounds were not enough | `I could not finish this request in a reasonable number of steps. Please rephrase it or use the planning form.` |
 | a batch proposal was confirmed | `The batch is saved. You can follow it in the production calendar.` |
 | a recipe proposal was confirmed | `The recipe is saved. New ingredients have no price yet: add prices to see what a loaf costs.` |
+
+### 8. Tour question
+
+`Prompts/tour.md` is the system prompt of `POST /tour/questions`: what OneLoaf is, and the rules of a tour answer (at
+most three short sentences in plain words, no figures of the baker's own data because the model has no tools here,
+only baking and OneLoaf, the same protection of the rules as in the chat). The context line names the screen:
+
+```text
+The tour is showing {description of the screen}. The question is written in {language}: answer in {language}.
+```
+
+The descriptions of the screens are fixed texts of the service (`TourScreens`), chosen by the screen key of the
+request; the question itself is sent as template 6.
 
 ## Tool descriptions are prompts too
 

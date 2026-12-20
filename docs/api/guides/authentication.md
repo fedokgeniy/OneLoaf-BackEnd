@@ -49,7 +49,7 @@ a second net: triggers reject rows that link objects of different owners.
 
 | Status | Meaning |
 |---|---|
-| `401` | No token, bad signature, wrong issuer/audience, or expired — log in again |
+| `401` | No token, bad signature, wrong issuer/audience, or expired — refresh the session or log in again |
 | `403` | Valid token but the role is not enough (a non-admin calling `/admin/…`); on `POST /auth/login` — the account is blocked by an administrator |
 | `404` | The object does not exist **or** belongs to someone else |
 

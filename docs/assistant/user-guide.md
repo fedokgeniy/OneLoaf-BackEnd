@@ -17,9 +17,10 @@ Open **Assistant** in the menu.
 
 ![The chat with a plan to confirm](img/chat-plan-card.jpg)
 
-- The list on the left holds your conversations. **New chat** starts another one; the bin deletes a conversation with all
-  its messages.
-- Type in the field at the bottom and press the arrow, or **Ctrl + Enter**. Enter alone starts a new line.
+- The list on the left holds your conversations. **New chat** starts another one; **Delete conversation** in the ⋯ menu
+  of the top bar deletes the open conversation with all its messages.
+- Type in the field at the bottom and press the arrow or **Enter**; **Shift + Enter** starts a new line. On a touch
+  device Enter starts a new line and the arrow sends.
 - Under the field you see how many of today's 50 requests are used.
 - The first answer of a conversation tells you that an AI is answering.
 - You can write in English or in Russian; the answer comes in the same language.
@@ -58,8 +59,8 @@ differently, and add prices for its new ingredients.
 3. Press **Ask the assistant**. The analysis compares the planned and the actual times of the stages with your comment
    and lists probable causes with suggestions. It is stored with the bake; **Ask the assistant again** replaces it.
 
-The analysis is as good as the log: press **Start** and **Complete** on the batch screen when the stages really begin
-and end.
+The analysis is as good as the log. Start the batch when you really begin; after that the stages follow the clock.
+When a stage really ends earlier or needs longer, finish it early or add time on the batch screen.
 
 ## What it will not do
 

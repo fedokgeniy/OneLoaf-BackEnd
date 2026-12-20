@@ -83,6 +83,10 @@ export function start(dotnetRef) {
     dotnet = dotnetRef;
     lists = Object.entries(queries).map(([key, q]) => [key, window.matchMedia(q)]);
     for (const [, list] of lists) listen(list, "change", report);
+    listen(lists.find(([key]) => key === "dark")[1], "change", () => {
+        const stored = readDisplay();
+        if (stored.theme === "system") applyDisplay(stored.theme, stored.scale, stored.reduceMotion);
+    });
     listen(window, "online", reportConnectivity);
     listen(window, "offline", reportConnectivity);
     if (window.visualViewport) listen(window.visualViewport, "resize", updateKeyboardInset);

@@ -141,10 +141,6 @@ public sealed partial class BatchPage
             _mediaStageId = null;
             _mediaId = null;
             _refreshedAt = default;
-        }
-
-        if (State.Value.BatchId != Id || State.Value.Batch is Shared.State.Loadable<BatchDto>.NotAsked)
-        {
             Dispatcher.Dispatch(new OpenBatch(Id));
         }
     }

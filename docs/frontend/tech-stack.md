@@ -15,7 +15,7 @@ shell, US-44), and every interaction is a REST call to the APIs anyway — there
 
 | Option | Verdict |
 |---|---|
-| **Fluxor** (Flux/Redux for .NET: store, features, actions, reducers, effects, middleware, Redux DevTools) | **chosen** — the Redux pattern named in the requirements, actively maintained, targets current .NET, zero-boilerplate attributes, effects fit the async API calls, DevTools middleware helps the demo |
+| **Fluxor** (Flux/Redux for .NET: store, features, actions, reducers, effects, middleware) | **chosen** — the Redux pattern named in the requirements, actively maintained, targets current .NET, zero-boilerplate attributes, effects fit the async API calls |
 | Cascading parameters + scoped services only | fine for small apps; becomes event soup once the assistant, batches and home must react to the same change (`BatchCreated`) |
 | Hand-written store with `IObservable` | reinventing Fluxor; no tooling |
 
@@ -47,18 +47,19 @@ What fills each role:
 
 | Library | Use | Why |
 |---|---|---|
-| `Microsoft.AspNetCore.Components.WebAssembly` (+ `.Authentication` not used) | runtime | standard |
+| `Microsoft.AspNetCore.Components.WebAssembly` | runtime | standard |
 | `Microsoft.AspNetCore.Components.Authorization` | `AuthenticationStateProvider`, `AuthorizeView`, `[Authorize]` | route guards without a heavy OIDC library — the API uses plain JWT from `/auth/login` |
 | `Microsoft.Extensions.Http` | `IHttpClientFactory`, handlers | central request pipeline |
-| `Fluxor.Blazor.Web` (+ `Fluxor.Blazor.Web.ReduxDevTools` in Debug only) | state | §2 |
+| `Fluxor.Blazor.Web` | state | §2 |
 | `System.Text.Json` source generators | serialization | trimming-safe, fast |
-| `bunit`, `xunit.v3`, `Microsoft.Playwright` (+ `Microsoft.Playwright.Xunit.v3` if available, else plain xUnit fixtures), `TngTech.ArchUnitNET.xUnitV3` | tests | already the repo's test stack + Blazor-specific tools |
+| `bunit`, `xunit.v3`, `Microsoft.Playwright` (with xUnit fixtures), `Deque.AxeCore.Playwright`, `TngTech.ArchUnitNET.xUnitV3` | tests | already the repo's test stack + Blazor-specific tools |
 
-No charting library: the three charts (history statistics, cost breakdown bar, batch timeline) are small SVG components
-drawn from tokens — lighter than a JS chart library and fully accessible (a data table alternative under each chart).
+No charting library and no chart component: the figures of the API are shown as tables and stat tiles (history
+statistics *By recipe*, the cost table of a recipe), and the progress of a batch as a row of stage segments drawn with
+CSS from tokens.
 
 ## 6. Hosting and delivery
 
-Static files in an `nginx:alpine` (or `caddy:alpine` file server) image `oneloaf-web`, published to GHCR by a new
-`web.yml` workflow and served by the existing Caddy at the site root (`handle { reverse_proxy web:80 }`), next to `/core`,
-`/assistant`, `/notify` — one origin, no CORS in production, HSTS and compression already configured in Caddy.
+Static files in an unprivileged nginx image (`src/Web/OneLoaf.Web/Dockerfile`, `nginx.conf`), published to GHCR by the
+`web.yml` workflow and served by Caddy at the site root, next to `/core`, `/assistant`, `/notify` — one origin, no CORS
+in production; HSTS and compression are configured in Caddy.
