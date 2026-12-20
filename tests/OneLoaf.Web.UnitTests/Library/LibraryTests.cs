@@ -26,6 +26,7 @@ public sealed class LibraryTests : BunitContext
         Services.AddSingleton(TimeProvider.System);
         Services.AddScoped<OneLoaf.Web.Shared.Device.DeviceContext>();
         Services.AddSingleton<ILibraryApi>(_api);
+        Services.AddSingleton<IAdminApi>(new AdminApiStub());
         Services.AddSingleton<OneLoaf.Web.Shared.Reference.IReferenceApi>(new OneLoaf.Web.UnitTests.Recipes.ReferenceApiStub());
         Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly, typeof(LibraryFeature).Assembly));
@@ -148,7 +149,7 @@ public sealed class LibraryTests : BunitContext
         Assert.NotNull(_api.Reported?.CommentId);
     }
 
-    private sealed class Api : ILibraryApi
+    internal sealed class Api : ILibraryApi
     {
         public string? Reaction { get; private set; }
 

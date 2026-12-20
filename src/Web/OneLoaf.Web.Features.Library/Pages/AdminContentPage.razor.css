@@ -1,0 +1,9 @@
+.admin-content__note {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+}
+
+.admin-content__body {
+    overflow-wrap: anywhere;
+}

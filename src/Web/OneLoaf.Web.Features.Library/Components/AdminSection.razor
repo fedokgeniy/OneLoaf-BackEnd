@@ -1,0 +1,29 @@
+@* Frame of an administration page: the tabs of the panel and the panel of the open tab. A tab opens its own page. *@
+@inject NavigationManager Navigation
+
+<div class="ol-container admin">
+    <OlTabs @ref="_tabs" Label="@L.T("Administration")" Tabs="Tabs" ActiveId="@Active" ActiveIdChanged="Open" IdPrefix="admin" />
+    <div class="admin__panel" role="tabpanel" id="@($"admin-panel-{Active}")" aria-labelledby="@($"admin-tab-{Active}")">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    /// <summary>Tab ids: the last segment of the route, empty for the overview.</summary>
+    public const string Overview = "overview", Users = "users", Content = "content", Reports = "reports";
+
+    private static readonly IReadOnlyList<TabItem> Tabs =
+    [
+        new(Overview, L.T("Overview")), new(Users, L.T("Users")), new(Content, L.T("Content")), new(Reports, L.T("Reports")),
+    ];
+
+    private OlTabs? _tabs;
+
+    /// <summary>The open tab.</summary>
+    [Parameter, EditorRequired] public string Active { get; set; } = Overview;
+
+    /// <summary>Content of the open tab.</summary>
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+
+    private void Open(string id) => Navigation.NavigateTo(id == Overview ? "admin" : $"admin/{id}");
+}

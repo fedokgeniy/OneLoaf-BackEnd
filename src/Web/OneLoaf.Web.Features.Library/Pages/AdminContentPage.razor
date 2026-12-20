@@ -1,0 +1,217 @@
+@page "/admin/content"
+@attribute [Authorize(Roles = "admin")]
+@inherits FluxorComponent
+@using OneLoaf.Web.Features.Library.Components
+@using OneLoaf.Web.Features.Library.State
+@using OneLoaf.Web.Shared.Contracts
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.Formatting
+@using OneLoaf.Web.Shared.State
+@inject IState<AdminState> State
+@inject IDispatcher Dispatcher
+
+@* Content of the library for administrators: every publication and every visible comment, with removal. No mockup;
+   design-system tables and dialogs. *@
+<PageTitle>@L.T("Content") · OneLoaf</PageTitle>
+<ShellTitle Text="@L.T("Administration")" />
+
+<AdminSection Active="@AdminSection.Content">
+    <OlSegmented TValue="string" Label="@L.T("Kind of content")" Options="Kinds" Value="_kind" ValueChanged="k => _kind = k ?? PublicationsKind" />
+    <AdminSearch Id="admin-content-search" Label="@L.T("Search by title, text or author")" Value="@State.Value.ContentSearch" OnSearch="s => Dispatcher.Dispatch(new LoadAdminContent(s))" />
+    @if (_kind == PublicationsKind)
+    {
+        @switch (State.Value.Publications)
+        {
+            case Loadable<PagedResult<AdminPublicationDto>>.Failed { Error: var error }:
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("The publications could not be loaded.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
+                break;
+            case { Value: null }:
+                <OlSkeleton Variant="SkeletonVariant.Row" Count="5" />
+                break;
+            case { Value: { Items.Count: 0 } }:
+                <OlEmptyState Title="@L.T("No publications found")" Text="@L.T("Nothing in the library matches the search.")" />
+                break;
+            case { Value: { } publications }:
+                <div class="ol-table-wrap">
+                    <table class="ol-table ol-table--stack">
+                        <caption class="ol-visually-hidden">@L.T("Publications")</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@L.T("Publication")</th>
+                                <th scope="col">@L.T("Author")</th>
+                                <th scope="col">@L.T("Published")</th>
+                                <th scope="col">@L.T("Comments")</th>
+                                <th scope="col">@L.T("Status")</th>
+                                <th scope="col"><span class="ol-visually-hidden">@L.T("Actions")</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var publication in publications.Items)
+                            {
+                                var published = publication.Status == PublishedStatus;
+                                <tr @key="publication.Id">
+                                    <td>
+                                        @if (published)
+                                        {
+                                            <a class="ol-link" href="@($"library/{publication.Id}")">@publication.Title</a>
+                                        }
+                                        else
+                                        {
+                                            @publication.Title
+                                        }
+                                        @if (publication.RemovedReason is { } reason)
+                                        {
+                                            <span class="admin-content__note">@L.T("Removed: {0}", reason)</span>
+                                        }
+                                    </td>
+                                    <td data-label="@L.T("Author")">@publication.AuthorName</td>
+                                    <td data-label="@L.T("Published")">@DisplayFormat.Date(publication.PublishedAt)</td>
+                                    <td data-label="@L.T("Comments")">@publication.CommentCount</td>
+                                    <td data-label="@L.T("Status")">
+                                        <span class="ol-badge @(published ? "ol-badge--done" : "ol-badge--neutral")">@L.C(publication.Status, "publication")</span>
+                                    </td>
+                                    <td>
+                                        @if (publication.Status != RemovedStatus)
+                                        {
+                                            <OlButton Variant="ButtonVariant.Danger" Disabled="State.Value.Busy is not null" OnClick="() => AskPublication(publication)">@L.C("Remove", "content")</OlButton>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                break;
+        }
+    }
+    else
+    {
+        @switch (State.Value.Comments)
+        {
+            case Loadable<PagedResult<AdminCommentDto>>.Failed { Error: var error }:
+                <OlAlert Kind="AlertKind.Danger" Title="@L.T("The comments could not be loaded.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
+                break;
+            case { Value: null }:
+                <OlSkeleton Variant="SkeletonVariant.Row" Count="5" />
+                break;
+            case { Value: { Items.Count: 0 } }:
+                <OlEmptyState Title="@L.T("No comments found")" Text="@L.T("Nothing in the library matches the search.")" />
+                break;
+            case { Value: { } comments }:
+                <div class="ol-table-wrap">
+                    <table class="ol-table ol-table--stack">
+                        <caption class="ol-visually-hidden">@L.T("Comments")</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@L.T("Comment")</th>
+                                <th scope="col">@L.T("Author")</th>
+                                <th scope="col">@L.T("Publication")</th>
+                                <th scope="col">@L.T("Written")</th>
+                                <th scope="col"><span class="ol-visually-hidden">@L.T("Actions")</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var comment in comments.Items)
+                            {
+                                <tr @key="comment.Id">
+                                    <td class="admin-content__body">@comment.Body</td>
+                                    <td data-label="@L.T("Author")">@comment.AuthorName</td>
+                                    <td data-label="@L.T("Publication")"><a class="ol-link" href="@($"library/{comment.PublishedRecipeId}")">@comment.PublicationTitle</a></td>
+                                    <td data-label="@L.T("Written")">@DisplayFormat.Date(comment.CreatedAt)</td>
+                                    <td>
+                                        <OlButton Variant="ButtonVariant.Danger" Disabled="State.Value.Busy is not null" OnClick="() => _comment = comment">@L.C("Remove", "content")</OlButton>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                break;
+        }
+    }
+</AdminSection>
+
+<OlDialog Open="_publication is not null" Title="@L.T("Remove the publication")" OnClose="() => _publication = null">
+    <ChildContent>
+        <form id="remove-publication-form" class="form-stack" @onsubmit="RemovePublication" @onsubmit:preventDefault>
+            <p>@L.T("“{0}” leaves the library and cannot be published again.", _publication?.Title ?? string.Empty)</p>
+            <label class="ol-field__label" for="remove-publication-reason">@L.T("Reason")</label>
+            <textarea id="remove-publication-reason" class="ol-textarea" rows="3" maxlength="500" @bind="_reason" @bind:event="oninput"
+                      aria-invalid="@(_reasonError is null ? null : "true")" aria-describedby="@(_reasonError is null ? null : "remove-publication-error")"></textarea>
+            @if (_reasonError is not null)
+            {
+                <span id="remove-publication-error" class="ol-field__error">@_reasonError</span>
+            }
+        </form>
+    </ChildContent>
+    <Footer>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _publication = null">@L.T("Cancel")</OlButton>
+        <OlButton Type="submit" form="remove-publication-form" Variant="ButtonVariant.Danger" Loading="State.Value.Busy is not null">@L.C("Remove", "content")</OlButton>
+    </Footer>
+</OlDialog>
+
+<OlConfirmDialog Open="_comment is not null" Title="@L.T("Remove the comment?")" ConfirmText="@L.C("Remove", "content")" CancelText="@L.T("Cancel")"
+                 Busy="State.Value.Busy is not null" OnConfirm="RemoveComment" OnClose="() => _comment = null">
+    <p>@L.T("The comment of {0} disappears from the library.", _comment?.AuthorName ?? string.Empty)</p>
+</OlConfirmDialog>
+
+@code {
+    private const string PublicationsKind = "publications";
+    private const string CommentsKind = "comments";
+    private const string PublishedStatus = "published";
+    private const string RemovedStatus = "removed";
+    private const int MinReasonLength = 3;
+
+    private static readonly IReadOnlyList<SegmentOption<string>> Kinds =
+        [new(PublicationsKind, L.T("Publications")), new(CommentsKind, L.T("Comments"))];
+
+    private string _kind = PublicationsKind;
+    private AdminPublicationDto? _publication;
+    private AdminCommentDto? _comment;
+    private string? _reason;
+    private string? _reasonError;
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        SubscribeToAction<AdminActionDone>(_ =>
+        {
+            _publication = null;
+            _comment = null;
+        });
+        Dispatcher.Dispatch(new LoadAdminContent(State.Value.ContentSearch));
+    }
+
+    private void AskPublication(AdminPublicationDto publication)
+    {
+        _publication = publication;
+        _reason = null;
+        _reasonError = null;
+    }
+
+    private void RemovePublication()
+    {
+        _reasonError = null;
+        if (_publication is null || State.Value.Busy is not null)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_reason) || _reason.Trim().Length < MinReasonLength)
+        {
+            _reasonError = L.T("Give a reason for the record.");
+            return;
+        }
+
+        Dispatcher.Dispatch(new RunAdminAction(AdminActionKind.RemovePublication, _publication.Id, _reason.Trim()));
+    }
+
+    private void RemoveComment()
+    {
+        if (_comment is not null && State.Value.Busy is null)
+        {
+            Dispatcher.Dispatch(new RunAdminAction(AdminActionKind.RemoveComment, _comment.Id));
+        }
+    }
+}

@@ -48,7 +48,11 @@ public partial class AppShell
 
     private string CollapseLabel => Collapsed ? L.T("Expand menu") : L.T("Collapse menu");
 
-    private bool MoreIsCurrent => NavDestinations.More.Any(IsCurrent);
+    private bool IsAdmin => Session.Value.User?.IsAdmin == true;
+
+    private IEnumerable<NavDestination> MoreItems => IsAdmin ? NavDestinations.More.Append(NavDestinations.Admin) : NavDestinations.More;
+
+    private bool MoreIsCurrent => MoreItems.Any(IsCurrent);
 
     private string Initials
     {

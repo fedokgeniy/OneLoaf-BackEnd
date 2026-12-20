@@ -70,5 +70,8 @@ public sealed class UserRepository(OneLoafDbContext db) : IUserRepository
             u.Role,
             u.PasswordHash,
             new DateTimeOffset(u.CreatedAt, TimeSpan.Zero),
-            u.LastLoginAt == null ? null : new DateTimeOffset(u.LastLoginAt.Value, TimeSpan.Zero)));
+            u.LastLoginAt == null ? null : new DateTimeOffset(u.LastLoginAt.Value, TimeSpan.Zero))
+        {
+            BlockedAt = u.BlockedAt == null ? null : new DateTimeOffset(u.BlockedAt.Value, TimeSpan.Zero),
+        });
 }

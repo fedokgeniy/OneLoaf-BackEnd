@@ -41,6 +41,9 @@ public static class NavDestinations
     /// <summary>Settings.</summary>
     public static readonly NavDestination Settings = new("settings", L.T("Settings"), IconName.Settings);
 
+    /// <summary>Administration panel, shown to administrators only.</summary>
+    public static readonly NavDestination Admin = new("admin", L.T("Admin panel"), IconName.User);
+
     /// <summary>Phone bottom bar: four items, followed by the More button.</summary>
     public static IReadOnlyList<NavDestination> BottomBar { get; } = [Home, Batches, Recipes, Assistant];
 

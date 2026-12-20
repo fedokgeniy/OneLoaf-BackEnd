@@ -2,19 +2,19 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/conversations/2ebda1b5-6140-4a32-8b17-5c8e0f3b2ba4/actions/31aa086c-5d22-4fad-8362-0e5f90a27abc/confirm",
+    "path": "/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/actions/71a0cef5-265f-43fb-982b-14a8c4e7ecfd/confirm",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "batchId": "b2131e01-f49a-46f6-9b57-36c5967c59d2",
+      "batchId": "a9fc4ab4-96ff-44a0-8034-380fc25a6237",
       "recipeId": null
     }
   },
   {
     "case": "already used",
     "method": "POST",
-    "path": "/api/v1/conversations/2ebda1b5-6140-4a32-8b17-5c8e0f3b2ba4/actions/31aa086c-5d22-4fad-8362-0e5f90a27abc/confirm",
+    "path": "/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/actions/71a0cef5-265f-43fb-982b-14a8c4e7ecfd/confirm",
     "authenticated": true,
     "status": 409,
     "responseContentType": "application/problem+json",
@@ -23,9 +23,9 @@
       "title": "The request conflicts with existing data.",
       "status": 409,
       "detail": "The proposal has expired or was already used.",
-      "instance": "/api/v1/conversations/2ebda1b5-6140-4a32-8b17-5c8e0f3b2ba4/actions/31aa086c-5d22-4fad-8362-0e5f90a27abc/confirm",
-      "traceId": "00-0b651ba7d9113831b11a30332eddf2a6-25eb19e55b17e97b-02",
-      "correlationId": "b1088c3d296f4205a7b48e5cab831757"
+      "instance": "/api/v1/conversations/5a1670c6-2fd2-40fd-9fde-269c8e9ab5c1/actions/71a0cef5-265f-43fb-982b-14a8c4e7ecfd/confirm",
+      "traceId": "00-c065adb60afe7e3cd9cfad1a31ea33d3-53ffc4e604b3bced-02",
+      "correlationId": "610ddbddb8314cf99639478e4d250c6d"
     }
   }
 ]

@@ -13,6 +13,8 @@ public class User
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
     public DateTime? LastLoginAt { get; set; }
+    /// <summary>Set by an administrator: the account cannot sign in.</summary>
+    public DateTime? BlockedAt { get; set; }
 
     public KitchenSettings? KitchenSettings { get; set; }
 }

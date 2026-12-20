@@ -2,14 +2,14 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/889f4606-0ba4-408a-b1e5-110e78d7c23f",
+    "path": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments/bd16584a-8043-419a-aa0f-dbc5fed103d5",
     "authenticated": true,
     "status": 204
   },
   {
     "case": "not found",
     "method": "DELETE",
-    "path": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/889f4606-0ba4-408a-b1e5-110e78d7c23f",
+    "path": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments/bd16584a-8043-419a-aa0f-dbc5fed103d5",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -18,9 +18,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The comment was not found.",
-      "instance": "/api/v1/batches/4dae7831-32e1-482c-af68-d53ba2cb33db/comments/889f4606-0ba4-408a-b1e5-110e78d7c23f",
-      "traceId": "00-d060e0f7b69554bede9bcfa1c1aa5ee6-723c1fdb999cda09-02",
-      "correlationId": "3719d86d7078494683c7c6c31086d4d0"
+      "instance": "/api/v1/batches/634ff575-4e35-41f4-baeb-2d0eea9fdbb9/comments/bd16584a-8043-419a-aa0f-dbc5fed103d5",
+      "traceId": "00-8f3409c73c346888fa475276979d7359-d6ef9fe719d39c1f-02",
+      "correlationId": "114aedd2cd07493c9f3ba4b329664b62"
     }
   }
 ]

@@ -2,7 +2,7 @@
   {
     "case": "not the author",
     "method": "POST",
-    "path": "/api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/unpublish",
+    "path": "/api/v1/library/14c0af3d-f337-478e-8cc7-c9a74d095f03/unpublish",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -11,15 +11,15 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "Publication not found.",
-      "instance": "/api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/unpublish",
-      "traceId": "00-23b865358ff113895d882b8e90219081-cb2a00b56f3adf1d-02",
-      "correlationId": "3ccaa9eaf16c4bbe91c3a18a16870ab1"
+      "instance": "/api/v1/library/14c0af3d-f337-478e-8cc7-c9a74d095f03/unpublish",
+      "traceId": "00-2d6a2d75c1ba4d99cd05096518a678bd-b2b244b566a6d61c-02",
+      "correlationId": "d9156286130b49a1bb29bb2c99bcb14f"
     }
   },
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/library/9b1dc379-5575-4aea-b6dc-5092b54697b7/unpublish",
+    "path": "/api/v1/library/14c0af3d-f337-478e-8cc7-c9a74d095f03/unpublish",
     "authenticated": true,
     "status": 204
   }

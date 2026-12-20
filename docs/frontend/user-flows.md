@@ -46,7 +46,7 @@ flowchart TB
     settings --> kitchen[/settings/kitchen/]
     settings --> ingredients[/ingredients/]
     settings -->|Sign out| login
-    admin([admin]) --> reports[/admin/reports/]
+    admin([admin]) --> reports[/admin · users · content · reports/]
 ```
 
 Back navigation: browser back always works (real routes); detail pages also have a back button in the top bar on
@@ -189,8 +189,10 @@ assistant's suggestion and are labelled so; the cost stays incomplete until the 
 
 Visitor: `/library` (search) → `/library/:id` → a "Sign in to copy and comment" card replaces the comment form → `/login?returnUrl=…`.
 Baker: react (toggle), comment, **Save to my recipes** → dialog that matches the ingredients of the recipe to the own ones (use an own ingredient instead, or add it with what is on the shelf) → message with an **Open** link to the new `/recipes/:id`; **Report** → dialog with a
-reason. Owner on their publication: **Remove from library** in the More menu. Admin: `/admin/reports` → open report → Resolve (keep) or Remove
-publication.
+reason. Owner on their publication: **Remove from library** in the More menu. Admin: **Administration** in the
+navigation → `/admin` (counters) → tab **Reports** → open report → Reject (keep) or Remove; tab **Users** → search → ⋯ → Block,
+Make an administrator or Delete the account → confirm; tab **Content** → search → Remove a publication (with a reason) or a
+comment.
 
 ## 8. Flow — session and errors
 

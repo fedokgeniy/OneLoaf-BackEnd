@@ -219,6 +219,7 @@ Other sections: [reference values](#reference-values), [views](#views), [functio
 | `created_at` | `timestamp with time zone` | no | `now()` |  | Creation time (UTC). |
 | `updated_at` | `timestamp with time zone` | no | `now()` |  | Time of the last change (UTC); maintained by a trigger. |
 | `last_login_at` | `timestamp with time zone` | yes |  |  | Time of the last login. |
+| `blocked_at` | `timestamp with time zone` | yes |  |  | Time an administrator blocked the account; NULL while the user may sign in. |
 
 **Indexes** (besides the primary key)
 

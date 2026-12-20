@@ -9,7 +9,7 @@
 | Algorithm | RS256 (RSA 2048); private key only in the Core API, public key in every service |
 | Lifetime | 60 minutes (`Jwt__AccessTokenMinutes`), clock skew tolerance 30 s |
 | Refresh | `POST /api/v1/auth/refresh` with the refresh token cookie; rotating, 30 days (`Jwt__RefreshTokenDays`) |
-| Roles | `user` (default), `admin` (moderation endpoints) |
+| Roles | `user` (default), `admin` (moderation and administration endpoints under `/admin`) |
 | Anonymous endpoints | register, login, library browsing (`GET /library…`), VAPID public key, health |
 
 ## Token contents
@@ -50,7 +50,7 @@ a second net: triggers reject rows that link objects of different owners.
 | Status | Meaning |
 |---|---|
 | `401` | No token, bad signature, wrong issuer/audience, or expired — log in again |
-| `403` | Valid token but the role is not enough (a non-admin calling `/admin/…`) |
+| `403` | Valid token but the role is not enough (a non-admin calling `/admin/…`); on `POST /auth/login` — the account is blocked by an administrator |
 | `404` | The object does not exist **or** belongs to someone else |
 
 ## Service-to-service calls

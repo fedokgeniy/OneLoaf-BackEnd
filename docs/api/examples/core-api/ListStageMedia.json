@@ -2,18 +2,18 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipe-stages/0269f7ed-1f6e-405a-9200-afa10bf114c9/media",
+    "path": "/api/v1/recipe-stages/4b4213a9-26cb-4fae-af8c-9e57e41ed85c/media",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": [
       {
-        "id": "dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71",
+        "id": "6ef359d0-9884-4848-86c0-f67c82e1598b",
         "kind": "video",
         "contentType": "video/mp4",
         "caption": null,
-        "url": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71",
-        "createdAt": "2026-12-16T23:14:07.031099+00:00"
+        "url": "/api/v1/stage-media/6ef359d0-9884-4848-86c0-f67c82e1598b",
+        "createdAt": "2026-12-20T17:51:05.198217+00:00"
       }
     ]
   }

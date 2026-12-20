@@ -1,0 +1,48 @@
+@page "/admin"
+@attribute [Authorize(Roles = "admin")]
+@inherits FluxorComponent
+@using OneLoaf.Web.Features.Library.Components
+@using OneLoaf.Web.Features.Library.State
+@using OneLoaf.Web.Shared.Contracts.Core
+@using OneLoaf.Web.Shared.State
+@inject IState<AdminState> State
+@inject IDispatcher Dispatcher
+
+@* Administration overview: counters of the application from GET admin/overview. No mockup; design-system stat tiles. *@
+<PageTitle>@L.T("Administration") · OneLoaf</PageTitle>
+<ShellTitle Text="@L.T("Administration")" />
+
+<AdminSection Active="@AdminSection.Overview">
+    @if (State.Value.Overview is Loadable<AdminOverviewDto>.Failed { Error: var error })
+    {
+        <OlAlert Kind="AlertKind.Danger" Title="@L.T("The overview could not be loaded.")" CorrelationId="@error.CorrelationId">@error.Message</OlAlert>
+    }
+    else
+    {
+        var overview = State.Value.Overview.Value;
+        var loading = overview is null;
+        <div class="ol-stats">
+            <OlStatTile Label="@L.T("Users")" Value="@Number(overview?.Users)" Hint="@(overview is null ? null : L.T("{0} new in 7 days", overview.NewUsers))" Loading="loading" />
+            <OlStatTile Label="@L.T("Blocked users")" Value="@Number(overview?.BlockedUsers)" Loading="loading" />
+            <OlStatTile Label="@L.T("Recipes")" Value="@Number(overview?.Recipes)" Loading="loading" />
+            <OlStatTile Label="@L.T("Publications")" Value="@Number(overview?.Publications)" Loading="loading" />
+            <OlStatTile Label="@L.T("Batches")" Value="@Number(overview?.Batches)" Loading="loading" />
+            <OlStatTile Label="@L.T("Open reports")" Value="@Number(overview?.OpenReports)" Loading="loading" />
+        </div>
+        @if (overview is { OpenReports: > 0 })
+        {
+            <div><OlButton Href="admin/reports" Variant="ButtonVariant.Secondary">@L.T("Review the reports")</OlButton></div>
+        }
+    }
+</AdminSection>
+
+@code {
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Dispatcher.Dispatch(new LoadAdminOverview());
+    }
+
+    private static string? Number(int? value) => value?.ToString(System.Globalization.CultureInfo.InvariantCulture);
+}

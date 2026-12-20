@@ -1,6 +1,7 @@
 @page "/admin/reports"
 @attribute [Authorize(Roles = "admin")]
 @inherits FluxorComponent
+@using OneLoaf.Web.Features.Library.Components
 @using OneLoaf.Web.Features.Library.State
 @using OneLoaf.Web.Shared.Contracts.Core
 @using OneLoaf.Web.Shared.Formatting
@@ -10,9 +11,9 @@
 
 @* Moderation queue (LR-11, administrators): no mockup; a design-system table and a dialog asking for the reason. *@
 <PageTitle>@L.T("Moderation") · OneLoaf</PageTitle>
-<ShellTitle Text="@L.T("Moderation")" />
+<ShellTitle Text="@L.T("Administration")" />
 
-<div class="ol-container moderation">
+<AdminSection Active="@AdminSection.Reports">
     <OlSegmented TValue="string" Label="@L.T("Status")" Options="StatusOptions" Value="State.Value.Status"
                  ValueChanged="s => Dispatcher.Dispatch(new LoadReports(s ?? ModerationState.Statuses[0]))" />
     @switch (State.Value.Reports)
@@ -74,7 +75,7 @@
             </div>
             break;
     }
-</div>
+</AdminSection>
 
 <OlDialog Open="_deciding is not null" Title="@(_action == LibraryCodes.Remove ? L.T("Remove the content") : L.T("Reject the report"))" OnClose="() => _deciding = null">
     <ChildContent>

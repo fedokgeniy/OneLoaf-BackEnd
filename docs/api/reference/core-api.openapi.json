@@ -259,7 +259,7 @@
           "Auth"
         ],
         "summary": "Log in and get an access token",
-        "description": "US-02. Returns an RS256 JWT and sets the refresh token as an HttpOnly cookie. Unknown e-mail and wrong password give the same 401.",
+        "description": "US-02. Returns an RS256 JWT and sets the refresh token as an HttpOnly cookie. Unknown e-mail and wrong password give the same 401; 403 when an administrator blocked the account.",
         "operationId": "Login",
         "requestBody": {
           "content": {
@@ -298,6 +298,16 @@
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -7817,6 +7827,674 @@
         ]
       }
     },
+    "/api/v1/admin/overview": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Counters of the application",
+        "description": "Accounts, new accounts of the last seven days, blocked accounts, recipes, publications, batches and open reports. Requires the admin role.",
+        "operationId": "GetAdminOverview",
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/users": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Accounts",
+        "description": "Newest first; search looks in the e-mail and the name. Deleted accounts are left out. Requires the admin role.",
+        "operationId": "ListUsers",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "description": "Part of the e-mail or name of a user, of the title of a publication or of the text of a comment.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "1-based page.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "Page size.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAdminUserDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/block": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Block an account",
+        "description": "The account cannot sign in and its sessions end; an access token already issued works until it expires. 409 for the own account and for the last administrator. Requires the admin role.",
+        "operationId": "BlockUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/unblock": {
+      "post": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Unblock an account",
+        "description": "The account may sign in again. Requires the admin role.",
+        "operationId": "UnblockUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}/role": {
+      "put": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Change the role of an account",
+        "description": "user or admin; the new role applies from the next sign-in or token refresh. 409 for the own account and for the last administrator. Requires the admin role.",
+        "operationId": "SetUserRole",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetUserRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/users/{id}": {
+      "delete": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Delete an account",
+        "description": "Removes the personal data, the sessions and the workspace; publications and comments stay under the name \"Anonymous baker\". 409 for the own account and for the last administrator. Requires the admin role.",
+        "operationId": "DeleteUser",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/publications": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Publications of every status",
+        "description": "Newest first; search looks in the title and the name of the author. Requires the admin role.",
+        "operationId": "ListAllPublications",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "description": "Part of the e-mail or name of a user, of the title of a publication or of the text of a comment.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "1-based page.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "Page size.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAdminPublicationDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/comments": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Comments of the library",
+        "description": "Visible comments, newest first; search looks in the text and the name of the author. Requires the admin role.",
+        "operationId": "ListAllComments",
+        "parameters": [
+          {
+            "name": "Search",
+            "in": "query",
+            "description": "Part of the e-mail or name of a user, of the title of a publication or of the text of a comment.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "description": "1-based page.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "description": "Page size.",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfAdminCommentDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/admin/comments/{id}": {
+      "delete": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Hide a comment",
+        "description": "The comment disappears from the library. Requires the admin role.",
+        "operationId": "RemoveAnyComment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id of the resource (UUID).",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/export/recipes.csv": {
       "get": {
         "tags": [
@@ -7880,6 +8558,197 @@
   },
   "components": {
     "schemas": {
+      "AdminCommentDto": {
+        "required": [
+          "id",
+          "publishedRecipeId",
+          "publicationTitle",
+          "authorName",
+          "body",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Comment id.",
+            "format": "uuid"
+          },
+          "publishedRecipeId": {
+            "type": "string",
+            "description": "Publication.",
+            "format": "uuid"
+          },
+          "publicationTitle": {
+            "type": "string",
+            "description": "Title of the publication."
+          },
+          "authorName": {
+            "type": "string",
+            "description": "Display name of the author."
+          },
+          "body": {
+            "type": "string",
+            "description": "Text."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Creation time.",
+            "format": "date-time"
+          }
+        },
+        "description": "A visible comment of the library as an administrator sees it."
+      },
+      "AdminOverviewDto": {
+        "required": [
+          "users",
+          "newUsers",
+          "blockedUsers",
+          "recipes",
+          "publications",
+          "batches",
+          "openReports"
+        ],
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "integer",
+            "description": "Accounts, without the deleted ones.",
+            "format": "int32"
+          },
+          "newUsers": {
+            "type": "integer",
+            "description": "Accounts registered in the last seven days.",
+            "format": "int32"
+          },
+          "blockedUsers": {
+            "type": "integer",
+            "description": "Blocked accounts.",
+            "format": "int32"
+          },
+          "recipes": {
+            "type": "integer",
+            "description": "Recipes of all workspaces.",
+            "format": "int32"
+          },
+          "publications": {
+            "type": "integer",
+            "description": "Published recipes in the library.",
+            "format": "int32"
+          },
+          "batches": {
+            "type": "integer",
+            "description": "Batches of all workspaces.",
+            "format": "int32"
+          },
+          "openReports": {
+            "type": "integer",
+            "description": "Reports that wait for a decision.",
+            "format": "int32"
+          }
+        },
+        "description": "Counters of the administration overview."
+      },
+      "AdminPublicationDto": {
+        "required": [
+          "id",
+          "title",
+          "authorName",
+          "status",
+          "publishedAt",
+          "commentCount",
+          "removedReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Publication id.",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "description": "Title."
+          },
+          "authorName": {
+            "type": "string",
+            "description": "Display name of the author."
+          },
+          "status": {
+            "$ref": "#/components/schemas/PublicationStatus"
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "Publication time.",
+            "format": "date-time"
+          },
+          "commentCount": {
+            "type": "integer",
+            "description": "Visible comments.",
+            "format": "int32"
+          },
+          "removedReason": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Reason of the removal by a moderator."
+          }
+        },
+        "description": "A publication of the library as an administrator sees it."
+      },
+      "AdminUserDto": {
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "role",
+          "createdAt",
+          "lastLoginAt",
+          "blockedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "User id.",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string",
+            "description": "E-mail."
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Display name."
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Registration time.",
+            "format": "date-time"
+          },
+          "lastLoginAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Last login, if any.",
+            "format": "date-time"
+          },
+          "blockedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "When the account was blocked; null while it may sign in.",
+            "format": "date-time"
+          }
+        },
+        "description": "An account as an administrator sees it."
+      },
       "BakeRecordDto": {
         "required": [
           "id",
@@ -10646,6 +11515,108 @@
         },
         "description": "Loaves of one recipe in a round."
       },
+      "PagedResultOfAdminCommentDto": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCommentDto"
+            },
+            "description": "Items of the page."
+          },
+          "page": {
+            "type": "integer",
+            "description": "1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Requested page size.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Number of items over all pages.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list: { items, page, pageSize, totalCount }."
+      },
+      "PagedResultOfAdminPublicationDto": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPublicationDto"
+            },
+            "description": "Items of the page."
+          },
+          "page": {
+            "type": "integer",
+            "description": "1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Requested page size.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Number of items over all pages.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list: { items, page, pageSize, totalCount }."
+      },
+      "PagedResultOfAdminUserDto": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUserDto"
+            },
+            "description": "Items of the page."
+          },
+          "page": {
+            "type": "integer",
+            "description": "1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "Requested page size.",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "description": "Number of items over all pages.",
+            "format": "int32"
+          }
+        },
+        "description": "One page of a list: { items, page, pageSize, totalCount }."
+      },
       "PagedResultOfBakeRecordSummaryDto": {
         "required": [
           "items",
@@ -12323,6 +13294,18 @@
         },
         "description": "Recipe scaled to a number of loaves (US-06)."
       },
+      "SetUserRoleRequest": {
+        "required": [
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          }
+        },
+        "description": "Body of PUT /admin/users/{id}/role."
+      },
       "StageActionRequest": {
         "type": "object",
         "properties": {
@@ -13434,6 +14417,9 @@
     },
     {
       "name": "Moderation"
+    },
+    {
+      "name": "Administration"
     }
   ]
 }

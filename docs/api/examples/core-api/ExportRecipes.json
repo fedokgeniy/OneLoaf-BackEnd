@@ -6,6 +6,6 @@
     "authenticated": true,
     "status": 200,
     "responseContentType": "text/csv",
-    "responseBody": "title,is_variant,yield_loaves,loaf_weight_g,ingredient_lines,stage_lines,is_archived,created_at,updated_at\r\nBeginner sourdough,false,1,900.0,2,2,false,2026-12-16T23:14:03.9081550+00:00,2026-12-16T23:14:03.9081550+00:00\r\nCountry sourdough,false,1,900.0,4,5,false,2026-12-16T23:14:03.7611940+00:00,2026-12-16T23:14:04.1364740+00:00\r\n\"Country sourdough, as baked\",true,1,,0,4,false,2026-12-16T23:14:05.7394350+00:00,2026-12-16T23:14:05.7394350+00:00\r\n\"Country sourdough, longer bulk\",true,1,,8,10,false,2026-12-16T23:14:04.1674600+00:00,2026-12-16T23:14:04.4996060+00:00\r\n"
+    "responseBody": "title,is_variant,yield_loaves,loaf_weight_g,ingredient_lines,stage_lines,is_archived,created_at,updated_at\r\nBeginner sourdough,false,1,900.0,2,2,false,2026-12-20T17:51:04.0286130+00:00,2026-12-20T17:51:04.0286130+00:00\r\nCountry sourdough,false,1,900.0,4,5,false,2026-12-20T17:51:04.0123650+00:00,2026-12-20T17:51:04.0810570+00:00\r\n\"Country sourdough, as baked\",true,1,,0,4,false,2026-12-20T17:51:04.6086570+00:00,2026-12-20T17:51:04.6086570+00:00\r\n\"Country sourdough, longer bulk\",true,1,,8,10,false,2026-12-20T17:51:04.0988040+00:00,2026-12-20T17:51:04.1974250+00:00\r\n"
   }
 ]

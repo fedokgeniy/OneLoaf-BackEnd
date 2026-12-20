@@ -519,6 +519,28 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         await api.CallAsync("DeleteMe", "wrong password", HttpMethod.Delete, "/api/v1/me", new { password = "Not-My-Password-1" });
         await api.CallAsync("Logout", "typical", HttpMethod.Post, "/api/v1/auth/logout");
         await api.CallAsync("DeleteMe", "typical", HttpMethod.Delete, "/api/v1/me", new { password = Password });
+
+        // Administration panel (a third account that the administrator blocks and deletes)
+        api.As(null);
+        var managed = $"managed.{Guid.NewGuid():N}"[..16] + "@example.com";
+        var managedId = Id(await api.CallAsync("Register", "third account", HttpMethod.Post, "/api/v1/auth/register",
+            new { email = managed, password = Password, displayName = "Managed Baker" }), "userId");
+        api.As(fixture.TokenFor(Admin, UserRole.Admin));
+        await api.CallAsync("GetAdminOverview", "typical", HttpMethod.Get, "/api/v1/admin/overview");
+        await api.CallAsync("ListUsers", "search", HttpMethod.Get, $"/api/v1/admin/users?search={managed}&page=1&pageSize=20");
+        await api.CallAsync("BlockUser", "typical", HttpMethod.Post, $"/api/v1/admin/users/{managedId}/block");
+        await api.CallAsync("BlockUser", "own account", HttpMethod.Post, $"/api/v1/admin/users/{Admin}/block");
+        api.As(null);
+        await api.CallAsync("Login", "blocked account", HttpMethod.Post, "/api/v1/auth/login", new { email = managed, password = Password });
+        api.As(fixture.TokenFor(Admin, UserRole.Admin));
+        await api.CallAsync("UnblockUser", "typical", HttpMethod.Post, $"/api/v1/admin/users/{managedId}/unblock");
+        await api.CallAsync("SetUserRole", "typical", HttpMethod.Put, $"/api/v1/admin/users/{managedId}/role", new { role = "admin" });
+        await api.CallAsync("SetUserRole", "unknown role", HttpMethod.Put, $"/api/v1/admin/users/{managedId}/role", new { role = "owner" });
+        await api.CallAsync("DeleteUser", "typical", HttpMethod.Delete, $"/api/v1/admin/users/{managedId}");
+        await api.CallAsync("DeleteUser", "not found", HttpMethod.Delete, $"/api/v1/admin/users/{Missing}");
+        await api.CallAsync("ListAllPublications", "search", HttpMethod.Get, "/api/v1/admin/publications?search=sourdough&page=1&pageSize=20");
+        await api.CallAsync("ListAllComments", "typical", HttpMethod.Get, "/api/v1/admin/comments?page=1&pageSize=20");
+        await api.CallAsync("RemoveAnyComment", "not found", HttpMethod.Delete, $"/api/v1/admin/comments/{Missing}");
         return new Workspace(token, recipe, bakeRecord, start);
     }
 

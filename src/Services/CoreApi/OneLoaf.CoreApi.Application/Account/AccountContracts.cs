@@ -39,6 +39,9 @@ public sealed record UserCredentials(
     DateTimeOffset CreatedAt,
     DateTimeOffset? LastLoginAt)
 {
+    /// <summary>When an administrator blocked the account; null while it may sign in.</summary>
+    public DateTimeOffset? BlockedAt { get; init; }
+
     /// <summary>The public part of the credentials.</summary>
     public UserProfileDto ToProfile() => new(Id, Email, DisplayName, Role, CreatedAt, LastLoginAt);
 }

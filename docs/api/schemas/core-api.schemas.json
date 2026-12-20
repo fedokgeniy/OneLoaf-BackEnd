@@ -1,4 +1,195 @@
 {
+  "AdminCommentDto": {
+    "required": [
+      "id",
+      "publishedRecipeId",
+      "publicationTitle",
+      "authorName",
+      "body",
+      "createdAt"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Comment id.",
+        "format": "uuid"
+      },
+      "publishedRecipeId": {
+        "type": "string",
+        "description": "Publication.",
+        "format": "uuid"
+      },
+      "publicationTitle": {
+        "type": "string",
+        "description": "Title of the publication."
+      },
+      "authorName": {
+        "type": "string",
+        "description": "Display name of the author."
+      },
+      "body": {
+        "type": "string",
+        "description": "Text."
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "Creation time.",
+        "format": "date-time"
+      }
+    },
+    "description": "A visible comment of the library as an administrator sees it."
+  },
+  "AdminOverviewDto": {
+    "required": [
+      "users",
+      "newUsers",
+      "blockedUsers",
+      "recipes",
+      "publications",
+      "batches",
+      "openReports"
+    ],
+    "type": "object",
+    "properties": {
+      "users": {
+        "type": "integer",
+        "description": "Accounts, without the deleted ones.",
+        "format": "int32"
+      },
+      "newUsers": {
+        "type": "integer",
+        "description": "Accounts registered in the last seven days.",
+        "format": "int32"
+      },
+      "blockedUsers": {
+        "type": "integer",
+        "description": "Blocked accounts.",
+        "format": "int32"
+      },
+      "recipes": {
+        "type": "integer",
+        "description": "Recipes of all workspaces.",
+        "format": "int32"
+      },
+      "publications": {
+        "type": "integer",
+        "description": "Published recipes in the library.",
+        "format": "int32"
+      },
+      "batches": {
+        "type": "integer",
+        "description": "Batches of all workspaces.",
+        "format": "int32"
+      },
+      "openReports": {
+        "type": "integer",
+        "description": "Reports that wait for a decision.",
+        "format": "int32"
+      }
+    },
+    "description": "Counters of the administration overview."
+  },
+  "AdminPublicationDto": {
+    "required": [
+      "id",
+      "title",
+      "authorName",
+      "status",
+      "publishedAt",
+      "commentCount",
+      "removedReason"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Publication id.",
+        "format": "uuid"
+      },
+      "title": {
+        "type": "string",
+        "description": "Title."
+      },
+      "authorName": {
+        "type": "string",
+        "description": "Display name of the author."
+      },
+      "status": {
+        "$ref": "#/components/schemas/PublicationStatus"
+      },
+      "publishedAt": {
+        "type": "string",
+        "description": "Publication time.",
+        "format": "date-time"
+      },
+      "commentCount": {
+        "type": "integer",
+        "description": "Visible comments.",
+        "format": "int32"
+      },
+      "removedReason": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "Reason of the removal by a moderator."
+      }
+    },
+    "description": "A publication of the library as an administrator sees it."
+  },
+  "AdminUserDto": {
+    "required": [
+      "id",
+      "email",
+      "displayName",
+      "role",
+      "createdAt",
+      "lastLoginAt",
+      "blockedAt"
+    ],
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "User id.",
+        "format": "uuid"
+      },
+      "email": {
+        "type": "string",
+        "description": "E-mail."
+      },
+      "displayName": {
+        "type": "string",
+        "description": "Display name."
+      },
+      "role": {
+        "$ref": "#/components/schemas/UserRole"
+      },
+      "createdAt": {
+        "type": "string",
+        "description": "Registration time.",
+        "format": "date-time"
+      },
+      "lastLoginAt": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "Last login, if any.",
+        "format": "date-time"
+      },
+      "blockedAt": {
+        "type": [
+          "null",
+          "string"
+        ],
+        "description": "When the account was blocked; null while it may sign in.",
+        "format": "date-time"
+      }
+    },
+    "description": "An account as an administrator sees it."
+  },
   "BakeRecordDto": {
     "required": [
       "id",
@@ -2765,6 +2956,108 @@
     },
     "description": "Loaves of one recipe in a round."
   },
+  "PagedResultOfAdminCommentDto": {
+    "required": [
+      "items",
+      "page",
+      "pageSize",
+      "totalCount"
+    ],
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AdminCommentDto"
+        },
+        "description": "Items of the page."
+      },
+      "page": {
+        "type": "integer",
+        "description": "1-based page number.",
+        "format": "int32"
+      },
+      "pageSize": {
+        "type": "integer",
+        "description": "Requested page size.",
+        "format": "int32"
+      },
+      "totalCount": {
+        "type": "integer",
+        "description": "Number of items over all pages.",
+        "format": "int32"
+      }
+    },
+    "description": "One page of a list: { items, page, pageSize, totalCount }."
+  },
+  "PagedResultOfAdminPublicationDto": {
+    "required": [
+      "items",
+      "page",
+      "pageSize",
+      "totalCount"
+    ],
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AdminPublicationDto"
+        },
+        "description": "Items of the page."
+      },
+      "page": {
+        "type": "integer",
+        "description": "1-based page number.",
+        "format": "int32"
+      },
+      "pageSize": {
+        "type": "integer",
+        "description": "Requested page size.",
+        "format": "int32"
+      },
+      "totalCount": {
+        "type": "integer",
+        "description": "Number of items over all pages.",
+        "format": "int32"
+      }
+    },
+    "description": "One page of a list: { items, page, pageSize, totalCount }."
+  },
+  "PagedResultOfAdminUserDto": {
+    "required": [
+      "items",
+      "page",
+      "pageSize",
+      "totalCount"
+    ],
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/AdminUserDto"
+        },
+        "description": "Items of the page."
+      },
+      "page": {
+        "type": "integer",
+        "description": "1-based page number.",
+        "format": "int32"
+      },
+      "pageSize": {
+        "type": "integer",
+        "description": "Requested page size.",
+        "format": "int32"
+      },
+      "totalCount": {
+        "type": "integer",
+        "description": "Number of items over all pages.",
+        "format": "int32"
+      }
+    },
+    "description": "One page of a list: { items, page, pageSize, totalCount }."
+  },
   "PagedResultOfBakeRecordSummaryDto": {
     "required": [
       "items",
@@ -4441,6 +4734,18 @@
       }
     },
     "description": "Recipe scaled to a number of loaves (US-06)."
+  },
+  "SetUserRoleRequest": {
+    "required": [
+      "role"
+    ],
+    "type": "object",
+    "properties": {
+      "role": {
+        "$ref": "#/components/schemas/UserRole"
+      }
+    },
+    "description": "Body of PUT /admin/users/{id}/role."
   },
   "StageActionRequest": {
     "type": "object",

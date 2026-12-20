@@ -1,0 +1,26 @@
+[
+  {
+    "case": "search",
+    "method": "GET",
+    "path": "/api/v1/admin/users?search=managed.aaad515d@example.com&page=1&pageSize=20",
+    "authenticated": true,
+    "status": 200,
+    "responseContentType": "application/json",
+    "responseBody": {
+      "items": [
+        {
+          "id": "0bb8d12a-d1b9-4f99-ac55-6a75fd47d116",
+          "email": "managed.aaad515d@example.com",
+          "displayName": "Managed Baker",
+          "role": "user",
+          "createdAt": "2026-12-20T17:51:05.551891+00:00",
+          "lastLoginAt": null,
+          "blockedAt": null
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 1
+    }
+  }
+]

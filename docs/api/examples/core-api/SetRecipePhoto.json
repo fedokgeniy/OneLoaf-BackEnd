@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/recipes/85c1b2f4-6dae-4589-9539-9abad7db56ce/photo",
+    "path": "/api/v1/recipes/32e814e4-f86f-4199-a6b8-5e5335adcf1f/photo",
     "authenticated": true,
     "requestBody": {
       "multipart/form-data": {

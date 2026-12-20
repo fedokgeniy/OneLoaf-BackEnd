@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddScoped<RecipeService>();
         services.AddScoped<Library.LibraryService>();
         services.AddScoped<Library.ModerationService>();
+        services.AddScoped<Admin.AdminService>();
         services.AddScoped<Calculations.OvenLoadingService>();
         services.AddScoped<Export.ExportService>();
         services.AddScoped<Batches.BatchVariantService>();

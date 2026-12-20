@@ -70,7 +70,9 @@ public sealed class LazyFeatureRegistry(IStore store, IServiceProvider services)
         foreach (var effectClass in types.Where(t => t is { IsClass: true, IsAbstract: false }
                      && t.GetMethods(BindingFlags.Public | BindingFlags.Instance).Any(m => m.GetCustomAttribute<EffectMethodAttribute>() is not null)))
         {
-            var instance = ActivatorUtilities.CreateInstance(services, effectClass, extras);
+            var wanted = effectClass.GetConstructors().SelectMany(c => c.GetParameters()).Select(p => p.ParameterType).ToArray();
+            var instance = ActivatorUtilities.CreateInstance(services, effectClass,
+                [.. extras.Where(extra => wanted.Any(type => type.IsInstanceOfType(extra)))]);
             foreach (var method in effectClass.GetMethods(BindingFlags.Public | BindingFlags.Instance))
             {
                 if (method.GetCustomAttribute<EffectMethodAttribute>() is { } attribute)

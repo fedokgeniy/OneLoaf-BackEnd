@@ -19,6 +19,9 @@ public sealed partial class AuthService(
     /// <summary>Message for a duplicate e-mail (409).</summary>
     public const string EmailTakenMessage = "An account with this e-mail already exists.";
 
+    /// <summary>Message for a blocked account (403).</summary>
+    public const string BlockedMessage = "This account is blocked. Write to the administrator of the service.";
+
     private const string DummyPassword = "timing-equalization-only";
     private static string? _dummyHash;
 
@@ -64,6 +67,7 @@ public sealed partial class AuthService(
     /// an unknown e-mail and for a wrong password alike, and spends the same hashing time in both cases, so the
     /// response does not reveal which accounts exist.
     /// </summary>
+    /// <exception cref="ForbiddenException">The password is right, but an administrator blocked the account.</exception>
     public async Task<SessionTokens?> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -82,6 +86,12 @@ public sealed partial class AuthService(
         {
             LogLoginFailed(logger);
             return null;
+        }
+
+        if (credentials.BlockedAt is not null)
+        {
+            LogLoginBlocked(logger, credentials.Id);
+            throw new ForbiddenException(BlockedMessage);
         }
 
         var now = timeProvider.GetUtcNow();
@@ -126,7 +136,7 @@ public sealed partial class AuthService(
         }
 
         var credentials = await users.FindByIdAsync(stored.UserId, cancellationToken);
-        return credentials is null
+        return credentials is null || credentials.BlockedAt is not null
             ? null
             : await IssueAsync(credentials, stored.FamilyId, now, credentials.ToProfile(), cancellationToken);
     }
@@ -162,6 +172,9 @@ public sealed partial class AuthService(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Refresh token reuse for user {UserId}: the session was revoked")]
     private static partial void LogReuse(ILogger logger, Guid userId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Login refused: user {UserId} is blocked")]
+    private static partial void LogLoginBlocked(ILogger logger, Guid userId);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Login failed: invalid credentials")]
     private static partial void LogLoginFailed(ILogger logger);

@@ -26,6 +26,7 @@ public sealed class LazyFeatureRegistryTests : BunitContext
         Services.AddScoped<ApiClientFactory>();
         Services.AddScoped<LazyFeatureRegistry>();
         Services.AddSingleton<OneLoaf.Web.Shared.Api.IStageMediaApi>(new OneLoaf.Web.UnitTests.Api.StageMediaApiStub());
+        Services.AddSingleton<OneLoaf.Web.Shared.Reference.IReferenceApi>(new OneLoaf.Web.UnitTests.Recipes.ReferenceApiStub());
         Services.AddFluxor(o => o.ScanAssemblies(typeof(SessionState).Assembly));
         Services.AddScoped(typeof(IState<>), typeof(LazyState<>));
         Render<Fluxor.Blazor.Web.StoreInitializer>();
@@ -33,6 +34,7 @@ public sealed class LazyFeatureRegistryTests : BunitContext
 
         registry.Register(typeof(AssistantFeature).Assembly);
         registry.Register(typeof(AssistantFeature).Assembly);
+        registry.Register(typeof(OneLoaf.Web.Features.Library.LibraryFeature).Assembly);
         Services.GetRequiredService<IDispatcher>().Dispatch(new LoadConversations());
 
         var state = Services.GetRequiredService<IState<AssistantState>>();

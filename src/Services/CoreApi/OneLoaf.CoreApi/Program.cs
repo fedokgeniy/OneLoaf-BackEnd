@@ -37,6 +37,7 @@ app.MapRecipeEndpoints();
 app.MapStageMediaEndpoints();
 app.MapProductionEndpoints();
 app.MapLibraryEndpoints();
+app.MapAdminEndpoints();
 app.MapToolsEndpoints();
 
 await app.RunAsync();

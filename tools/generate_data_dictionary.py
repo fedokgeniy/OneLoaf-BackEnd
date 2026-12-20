@@ -79,6 +79,7 @@ DESCRIPTIONS = {
         "display_name": "Name shown in the public library.",
         "role": "Role in the application: user - baker, admin - administrator (moderation, LR-11).",
         "last_login_at": "Time of the last login.",
+        "blocked_at": "Time an administrator blocked the account; NULL while the user may sign in.",
     },
     "kitchen_settings": {
         "user_id": "Primary key and reference to the user (1:1 relationship).",

@@ -59,6 +59,7 @@ public static class DependencyInjection
         services.AddScoped<IStarterRepository, StarterRepository>();
         services.AddScoped<IBakeRecordRepository, BakeRecordRepository>();
         services.AddScoped<ILibraryRepository, LibraryRepository>();
+        services.AddScoped<Application.Admin.IAdminRepository, AdminRepository>();
         services.AddScoped<IBakeRecordPhotoRepository, BakeRecordPhotoRepository>();
         services.AddScoped<IPhotoSlotRepository, PhotoSlotRepository>();
         services.AddScoped<IStageMediaRepository, StageMediaRepository>();

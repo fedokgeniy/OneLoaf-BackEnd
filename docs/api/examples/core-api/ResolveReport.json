@@ -2,7 +2,7 @@
   {
     "case": "reject",
     "method": "POST",
-    "path": "/api/v1/admin/reports/81fecfc4-86d6-4fa6-a876-9c0cfa8f135b/resolve",
+    "path": "/api/v1/admin/reports/ddf39c80-2550-4381-9dc0-19b7e80a05c4/resolve",
     "authenticated": true,
     "requestBody": {
       "action": "reject",
@@ -13,7 +13,7 @@
   {
     "case": "already decided",
     "method": "POST",
-    "path": "/api/v1/admin/reports/81fecfc4-86d6-4fa6-a876-9c0cfa8f135b/resolve",
+    "path": "/api/v1/admin/reports/ddf39c80-2550-4381-9dc0-19b7e80a05c4/resolve",
     "authenticated": true,
     "requestBody": {
       "action": "remove",
@@ -26,9 +26,9 @@
       "title": "The request conflicts with existing data.",
       "status": 409,
       "detail": "The report was already decided.",
-      "instance": "/api/v1/admin/reports/81fecfc4-86d6-4fa6-a876-9c0cfa8f135b/resolve",
-      "traceId": "00-6bfc07a259e7c8791c30e3d11acdf68d-3a183092e63be87f-02",
-      "correlationId": "5e5ab613c047467987ec56948959b429"
+      "instance": "/api/v1/admin/reports/ddf39c80-2550-4381-9dc0-19b7e80a05c4/resolve",
+      "traceId": "00-3bab4ff0a6a2471da984de837d790a65-66a4acbae21e3e97-02",
+      "correlationId": "abb9b0827323421ea3a551ba9bc5a8a2"
     }
   }
 ]

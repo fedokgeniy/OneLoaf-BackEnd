@@ -77,7 +77,7 @@
         </nav>
         <OlDialog Open="_moreOpen" Title="@L.T("More")" OnClose="CloseMore">
             <ul class="app-more__tiles">
-                @foreach (var item in NavDestinations.More)
+                @foreach (var item in MoreItems)
                 {
                     <li>
                         <a class="app-more__tile" href="@item.Href" aria-current="@(IsCurrent(item) ? "page" : null)" @onclick="CloseMore">
@@ -119,6 +119,10 @@
                 }
             }
             <span class="ol-nav__spacer"></span>
+            @if (IsAdmin)
+            {
+                <NavItem Destination="NavDestinations.Admin" IconOnly="iconOnly" />
+            }
             <NavItem Destination="NavDestinations.Kitchen" IconOnly="iconOnly" />
             <span class="app-nav__divider" aria-hidden="true"></span>
         </text>;

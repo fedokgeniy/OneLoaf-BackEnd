@@ -187,7 +187,7 @@ sequenceDiagram
 | `Starters` | starters, feedings of selected | `LoadStarters`, `LogFeeding`, `SaveStarter` | `StartersApi` |
 | `History` (lazy) | records, filter, statistics, selected record + stage log | `LoadHistory`, `RateBake`, `RequestAnalysis` | `BakeRecordsApi`, `InsightsApi` |
 | `Assistant` (lazy) | conversations, messages, pending action, sending, usage | `SendMessage`, `ConfirmAction`, `DeclineAction` | `ConversationsApi` |
-| `Library` (lazy) | catalog page, search, detail, comments, reports (admin) | `SearchLibrary`, `AddComment`, `React`, `CopyToMine`, `Publish`, `Report` | `LibraryApi`, `ModerationApi` |
+| `Library` (lazy) | catalog page, search, detail, comments, administration panel (admin) | `SearchLibrary`, `AddComment`, `React`, `CopyToMine`, `Publish`, `Report`, `LoadAdminUsers`, `RunAdminAction` | `LibraryApi`, `AdminApi` |
 
 Conventions:
 
@@ -224,7 +224,7 @@ flowchart LR
     home --> history[/history · /history/:id/]
     home --> assistant[/assistant · /assistant/:conversationId/]
     home --> settings[/settings · /settings/kitchen · /ingredients/]
-    admin[Admin role] --> mod[/admin/reports/]
+    admin[Admin role] --> mod[/admin · /admin/users · /admin/content · /admin/reports/]
 ```
 
 - `App.razor`: `<Router AppAssembly=… AdditionalAssemblies=@_assemblies OnNavigateAsync=…>` with `AuthorizeRouteView`

@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71/stream?expires=1797464647&signature=1c5462fbbc2f7960b428e4b1ab36a82b8f3339db0ab5b9e45b74eb8efbae7e09",
+    "path": "/api/v1/stage-media/6ef359d0-9884-4848-86c0-f67c82e1598b/stream?expires=1797790865&signature=2dd8e12633f14fd2c77bca2c4e39d7e1c4ae03d3079242e923a5281c8d557b0d",
     "authenticated": true,
     "status": 200,
     "responseContentType": "video/mp4",
@@ -11,7 +11,7 @@
   {
     "case": "wrong or expired signature",
     "method": "GET",
-    "path": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71/stream?expires=0&signature=0",
+    "path": "/api/v1/stage-media/6ef359d0-9884-4848-86c0-f67c82e1598b/stream?expires=0&signature=0",
     "authenticated": true,
     "status": 404,
     "responseContentType": "application/problem+json",
@@ -20,9 +20,9 @@
       "title": "The requested resource was not found.",
       "status": 404,
       "detail": "The photo or video was not found.",
-      "instance": "/api/v1/stage-media/dd3b6e36-6ee5-4bf9-9a30-e22e65c79f71/stream",
-      "traceId": "00-199c4f5bb286dfffed461730faf9b42a-7e8d9b12ed240d19-02",
-      "correlationId": "fa5cd8799d2843b2b5985bc5faef3e4b"
+      "instance": "/api/v1/stage-media/6ef359d0-9884-4848-86c0-f67c82e1598b/stream",
+      "traceId": "00-eb25b527c49b68fad4252f849de7630e-d7ea0e1e8781b656-02",
+      "correlationId": "7d325d867017411f869f85381527836f"
     }
   }
 ]
