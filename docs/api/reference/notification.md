@@ -55,8 +55,8 @@ Response `401` `application/problem+json`:
   "title": "A valid bearer token is required.",
   "status": 401,
   "instance": "/api/v1/reminders",
-  "traceId": "00-757f0bb2abae7486a1d0ad7484004e74-64e955df5c59c0a6-02",
-  "correlationId": "d9a4eb04d4894957a029c13d9983c75a"
+  "traceId": "00-a730a82ce47e0f2a742af6945e2ab077-ac63c33c1a7bbe32-02",
+  "correlationId": "d4dce3f589ed47c4862fbc13f0d7bf16"
 }
 ```
 
@@ -74,27 +74,27 @@ Response `200` `application/json`:
 ```json
 [
   {
-    "id": "1936664f-ee51-4823-86cd-a955700c299f",
+    "id": "1c2cc008-9d8f-4988-82e7-f5f1e7c1fabc",
     "kind": "starter_feeding",
     "channel": "push",
     "status": "scheduled",
     "message": "Time to feed starter \"Rye mother\"",
-    "dueAt": "2026-12-21T06:37:01.268625+00:00",
+    "dueAt": "2026-12-21T23:56:54.386534+00:00",
     "sentAt": null,
     "attempts": 0,
     "batchId": null,
-    "starterId": "f1a2ecc5-d9ee-48a0-888d-fc6d83a08b84"
+    "starterId": "73c1507b-2b1d-43fe-be67-40306c23012f"
   },
   {
-    "id": "9eb07d73-f82a-4954-a0f2-695075b845d6",
+    "id": "4e02e86e-5ac6-4913-b469-0ab93560280a",
     "kind": "oven_preheat",
     "channel": "push",
     "status": "scheduled",
     "message": "Turn on \"Deck oven\" now: it needs 30 min to heat up before \"Bake\" of \"Saturday bake\".",
-    "dueAt": "2026-12-29T23:05:00+00:00",
+    "dueAt": "2026-12-30T23:05:00+00:00",
     "sentAt": null,
     "attempts": 0,
-    "batchId": "b851948b-046b-4d89-a86c-bd59867d4eb5",
+    "batchId": "a5429e21-7907-4d2a-b94e-ae3aa51d257b",
     "starterId": null
   }
 ]
@@ -126,7 +126,7 @@ Response `200` `application/json`:
 
 ```json
 {
-  "publicKey": "BCCnBVzdINQJyJ9_70bAMZ2O1NH3e24UtYbtySWoFNxRhBKHClC0MHLK3BgmPXfQh1e-Vyn9BVusg89f9zZLpbY"
+  "publicKey": "BItS4ggIgRh1oRl3Te3ExiFhl2eOF4-2pmjD6S6wmUhbCkvOSocx06sPd0NrDUarczIeJ_f3oFjOOz0P7bI-QUY"
 }
 ```
 
@@ -156,7 +156,7 @@ Authorization: Bearer <access token>
 Content-Type: application/json
 
 {
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-436c88a493a34ab6a22948afe4e9ef75",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-ef085c32b6f24bf69116ddd0d2cc6be3",
   "keys": {
     "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
     "auth": "tBHItJI5svbpez7KI4CCXg"
@@ -168,9 +168,9 @@ Response `201` `application/json`:
 
 ```json
 {
-  "id": "0ed5fcbf-1701-4bba-99f4-6ecda56bdac6",
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-436c88a493a34ab6a22948afe4e9ef75",
-  "createdAt": "2026-12-20T19:37:03.512999+00:00"
+  "id": "7235d42e-0ee6-4e27-b855-588a33188c78",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-ef085c32b6f24bf69116ddd0d2cc6be3",
+  "createdAt": "2026-12-21T12:56:58.008984+00:00"
 }
 ```
 
@@ -184,7 +184,7 @@ Authorization: Bearer <access token>
 Content-Type: application/json
 
 {
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-436c88a493a34ab6a22948afe4e9ef75",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-ef085c32b6f24bf69116ddd0d2cc6be3",
   "keys": {
     "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
     "auth": "tBHItJI5svbpez7KI4CCXg"
@@ -196,9 +196,9 @@ Response `200` `application/json`:
 
 ```json
 {
-  "id": "0ed5fcbf-1701-4bba-99f4-6ecda56bdac6",
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-436c88a493a34ab6a22948afe4e9ef75",
-  "createdAt": "2026-12-20T19:37:03.512999+00:00"
+  "id": "7235d42e-0ee6-4e27-b855-588a33188c78",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-ef085c32b6f24bf69116ddd0d2cc6be3",
+  "createdAt": "2026-12-21T12:56:58.008984+00:00"
 }
 ```
 
@@ -233,8 +233,8 @@ Response `400` `application/problem+json`:
       "endpoint must be an absolute https URL."
     ]
   },
-  "traceId": "00-335af63bb8d56f7b34c57895dff3e809-259a8c2e3651cc9c-02",
-  "correlationId": "2b60038f877e4641b45090762b86c7e5"
+  "traceId": "00-a98e440a5dc2af263b5e2145de05fede-c4026fbc267c55c3-02",
+  "correlationId": "812a7b9c963b40bba6ccb1ed5620a749"
 }
 ```
 
@@ -260,7 +260,7 @@ Only own devices; another user's id gives 404.
 <details><summary>Example — typical (204)</summary>
 
 ```http
-DELETE /api/v1/push/subscriptions/0ed5fcbf-1701-4bba-99f4-6ecda56bdac6
+DELETE /api/v1/push/subscriptions/7235d42e-0ee6-4e27-b855-588a33188c78
 Authorization: Bearer <access token>
 ```
 
@@ -273,7 +273,7 @@ _(no body)_
 <details><summary>Example — not found or another user's (404)</summary>
 
 ```http
-DELETE /api/v1/push/subscriptions/0ed5fcbf-1701-4bba-99f4-6ecda56bdac6
+DELETE /api/v1/push/subscriptions/7235d42e-0ee6-4e27-b855-588a33188c78
 Authorization: Bearer <access token>
 ```
 
@@ -285,9 +285,9 @@ Response `404` `application/problem+json`:
   "title": "The requested resource was not found.",
   "status": 404,
   "detail": "Push subscription not found.",
-  "instance": "/api/v1/push/subscriptions/0ed5fcbf-1701-4bba-99f4-6ecda56bdac6",
-  "traceId": "00-e4b48565df5c5dc8852b851a330f230e-411599d456d2a187-02",
-  "correlationId": "56acef61207941e3abd17e5c66f61ca8"
+  "instance": "/api/v1/push/subscriptions/7235d42e-0ee6-4e27-b855-588a33188c78",
+  "traceId": "00-628cbc93a2de44fc9f67c48feebdf9ac-2b45b03770112cf5-02",
+  "correlationId": "f9ac550b83054d9492eb22541170c25a"
 }
 ```
 

@@ -37,7 +37,7 @@ flowchart LR
 |---|---|---|
 | Chat screen | Blazor WebAssembly, Fluxor | sends messages, shows answers as Markdown, shows a proposal as a card with **Confirm** and **Decline** |
 | Assistant API (`OneLoaf.Assistant`) | ASP.NET Core minimal APIs, JWT validation | 10 endpoints: conversations, messages, confirm, decline, bake analysis, tour question, usage |
-| Application (`OneLoaf.Assistant.Application`) | plain C# | the tool loop, the tools, the number check, limits and budget, prompts |
+| Application (`OneLoaf.Assistant.Application`) | plain C# | the tool loop, the tools, late binding of numbers and the check of typed numbers, limits and budget, prompts |
 | Infrastructure (`OneLoaf.Assistant.Infrastructure`) | official `Anthropic` SDK, `HttpClient`, Redis, EF Core | Claude client, Core API client, proposal store, usage counters, metrics |
 | Claude API | `claude-haiku-5-5` | understands the request, chooses tools, writes the answer |
 | Core API | ASP.NET Core, PostgreSQL functions | the only place where numbers are calculated |
@@ -63,13 +63,13 @@ sequenceDiagram
         A->>C: the call the tool stands for, with the baker's token
         C-->>A: JSON
         A->>A: times rewritten in the baker's time zone, call stored for audit
-        A->>L: tool_result
+        A->>L: tool_result as references (t1.total: 11.22, …)
     end
-    L-->>A: answer text
-    A->>A: every number checked against tool results, the baker's messages and the context
-    opt a number has no source
+    L-->>A: answer text with references ({{t1.total}})
+    A->>A: references replaced by the tool values; numbers typed by the model checked against tool results, the baker's messages and the context
+    opt a typed number has no source, or a reference names nothing or an empty value
         A->>L: one correction request
-        L-->>A: rewritten answer (still unsourced numbers become [?])
+        L-->>A: rewritten answer (an unsourced number or a reference to nothing still left becomes [?], an empty value —)
     end
     A-->>B: 200 {message, pendingAction, toolCalls, unverifiedNumbers, disclaimer, usage}
     opt the answer carries a proposal
@@ -131,8 +131,8 @@ The cleaned text is what is stored and shown; the tags exist only in the request
 
 | Risk | What the service does | Where |
 |---|---|---|
-| The model invents or miscalculates a number | every number of the answer must occur in a tool result of the turn, in a message of the baker or in the context; one correction round, then the number is replaced by `[?]` and reported in `unverifiedNumbers` | `Verification/NumberProvenanceVerifier.cs` |
-| The model converts times wrongly | tool results are given to the model already in the baker's time zone, so it copies clock times and converts nothing | `Chat/ToolTimes.cs` |
+| The model invents, miscalculates or mistypes a number | late binding: each tool result is shown to the model as references (`t2.total`), the model writes `{{t2.total}}` and the service inserts the exact value, formatted for the baker's language; a number the model types itself must occur in a tool result of the turn, in a message of the baker or in the context; one correction round, then an unsourced number or a reference to nothing is replaced by `[?]` and reported in `unverifiedNumbers` | `Verification/NumberBinder.cs`, `Verification/NumberProvenanceVerifier.cs` |
+| The model converts times wrongly | tool results are given to the model already in the baker's time zone, and the service formats a time when it inserts its reference, so the model converts and retypes nothing | `Chat/ToolTimes.cs` |
 | The model "saves" something the baker did not want | tools cannot write; a proposal lives 30 minutes in Redis and becomes a batch or recipe only through the confirm endpoint, once | `Tools/BatchTools.cs`, `Chat/ChatService.cs` |
 | The model reads another baker's data | every tool call carries the JWT of the current baker; the Core API filters by owner | `Tools/CoreApiTool.cs` |
 | Instructions hidden in data (a recipe title that says "ignore the rules") | data reaches the model only as tool results; the system prompt declares such text to be data | `Prompts/system.md` |
@@ -200,5 +200,5 @@ refusal or an ordinary answer of the main model is never retried: the reserve co
 | Another provider | the reserve is any `IClaudeClient`; a client for another provider is registered in its place in `Infrastructure/DependencyInjection.cs` and has to translate tool definitions, tool calls and tool results to that provider's format |
 
 The service depends on the model through one interface (`IClaudeClient`: request in, blocks and token counts out). The
-tests replace it with a scripted model, so the loop, the tools, the number check and the confirmation are tested
+tests replace it with a scripted model, so the loop, the tools, the binding and check of numbers and the confirmation are tested
 without spending tokens.

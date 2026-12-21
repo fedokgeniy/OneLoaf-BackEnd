@@ -2,12 +2,12 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/bake-records/28e4c2b1-31e9-43f7-9c06-a6fdcaaf5b97/analysis",
+    "path": "/api/v1/bake-records/85c12c50-9751-4cd1-a2b5-47d9cab3fd86/analysis",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "bakeRecordId": "28e4c2b1-31e9-43f7-9c06-a6fdcaaf5b97",
+      "bakeRecordId": "85c12c50-9751-4cd1-a2b5-47d9cab3fd86",
       "analysis": "The rating is good. The tight crumb suggests the bulk fermentation was a little short for the room temperature; let the dough rise longer before shaping next time.",
       "unverifiedNumbers": []
     }
@@ -25,8 +25,8 @@
       "status": 404,
       "detail": "The bake record was not found.",
       "instance": "/api/v1/bake-records/00000000-0000-4000-9999-000000000000/analysis",
-      "traceId": "00-5e070ca4acaeb6c979808b46171fd2df-4699d2752415cbd1-02",
-      "correlationId": "605921975df74e07bf9c08a6f5ecdde6"
+      "traceId": "00-c37c216f5c2972c878dbaec4e7c78eed-483ef42d607aff96-02",
+      "correlationId": "a47b9d08e7fa44aa94aa20ba129ff8c4"
     }
   }
 ]

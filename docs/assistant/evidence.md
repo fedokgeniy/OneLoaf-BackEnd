@@ -10,17 +10,19 @@ The model has 14 tools (list in [architecture.md](architecture.md#tools)); each 
 
 ### In the recorded dialogs
 
-Nine different tools were called in the 17 dialogs of [dialogs.md](dialogs.md), up to four in one answer:
+Eleven different tools were called in the 18 dialogs of [dialogs.md](dialogs.md), up to four in one answer:
 
 | Tool | Dialogs |
 |---|---|
-| `find_recipes` | 1–6, 9 |
-| `propose_batch` | 1, 4 |
-| `calculate_cost` | 2, 6, 9 |
+| `find_recipes` | 1–6, 9, 14, 18 |
+| `propose_batch` | 1, 4, 18 |
+| `calculate_cost` | 1, 2, 6, 9 |
+| `calculate_production_figures` | 1 |
 | `calculate_start_window` | 3 |
 | `propose_recipe` | 7 |
 | `list_starters` | 8 |
 | `find_ingredients`, `get_ingredient_prices` | 10 |
+| `get_recipe` | 14 |
 | `get_bake_analysis_data` | 17 |
 
 The response of every message lists the calls of that turn:
@@ -41,24 +43,31 @@ tool      | find_ingredients       | {"input": {"query": "bread flour"},
 tool      | get_ingredient_prices  | {"input": {"ingredientId": "6e5da3e5-…"},
                                       "output": [{"price": 9.0, "currency": "EUR", "unitPrice": 0.0018, "perQuantity": 5000.0,
                                                   "changePercent": null, "effectiveFrom": "2026-11-20"}]}
-assistant | I'm an AI assistant, and here is what the workspace shows for your bread flour …
+assistant | I am the OneLoaf AI assistant. Your bread flour price history has only one entry, so there's no change to report yet. …
 ```
 
-The numbers of the answer (9.0000 EUR per 5000 g, 0.0018 EUR per g, 2026-11-20) are the numbers of the tool output.
+The figures of the answer (9 EUR per 5000 g, effective from 20 November 2026) are the values `price`, `perQuantity`
+and `effectiveFrom` of the tool output: the model referred to them and the service inserted them. The stored output is
+the Core API JSON; the model saw the same values as a flat list of references (`t2.0.price`, `t2.0.effectiveFrom`, …).
 
 ### In the logs
 
-The service writes one structured line per answer and one per confirmed proposal (no message text, only ids and counts):
+The service writes one structured line per answer and one per confirmed proposal (no message text, only ids, counts and
+the names of references):
 
 ```text
-2026-12-03T21:34:01.341Z  Conversation d883b7c5-…: 2 tool calls, 2404 in / 513 out            CorrelationId=c1567120…
+2026-12-21T12:50:41.842Z  Conversation 51f22a3d-…: 3 tool calls, 0 references bound, 1424 in / 279 out
+2026-12-21T12:51:24.284Z  Conversation 21237f8c-…: correction requested, typed numbers [], broken references [], empty references ["t2.plan.totalCost"]
+2026-12-21T12:51:26.285Z  Conversation 21237f8c-…: 2 tool calls, 12 references bound, 10168 in / 1231 out
 2026-12-03T21:34:01.397Z  Proposal "create_batch" saved from the assistant as d5989e72-… for 19e6660e-…
-2026-12-03T21:33:29.040Z  Conversation 57870013-…: 7 tool calls, 17199 in / 1947 out          CorrelationId=5b432446…
 2026-12-03T21:23:39.337Z  Conversation 1ebf96fb-…: 1 unverified numbers removed                (warning)
 ```
 
-The third line is the run with a correction round described in [dialogs.md](dialogs.md#protective-behaviour-seen-in-other-runs);
-the fourth is the number check removing a figure the model could not source.
+The first line is an answer without numbers (the question which recipe is meant, dialog 4). The second and third are
+the next turn of the same dialog: the draft referred to the empty total cost of the plan, the service asked for one
+correction, and the final answer had 12 values inserted from the tool results (corrections are described in
+[dialogs.md](dialogs.md#protective-behaviour-seen-in-other-runs)). The last line is the service replacing by `[?]` what
+was still wrong after a correction: a number the model typed without a source or a reference to nothing.
 
 ### In the interface
 
@@ -109,10 +118,11 @@ GET /api/v1/usage/me
 ```
 
 ```json
-{ "day": "2026-12-03", "requests": 17, "requestLimit": 50, "tokens": 29912, "tokenLimit": 200000, "costUsd": 0.007057 }
+{ "day": "2026-12-21", "requests": 12, "requestLimit": 50, "tokens": 180386, "tokenLimit": 200000, "costUsd": 0.00839 }
 ```
 
-(After the 17 recorded dialogs.) The chat shows the first two figures under the message field.
+(The second demo baker after the recording of [dialogs.md](dialogs.md); the token count includes cached prompt tokens,
+which is why the first demo baker reached the daily limit.) The chat shows the first two figures under the message field.
 
 ## Tests
 

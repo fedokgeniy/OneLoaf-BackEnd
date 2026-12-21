@@ -27,9 +27,9 @@ public static class Prompts
     public const string AdviceDisclaimer =
         "General information, not based on your data. No guarantee of food safety or allergen content.";
 
-    /// <summary>Correction sent once when the answer contains numbers without a source.</summary>
+    /// <summary>Correction sent once when the answer has typed numbers without a source or references without a value.</summary>
     public const string NumberCorrection =
-        "Your answer contains numbers that no tool returned: {0}. Rewrite the answer using only numbers from the tool results; call a tool if a number is missing.";
+        "Your answer has numbers that are not references to a tool result: {0}; references to nothing in the tool results: {1}; and references to values the data does not have: {2}, which you should call unavailable in words. Write the whole answer to the baker again, with every number from the data as a reference such as {{{{t1.total}}}}; call a tool if a value is missing, or say that it is unavailable. Do not mention this request, the references or a correction.";
 
     /// <summary>Answer when the tool round limit is reached.</summary>
     public const string RoundLimitAnswer =

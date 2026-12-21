@@ -14,7 +14,7 @@ How to extend the assistant: a new tool, a changed prompt, another model or prov
 | prompt texts | `OneLoaf.Assistant.Application/Prompts/*.md`, `Chat/Prompts.cs` |
 | preprocessing of a message | `Chat/MessagePreprocessor.cs` |
 | the tool loop | `Chat/ChatService.cs` |
-| the number check | `Verification/NumberProvenanceVerifier.cs` |
+| late binding of numbers and the check of typed numbers | `Verification/NumberBinder.cs`, `Verification/NumberProvenanceVerifier.cs` |
 | limits and prices | `Budget/AssistantOptions.cs`, `Budget/UsageGuard.cs` |
 | model clients | `Claude/IClaudeClient.cs`, `Claude/FallbackClaudeClient.cs`, `OneLoaf.Assistant.Infrastructure/Claude/AnthropicClaudeClient.cs` |
 | metrics | `OneLoaf.Assistant.Infrastructure/AssistantMetrics.cs` |
@@ -61,7 +61,7 @@ Rules a tool must keep:
 | Rule | Reason |
 |---|---|
 | it does not write | a batch or a recipe is created only by the confirm endpoint; a tool that prepares something stores a proposal through `IPendingActionStore` |
-| it returns the JSON of the Core API unchanged | the number check accepts a number only when it occurs in a tool result |
+| it returns the JSON of the Core API unchanged, with descriptive field names | the service turns the JSON into the references the model writes (`t1.total`), and the check accepts a typed number only when it occurs in a tool result |
 | it returns errors as `ToolResult.Error`, never throws for bad input | the model reads the error and corrects the call |
 | its description says what it returns and when to use it | the description is the only thing the model knows about the tool |
 | its name and schema stay stable | tool definitions are part of the cached prompt prefix; every change invalidates the cache once |

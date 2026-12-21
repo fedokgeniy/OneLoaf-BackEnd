@@ -2,21 +2,21 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/batches/2f9fd419-e35d-4ae2-82ac-60691c12eb21/kneading-plan",
+    "path": "/api/v1/batches/e0df3d44-8db1-418c-9547-f9320aff9a4e/kneading-plan",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "batchId": "2f9fd419-e35d-4ae2-82ac-60691c12eb21",
+      "batchId": "e0df3d44-8db1-418c-9547-f9320aff9a4e",
       "groups": [
         {
-          "recipeId": "6b6a9ede-d8bd-45f8-9334-5b45a3310e91",
+          "recipeId": "c2cc99e0-9cda-4278-888b-ccb63a751c75",
           "recipeTitle": "Country sourdough",
           "itemIds": [
-            "ddec931b-526b-4ca7-aaa7-0c16d1b9b82e"
+            "a0220b47-5f0e-4c53-b4c1-6a51b5a4df37"
           ],
           "loaves": 3,
-          "doughWeightG": 2880.0000000000000000,
+          "doughWeightG": 2880.00000000000000000000,
           "separateCycles": 1,
           "mergedCycles": 1,
           "explanation": "\"Country sourdough\": 3 loaves, 2880 g of dough, 1 kneading cycle(s)."

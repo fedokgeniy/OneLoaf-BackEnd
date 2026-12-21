@@ -7,12 +7,12 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "users": 30,
-      "newUsers": 30,
+      "users": 7,
+      "newUsers": 7,
       "blockedUsers": 0,
-      "recipes": 22,
-      "publications": 4,
-      "batches": 22,
+      "recipes": 13,
+      "publications": 2,
+      "batches": 8,
       "openReports": 1
     }
   }

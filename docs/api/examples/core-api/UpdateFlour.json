@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/flours/b602460a-7eb8-4410-8f7d-feaccace4c20",
+    "path": "/api/v1/flours/1dbba0ff-6603-44e6-9b26-17ebfadf9bd3",
     "authenticated": true,
     "requestBody": {
       "name": "Bread flour T550",
@@ -14,14 +14,14 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "b602460a-7eb8-4410-8f7d-feaccace4c20",
+      "id": "1dbba0ff-6603-44e6-9b26-17ebfadf9bd3",
       "name": "Bread flour T550",
       "flourTypeCode": "wheat",
       "proteinPercent": 12.8,
       "grind": "fine",
       "notes": "Local mill",
-      "createdAt": "2026-12-20T19:37:00.830783+00:00",
-      "updatedAt": "2026-12-20T19:37:00.857208+00:00"
+      "createdAt": "2026-12-21T12:56:52.847621+00:00",
+      "updatedAt": "2026-12-21T12:56:52.914847+00:00"
     }
   }
 ]

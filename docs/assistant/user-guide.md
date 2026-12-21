@@ -70,7 +70,9 @@ When a stage really ends earlier or needs longer, finish it early or add time on
 - It does not change or delete anything; use the forms for that.
 - It gives no guarantees about allergens or food safety. Answers that do not come from your data are marked
   "General information, not based on your data".
-- A number shown as `[?]` means the assistant wrote a figure that the system could not trace to your data, and removed it.
+- Every figure in an answer is inserted by OneLoaf from your data; the assistant only chooses which one to show. A
+  `[?]` means the assistant wrote a figure that could not be traced to your data, and it was removed; a `—` stands for
+  a value your data does not have yet.
 
 The full list is in [limitations.md](limitations.md).
 

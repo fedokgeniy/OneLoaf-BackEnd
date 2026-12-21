@@ -13,7 +13,7 @@ namespace OneLoaf.Assistant.Application.Analysis;
 /// <summary>Result of a bake analysis (US-36).</summary>
 /// <param name="BakeRecordId">Record.</param>
 /// <param name="Analysis">Text stored in the record.</param>
-/// <param name="UnverifiedNumbers">Numbers removed because no tool produced them.</param>
+/// <param name="UnverifiedNumbers">Typed numbers without a source and references without a value, shown as [?].</param>
 public sealed record AnalysisDto(Guid BakeRecordId, string Analysis, IReadOnlyList<string> UnverifiedNumbers);
 
 /// <summary>
@@ -65,6 +65,7 @@ public sealed partial class AnalysisService(
         await usageGuard.EnsureAllowedAsync(cancellationToken);
         var context = new ToolContext(currentUser.Id, Guid.Empty);
         var outputs = new List<string>();
+        var references = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
         int input = 0, output = 0, tokens = 0;
         var cost = 0m;
         var messages = new List<ClaudeMessage>
@@ -100,7 +101,8 @@ public sealed partial class AnalysisService(
                         outputs.Add(result.Content);
                     }
 
-                    results.Add(new ClaudeToolResultBlock(use.Id, result.Content, result.IsError));
+                    results.Add(new ClaudeToolResultBlock(use.Id,
+                        result.IsError ? result.Content : NumberBinder.Flatten(result.Content, $"t{outputs.Count}", references), result.IsError));
                 }
 
                 messages.Add(new ClaudeMessage(ClaudeRole.User, results));
@@ -119,8 +121,10 @@ public sealed partial class AnalysisService(
             throw new ExternalServiceUnavailableException(NoAnalysisMessage);
         }
 
-        var check = NumberProvenanceVerifier.Verify(text, outputs, [bakeRecordId.ToString()], TimeZoneInfo.Utc);
-        var analysis = NumberProvenanceVerifier.Redact(text, check.Unverified);
+        var check = NumberProvenanceVerifier.Verify(NumberBinder.WithoutReferences(text), outputs, [bakeRecordId.ToString()], TimeZoneInfo.Utc);
+        var bound = NumberBinder.Bind(NumberProvenanceVerifier.Redact(text, check.Unverified), references,
+            NumberBinder.CultureFor(MessagePreprocessor.Prepare(text).Language));
+        var analysis = bound.Text;
         var saved = await coreApi.SendAsync(HttpMethod.Put, $"{CoreApiRoutes.BakeRecords}/{bakeRecordId}/analysis",
             new { analysis }, cancellationToken);
         if (!saved.IsSuccess)
@@ -129,7 +133,7 @@ public sealed partial class AnalysisService(
         }
 
         LogAnalysed(logger, bakeRecordId, input, output);
-        return new AnalysisDto(bakeRecordId, analysis, check.Unverified);
+        return new AnalysisDto(bakeRecordId, analysis, [.. bound.Broken, .. check.Unverified]);
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Bake record {BakeRecordId} analysed: {InputTokens} in / {OutputTokens} out")]

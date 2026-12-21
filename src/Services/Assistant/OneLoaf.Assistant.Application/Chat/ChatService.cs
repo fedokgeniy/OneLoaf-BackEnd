@@ -95,29 +95,35 @@ public sealed partial class ChatService(
             .ToList();
 
         var turn = new Turn(new ToolContext(currentUser.Id, id)) { TimeZone = zone };
+        var culture = NumberBinder.CultureFor(prepared.Language);
         var context = Prompts.Context(timeProvider.GetUtcNow(), zone, MessagePreprocessor.LanguageName(prepared.Language));
         var claudeRequest = new ClaudeRequest(Prompts.System, context, tools.Definitions, messages);
         string answer;
-        VerificationResult check;
+        IReadOnlyList<string> unverified;
+        int references;
         try
         {
-            answer = await RunLoopAsync(claudeRequest, messages, turn, cancellationToken);
+            var draft = await RunLoopAsync(claudeRequest, messages, turn, cancellationToken);
 
             // Numbers the model was given: the baker's messages and the context (today's date, the time, the UTC offset).
             var userTexts = history.Where(m => m.Role == ChatRole.User).Select(m => m.Content).Append(content).Append(context).ToList();
-            check = NumberProvenanceVerifier.Verify(answer, turn.ToolOutputs, userTexts, zone);
-            if (!check.IsValid)
+            var (bound, check) = BindAndVerify(draft, turn, userTexts, zone, culture);
+            if (bound.Broken.Count > 0 || bound.Empty.Count > 0 || !check.IsValid)
             {
-                messages.Add(ClaudeMessage.Text(ClaudeRole.Assistant, answer));
-                messages.Add(ClaudeMessage.Text(ClaudeRole.User,
-                    string.Format(CultureInfo.InvariantCulture, NumberCorrectionFormat, string.Join(", ", check.Unverified))));
-                answer = await RunLoopAsync(claudeRequest, messages, turn, cancellationToken);
-                check = NumberProvenanceVerifier.Verify(answer, turn.ToolOutputs, userTexts, zone);
-                if (!check.IsValid)
-                {
-                    LogUnverified(logger, id, check.Unverified.Count);
-                    answer = NumberProvenanceVerifier.Redact(answer, check.Unverified);
-                }
+                LogCorrection(logger, id, check.Unverified, bound.Broken, bound.Empty);
+                messages.Add(ClaudeMessage.Text(ClaudeRole.Assistant, draft));
+                messages.Add(ClaudeMessage.Text(ClaudeRole.User, string.Format(CultureInfo.InvariantCulture, NumberCorrectionFormat,
+                    Listed(check.Unverified), Listed(bound.Broken), Listed(bound.Empty))));
+                draft = await RunLoopAsync(claudeRequest, messages, turn, cancellationToken);
+                (bound, check) = BindAndVerify(draft, turn, userTexts, zone, culture);
+            }
+
+            answer = bound.Text;
+            references = bound.Bound;
+            unverified = [.. bound.Broken, .. check.Unverified];
+            if (unverified.Count > 0)
+            {
+                LogUnverified(logger, id, unverified.Count);
             }
         }
         catch
@@ -140,10 +146,10 @@ public sealed partial class ChatService(
         var stored = await conversations.AddMessageAsync(id,
             new NewMessage(ChatRole.Assistant, answer, InputTokens: turn.InputTokens, OutputTokens: turn.OutputTokens), cancellationToken);
         await usageGuard.RecordAsync(turn.TotalTokens, cost, cancellationToken);
-        LogTurn(logger, id, turn.ToolCalls.Count, turn.InputTokens, turn.OutputTokens);
+        LogTurn(logger, id, turn.ToolCalls.Count, references, turn.InputTokens, turn.OutputTokens);
 
         return new ChatReplyDto(stored, turn.Context.PendingAction, turn.ToolCalls,
-            turn.ToolCalls.Count == 0 ? Prompts.AdviceDisclaimer : null, check.Unverified,
+            turn.ToolCalls.Count == 0 ? Prompts.AdviceDisclaimer : null, unverified,
             new TurnUsageDto(turn.InputTokens, turn.OutputTokens, cost));
     }
 
@@ -214,8 +220,8 @@ public sealed partial class ChatService(
             {
                 var result = await tools.ExecuteAsync(use.Name, use.Input, turn.Context, cancellationToken);
                 turn.Record(use.Name, result);
-                results.Add(new ClaudeToolResultBlock(use.Id,
-                    turn.TimeZone is { } zone ? ToolTimes.ToLocal(result.Content, zone) : result.Content, result.IsError));
+                var shown = turn.TimeZone is { } zone ? ToolTimes.ToLocal(result.Content, zone) : result.Content;
+                results.Add(new ClaudeToolResultBlock(use.Id, result.IsError ? shown : turn.Reference(shown), result.IsError));
                 await conversations.AddMessageAsync(turn.Context.ConversationId, new NewMessage(ChatRole.Tool,
                     result.IsError ? "error" : "ok", use.Name,
                     JsonSerializer.Serialize(new { input = use.Input, output = Parse(result.Content) })), cancellationToken);
@@ -226,6 +232,15 @@ public sealed partial class ChatService(
 
         return Prompts.RoundLimitAnswer;
     }
+
+    private static (BindingResult Bound, VerificationResult Check) BindAndVerify(
+        string draft, Turn turn, IReadOnlyList<string> userTexts, TimeZoneInfo zone, CultureInfo culture)
+    {
+        var check = NumberProvenanceVerifier.Verify(NumberBinder.WithoutReferences(draft), turn.ToolOutputs, userTexts, zone);
+        return (NumberBinder.Bind(NumberProvenanceVerifier.Redact(draft, check.Unverified), turn.References, culture), check);
+    }
+
+    private static string Listed(IReadOnlyList<string> items) => items.Count == 0 ? "none" : string.Join(", ", items);
 
     private static JsonElement Parse(string json)
     {
@@ -281,8 +296,11 @@ public sealed partial class ChatService(
     [System.Text.RegularExpressions.GeneratedRegex(@"\bAI\b|\bИИ\b|искусственн", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
     private static partial System.Text.RegularExpressions.Regex AiMentionRegex();
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Conversation {ConversationId}: {ToolCalls} tool calls, {InputTokens} in / {OutputTokens} out")]
-    private static partial void LogTurn(ILogger logger, Guid conversationId, int toolCalls, int inputTokens, int outputTokens);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Conversation {ConversationId}: {ToolCalls} tool calls, {References} references bound, {InputTokens} in / {OutputTokens} out")]
+    private static partial void LogTurn(ILogger logger, Guid conversationId, int toolCalls, int references, int inputTokens, int outputTokens);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Conversation {ConversationId}: correction requested, typed numbers {Unverified}, broken references {Broken}, empty references {Empty}")]
+    private static partial void LogCorrection(ILogger logger, Guid conversationId, IReadOnlyList<string> unverified, IReadOnlyList<string> broken, IReadOnlyList<string> empty);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Conversation {ConversationId}: {Count} unverified numbers removed")]
     private static partial void LogUnverified(ILogger logger, Guid conversationId, int count);
@@ -315,6 +333,14 @@ internal sealed class Turn(ToolContext context)
     public List<ToolCallDto> ToolCalls { get; } = [];
 
     public List<string> ToolOutputs { get; } = [];
+
+    /// <summary>Values of this turn's tool results by reference (<c>t1.total</c>).</summary>
+    public Dictionary<string, JsonElement> References { get; } = new(StringComparer.Ordinal);
+
+    private int _results;
+
+    /// <summary>Numbers the next tool result and returns it as the flat list of references the model reads.</summary>
+    public string Reference(string json) => NumberBinder.Flatten(json, $"t{++_results}", References);
 
     public void Add(ClaudeResponse response, decimal costUsd)
     {
