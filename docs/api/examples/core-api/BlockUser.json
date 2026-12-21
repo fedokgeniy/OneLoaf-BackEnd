@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/block",
+    "path": "/api/v1/admin/users/1404ae5d-83cb-41b7-b8fb-fbf69fe460ef/block",
     "authenticated": true,
     "status": 204
   },
@@ -19,8 +19,8 @@
       "status": 409,
       "detail": "An administrator cannot do this to the own account.",
       "instance": "/api/v1/admin/users/00000000-0000-4000-a001-0000000000a5/block",
-      "traceId": "00-d15c75c068f0732fa2a99f732b195f40-7f3b2808966d7fb8-02",
-      "correlationId": "8c2c43954b604a1f8984454162066f88"
+      "traceId": "00-cc27aa7a74133f3b4b3d8d15e2b18abe-4005db4549b094a0-02",
+      "correlationId": "296ed259ee0a47e28992b7a79f679fec"
     }
   }
 ]

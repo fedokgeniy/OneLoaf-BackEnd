@@ -21,7 +21,7 @@
         "items": {
           "type": "string"
         },
-        "description": "Numbers removed because no tool produced them."
+        "description": "Typed numbers without a source and references without a value, shown as [?]."
       }
     },
     "description": "Result of a bake analysis (US-36)."
@@ -69,7 +69,7 @@
         "items": {
           "type": "string"
         },
-        "description": "Numbers removed because no tool produced them (should be empty)."
+        "description": "Typed numbers without a source and references without a value, shown as [?] (normally empty)."
       },
       "usage": {
         "$ref": "#/components/schemas/TurnUsageDto"

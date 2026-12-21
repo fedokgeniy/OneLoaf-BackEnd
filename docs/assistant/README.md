@@ -24,8 +24,9 @@ say it in one sentence, in English or Russian, and get the same result the forms
 
 Two rules shape everything else:
 
-1. **The model does not do arithmetic.** Every number in an answer comes from a tool that calls the backend, and the
-   service checks this after the model has answered.
+1. **The model does not do arithmetic.** Every number in an answer comes from a tool that calls the backend: the model
+   refers to a value of a tool result and the service inserts it (late binding of numbers); a number the model types
+   itself is checked against the tool results.
 2. **The model does not save anything.** It can only propose; the batch or recipe is created when the baker presses
    **Confirm**.
 

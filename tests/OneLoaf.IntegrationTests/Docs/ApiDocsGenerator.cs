@@ -549,12 +549,12 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
             request =>
             {
                 using var proposal = JsonDocument.Parse(ScriptedClaude.LastToolResult(request));
-                quotedCost = proposal.RootElement.GetProperty("plan").GetProperty("totalCost") is { ValueKind: JsonValueKind.Number } cost
+                quotedCost = proposal.RootElement.TryGetProperty("t2.plan.totalCost", out var cost) && cost.ValueKind == JsonValueKind.Number
                     ? cost.GetDecimal().ToString(CultureInfo.InvariantCulture)
                     : null;
                 return Text(quotedCost is null
                     ? "I am an AI assistant. I prepared the Saturday bake of Country sourdough. Please check the plan and confirm it."
-                    : $"I am an AI assistant. I prepared the Saturday bake of Country sourdough; it costs {quotedCost} EUR. Please confirm it.");
+                    : "I am an AI assistant. I prepared the Saturday bake of Country sourdough; it costs {{t2.plan.totalCost}} EUR. Please confirm it.");
             },
             _ => ToolUse(ToolNames.ProposeBatch, new
             {

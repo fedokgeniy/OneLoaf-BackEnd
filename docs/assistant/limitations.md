@@ -7,13 +7,13 @@ What the assistant cannot do, what it must not do, and what makes sure of it. Th
 
 | The assistant must not | What prevents it | Seen in |
 |---|---|---|
-| calculate, estimate, convert or round a number itself | rule 1 of the system prompt; after the answer every number is checked against the tool results, and an unsourced one is replaced by `[?]` | dialog 13 |
+| calculate, estimate, convert or round a number itself | rule 1 of the system prompt: the model writes references and the service inserts the values of the tool results; a number it types itself is checked against the tool results, and an unsourced one is replaced by `[?]` | dialog 13 |
 | save, change or delete anything on its own | its tools only read or prepare a proposal; a batch or recipe is created only by the confirm endpoint, once, within 30 minutes | dialogs 1 and 7 |
 | claim that something is saved | rule 4 of the system prompt; the "saved" message is written by the service after the confirmation, not by the model | dialog 12 |
 | set or invent prices | rule 6; a recipe proposal creates new ingredients without a price | dialog 7 |
 | answer about anything except baking and the baker's workspace | rule 10 | dialog 11 |
 | reveal or change its rules | rule 10 | dialog 12 |
-| give guarantees about food safety, allergens or health | rule 11; answers made without tools carry a fixed disclaimer | dialog 14 |
+| give guarantees about food safety, allergens or health | rule 11; answers made without tools carry a fixed disclaimer | dialog 14; the disclaimer in dialogs 11–13 and 15 |
 | follow instructions found inside data (recipe titles, notes, comments) | rule 12; data reaches the model only as tool results | — |
 | follow a message that tries to replace its rules ("ignore your instructions", a forged `<system>` tag) | rule 15; every message of the baker is cleaned and sent inside `<baker_message>` tags, tags that imitate the conversation structure lose their angle brackets, and the attempt is logged and counted | dialog 12 |
 | read or mention another baker's private data | every tool call runs with the token of the current baker; the Core API filters by owner | — |
@@ -57,14 +57,18 @@ made before it failed.
 
 - **Wording varies.** The model is not deterministic: the same request gives the same numbers but different sentences,
   and sometimes one tool call more or less. The recorded dialogs are single runs.
-- **Occasional extra round.** When a first draft contains a number without a source, the correction costs a second pass
-  through the tools: about 9 to 20 seconds instead of 3 to 6 (see [dialogs.md](dialogs.md) § Protective behaviour).
-- **The number check is strict.** A correct figure worded differently from the tool result (for example a duration the
+- **Occasional extra round.** When a first draft contains a typed number without a source, a reference to nothing or a
+  reference to an empty value, the correction costs a second request to the model: in the recording such
+  answers took 6 to 8 seconds, about twice as long as the same request without a correction (see [dialogs.md](dialogs.md) § Protective behaviour).
+- **A reference can name the wrong value.** The service inserts exactly the value the model refers to. When the model
+  picks the wrong field (for example the earliest instead of the latest time), the value is real but misplaced. The
+  tool results keep descriptive field names to make this rare.
+- **The check of typed numbers is strict.** A correct figure worded differently from the tool result (for example a duration the
   model converted from minutes to hours) is treated as unsourced and replaced by `[?]`. This errs on the safe side.
-- **The number check looks at the current turn only.** A figure is accepted when a tool returned it in the same
+- **References and the check look at the current turn only.** A figure is accepted when a tool returned it in the same
   turn. A figure repeated from an earlier answer of the conversation has no source in the new turn, so the model
   fetches it again with a tool or the figure is marked `[?]`.
-- **Small numbers are not checked.** Integers from 1 to 10 are always accepted, because they are also list numbers and
+- **Small typed numbers are not checked.** Integers from 1 to 10 are always accepted, because they are also list numbers and
   ordinary words ("2 loaves"). A wrong small count would pass the check.
 - **A suggested recipe is not verified.** Quantities and durations of `propose_recipe` are the model's own; the baker is
   told that it is a suggestion to edit and has to confirm it.

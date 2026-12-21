@@ -2,14 +2,14 @@
   {
     "case": "typical",
     "method": "DELETE",
-    "path": "/api/v1/ingredients/0cca1122-f68f-4a00-adab-5274f00991c8",
+    "path": "/api/v1/ingredients/4d656712-bbf9-476b-88c2-e139da94fe2b",
     "authenticated": true,
     "status": 204
   },
   {
     "case": "used in a recipe",
     "method": "DELETE",
-    "path": "/api/v1/ingredients/aa812299-b003-442a-9cef-ea7c913768b3",
+    "path": "/api/v1/ingredients/2ef9fd71-0354-4cdf-b313-554ccfe56c7f",
     "authenticated": true,
     "status": 409,
     "responseContentType": "application/problem+json",
@@ -18,9 +18,9 @@
       "title": "The request conflicts with existing data.",
       "status": 409,
       "detail": "The ingredient is used in recipes and cannot be deleted.",
-      "instance": "/api/v1/ingredients/aa812299-b003-442a-9cef-ea7c913768b3",
-      "traceId": "00-3f2d9d8ffe574f8192762a28c417cacf-00a4ae1f0aabd05d-02",
-      "correlationId": "6c57e977b1e447e1b3d48217114c017c"
+      "instance": "/api/v1/ingredients/2ef9fd71-0354-4cdf-b313-554ccfe56c7f",
+      "traceId": "00-2320b3d280a8f21ac7707c74527d6e32-6ccbbe3b708a5a4f-02",
+      "correlationId": "9a404dc4000d49fab1edd1f03578c20d"
     }
   }
 ]

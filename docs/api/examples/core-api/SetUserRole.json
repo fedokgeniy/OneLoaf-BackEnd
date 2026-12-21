@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/role",
+    "path": "/api/v1/admin/users/1404ae5d-83cb-41b7-b8fb-fbf69fe460ef/role",
     "authenticated": true,
     "requestBody": {
       "role": "admin"
@@ -12,7 +12,7 @@
   {
     "case": "unknown role",
     "method": "PUT",
-    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/role",
+    "path": "/api/v1/admin/users/1404ae5d-83cb-41b7-b8fb-fbf69fe460ef/role",
     "authenticated": true,
     "requestBody": {
       "role": "owner"
@@ -23,9 +23,9 @@
       "type": "https://oneloaf.app/problems/bad-request",
       "title": "The request is invalid.",
       "status": 400,
-      "instance": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/role",
-      "traceId": "00-7918d317572cb7099c0fc2289552d642-58d776f8575d07b3-02",
-      "correlationId": "768610ca4c0d4df1974bf87fe10eac87"
+      "instance": "/api/v1/admin/users/1404ae5d-83cb-41b7-b8fb-fbf69fe460ef/role",
+      "traceId": "00-92786f196e2452aa08a1df81da2af341-3a6263f2fe087034-02",
+      "correlationId": "6868bc04bdbf4dcfb733fb61954e17c9"
     }
   }
 ]

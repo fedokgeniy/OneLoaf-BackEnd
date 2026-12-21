@@ -30,7 +30,7 @@ public sealed class AssistantFlowTests(ApiFixture fixture)
             request =>
             {
                 using var found = JsonDocument.Parse(ScriptedClaude.LastToolResult(request));
-                var recipeId = found.RootElement.GetProperty("items")[0].GetProperty("id").GetGuid();
+                var recipeId = found.RootElement.GetProperty("t1.items.0.id").GetGuid();
                 return ToolUse(ToolNames.ProposeBatch, new
                 {
                     name = "Assistant batch",
@@ -41,8 +41,8 @@ public sealed class AssistantFlowTests(ApiFixture fixture)
             request =>
             {
                 using var proposal = JsonDocument.Parse(ScriptedClaude.LastToolResult(request));
-                quotedCost = proposal.RootElement.GetProperty("plan").GetProperty("totalCost").GetDecimal().ToString(CultureInfo.InvariantCulture);
-                return Text($"I am an AI assistant. Plan for 3 loaves: total cost {quotedCost} EUR. Please confirm.");
+                quotedCost = proposal.RootElement.GetProperty("t2.plan.totalCost").GetDecimal().ToString("0.##", CultureInfo.InvariantCulture);
+                return Text("I am an AI assistant. Plan for 3 loaves: total cost {{t2.plan.totalCost}} EUR. Please confirm.");
             });
         var assistant = fixture.CreateAssistant(claude);
         using var client = AuthorizedClient(assistant);

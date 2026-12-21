@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -40,6 +41,30 @@ public sealed class AssistantTests
         Assert.True(ok.IsValid, string.Join(",", ok.Unverified));
         Assert.Equal(["12.5", "15"], invented.Unverified);
         Assert.Equal("It costs about [?] and takes [?] hours.", NumberProvenanceVerifier.Redact("It costs about 12.50 and takes 15 hours.", invented.Unverified));
+    }
+
+    [Fact]
+    public void US35_Binder_InsertsToolValuesInTheBakersFormatAndMarksBrokenReferences()
+    {
+        var references = new Dictionary<string, JsonElement>();
+        var flat = NumberBinder.Flatten(
+            """{"total":3.60,"lines":[{"quantity":500.000,"unit":"g"}],"readyTo":"2026-12-04T15:40:00+02:00","asOf":"2026-12-03","missing":null}""",
+            "t2", references);
+
+        var english = NumberBinder.Bind(
+            "Flour {{t2.lines.0.quantity}} {{t2.lines.0.unit}}, total {{ t2.total }}, ready {{t2.readyTo|time}} on {{t2.readyTo|date}}, prices of {{t2.asOf}}.",
+            references, NumberBinder.CultureFor("latin"));
+        var russian = NumberBinder.Bind("Итого {{t2.total}}, готово {t2.readyTo}.", references, NumberBinder.CultureFor("ru"));
+        var broken = NumberBinder.Bind("{{t2.totl}} {{t2.lines}} {{t2.missing}} {{t2.total|time}}", references, CultureInfo.InvariantCulture);
+
+        Assert.Contains("\"t2.lines.0.quantity\":500.000", flat, StringComparison.Ordinal);
+        Assert.Equal("Flour 500 g, total 3.60, ready 15:40 on 4 December, prices of 3 December 2026.", english.Text);
+        Assert.Empty(english.Broken);
+        Assert.Equal(6, english.Bound);
+        Assert.Equal("Итого 3,60, готово 4 декабря, 15:40.", russian.Text);
+        Assert.Equal("[?] [?] — [?]", broken.Text);
+        Assert.Equal(["t2.totl", "t2.lines", "t2.total|time"], broken.Broken);
+        Assert.Equal(["t2.missing"], broken.Empty);
     }
 
     [Fact]
@@ -156,7 +181,7 @@ public sealed class AssistantTests
         var claude = new ScriptedClaude(
             ToolUse(ToolNames.FindRecipes, new { query = "white" }),
             ToolUse(ToolNames.ProposeBatch, new { plannedStartAt = "2026-11-21T12:00:00+00:00", items = new[] { new { recipeId = RecipeId, loaves = 3 } } }),
-            Text("I am an AI. Plan: 3 loaves, cost 11.22. Please confirm."));
+            Text("I am an AI. Plan: {{t2.plan.items.0.loaves}} loaves, cost {{t2.plan.totalCost}}. Please confirm."));
 
         var reply = await Chat(claude).SendAsync(conversation.Id, new SendMessageRequest("3 white loaves tomorrow at 12"), Ct);
 
@@ -173,16 +198,31 @@ public sealed class AssistantTests
     }
 
     [Fact]
-    public async Task Loop_InventedNumber_GetsOneCorrectionThenIsRedacted()
+    public async Task Loop_BoundDate_IsNotCheckedAgainAsATypedNumber()
     {
         var conversation = await _conversations.CreateAsync(UserId, null, Ct);
-        var claude = new ScriptedClaude(Text("It needs 450 g."), Text("Still 450 g."));
+        _coreApi.Responses["/api/v1/recipes?pageSize=10&search=white"] = """{"items":[{"title":"White loaf","updatedOn":"2026-11-20"}]}""";
+        var claude = new ScriptedClaude(ToolUse(ToolNames.FindRecipes, new { query = "white" }), Text("AI: changed on {{t1.items.0.updatedOn}}."));
+
+        var reply = await Chat(claude).SendAsync(conversation.Id, new SendMessageRequest("When did my white loaf change?"), Ct);
+
+        Assert.Equal("AI: changed on 20 November 2026.", reply.Message.Content);
+        Assert.Empty(reply.UnverifiedNumbers);
+        Assert.Equal(2, claude.Requests.Count);
+    }
+
+    [Fact]
+    public async Task Loop_InventedNumberAndBrokenReference_GetOneCorrectionThenAreRedacted()
+    {
+        var conversation = await _conversations.CreateAsync(UserId, null, Ct);
+        var claude = new ScriptedClaude(Text("It needs 450 g, {{t1.flour}}."), Text("Still 450 g, {{t1.flour}}."));
 
         var reply = await Chat(claude).SendAsync(conversation.Id, new SendMessageRequest("How much flour?"), Ct);
 
         // The first answer of a conversation also says that an AI is answering.
-        Assert.Equal($"{Prompts.AiNotice} Still [?] g.", reply.Message.Content);
-        Assert.Equal(["450"], reply.UnverifiedNumbers);
+        Assert.Equal($"{Prompts.AiNotice} Still [?] g, [?].", reply.Message.Content);
+        Assert.Equal(["t1.flour", "450"], reply.UnverifiedNumbers);
+        Assert.Contains("t1.flour", claude.Requests[1].Messages[^1].Blocks.OfType<ClaudeTextBlock>().Single().Text, StringComparison.Ordinal);
         Assert.Equal(Prompts.AdviceDisclaimer, reply.Disclaimer);
         Assert.Equal(2, claude.Requests.Count);
     }

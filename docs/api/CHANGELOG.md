@@ -62,6 +62,7 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
   record), list, download and delete; bake records show their photos and the list shows `photoCount`. Files live in the
   configured storage (`Storage__Provider`: a volume or an S3 bucket), the database keeps the key.
 
+
 ### Fixed
 
 - Completing or cancelling a batch ends its running stages, so its oven and mixer are free for the other batches.
@@ -88,6 +89,12 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
 
 ### Changed
 
+- **Late binding of numbers** (Assistant, `POST /conversations/{id}/messages` and `POST /bake-records/{id}/analysis`):
+  the model no longer types the numbers of the baker's data. Each tool result is shown to it as references
+  (`t2.total`), the answer refers to them (`{{t2.total}}`) and the service inserts the exact values, formatted for the
+  language of the conversation. Numbers the model still types are checked as before. `unverifiedNumbers` now lists
+  typed numbers without a source and references to nothing (`t2.totl`), both shown as `[?]`; a reference to a value
+  the data does not have is shown as `—`. The response shape is unchanged.
 - `POST /auth/logout` no longer needs an access token: it revokes the refresh tokens of the sign-in and removes the
   cookie, so signing out works with an expired access token.
 - Cancelling or deleting a batch takes `ingredientsUsed`: when false, the ingredients return to the stock.

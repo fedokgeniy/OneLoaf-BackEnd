@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "PUT",
-    "path": "/api/v1/ingredients/8cc1185f-7c87-4271-b2a2-446f55f613eb",
+    "path": "/api/v1/ingredients/fd778234-e083-4a1d-9445-7f181e722a78",
     "authenticated": true,
     "requestBody": {
       "name": "Sea salt",
@@ -13,7 +13,7 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "8cc1185f-7c87-4271-b2a2-446f55f613eb",
+      "id": "fd778234-e083-4a1d-9445-7f181e722a78",
       "name": "Sea salt",
       "categoryCode": "salt",
       "unitCode": "g",
@@ -21,8 +21,8 @@
       "flourName": null,
       "proteinPercent": null,
       "currentPrice": null,
-      "createdAt": "2026-12-20T19:37:00.886997+00:00",
-      "updatedAt": "2026-12-20T19:37:00.918394+00:00",
+      "createdAt": "2026-12-21T12:56:53.121898+00:00",
+      "updatedAt": "2026-12-21T12:56:53.171293+00:00",
       "trackStock": false,
       "stock": null,
       "reorderLevel": null,

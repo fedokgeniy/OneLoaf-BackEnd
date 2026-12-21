@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/admin/users/15874449-ee1a-47e1-9ad7-53dc7efa239f/unblock",
+    "path": "/api/v1/admin/users/1404ae5d-83cb-41b7-b8fb-fbf69fe460ef/unblock",
     "authenticated": true,
     "status": 204
   }

@@ -11,8 +11,8 @@
       "title": "A valid bearer token is required.",
       "status": 401,
       "instance": "/api/v1/me",
-      "traceId": "00-4f0c6b00c3b507698057c08cce491421-5657cd7094628e54-02",
-      "correlationId": "076cb48d342d411f9b2761abcc332b14"
+      "traceId": "00-6244ffdd430fb63e95f22e3799337042-f109e6b99d48333f-02",
+      "correlationId": "c6fcf08516f044f48938869fab11a54b"
     }
   },
   {
@@ -23,12 +23,12 @@
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "c7cab2a9-090e-4963-9de2-45dd59afefba",
-      "email": "docs.baker.dd5633d23@example.com",
+      "id": "3c1b15e7-0118-4ae8-a8b1-3b0896ed819a",
+      "email": "docs.baker.cf5c9c3d0@example.com",
       "displayName": "Docs Baker",
       "role": "user",
-      "createdAt": "2026-12-20T19:37:00.657407+00:00",
-      "lastLoginAt": "2026-12-20T19:37:00.72971+00:00"
+      "createdAt": "2026-12-21T12:56:52.146099+00:00",
+      "lastLoginAt": "2026-12-21T12:56:52.345774+00:00"
     }
   }
 ]

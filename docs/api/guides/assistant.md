@@ -25,9 +25,9 @@ sequenceDiagram
     A->>Core: POST /api/v1/batches/preview (nothing saved)
     Core-->>A: plan with cost and timeline
     A->>A: store pending action (Redis, 30 min)
-    A->>L: tool_result {actionId, plan}
-    L-->>A: text with numbers taken from the plan
-    A->>A: verify every number against tool results
+    A->>L: tool_result {actionId, plan} as references (t2.plan.totalCost, …)
+    L-->>A: text with references to the plan ({{t2.plan.totalCost}})
+    A->>A: insert the referenced values, check numbers the model typed itself
     A-->>C: 200 {message, pendingAction, toolCalls, usage}
     C->>A: POST /conversations/{id}/actions/{actionId}/confirm
     A->>Core: POST /api/v1/batches (source = assistant)
@@ -49,9 +49,13 @@ At most 6 tool rounds per message. The tools are read-only except `propose_batch
 
 ## Numbers come only from tools
 
-Every number in the final answer must appear in a tool result of the same turn (or in the user's message). If the model
-writes a number that no tool produced, the assistant asks it once to correct the answer; if it still does, the number
-is removed and listed in `unverifiedNumbers` (normally empty). General advice that is not based on the baker's data
+The model does not type the numbers of the baker's data. Each tool result is shown to it as a flat list of references
+(`"t2.total": 11.22`), the model writes `{{t2.total}}` (`|time` and `|date` for timestamps), and the service inserts
+the exact value, formatted for the language of the conversation (late binding of numbers). A number the model types
+itself must appear in a tool result of the same turn (or in the user's message). When the answer has a typed number
+without a source, a reference to nothing or a reference to an empty value, the assistant asks the model once to
+correct it; an unsourced number or a reference to nothing still left is shown as `[?]` and listed in `unverifiedNumbers`
+(normally empty), and an empty value is shown as `—`. General advice that is not based on the baker's data
 comes with a `disclaimer`. The first answer of a conversation says that it is an AI: when the model does not write it,
 the service puts "I am the OneLoaf AI assistant." before the answer. Times in tool results are shown to the model in
 the baker's time zone, so answers carry local clock times.

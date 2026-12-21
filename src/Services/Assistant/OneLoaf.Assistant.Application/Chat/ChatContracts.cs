@@ -54,7 +54,7 @@ public sealed record TurnUsageDto(int InputTokens, int OutputTokens, decimal Cos
 /// <param name="PendingAction">A batch proposal to confirm, if one was made.</param>
 /// <param name="ToolCalls">Tools called in the turn.</param>
 /// <param name="Disclaimer">Shown for general advice not based on the baker's data.</param>
-/// <param name="UnverifiedNumbers">Numbers removed because no tool produced them (should be empty).</param>
+/// <param name="UnverifiedNumbers">Typed numbers without a source and references without a value, shown as [?] (normally empty).</param>
 /// <param name="Usage">Tokens and cost.</param>
 public sealed record ChatReplyDto(
     MessageDto Message, PendingActionDto? PendingAction, IReadOnlyList<ToolCallDto> ToolCalls, string? Disclaimer,
