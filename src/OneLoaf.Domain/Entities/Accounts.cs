@@ -16,6 +16,9 @@ public class User
     /// <summary>Set by an administrator: the account cannot sign in.</summary>
     public DateTime? BlockedAt { get; set; }
 
+    /// <summary>When the owner proved the e-mail address by a link from a letter; NULL until then (no sign-in).</summary>
+    public DateTime? EmailConfirmedAt { get; set; }
+
     public KitchenSettings? KitchenSettings { get; set; }
 }
 
@@ -79,6 +82,26 @@ public class RefreshToken
     public DateTime CreatedAt { get; set; }
     public DateTime? RotatedAt { get; set; }
     public DateTime? RevokedAt { get; set; }
+
+    public User User { get; set; } = null!;
+}
+
+/// <summary>
+/// E1. A one-time link sent by e-mail: confirms the address of a new account or lets the owner set a new password.
+/// Only the hash of the value is stored; a used or expired token is worthless.
+/// </summary>
+public class AccountToken
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public AccountTokenPurpose Purpose { get; set; }
+
+    /// <summary>SHA-256 of the token value, hex.</summary>
+    public string TokenHash { get; set; } = string.Empty;
+
+    public DateTime ExpiresAt { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime? UsedAt { get; set; }
 
     public User User { get; set; } = null!;
 }

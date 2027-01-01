@@ -41,6 +41,9 @@ public interface IRefreshTokenStore
 
     /// <summary>Revokes every token of the chain.</summary>
     Task RevokeFamilyAsync(Guid familyId, DateTimeOffset at, CancellationToken cancellationToken);
+
+    /// <summary>Revokes every sign-in of the user, except the chain given (the browser that stays signed in).</summary>
+    Task RevokeUserAsync(Guid userId, Guid? exceptFamilyId, DateTimeOffset at, CancellationToken cancellationToken);
 }
 
 /// <summary>A new refresh token: the value goes to the browser cookie, the hash to the database.</summary>

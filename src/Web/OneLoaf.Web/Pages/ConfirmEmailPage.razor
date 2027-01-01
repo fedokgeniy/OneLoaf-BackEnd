@@ -1,0 +1,68 @@
+@page "/confirm-email"
+@layout AuthLayout
+@attribute [AllowAnonymous]
+@inject IAccountAccess Account
+
+<PageTitle>@L.T("Confirm e-mail · OneLoaf")</PageTitle>
+
+<AuthPanel Title="@L.T("E-mail confirmation")" Headline="@L.T("Bake with control.")" Points="AccountPoints.Items"
+           Footnote="@L.T("For home bakers and small bakeries.")">
+    <div class="auth-form" aria-live="polite" aria-busy="@(_state == State.Checking ? "true" : null)">
+        @switch (_state)
+        {
+            case State.Checking:
+                <OlSkeleton Count="2" />
+                <span class="ol-visually-hidden">@L.T("Confirming your e-mail address")</span>
+                break;
+            case State.Confirmed:
+                <OlAlert Kind="AlertKind.Success" Title="@L.T("Your e-mail address is confirmed")">
+                    @L.T("You can sign in to your workspace now.")
+                </OlAlert>
+                <OlButton Href="login" Large="true" Block="true">@L.T("Sign in")</OlButton>
+                break;
+            default:
+                <OlAlert Kind="AlertKind.Danger" CorrelationId="@_error?.CorrelationId">
+                    @(_error is { Kind: not ApiErrorKind.BusinessRule } error
+                        ? error.Message
+                        : L.T("This link is invalid or has expired. Sign in: if the address is still not confirmed, you can ask for a new letter there."))
+                </OlAlert>
+                <OlButton Href="login" Variant="ButtonVariant.Secondary" Block="true">@L.T("Go to sign in")</OlButton>
+                break;
+        }
+    </div>
+</AuthPanel>
+
+@code {
+    private enum State
+    {
+        Checking,
+        Confirmed,
+        Failed,
+    }
+
+    private State _state = State.Checking;
+    private ApiError? _error;
+
+    /// <summary>Value of the one-time link from the confirmation letter.</summary>
+    [SupplyParameterFromQuery(Name = "token")]
+    public string? Token { get; set; }
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        if (string.IsNullOrWhiteSpace(Token))
+        {
+            _state = State.Failed;
+            return;
+        }
+
+        if (await Account.ConfirmEmailAsync(Token) is ApiResult.Failure { Error: var error })
+        {
+            _error = error;
+            _state = State.Failed;
+            return;
+        }
+
+        _state = State.Confirmed;
+    }
+}

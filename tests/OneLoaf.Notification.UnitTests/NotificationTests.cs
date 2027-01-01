@@ -4,6 +4,7 @@ using OneLoaf.Domain;
 using OneLoaf.Messaging;
 using OneLoaf.Messaging.Contracts;
 using OneLoaf.Notification.Application;
+using OneLoaf.Notification.Application.Account;
 using OneLoaf.Notification.Application.Events;
 using OneLoaf.Notification.Application.Push;
 using OneLoaf.Notification.Application.Reminders;
@@ -130,6 +131,25 @@ public sealed class TemplateAndPushTests
         Assert.Equal(valid, new SubscribeRequestValidator().Validate(new SubscribeRequest(endpoint, new PushKeys(p256dh, auth))).IsValid);
 
     [Fact]
+    public async Task AccountLetters_GoByEmailWithALinkToTheWebApplication()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var email = new FakeChannel { Channel = ReminderChannel.Email };
+        var mailer = new AccountLinkMailer(new FakeRecipients(), [new FakeChannel(), email],
+            new NotificationOptions { WebBaseUrl = "https://oneloaf.example/" }, NullLogger<AccountLinkMailer>.Instance);
+        var user = Guid.NewGuid();
+        var now = DateTimeOffset.UtcNow;
+
+        await new EmailConfirmationRequestedConsumer(mailer).HandleAsync(
+            new EmailConfirmationRequested(user, "a+b/c", now.AddHours(24), now), new MessageContext("m", 1, 5, null), ct);
+        await new PasswordResetRequestedConsumer(mailer).HandleAsync(
+            new PasswordResetRequested(user, "xyz", now.AddHours(1), now), new MessageContext("m", 1, 5, null), ct);
+
+        Assert.Contains("https://oneloaf.example/confirm-email?token=a%2Bb%2Fc\n", email.Sent[0].Body, StringComparison.Ordinal);
+        Assert.Contains("https://oneloaf.example/reset-password?token=xyz\n", email.Sent[1].Body, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task TestPush_WithoutDevices_IsBusinessRuleViolation()
     {
         var channel = new FakeChannel { Outcome = DeliveryOutcome.NoTarget };
@@ -205,7 +225,7 @@ internal sealed class FakeChannel : INotificationChannel
 
     public DeliveryOutcome Outcome { get; set; } = DeliveryOutcome.Delivered;
 
-    public ReminderChannel Channel => ReminderChannel.Push;
+    public ReminderChannel Channel { get; init; } = ReminderChannel.Push;
 
     public Task<DeliveryOutcome> SendAsync(Recipient recipient, NotificationMessage message, CancellationToken cancellationToken)
     {

@@ -2,13 +2,13 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/stage-media/e137d15b-6266-440a-859b-7a28cd3af5a0/link",
+    "path": "/api/v1/stage-media/b6913461-c6f2-4e0d-b45f-f6da757f3369/link",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "url": "/api/v1/stage-media/e137d15b-6266-440a-859b-7a28cd3af5a0/stream?expires=1797859616&signature=c25d5225f0e6960122bb16757f07f878f4b745f7a0eda020b295d7535ea87b41",
-      "expiresAt": "2026-12-21T13:26:56.4937222+00:00"
+      "url": "/api/v1/stage-media/b6913461-c6f2-4e0d-b45f-f6da757f3369/stream?expires=1798842051&signature=b4c279d512d8fcf7a9d02c7d4f3a1460b33e19fc084e3542121a4395f4aa324f",
+      "expiresAt": "2027-01-01T22:20:51.8130309+00:00"
     }
   }
 ]

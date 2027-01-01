@@ -82,6 +82,7 @@ services:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
       Cors__AllowedOrigins: ${Cors__AllowedOrigins:-http://localhost:5090}
       ConnectionStrings__OneLoaf: "Host=db;Port=5432;Database=${ONELOAF_DB:-oneloaf};Username=oneloaf_app;Password=${ONELOAF_APP_PASSWORD}"
+      Account__MailHost: ${Smtp__Host:-mailpit}
       Jwt__Issuer: ${Jwt__Issuer:?Set Jwt__Issuer in .env}
       Jwt__Audience: ${Jwt__Audience:?Set Jwt__Audience in .env}
       Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-60}
@@ -175,8 +176,9 @@ services:
       Notification__VapidSubject: ${Notification__VapidSubject:-}
       Notification__VapidPublicKey: ${Notification__VapidPublicKey:-}
       Notification__VapidPrivateKey: ${Notification__VapidPrivateKey:-}
-      Smtp__Host: ${Smtp__Host:-}
-      Smtp__Port: ${Smtp__Port:-587}
+      Notification__WebBaseUrl: ${Notification__WebBaseUrl:-http://localhost:5090}
+      Smtp__Host: ${Smtp__Host:-mailpit}
+      Smtp__Port: ${Smtp__Port:-1025}
       Smtp__User: ${Smtp__User:-}
       Smtp__Password: ${Smtp__Password:-}
     ports:
@@ -188,8 +190,17 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_started
       migrator:
         condition: service_completed_successfully
+
+  # Local mailbox for development: catches every letter the Notification service sends (account confirmation,
+  # password reset, e-mail reminders) and shows it at http://localhost:8025. Nothing leaves the machine.
+  mailpit:
+    image: axllent/mailpit:v1.20.0
+    ports:
+      - "${MAILPIT_UI_PORT:-8025}:8025"
 
   # Production build of the web client on nginx (the image Caddy serves at /). It calls the APIs at /core, /assistant
   # and /notify on its own origin, so it is meant to run behind Caddy; for day-to-day work run the client with

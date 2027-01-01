@@ -7085,3 +7085,101 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20270101214602_AccountEmail') THEN
+    ALTER TABLE users ADD email_confirmed_at timestamp with time zone;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20270101214602_AccountEmail') THEN
+    CREATE TABLE account_tokens (
+        id uuid NOT NULL DEFAULT (gen_random_uuid()),
+        user_id uuid NOT NULL,
+        purpose character varying(32) NOT NULL,
+        token_hash character(64) NOT NULL,
+        expires_at timestamp with time zone NOT NULL,
+        created_at timestamp with time zone NOT NULL DEFAULT (now()),
+        used_at timestamp with time zone,
+        CONSTRAINT pk_account_tokens PRIMARY KEY (id),
+        CONSTRAINT ck_account_tokens_expires_after_created CHECK (expires_at > created_at),
+        CONSTRAINT ck_account_tokens_purpose CHECK (purpose IN ('confirm_email', 'reset_password')),
+        CONSTRAINT ck_account_tokens_token_hash CHECK (token_hash ~ '^[0-9a-f]{64}$'),
+        CONSTRAINT fk_account_tokens_users_user_id FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+    );
+    COMMENT ON TABLE account_tokens IS 'E1. Hashes of the one-time links sent by e-mail: address confirmation and password reset.';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20270101214602_AccountEmail') THEN
+    CREATE INDEX ix_account_tokens_user_id ON account_tokens (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20270101214602_AccountEmail') THEN
+    CREATE UNIQUE INDEX ux_account_tokens_token_hash ON account_tokens (token_hash);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20270101214602_AccountEmail') THEN
+    UPDATE users SET email_confirmed_at = created_at WHERE email_confirmed_at IS NULL;
+
+    CREATE OR REPLACE PROCEDURE sp_anonymize_user(p_user_id uuid)
+    LANGUAGE plpgsql
+    AS $$
+    BEGIN
+        IF NOT EXISTS (SELECT 1 FROM users WHERE id = p_user_id) THEN
+            RAISE EXCEPTION 'User % not found', p_user_id USING ERRCODE = 'P0002';
+        END IF;
+
+        DELETE FROM account_tokens     WHERE user_id = p_user_id;
+        DELETE FROM refresh_tokens     WHERE user_id = p_user_id;
+        DELETE FROM push_subscriptions WHERE user_id = p_user_id;
+        DELETE FROM chat_conversations WHERE owner_id = p_user_id;
+        DELETE FROM reminders          WHERE owner_id = p_user_id;
+        DELETE FROM bake_records       WHERE owner_id = p_user_id;
+        DELETE FROM batches            WHERE owner_id = p_user_id;
+        DELETE FROM starters           WHERE owner_id = p_user_id;
+        DELETE FROM recipes            WHERE owner_id = p_user_id;
+        DELETE FROM ingredients        WHERE owner_id = p_user_id;
+        DELETE FROM flours             WHERE owner_id = p_user_id;
+        DELETE FROM kitchen_equipment  WHERE owner_id = p_user_id;
+        DELETE FROM kitchen_settings   WHERE user_id  = p_user_id;
+
+        UPDATE users
+        SET email              = 'anonymized-' || id || '@anonymized.invalid',
+            normalized_email   = upper('anonymized-' || id || '@anonymized.invalid'),
+            display_name       = 'Anonymous baker',
+            password_hash      = fn_random_disabled_password_hash(),
+            role               = 'user',
+            last_login_at      = NULL,
+            email_confirmed_at = NULL
+        WHERE id = p_user_id;
+    END;
+    $$;
+
+    COMMENT ON PROCEDURE sp_anonymize_user(uuid) IS
+        'Removes personal data, sessions, one-time links and the private workspace of a user, keeps public contributions as "Anonymous baker" (GDPR).';
+
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20270101214602_AccountEmail') THEN
+    INSERT INTO __ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20270101214602_AccountEmail', '10.0.16');
+    END IF;
+END $EF$;
+COMMIT;
+

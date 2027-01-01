@@ -8,6 +8,7 @@ using OneLoaf.Messaging;
 using OneLoaf.Messaging.Contracts;
 using OneLoaf.Messaging.RabbitMq;
 using OneLoaf.Notification.Application;
+using OneLoaf.Notification.Application.Account;
 using OneLoaf.Notification.Application.Events;
 using OneLoaf.Notification.Application.Push;
 using OneLoaf.Notification.Application.Reminders;
@@ -64,6 +65,10 @@ public static class DependencyInjection
             .On<BatchCompleted, BatchCompletedConsumer>(RoutingKeys.BatchCompleted, s));
         services.AddRabbitMqConsumer(QueueNames.NotificationStarterEvents, (queue, s) => queue
             .On<StarterFed, StarterFedConsumer>(RoutingKeys.StarterFed, s));
+
+        services.AddRabbitMqConsumer(QueueNames.NotificationAccountLinks, (queue, s) => queue
+            .On<EmailConfirmationRequested, EmailConfirmationRequestedConsumer>(RoutingKeys.EmailConfirmationRequested, s)
+            .On<PasswordResetRequested, PasswordResetRequestedConsumer>(RoutingKeys.PasswordResetRequested, s));
 
         services.AddHealthChecks()
             .AddDbContextCheck<OneLoafDbContext>("postgres", tags: [HealthTags.Ready])

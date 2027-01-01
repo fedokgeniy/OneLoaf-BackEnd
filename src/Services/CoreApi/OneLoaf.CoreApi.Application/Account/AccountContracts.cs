@@ -30,6 +30,7 @@ public sealed record DeleteAccountRequest(string Password);
 /// <param name="PasswordHash">Stored password hash.</param>
 /// <param name="CreatedAt">Registration time.</param>
 /// <param name="LastLoginAt">Previous login time.</param>
+/// <param name="EmailConfirmedAt">When the e-mail address was confirmed; null until then (no sign-in).</param>
 public sealed record UserCredentials(
     Guid Id,
     string Email,
@@ -37,7 +38,8 @@ public sealed record UserCredentials(
     UserRole Role,
     string PasswordHash,
     DateTimeOffset CreatedAt,
-    DateTimeOffset? LastLoginAt)
+    DateTimeOffset? LastLoginAt,
+    DateTimeOffset? EmailConfirmedAt)
 {
     /// <summary>When an administrator blocked the account; null while it may sign in.</summary>
     public DateTimeOffset? BlockedAt { get; init; }
@@ -64,6 +66,12 @@ public interface IUserRepository
     /// <summary>Records a successful login and, when given, replaces the password hash (rehash).</summary>
     Task RecordLoginAsync(Guid userId, DateTimeOffset loggedInAt, string? newPasswordHash,
         CancellationToken cancellationToken);
+
+    /// <summary>Marks the e-mail address as confirmed, keeping the time of the first confirmation.</summary>
+    Task ConfirmEmailAsync(Guid userId, DateTimeOffset at, CancellationToken cancellationToken);
+
+    /// <summary>Replaces the password hash.</summary>
+    Task SetPasswordAsync(Guid userId, string passwordHash, CancellationToken cancellationToken);
 
     /// <summary>Profile of the user, or null.</summary>
     Task<UserProfileDto?> GetProfileAsync(Guid userId, CancellationToken cancellationToken);

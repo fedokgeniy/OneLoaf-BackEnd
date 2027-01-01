@@ -75,6 +75,7 @@ rules:
           anyOf:
             - required: ["200"]
             - required: ["201"]
+            - required: ["202"]
             - required: ["204"]
 
   # Tags are attached per operation and described in the reference pages, not in a top-level list.

@@ -2,15 +2,15 @@
   {
     "case": "typical",
     "method": "GET",
-    "path": "/api/v1/recipes/c2cc99e0-9cda-4278-888b-ccb63a751c75/start-window?readyAt=2026-12-24T08%3A00%3A00%2B02%3A00",
+    "path": "/api/v1/recipes/f36d758e-0a2c-4bc9-820d-081047032fe2/start-window?readyAt=2027-01-04T08%3A00%3A00%2B02%3A00",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
-      "recipeId": "c2cc99e0-9cda-4278-888b-ccb63a751c75",
-      "readyAt": "2026-12-24T08:00:00+02:00",
-      "startFrom": "2026-12-23T13:40:00+02:00",
-      "startTo": "2026-12-23T16:55:00+02:00"
+      "recipeId": "f36d758e-0a2c-4bc9-820d-081047032fe2",
+      "readyAt": "2027-01-04T08:00:00+02:00",
+      "startFrom": "2027-01-03T13:40:00+02:00",
+      "startTo": "2027-01-03T16:55:00+02:00"
     }
   }
 ]

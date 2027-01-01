@@ -2,7 +2,7 @@
 
 | Scope | Limit | Partition | Configuration |
 |---|---|---|---|
-| Core API auth endpoints (`/auth/register`, `/auth/login`) | 10 requests per 60 s window | client IP (from `X-Forwarded-For` set by Caddy) | `RateLimiting__Auth__PermitLimit`, `RateLimiting__Auth__WindowSeconds` |
+| Core API auth endpoints (`/auth/*`: register, login, confirmation, password reset and change, refresh, logout) | 10 requests per 60 s window | client IP (from `X-Forwarded-For` set by Caddy) | `RateLimiting__Auth__PermitLimit`, `RateLimiting__Auth__WindowSeconds` |
 | Assistant `POST /conversations/{id}/messages` and bake analysis | 10 per minute | user (`sub`) | `Assistant__MessagesPerMinute` |
 | Assistant daily requests | 50 turns per day | user, UTC day | `Assistant__DailyRequestLimit` |
 | Assistant daily tokens | 200 000 tokens per day | user, UTC day | `Assistant__DailyTokenLimit` |

@@ -121,7 +121,8 @@ every name:
 | message broker and cache | `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`, `REDIS_PASSWORD` | generated |
 | tokens | `Jwt__SigningKeyPem`, `Jwt__PublicKeyPem`, `Jwt__Issuer`, `Jwt__Audience` | the RSA key pair command is in `.env.example` |
 | assistant | `Anthropic__ApiKey`, `Anthropic__Model`, `Assistant__MonthlyBudgetUsd` | key from the Anthropic console |
-| reminders | `Notification__VapidPublicKey`, `Notification__VapidPrivateKey`, `Notification__VapidSubject`; optional `Smtp__*` for e-mail | VAPID key pair, command in `.env.example` |
+| reminders | `Notification__VapidPublicKey`, `Notification__VapidPrivateKey`, `Notification__VapidSubject` | VAPID key pair, command in `.env.example` |
+| letters | `Smtp__Host`, `Smtp__Port`, `Smtp__User`, `Smtp__Password`, `Smtp__From` | account of an SMTP provider; while `Smtp__Host` is empty no letter is sent, a new account counts as confirmed at once and signs in without a letter, and *Forgot your password* sends nothing |
 | photos | `Storage__Provider=s3`, `Storage__S3Bucket=oneloaf-photos-prod`, `Storage__S3Region=us-east-1`, `Storage__S3Prefix=photos` | from step 2; no key, the role of step 3 is used |
 | site | `DOMAIN`, `ACME_EMAIL`, `GHCR_OWNER`, `Cors__AllowedOrigins` | the domain of step 5 |
 | monitoring | `GRAFANA_ADMIN_PASSWORD`, `GRAFANA_BASIC_AUTH_HASH`, optional `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for alerts | `docker run --rm caddy:2-alpine caddy hash-password` for the hash |

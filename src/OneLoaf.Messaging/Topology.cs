@@ -17,6 +17,12 @@ public static class RoutingKeys
 
     /// <summary><see cref="Contracts.AccountDeleted"/>.</summary>
     public const string AccountDeleted = "account.deleted";
+
+    /// <summary><see cref="Contracts.EmailConfirmationRequested"/>.</summary>
+    public const string EmailConfirmationRequested = "account.email-confirmation-requested";
+
+    /// <summary><see cref="Contracts.PasswordResetRequested"/>.</summary>
+    public const string PasswordResetRequested = "account.password-reset-requested";
 }
 
 /// <summary>Exchange names.</summary>
@@ -43,6 +49,9 @@ public static class QueueNames
 
     /// <summary>Starter feedings for the "next feeding" push.</summary>
     public const string NotificationStarterEvents = "notification.starter-events";
+
+    /// <summary>Letters with one-time links of an account (address confirmation, password reset).</summary>
+    public const string NotificationAccountLinks = "notification.account-links";
 
     /// <summary>Messages that failed every attempt.</summary>
     public const string DeadLetter = "oneloaf.dead-letter";

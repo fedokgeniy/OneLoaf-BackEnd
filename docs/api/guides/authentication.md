@@ -10,7 +10,7 @@
 | Lifetime | 60 minutes (`Jwt__AccessTokenMinutes`), clock skew tolerance 30 s |
 | Refresh | `POST /api/v1/auth/refresh` with the refresh token cookie; rotating, 30 days (`Jwt__RefreshTokenDays`) |
 | Roles | `user` (default), `admin` (moderation and administration endpoints under `/admin`) |
-| Anonymous endpoints | register, login, library browsing (`GET /library…`), VAPID public key, health |
+| Anonymous endpoints | register, login, e-mail confirmation and password reset, library browsing (`GET /library…`), VAPID public key, health |
 
 ## Token contents
 
@@ -86,6 +86,29 @@ endpoints by its path (`Jwt__RefreshCookiePath`). The token never appears in a r
   month stays signed in.
 - A browser on another origin (development) must send the request with credentials; CORS allows credentials only for
   the origins of `Cors__AllowedOrigins`.
+
+## E-mail confirmation and passwords
+
+An account signs in only after its e-mail address is confirmed. The letters are sent by the Notification service over
+SMTP; a link opens a page of the web application (`Notification__WebBaseUrl`) that passes its `token` to the API.
+
+| Request | Result |
+|---|---|
+| `POST /api/v1/auth/register` | `201` with `emailConfirmed: false` and a letter with a confirmation link, valid for 24 hours; `emailConfirmed: true` and no letter while the server has no SMTP server (`Smtp__Host` empty): the account signs in at once |
+| `POST /api/v1/auth/login` with the right password before the confirmation | `403`, type `email-not-confirmed` |
+| `POST /api/v1/auth/confirm-email {token}` | `204`; `422` for a used, replaced or expired link |
+| `POST /api/v1/auth/resend-confirmation {email}` | `202` always; a new letter when the account waits for confirmation |
+| `POST /api/v1/auth/forgot-password {email}` | `202` always; a letter with a reset link, valid for one hour |
+| `POST /api/v1/auth/reset-password {token, password}` | `204`; every sign-in of the account is revoked; `422` for a bad link |
+| `POST /api/v1/auth/change-password {currentPassword, newPassword}` (bearer token) | `204`; other sign-ins are revoked; `403` for a wrong current password |
+
+- A link works once; asking for a new letter makes the earlier link of the same kind invalid. Only a SHA-256 hash of
+  the value is stored.
+- `resend-confirmation` and `forgot-password` answer the same for a known and an unknown address, so they do not tell
+  whether an account exists.
+- A password reset also confirms the address: the link reached the owner of the mailbox.
+- `change-password` keeps the sign-in whose refresh token cookie comes with the request, so the browser that changed
+  the password stays signed in.
 
 ## Logout
 

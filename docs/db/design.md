@@ -47,7 +47,7 @@ immediately, so it is already clean. Instead of data marts there is a layer of v
 
 | Layer | Objects | Used by |
 |---|---|---|
-| Storage (3NF) | 34 tables | Core API, AI Assistant, Notification service (role `app_write`) |
+| Storage (3NF) | 35 tables | Core API, AI Assistant, Notification service (role `app_write`) |
 | Logic | functions, procedures, triggers | all services; calculations for the assistant tools |
 | Views | `v_recipe_effective_ingredients`, `v_ingredient_current_prices`, `v_batch_stage_log`, `v_batch_log_completeness`, `v_public_catalog`, `v_data_quality_issues`, `v_low_stock`, `v_users_masked` | application screens, assistant, reports (`app_read`) |
 | Aggregates | `mv_bake_statistics` (materialized) | history screen, analysis by the assistant, reports |
@@ -214,6 +214,7 @@ The database structure is created and changed **only by EF Core migrations** sto
 | 19 | `StageStartAfterLongestEnd` | A stage is planned to start when the previous stages have taken their longest time (`fn_recipe_timeline`, `sp_build_batch_plan`, `sp_schedule_equipment`) |
 | 20 | `UserBlocking` | `users.blocked_at`: an administrator blocks and unblocks an account |
 | 21 | `DataCorrections` | `fn_kitchen_date`: history records, feedings and their stock movements take the local date of the kitchen; the history record follows the ingredient scale of its batch; a feeding entered for an earlier time keeps the feeding reminder; `sp_anonymize_user` removes the kitchen equipment; `sp_skip_batch_stage`; `fn_batch_kneading_figures` |
+| 22 | `AccountEmail` | `users.email_confirmed_at` (existing accounts are marked confirmed) and table `account_tokens`: SHA-256 hashes of the one-time confirmation and password reset links with their expiry and use; `sp_anonymize_user` also deletes the links |
 
 **Rules**
 

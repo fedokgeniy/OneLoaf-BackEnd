@@ -21,6 +21,9 @@ public static class ProblemTypes
     /// <summary>Not allowed (403).</summary>
     public const string Forbidden = BaseUri + "forbidden";
 
+    /// <summary>The credentials are right, but the e-mail address of the account is not confirmed yet (403).</summary>
+    public const string EmailNotConfirmed = BaseUri + "email-not-confirmed";
+
     /// <summary>Not found or belongs to another user (404).</summary>
     public const string NotFound = BaseUri + "not-found";
 

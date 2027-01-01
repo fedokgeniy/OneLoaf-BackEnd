@@ -26,7 +26,8 @@ openssl pkey -in jwt.key -pubout -out jwt.pub
 
 Put the PEM texts into `Jwt__SigningKeyPem` (private, Core API only) and `Jwt__PublicKeyPem` with `\n` instead of line
 breaks. `Anthropic__ApiKey` is needed only for the AI Assistant; VAPID keys only for real Web Push. Nothing secret is
-committed — `.env` is git-ignored.
+committed — `.env` is git-ignored. Letters go to **Mailpit**, a local mail catcher started with the Notification
+service (`Smtp__Host=mailpit`, `Smtp__Port=1025`); nothing leaves the machine.
 
 ## 2. Start
 
@@ -65,6 +66,13 @@ curl.exe -s -X POST http://localhost:5080/api/v1/auth/register -H "Content-Type:
 
 ```json
 { "userId": "30663e7c-130f-4af7-a846-4dbf85602e4f" }
+```
+
+The account signs in after its e-mail address is confirmed. Open the letter in Mailpit at <http://localhost:8025> and
+follow the link (it opens the web application), or send the `token` of the link yourself:
+
+```powershell
+curl.exe -s -X POST http://localhost:5080/api/v1/auth/confirm-email -H "Content-Type: application/json" -d '{\"token\":\"<token from the link>\"}'
 ```
 
 ```powershell

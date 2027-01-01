@@ -37,6 +37,9 @@ INSERT INTO users (id, email, normalized_email, password_hash, display_name, rol
  ('00000000-0000-4000-a001-0000000000a5', 'admin@oneloaf.example',      'ADMIN@ONELOAF.EXAMPLE',
   'AQAAAAIAAYagAAAAEC9zX21J0ktzIC1rN5akAPI2JKTyCE0xIo8cyR6mqJkNg0tcUhB1/LkRsss05UZ68g==', 'OneLoaf Admin', 'admin');
 
+-- The seed accounts have confirmed e-mail addresses, so they can sign in.
+UPDATE users SET email_confirmed_at = created_at WHERE id::text LIKE '00000000-0000-4000-a001-%';
+
 -- Anna: 2.5 kW oven for 4 loaves, 4 kg bowl, tariff 0.25, packaging 0.15, loss 10 %, labor 12/h (US-13, US-47-49)
 -- Boris: no oven data (electricity cannot be calculated); Clara: big oven, labor rate, loss 5 %
 INSERT INTO kitchen_settings (user_id, electricity_tariff_per_kwh,

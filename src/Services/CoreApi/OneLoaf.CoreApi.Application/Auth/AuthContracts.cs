@@ -11,7 +11,8 @@ public sealed record RegisterRequest(string Email, string Password, string Displ
 
 /// <summary>Result of a registration.</summary>
 /// <param name="UserId">Id of the new user.</param>
-public sealed record RegisterResponse(Guid UserId);
+/// <param name="EmailConfirmed">True when the account can sign in at once; false when a confirmation letter was sent.</param>
+public sealed record RegisterResponse(Guid UserId, bool EmailConfirmed);
 
 /// <summary>Body of <c>POST /auth/login</c> (US-02).</summary>
 /// <param name="Email">Login e-mail.</param>

@@ -51,6 +51,8 @@ public sealed class ExampleStore
 public sealed class DocClient(string service, HttpMessageHandler handler, Uri baseAddress, ExampleStore store) : IDisposable
 {
     private const string AccessTokenProperty = "accessToken";
+    private const string LinkTokenProperty = "token";
+    private const string RedactedLinkToken = "<value of the token parameter of the link in the letter>";
     private const string RedactedToken = "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.<payload>.<signature>";
 
     private readonly HttpClient _http = new(handler, disposeHandler: false) { BaseAddress = baseAddress };
@@ -90,8 +92,15 @@ public sealed class DocClient(string service, HttpMessageHandler handler, Uri ba
             // Tokens are signed with the throw-away test key, but a JWT in the repository would still trip secret scanners.
             withToken[AccessTokenProperty] = RedactedToken;
         }
+        var recordedRequest = requestJson?.DeepClone();
+        if (recordedRequest is JsonObject { } withLink && withLink.ContainsKey(LinkTokenProperty))
+        {
+            // The value of a one-time link is random; the example shows where it goes, not a real one.
+            withLink[LinkTokenProperty] = RedactedLinkToken;
+        }
+
         store.Add(service, operationId, new RecordedExchange(caseName, method.Method, path, _http.DefaultRequestHeaders.Authorization is not null,
-            requestJson?.DeepClone(), (int)response.StatusCode, mediaType, recorded?.DeepClone()));
+            recordedRequest, (int)response.StatusCode, mediaType, recorded?.DeepClone()));
         return json;
     }
 

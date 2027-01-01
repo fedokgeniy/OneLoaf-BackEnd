@@ -18,7 +18,9 @@ Content-Type: application/json
 ```
 
 `201 Created` with `{ "userId": "…" }`. The account starts with kitchen settings set to defaults. Passwords are 8–128
-characters; an existing e-mail gives `409`.
+characters; an existing e-mail gives `409`. A letter with a link goes to the address; the page behind the link sends
+`POST /api/v1/auth/confirm-email` with its `token`, and until then a login answers `403` with the type
+`email-not-confirmed` (see [authentication](authentication.md#e-mail-confirmation-and-passwords)).
 
 ```http
 POST /api/v1/auth/login

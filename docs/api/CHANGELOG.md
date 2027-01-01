@@ -20,6 +20,15 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
   administrator stays (`409`).
 - A blocked account gets `403` from `POST /auth/login` and `401` from `POST /auth/refresh`; its sessions end with
   the block, an access token issued before lives until it expires.
+- **E-mail confirmation** (US-01): registration sends a letter with a link valid for 24 hours;
+  `POST /auth/confirm-email` confirms the address and `POST /auth/resend-confirmation` sends a new letter.
+- **Password reset and change** (US-02): `POST /auth/forgot-password` sends a link valid for one hour,
+  `POST /auth/reset-password` sets the new password and revokes every sign-in, `POST /auth/change-password` changes the
+  password of the signed-in user and revokes the other sign-ins.
+- Events `account.email-confirmation-requested` and `account.password-reset-requested`; the Notification service turns
+  them into letters with links to the web application (`Notification__WebBaseUrl`). While no SMTP server is
+  configured (`Smtp__Host` empty), a new account counts as confirmed at once and `POST /auth/register` answers
+  `emailConfirmed: true`; otherwise `false` and the letter is sent.
 - **Pause of a batch**: `POST /batches/{id}/pause` stops the clock of a batch in progress and `POST /batches/{id}/resume`
   starts it again; the running stages, the following stages, the ready window and the reminders move by the time of
   the pause. A batch carries `pausedAt`; stage actions on a paused batch answer `409`, and its reminders are neither
@@ -89,12 +98,15 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
 
 ### Changed
 
+- `POST /bake-records/{id}/analysis` (Assistant) also gives the model the comments the baker wrote during the batch (US-54).
 - **Late binding of numbers** (Assistant, `POST /conversations/{id}/messages` and `POST /bake-records/{id}/analysis`):
   the model no longer types the numbers of the baker's data. Each tool result is shown to it as references
   (`t2.total`), the answer refers to them (`{{t2.total}}`) and the service inserts the exact values, formatted for the
   language of the conversation. Numbers the model still types are checked as before. `unverifiedNumbers` now lists
   typed numbers without a source and references to nothing (`t2.totl`), both shown as `[?]`; a reference to a value
   the data does not have is shown as `—`. The response shape is unchanged.
+- `POST /auth/login` answers `403` with the type `email-not-confirmed` until the e-mail address of the account is
+  confirmed; accounts created before this change count as confirmed.
 - `POST /auth/logout` no longer needs an access token: it revokes the refresh tokens of the sign-in and removes the
   cookie, so signing out works with an expired access token.
 - Cancelling or deleting a batch takes `ingredientsUsed`: when false, the ingredients return to the stock.

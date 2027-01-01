@@ -24,6 +24,7 @@ TABLES = [
     ("kitchen_settings", "E3 Kitchen", "Cost parameters, currency and time zone of a user, one row per user (US-47 - US-49)."),
     ("kitchen_equipment", "E3 Kitchen", "Ovens and dough mixers of a user; the plan of a batch queues its loads on them (US-13, US-17, US-19)."),
     ("refresh_tokens", "E1 Accounts", "Hashes of the refresh tokens of signed-in browsers; a family is the chain of one sign-in (US-02)."),
+    ("account_tokens", "E1 Accounts", "Hashes of the one-time links sent by e-mail: confirmation of the address and password reset (US-01, US-02)."),
     ("push_subscriptions", "E6 Notifications", "Web Push subscriptions of the user's devices for the Notification service (US-29)."),
     ("flours", "E3 Catalog", "Flour catalog of a user: grain type, protein percentage, grind (US-11)."),
     ("ingredients", "E3 Catalog", "Ingredient catalog of a user with a unit of measure (US-10)."),
@@ -80,6 +81,7 @@ DESCRIPTIONS = {
         "role": "Role in the application: user - baker, admin - administrator (moderation, LR-11).",
         "last_login_at": "Time of the last login.",
         "blocked_at": "Time an administrator blocked the account; NULL while the user may sign in.",
+        "email_confirmed_at": "When the owner opened the confirmation link; NULL - not confirmed, the account cannot sign in.",
     },
     "kitchen_settings": {
         "user_id": "Primary key and reference to the user (1:1 relationship).",
@@ -106,6 +108,13 @@ DESCRIPTIONS = {
         "expires_at": "Moment after which the token is not accepted.",
         "rotated_at": "When the token was exchanged for the next one; a later use revokes the family.",
         "revoked_at": "When the token was revoked (sign-out or reuse detection); NULL - still valid.",
+    },
+    "account_tokens": {
+        "user_id": "Account the link was sent to.",
+        "purpose": "What the link does: confirm_email or reset_password.",
+        "token_hash": "SHA-256 hash of the value in the link in hex; the value itself is never stored.",
+        "expires_at": "Moment after which the link is not accepted (24 hours for a confirmation, 1 hour for a reset).",
+        "used_at": "When the link was used; NULL - not used yet. A link works once.",
     },
     "push_subscriptions": {
         "user_id": "Owner of the device.",
@@ -374,6 +383,8 @@ QUALITY = {
     "push_subscriptions": ["[C] Endpoint is unique; subscription keys are required."],
     "refresh_tokens": ["[C] Only the SHA-256 hash of a token is stored (64 hex characters), unique.",
                        "[C] A token expires after it was created; tokens are deleted with the account."],
+    "account_tokens": ["[C] Only the SHA-256 hash of a link value is stored (64 hex characters), unique.",
+                       "[C] A link expires after it was created; links are deleted with the account."],
     "flours": ["[C] Name is unique within the user; protein 0-100 %."],
     "ingredients": ["[C] Name is unique within the user; category and unit from reference tables.",
                     "[C] Linked flour from the catalog of the same user (trigger).",

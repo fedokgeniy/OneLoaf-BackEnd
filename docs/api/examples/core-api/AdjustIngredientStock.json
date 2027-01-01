@@ -2,7 +2,7 @@
   {
     "case": "typical",
     "method": "POST",
-    "path": "/api/v1/ingredients/7c85d45a-8427-4742-bcdd-0290052c6744/stock-adjustments",
+    "path": "/api/v1/ingredients/0d07d8b9-8151-430d-a2bb-53cce771ba01/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -11,10 +11,10 @@
     "status": 201,
     "responseContentType": "application/json",
     "responseBody": {
-      "id": "e7b815f9-5907-42ea-9e43-35307cb37cbd",
+      "id": "daac0f4b-3882-4a73-a410-f7fe69b48345",
       "type": "adjustment",
       "quantity": -70.000,
-      "occurredOn": "2026-12-21",
+      "occurredOn": "2027-01-01",
       "batchId": null,
       "batchName": null,
       "packCount": null,
@@ -22,13 +22,13 @@
       "totalCost": null,
       "currency": null,
       "note": "Counted the shelf",
-      "createdAt": "2026-12-21T12:56:53.420497+00:00"
+      "createdAt": "2027-01-01T21:50:48.859656+00:00"
     }
   },
   {
     "case": "stock already equals the quantity",
     "method": "POST",
-    "path": "/api/v1/ingredients/7c85d45a-8427-4742-bcdd-0290052c6744/stock-adjustments",
+    "path": "/api/v1/ingredients/0d07d8b9-8151-430d-a2bb-53cce771ba01/stock-adjustments",
     "authenticated": true,
     "requestBody": {
       "actualQuantity": 430,
@@ -40,14 +40,14 @@
       "type": "https://oneloaf.app/problems/validation",
       "title": "One or more validation errors occurred.",
       "status": 400,
-      "instance": "/api/v1/ingredients/7c85d45a-8427-4742-bcdd-0290052c6744/stock-adjustments",
+      "instance": "/api/v1/ingredients/0d07d8b9-8151-430d-a2bb-53cce771ba01/stock-adjustments",
       "errors": {
         "actualQuantity": [
           "The stock already equals this quantity."
         ]
       },
-      "traceId": "00-c198d78ee0999f0c12b9815543274a0f-518a1f36cc02936e-02",
-      "correlationId": "f5b9f7424671456e984aafc0c06296a5"
+      "traceId": "00-64df51576f70b587101da29f9f84aa22-7432067582395ad3-02",
+      "correlationId": "c730649b51504bb2a456857005114334"
     }
   }
 ]

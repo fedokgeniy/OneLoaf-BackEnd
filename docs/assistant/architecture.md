@@ -108,7 +108,7 @@ validates the input the model wrote, calls one Core API endpoint and returns its
 | `preview_batch_plan` | full plan of a batch without saving it | `POST /batches/preview` |
 | `propose_batch` | the same plan, stored as a proposal for 30 minutes | `POST /batches/preview` + Redis |
 | `propose_recipe` | a recipe the model wrote, with the ingredients the baker does not have yet marked, stored as a proposal | `GET /ingredients` + Redis |
-| `get_bake_analysis_data` | a bake record with its stage log: planned and actual times, deviations, temperatures | `GET /bake-records/{id}`, `…/stage-log` |
+| `get_bake_analysis_data` | a bake record with its stage log (planned and actual times, deviations, temperatures) and the comments the baker wrote during the batch | `GET /bake-records/{id}`, `…/stage-log`, `GET /batches/{id}` |
 
 A new tool is one class registered in dependency injection; the loop and the registry do not change. The steps are in
 the [developer guide](developer-guide.md).

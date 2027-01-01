@@ -14,6 +14,9 @@ SELECT ('00000000-0000-4000-c000-' || lpad(to_hex(g), 12, '0'))::uuid,
        'Load Baker ' || g, 'user'
 FROM generate_series(1, 300) g;
 
+-- The seed accounts have confirmed e-mail addresses, so they can sign in.
+UPDATE users SET email_confirmed_at = created_at WHERE id::text LIKE '00000000-0000-4000-c000-%';
+
 INSERT INTO kitchen_settings (user_id, electricity_tariff_per_kwh,
                               packaging_cost_per_loaf, loss_rate_percent, labor_rate_per_hour, currency, time_zone)
 SELECT id, 0.15 + random() * 0.15, 0.10, 5 + random() * 10, NULL, 'EUR', 'Europe/Vilnius'

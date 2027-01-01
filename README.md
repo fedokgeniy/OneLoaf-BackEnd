@@ -37,7 +37,7 @@ Requires Docker and the .NET 10 SDK. Passwords and keys come from `.env`, which 
 
 ```bash
 cp .env.example .env                # set the passwords and the JWT keys (generation command inside)
-docker compose up -d --build        # PostgreSQL, migrator, RabbitMQ, Redis and the three services
+docker compose up -d --build        # PostgreSQL, migrator, RabbitMQ, Redis, Mailpit and the three services
 ```
 
 The Core API listens on `http://localhost:5080`, the AI Assistant on `5081`, Notification on `5082` (Swagger UI at

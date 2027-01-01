@@ -7,6 +7,8 @@ namespace OneLoaf.Domain;
 
 public enum UserRole { User, Admin }
 
+public enum AccountTokenPurpose { ConfirmEmail, ResetPassword }
+
 public enum ProofMode { Warm, Cold }
 
 public enum BatchStatus { Planned, InProgress, Done, Cancelled }

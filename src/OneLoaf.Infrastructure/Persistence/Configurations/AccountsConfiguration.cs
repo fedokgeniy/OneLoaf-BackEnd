@@ -84,6 +84,24 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
     }
 }
 
+public class AccountTokenConfiguration : IEntityTypeConfiguration<AccountToken>
+{
+    public void Configure(EntityTypeBuilder<AccountToken> b)
+    {
+        b.ToTable("account_tokens", t =>
+        {
+            t.HasComment("E1. Hashes of the one-time links sent by e-mail: address confirmation and password reset.");
+            t.HasCheckConstraint("ck_account_tokens_token_hash", "token_hash ~ '^[0-9a-f]{64}$'");
+            t.HasCheckConstraint("ck_account_tokens_expires_after_created", "expires_at > created_at");
+        });
+        b.HasKey(x => x.Id);
+        b.Property(x => x.TokenHash).HasMaxLength(64).IsFixedLength().IsRequired();
+        b.HasIndex(x => x.TokenHash).IsUnique();
+        b.HasIndex(x => x.UserId);
+        b.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 public class KitchenEquipmentConfiguration : IEntityTypeConfiguration<KitchenEquipment>
 {
     public void Configure(EntityTypeBuilder<KitchenEquipment> b)

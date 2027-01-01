@@ -95,10 +95,35 @@
             <div class="settings__links">
                 <a class="ol-link" href="settings/kitchen">@L.T("My kitchen: equipment and cost settings")</a>
             </div>
+            <div><OlButton Variant="ButtonVariant.Secondary" OnClick="OpenPassword">@L.T("Change password")</OlButton></div>
             <div><OlButton Variant="ButtonVariant.Danger" OnClick="OpenDelete">@L.T("Delete account")</OlButton></div>
         </div>
     </section>
 </div>
+
+<OlDialog Open="_passwordOpen" Title="@L.T("Change password")" OnClose="() => _passwordOpen = false">
+    <ChildContent>
+        <EditForm id="password-form" Model="_passwordForm" OnValidSubmit="ChangePassword" class="form-stack" novalidate>
+            <ObjectGraphValidation />
+            <ServerValidation @ref="_passwordServer" />
+            <p>@L.T("Other devices will be signed out; this one stays signed in.")</p>
+            <div aria-live="polite">
+                @if (_passwordError is not null)
+                {
+                    <OlAlert Kind="AlertKind.Danger" CorrelationId="@_passwordError.CorrelationId">@_passwordError.Message</OlAlert>
+                }
+            </div>
+            <OlTextField Label="@L.T("Current password")" Type="password" AutoComplete="current-password" @bind-Value="_passwordForm.CurrentPassword" />
+            <OlTextField Label="@L.T("New password")" Type="password" AutoComplete="new-password" Help="@L.T("At least 8 characters.")"
+                         @bind-Value="_passwordForm.Password" />
+            <OlTextField Label="@L.T("Repeat the new password")" Type="password" AutoComplete="new-password" @bind-Value="_passwordForm.RepeatPassword" />
+        </EditForm>
+    </ChildContent>
+    <Footer>
+        <OlButton Variant="ButtonVariant.Secondary" OnClick="() => _passwordOpen = false">@L.T("Cancel")</OlButton>
+        <OlButton Type="submit" form="password-form" Loading="_passwordBusy">@L.T("Save the password")</OlButton>
+    </Footer>
+</OlDialog>
 
 <OlDialog Open="_deleteOpen" Title="@L.T("Delete your account?")" OnClose="() => _deleteOpen = false">
     <ChildContent>

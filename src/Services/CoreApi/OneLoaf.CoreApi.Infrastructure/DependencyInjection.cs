@@ -76,6 +76,8 @@ public static class DependencyInjection
             return new SessionOptions(TimeSpan.FromDays(jwt.RefreshTokenDays), jwt.RefreshCookiePath);
         });
         services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
+        services.AddScoped<IAccountTokenStore, AccountTokenStore>();
+        services.AddSingleton(new AccountEmailOptions(!string.IsNullOrWhiteSpace(configuration["Account:MailHost"])));
         return services;
     }
 

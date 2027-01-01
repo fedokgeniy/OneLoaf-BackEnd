@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using OneLoaf.Notification.Application.Account;
 using OneLoaf.Notification.Application.Events;
 using OneLoaf.Notification.Application.Push;
 using OneLoaf.Notification.Application.Reminders;
@@ -17,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<ReminderQueryService>();
         services.AddScoped<PushService>();
         services.AddScoped<EventNotifier>();
+        services.AddScoped<AccountLinkMailer>();
         services.AddValidatorsFromAssemblyContaining<SubscribeRequestValidator>(ServiceLifetime.Singleton);
         return services;
     }

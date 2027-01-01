@@ -119,7 +119,7 @@ No secret is in the repository or in an image.
 
 | Secret | Kept in | Reaches the service as |
 |---|---|---|
-| database, RabbitMQ and Redis passwords, JWT signing key, Claude API key, VAPID keys, Grafana password and its hash, optional SMTP and Telegram credentials | GitHub Environment `production`, secret `PRODUCTION_ENV` | the deploy job writes it to `/opt/oneloaf/.env` (mode 600, owner `ubuntu`); Docker Compose passes each value to the environment of the container that needs it |
+| database, RabbitMQ and Redis passwords, JWT signing key, Claude API key, VAPID keys, SMTP credentials, Grafana password and its hash, optional Telegram credentials | GitHub Environment `production`, secret `PRODUCTION_ENV` | the deploy job writes it to `/opt/oneloaf/.env` (mode 600, owner `ubuntu`); Docker Compose passes each value to the environment of the container that needs it |
 | SSH key of the deployment and the host key of the server | GitHub Environment secrets `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` | used by the deploy job only |
 | access to the S3 bucket | nowhere: IAM role `oneloaf-ec2` | temporary credentials from the instance metadata service, rotated by AWS |
 | token for the container registry | the `GITHUB_TOKEN` of the workflow run | used for one `docker login` during a deployment, then logged out |

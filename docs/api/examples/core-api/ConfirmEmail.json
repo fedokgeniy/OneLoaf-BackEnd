@@ -1,0 +1,32 @@
+[
+  {
+    "case": "typical",
+    "method": "POST",
+    "path": "/api/v1/auth/confirm-email",
+    "authenticated": false,
+    "requestBody": {
+      "token": "<value of the token parameter of the link in the letter>"
+    },
+    "status": 204
+  },
+  {
+    "case": "used or expired link",
+    "method": "POST",
+    "path": "/api/v1/auth/confirm-email",
+    "authenticated": false,
+    "requestBody": {
+      "token": "<value of the token parameter of the link in the letter>"
+    },
+    "status": 422,
+    "responseContentType": "application/problem+json",
+    "responseBody": {
+      "type": "https://oneloaf.app/problems/business-rule",
+      "title": "The request violates a business rule.",
+      "status": 422,
+      "detail": "The link is invalid or has expired. Ask for a new one.",
+      "instance": "/api/v1/auth/confirm-email",
+      "traceId": "00-aa929fbbaa157996f09a84fcd587d6ef-03da387b27214d1c-02",
+      "correlationId": "5a056b2c95614c84a79e889044073a19"
+    }
+  }
+]

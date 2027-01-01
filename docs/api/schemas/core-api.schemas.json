@@ -1265,6 +1265,24 @@
     ],
     "description": "Kind of change."
   },
+  "ChangePasswordRequest": {
+    "required": [
+      "currentPassword",
+      "newPassword"
+    ],
+    "type": "object",
+    "properties": {
+      "currentPassword": {
+        "type": "string",
+        "description": "Password the user signs in with now."
+      },
+      "newPassword": {
+        "type": "string",
+        "description": "New password, 8-128 characters."
+      }
+    },
+    "description": "Body of POST /auth/change-password."
+  },
   "CommentDto": {
     "required": [
       "id",
@@ -1338,6 +1356,19 @@
       }
     },
     "description": "Result of POST /batches/{id}/complete (US-31)."
+  },
+  "ConfirmEmailRequest": {
+    "required": [
+      "token"
+    ],
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "description": "Value from the link in the confirmation letter."
+      }
+    },
+    "description": "Body of POST /auth/confirm-email."
   },
   "CopyIngredientChoice": {
     "required": [
@@ -1604,6 +1635,19 @@
       }
     },
     "description": "Body of DELETE /me (US-04): the password confirms the deletion."
+  },
+  "EmailRequest": {
+    "required": [
+      "email"
+    ],
+    "type": "object",
+    "properties": {
+      "email": {
+        "type": "string",
+        "description": "Login e-mail of the account."
+      }
+    },
+    "description": "Body of POST /auth/resend-confirmation and POST /auth/forgot-password."
   },
   "EntityTagHeaderValue": {
     "type": "object",
@@ -4449,7 +4493,8 @@
   },
   "RegisterResponse": {
     "required": [
-      "userId"
+      "userId",
+      "emailConfirmed"
     ],
     "type": "object",
     "properties": {
@@ -4457,6 +4502,10 @@
         "type": "string",
         "description": "Id of the new user.",
         "format": "uuid"
+      },
+      "emailConfirmed": {
+        "type": "boolean",
+        "description": "True when the account can sign in at once; false when a confirmation letter was sent."
       }
     },
     "description": "Result of a registration."
@@ -4588,6 +4637,24 @@
       "rejected"
     ],
     "description": "open, resolved or rejected."
+  },
+  "ResetPasswordRequest": {
+    "required": [
+      "token",
+      "password"
+    ],
+    "type": "object",
+    "properties": {
+      "token": {
+        "type": "string",
+        "description": "Value from the link in the letter."
+      },
+      "password": {
+        "type": "string",
+        "description": "New password, 8-128 characters."
+      }
+    },
+    "description": "Body of POST /auth/reset-password."
   },
   "ResolveReportRequest": {
     "required": [

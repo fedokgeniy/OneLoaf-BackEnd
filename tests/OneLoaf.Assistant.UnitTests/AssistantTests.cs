@@ -324,7 +324,9 @@ public sealed class AssistantTests
     public async Task US36_Analysis_RequiresFeedbackAndStoresTheText()
     {
         var record = Guid.NewGuid();
-        _coreApi.Responses[$"/api/v1/bake-records/{record}"] = """{"comment":"Dense crumb","rating":3}""";
+        var batch = Guid.NewGuid();
+        _coreApi.Responses[$"/api/v1/bake-records/{record}"] = $$"""{"batchId":"{{batch}}","comment":"Dense crumb","rating":3}""";
+        _coreApi.Responses[$"/api/v1/batches/{batch}"] = """{"comments":[{"id":"c1","text":"Kitchen was cold","createdAt":"2026-11-20T08:00:00+00:00"}]}""";
         _coreApi.Responses[$"/api/v1/bake-records/{record}/stage-log"] = """[{"stageName":"Bulk","deviationMinutes":40}]""";
         _coreApi.Responses[$"/api/v1/bake-records/{record}/analysis"] = "{}";
         var claude = new ScriptedClaude(ToolUse(ToolNames.GetBakeAnalysisData, new { bakeRecordId = record }), Text("Bulk ran 40 min long."));
@@ -333,6 +335,8 @@ public sealed class AssistantTests
 
         Assert.Equal("Bulk ran 40 min long.", analysis.Analysis);
         Assert.Contains(_coreApi.Calls, c => c == $"PUT /api/v1/bake-records/{record}/analysis");
+        var toolResult = claude.Requests[1].Messages[^1].Blocks.OfType<ClaudeToolResultBlock>().Single();
+        Assert.Contains("Kitchen was cold", toolResult.Content, StringComparison.Ordinal);
 
         var noFeedback = Guid.NewGuid();
         _coreApi.Responses[$"/api/v1/bake-records/{noFeedback}"] = """{"comment":null}""";

@@ -18,6 +18,9 @@ public static class ValidationLimits
     /// <summary>Upper bound that keeps hashing cost predictable.</summary>
     public const int PasswordMaxLength = 128;
 
+    /// <summary>Upper bound of the value of a one-time link (the real values are 43 characters).</summary>
+    public const int LinkTokenMaxLength = 128;
+
     /// <summary><c>users.display_name</c> is <c>varchar(100)</c>.</summary>
     public const int DisplayNameMaxLength = 100;
 }

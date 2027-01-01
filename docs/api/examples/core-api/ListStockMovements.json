@@ -2,17 +2,17 @@
   {
     "case": "purchase and correction",
     "method": "GET",
-    "path": "/api/v1/ingredients/7c85d45a-8427-4742-bcdd-0290052c6744/stock-movements?page=1&pageSize=20",
+    "path": "/api/v1/ingredients/0d07d8b9-8151-430d-a2bb-53cce771ba01/stock-movements?page=1&pageSize=20",
     "authenticated": true,
     "status": 200,
     "responseContentType": "application/json",
     "responseBody": {
       "items": [
         {
-          "id": "e7b815f9-5907-42ea-9e43-35307cb37cbd",
+          "id": "daac0f4b-3882-4a73-a410-f7fe69b48345",
           "type": "adjustment",
           "quantity": -70.000,
-          "occurredOn": "2026-12-21",
+          "occurredOn": "2027-01-01",
           "batchId": null,
           "batchName": null,
           "packCount": null,
@@ -20,13 +20,13 @@
           "totalCost": null,
           "currency": null,
           "note": "Counted the shelf",
-          "createdAt": "2026-12-21T12:56:53.420497+00:00"
+          "createdAt": "2027-01-01T21:50:48.859656+00:00"
         },
         {
-          "id": "c8037e2c-75ce-4038-9b4e-ca184e936c00",
+          "id": "7a3cc53e-e33d-444a-9f54-0619472cd1db",
           "type": "purchase",
           "quantity": 500.000,
-          "occurredOn": "2026-12-19",
+          "occurredOn": "2026-12-30",
           "batchId": null,
           "batchName": null,
           "packCount": 2,
@@ -34,7 +34,7 @@
           "totalCost": 3.2000,
           "currency": "EUR",
           "note": "Market",
-          "createdAt": "2026-12-21T12:56:53.320843+00:00"
+          "createdAt": "2027-01-01T21:50:48.756581+00:00"
         }
       ],
       "page": 1,

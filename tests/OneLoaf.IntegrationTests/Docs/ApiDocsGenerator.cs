@@ -84,8 +84,14 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         using var api = new DocClient("core-api", fixture.Api.Server.CreateHandler(), fixture.Api.Server.BaseAddress, _store);
         var email = $"docs.baker.{Guid.NewGuid():N}"[..20] + "@example.com";
 
-        await api.CallAsync("Register", "typical", HttpMethod.Post, "/api/v1/auth/register",
+        var registered = await api.CallAsync("Register", "typical", HttpMethod.Post, "/api/v1/auth/register",
             new { email, password = Password, displayName = "Docs Baker" });
+        var userId = registered!["userId"]!.GetValue<Guid>();
+        await api.CallAsync("Login", "e-mail not confirmed", HttpMethod.Post, "/api/v1/auth/login", new { email, password = Password });
+        await api.CallAsync("ResendConfirmation", "typical", HttpMethod.Post, "/api/v1/auth/resend-confirmation", new { email });
+        var confirmation = fixture.Api.LinkFor<EmailConfirmationRequested>(userId, e => e.UserId, e => e.Token);
+        await api.CallAsync("ConfirmEmail", "typical", HttpMethod.Post, "/api/v1/auth/confirm-email", new { token = confirmation });
+        await api.CallAsync("ConfirmEmail", "used or expired link", HttpMethod.Post, "/api/v1/auth/confirm-email", new { token = confirmation });
         await api.CallAsync("Register", "e-mail already registered", HttpMethod.Post, "/api/v1/auth/register",
             new { email, password = Password, displayName = "Docs Baker" });
         await api.CallAsync("Register", "invalid fields", HttpMethod.Post, "/api/v1/auth/register",
@@ -503,10 +509,19 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
         // Account (a separate throw-away account, so the workspace above stays for the other services)
         api.As(null);
         var throwaway = $"leaving.{Guid.NewGuid():N}"[..16] + "@example.com";
-        await api.CallAsync("Register", "second account", HttpMethod.Post, "/api/v1/auth/register",
+        var leavingAccount = await api.CallAsync("Register", "second account", HttpMethod.Post, "/api/v1/auth/register",
             new { email = throwaway, password = Password, displayName = "Leaving Baker" });
+        var secondId = leavingAccount!["userId"]!.GetValue<Guid>();
+        await api.CallAsync("ForgotPassword", "typical", HttpMethod.Post, "/api/v1/auth/forgot-password", new { email = throwaway });
+        var reset = fixture.Api.LinkFor<PasswordResetRequested>(secondId, e => e.UserId, e => e.Token);
+        await api.CallAsync("ResetPassword", "typical", HttpMethod.Post, "/api/v1/auth/reset-password", new { token = reset, password = Password });
+        await api.CallAsync("ResetPassword", "used or expired link", HttpMethod.Post, "/api/v1/auth/reset-password", new { token = reset, password = Password });
         var leaving = (await api.CallAsync("Login", "second account", HttpMethod.Post, "/api/v1/auth/login", new { email = throwaway, password = Password }))!;
         api.As(leaving["accessToken"]!.GetValue<string>());
+        await api.CallAsync("ChangePassword", "wrong current password", HttpMethod.Post, "/api/v1/auth/change-password",
+            new { currentPassword = "Not-My-Password-1", newPassword = Password });
+        await api.CallAsync("ChangePassword", "typical", HttpMethod.Post, "/api/v1/auth/change-password",
+            new { currentPassword = Password, newPassword = Password });
         await api.CallAsync("DeleteMe", "wrong password", HttpMethod.Delete, "/api/v1/me", new { password = "Not-My-Password-1" });
         await api.CallAsync("Logout", "typical", HttpMethod.Post, "/api/v1/auth/logout");
         await api.CallAsync("DeleteMe", "typical", HttpMethod.Delete, "/api/v1/me", new { password = Password });
@@ -645,6 +660,8 @@ public sealed class ApiDocsGenerator(ApiFixture fixture)
             (typeof(BatchCompleted), Messaging.RoutingKeys.BatchCompleted),
             (typeof(StarterFed), Messaging.RoutingKeys.StarterFed),
             (typeof(AccountDeleted), Messaging.RoutingKeys.AccountDeleted),
+            (typeof(EmailConfirmationRequested), Messaging.RoutingKeys.EmailConfirmationRequested),
+            (typeof(PasswordResetRequested), Messaging.RoutingKeys.PasswordResetRequested),
             (typeof(ReminderDue), Messaging.RoutingKeys.ReminderDue),
         };
         foreach (var (type, routingKey) in events)
