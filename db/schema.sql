@@ -7132,10 +7132,8 @@ END $EF$;
 DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM __ef_migrations_history WHERE "MigrationId" = '20270101214602_AccountEmail') THEN
-    -- Accounts that existed before e-mail confirmation was introduced keep working: they count as confirmed.
     UPDATE users SET email_confirmed_at = created_at WHERE email_confirmed_at IS NULL;
 
-    -- The one-time links are personal data of the account; an anonymized account has no confirmed address.
     CREATE OR REPLACE PROCEDURE sp_anonymize_user(p_user_id uuid)
     LANGUAGE plpgsql
     AS $$

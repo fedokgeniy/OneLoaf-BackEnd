@@ -1,4 +1,3 @@
--- Restores sp_anonymize_user as it was before the AccountEmail migration.
 CREATE OR REPLACE PROCEDURE sp_anonymize_user(p_user_id uuid)
 LANGUAGE plpgsql
 AS $$

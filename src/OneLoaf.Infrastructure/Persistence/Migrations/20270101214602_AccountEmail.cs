@@ -5,10 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace OneLoaf.Infrastructure.Persistence.Migrations
 {
-    /// <summary>
-    /// E-mail confirmation of accounts (<c>users.email_confirmed_at</c>) and the one-time links sent by e-mail
-    /// (<c>account_tokens</c>): address confirmation and password reset. SQL: Sql/AccountEmail/*.sql.
-    /// </summary>
+    /// <inheritdoc />
     public partial class AccountEmail : Migration
     {
         /// <inheritdoc />
