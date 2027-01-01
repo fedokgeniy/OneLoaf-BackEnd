@@ -87,7 +87,8 @@ calls (login, refresh, logout).
 | `validation` 400 | `Validation` | `ServerValidation` puts `FieldErrors` into the form's `ValidationMessageStore`: the camelCase paths of the API (`items[0].loaves`) are matched to the fields of the form model; the errors are also listed above the form |
 | `bad-request` 400 | `BadRequest` | "The request was not accepted." with the `detail` |
 | `unauthorized` 401 | `Unauthorized` | on login: inline "E-mail or password is wrong"; elsewhere: one silent `POST auth/refresh` with the refresh cookie; only when that fails: session cleared, toast "Your session has ended. Please sign in again.", redirect `/login?returnUrl=…` |
-| `forbidden` 403 | `Forbidden` | toast `detail`; for delete account with a wrong password: field error on the password |
+| `forbidden` 403 | `Forbidden` | toast `detail`; for delete account or change password with a wrong password: field error on the password |
+| `email-not-confirmed` 403 | `EmailNotConfirmed` | on login only: notice "Confirm your e-mail address" with *Send the letter again* |
 | `not-found` 404 | `NotFound` | detail pages show an empty state ("Recipe not found", "Batch not found"); list actions: toast and reload |
 | `conflict` 409 | `Conflict` | show `detail` (duplicate name / stage already running / proposal used) and reload the affected state |
 | `business-rule` 422 | `BusinessRule` | inline `OlAlert` with `detail` near the action (e.g. "Set the oven capacity first" with a link to `/settings/kitchen`) |
@@ -142,7 +143,7 @@ public Task<ApiResult<ProductionFiguresDto>> GetProductionFiguresAsync(Guid id, 
 
 | Service (where) | Endpoints |
 |---|---|
-| `AccountApi` (Host) | `auth/register`, `auth/login`, `auth/refresh`, `auth/logout` |
+| `AccountApi` (Host) | `auth/register`, `auth/login`, `auth/refresh`, `auth/logout`, `auth/confirm-email`, `auth/resend-confirmation`, `auth/forgot-password`, `auth/reset-password`, `auth/change-password` |
 | `SettingsService` (Host) | `me` (DELETE), `export/recipes.csv`, `export/bake-records.csv`; Notification: `push/vapid-public-key`, `push/subscriptions`, `push/test` |
 | `TourApi` (Host) | Assistant: `tour/questions`, `usage/me` |
 | `ReferenceApi` (Shared, cached for the session) | `reference/units`, `currencies`, `stage-types`, `ingredient-categories`, `flour-types` |

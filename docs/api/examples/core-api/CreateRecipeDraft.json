@@ -47,7 +47,7 @@
     "responseContentType": "application/json",
     "responseBody": {
       "recipe": {
-        "id": "60993a25-8761-46a7-b267-02c7ad4bf4ee",
+        "id": "92617d14-cd89-4f79-b27d-7a22f69d3baa",
         "parentRecipeId": null,
         "title": "Beginner sourdough",
         "description": "A simple first loaf.",
@@ -57,8 +57,8 @@
         "isArchived": false,
         "ingredients": [
           {
-            "lineId": "3c2cf815-a5ca-4ce0-83e3-7956de1aefe9",
-            "ingredientId": "6e6e6a57-92b5-475e-b2f2-4712fcd2673f",
+            "lineId": "a579711e-e0b5-4ee8-97e4-6e0d14ffdf28",
+            "ingredientId": "dcb829d8-ced2-42a9-9c78-90dc3b7b521d",
             "ingredientName": "Whole wheat flour",
             "categoryCode": "flour",
             "unitCode": "g",
@@ -70,8 +70,8 @@
             "isInherited": false
           },
           {
-            "lineId": "316b08bf-2365-4d0c-8219-d5734efd2dd1",
-            "ingredientId": "ecca286c-cdb0-4051-8ed3-27d718660861",
+            "lineId": "2459a22e-fcaf-45e1-9ae6-d5716e3a79b3",
+            "ingredientId": "41e52ad7-426e-4e25-bc27-e441fecf12b9",
             "ingredientName": "Honey",
             "categoryCode": "sweetener",
             "unitCode": "g",
@@ -85,7 +85,7 @@
         ],
         "stages": [
           {
-            "lineId": "22fbd57b-1f29-477b-a4b2-40ccb19a64d7",
+            "lineId": "ab20ed22-597a-4eec-9cd8-0b644170c8f4",
             "sortOrder": 1,
             "name": "Mix",
             "stageTypeCode": "mix",
@@ -102,7 +102,7 @@
             "media": []
           },
           {
-            "lineId": "baf0ed89-b36f-439a-bfcb-dcc9676c96be",
+            "lineId": "98927688-e3b3-4e7e-83dc-d221e9cf92c5",
             "sortOrder": 2,
             "name": "Bake",
             "stageTypeCode": "bake",
@@ -119,8 +119,8 @@
             "media": []
           }
         ],
-        "createdAt": "2026-12-21T12:56:53.756186+00:00",
-        "updatedAt": "2026-12-21T12:56:53.756186+00:00",
+        "createdAt": "2027-01-01T21:50:49.205836+00:00",
+        "updatedAt": "2027-01-01T21:50:49.205836+00:00",
         "hasPhoto": false
       },
       "createdIngredients": [
@@ -171,8 +171,8 @@
           "Unknown stage type 'nap'."
         ]
       },
-      "traceId": "00-46fe6150364b0e169642642215f38b35-273bb8800b216b8f-02",
-      "correlationId": "c3042f1d4e0044f99a7173c6a6105aa2"
+      "traceId": "00-fc52f7962ab6d80208344b5c740a1ded-b828a74996201c73-02",
+      "correlationId": "9c1b971187674a0db8824eebe17ac59e"
     }
   }
 ]

@@ -41,6 +41,11 @@ public sealed class RefreshTokenStore(OneLoafDbContext db) : IRefreshTokenStore
         db.RefreshTokens.Where(t => t.FamilyId == familyId && t.RevokedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, at.UtcDateTime), cancellationToken);
 
+    /// <inheritdoc />
+    public Task RevokeUserAsync(Guid userId, Guid? exceptFamilyId, DateTimeOffset at, CancellationToken cancellationToken) =>
+        db.RefreshTokens.Where(t => t.UserId == userId && t.RevokedAt == null && (exceptFamilyId == null || t.FamilyId != exceptFamilyId))
+            .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, at.UtcDateTime), cancellationToken);
+
     private static DateTimeOffset Utc(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
 
     private static DateTimeOffset? Utc(DateTime? value) => value is { } v ? Utc(v) : null;

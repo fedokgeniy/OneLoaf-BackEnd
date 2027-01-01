@@ -13,7 +13,7 @@ The overview shows every table with its key columns; all columns are in the per-
 | Block | Tables | Purpose |
 |---|---|---|
 | Reference data | `units`, `currencies`, `stage_types`, `ingredient_categories`, `flour_types` | Fixed data: units, currencies, stage types, ingredient categories, flour types. Inserted by a migration; the services only read them. |
-| E1 Accounts and kitchen | `users`, `kitchen_settings`, `kitchen_equipment`, `push_subscriptions`, `refresh_tokens` | The user is the root of a workspace. All data of a baker references the user through owner_id and is deleted with the account. |
+| E1 Accounts and kitchen | `users`, `kitchen_settings`, `kitchen_equipment`, `push_subscriptions`, `refresh_tokens`, `account_tokens` | The user is the root of a workspace. All data of a baker references the user through owner_id and is deleted with the account. |
 | E3 Catalog, prices and stock | `flours`, `ingredients`, `ingredient_prices`, `stock_movements` | Flours, ingredients and price history - the basis of the cost on any date - and the stock ledger of purchases and consumption. |
 | E2 Recipes and variants | `recipes`, `recipe_ingredients`, `recipe_stages`, `recipe_stage_media` | Recipe knowledge base. A variant references its parent and stores only the differences: replacing lines and variant_overrides. |
 | E5 Production | `batches`, `batch_items`, `batch_stages`, `batch_comments` | Batch - items (recipe x loaves) - stage log with plan and actual times. |
@@ -43,6 +43,15 @@ The user is the root of a workspace. All data of a baker references the user thr
 
 ```mermaid
 erDiagram
+    account_tokens {
+        uuid id PK
+        uuid user_id FK
+        varchar purpose
+        char token_hash UK
+        timestamptz expires_at
+        timestamptz created_at
+        timestamptz used_at
+    }
     kitchen_equipment {
         uuid id PK
         uuid owner_id FK
@@ -93,6 +102,7 @@ erDiagram
         timestamptz updated_at
         timestamptz last_login_at
         timestamptz blocked_at
+        timestamptz email_confirmed_at
     }
     batch_stages {
         uuid id PK
@@ -101,6 +111,7 @@ erDiagram
         varchar stage_type_code FK
         uuid equipment_id FK
     }
+    users ||--o{ account_tokens : "user_id"
     kitchen_equipment |o--o{ batch_stages : "equipment_id"
     users ||--o{ kitchen_equipment : "owner_id"
     users ||--o| kitchen_settings : "user_id"

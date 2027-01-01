@@ -45,6 +45,18 @@ internal sealed class FakeUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
+    public Task ConfirmEmailAsync(Guid userId, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        Users.Single(u => u.Id == userId).EmailConfirmedAt ??= at.UtcDateTime;
+        return Task.CompletedTask;
+    }
+
+    public Task SetPasswordAsync(Guid userId, string passwordHash, CancellationToken cancellationToken)
+    {
+        Users.Single(u => u.Id == userId).PasswordHash = passwordHash;
+        return Task.CompletedTask;
+    }
+
     public Task<UserProfileDto?> GetProfileAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(ToCredentials(Users.Find(u => u.Id == userId))?.ToProfile());
 
@@ -61,6 +73,7 @@ internal sealed class FakeUserRepository : IUserRepository
             PasswordHash = passwordHash,
             DisplayName = "Anna",
             CreatedAt = CreatedAt.UtcDateTime,
+            EmailConfirmedAt = CreatedAt.UtcDateTime,
         };
         Users.Add(user);
         return user;
@@ -70,7 +83,52 @@ internal sealed class FakeUserRepository : IUserRepository
         ? null
         : new UserCredentials(u.Id, u.Email, u.DisplayName, u.Role, u.PasswordHash,
             new DateTimeOffset(u.CreatedAt, TimeSpan.Zero),
-            u.LastLoginAt is null ? null : new DateTimeOffset(u.LastLoginAt.Value, TimeSpan.Zero));
+            u.LastLoginAt is null ? null : new DateTimeOffset(u.LastLoginAt.Value, TimeSpan.Zero),
+            u.EmailConfirmedAt is null ? null : new DateTimeOffset(u.EmailConfirmedAt.Value, TimeSpan.Zero));
+}
+
+/// <summary>In-memory <see cref="IAccountTokenStore"/>.</summary>
+internal sealed class FakeAccountTokenStore : IAccountTokenStore
+{
+    public List<Row> Tokens { get; } = [];
+
+    public Task ReplaceAsync(Guid userId, OneLoaf.Domain.AccountTokenPurpose purpose, string tokenHash, DateTimeOffset expiresAt,
+        DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        foreach (var token in Tokens.Where(t => t.UserId == userId && t.Purpose == purpose))
+        {
+            token.UsedAt ??= now;
+        }
+
+        Tokens.Add(new Row { UserId = userId, Purpose = purpose, Hash = tokenHash, ExpiresAt = expiresAt });
+        return Task.CompletedTask;
+    }
+
+    public Task<Guid?> ConsumeAsync(string tokenHash, OneLoaf.Domain.AccountTokenPurpose purpose, DateTimeOffset now,
+        CancellationToken cancellationToken)
+    {
+        var token = Tokens.Find(t => t.Hash == tokenHash && t.Purpose == purpose && t.UsedAt is null && t.ExpiresAt > now);
+        if (token is null)
+        {
+            return Task.FromResult<Guid?>(null);
+        }
+
+        token.UsedAt = now;
+        return Task.FromResult<Guid?>(token.UserId);
+    }
+
+    internal sealed class Row
+    {
+        public Guid UserId { get; init; }
+
+        public OneLoaf.Domain.AccountTokenPurpose Purpose { get; init; }
+
+        public string Hash { get; init; } = string.Empty;
+
+        public DateTimeOffset ExpiresAt { get; init; }
+
+        public DateTimeOffset? UsedAt { get; set; }
+    }
 }
 
 /// <summary>Readable fake hash: <c>hash:{password}</c>; <c>old:{password}</c> verifies with "rehash needed".</summary>
@@ -152,6 +210,16 @@ internal sealed class FakeRefreshTokenStore : OneLoaf.CoreApi.Application.Auth.I
     public Task RevokeFamilyAsync(Guid familyId, DateTimeOffset at, CancellationToken cancellationToken)
     {
         foreach (var token in Tokens.Where(t => t.FamilyId == familyId))
+        {
+            token.RevokedAt ??= at;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task RevokeUserAsync(Guid userId, Guid? exceptFamilyId, DateTimeOffset at, CancellationToken cancellationToken)
+    {
+        foreach (var token in Tokens.Where(t => t.UserId == userId && t.FamilyId != exceptFamilyId))
         {
             token.RevokedAt ??= at;
         }

@@ -97,6 +97,12 @@ public sealed class AccountServiceTests
             CancellationToken cancellationToken) =>
             inner.RecordLoginAsync(userId, loggedInAt, newPasswordHash, cancellationToken);
 
+        public Task ConfirmEmailAsync(Guid userId, DateTimeOffset at, CancellationToken cancellationToken) =>
+            inner.ConfirmEmailAsync(userId, at, cancellationToken);
+
+        public Task SetPasswordAsync(Guid userId, string passwordHash, CancellationToken cancellationToken) =>
+            inner.SetPasswordAsync(userId, passwordHash, cancellationToken);
+
         public Task<UserProfileDto?> GetProfileAsync(Guid userId, CancellationToken cancellationToken) =>
             inner.GetProfileAsync(userId, cancellationToken);
 

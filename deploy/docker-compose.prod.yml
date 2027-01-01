@@ -112,6 +112,7 @@ services:
     image: ghcr.io/${GHCR_OWNER}/oneloaf-core-api:${IMAGE_TAG:-latest}
     environment:
       <<: *dotnet-env
+      Account__MailHost: ${Smtp__Host:-}
       Jwt__SigningKeyPem: ${Jwt__SigningKeyPem}
       Jwt__AccessTokenMinutes: ${Jwt__AccessTokenMinutes:-60}
       Jwt__RefreshTokenDays: ${Jwt__RefreshTokenDays:-30}
@@ -161,6 +162,7 @@ services:
       Notification__VapidSubject: ${Notification__VapidSubject}
       Notification__VapidPublicKey: ${Notification__VapidPublicKey}
       Notification__VapidPrivateKey: ${Notification__VapidPrivateKey}
+      Notification__WebBaseUrl: https://${DOMAIN}
       Smtp__Host: ${Smtp__Host:-}
       Smtp__Port: ${Smtp__Port:-587}
       Smtp__User: ${Smtp__User:-}

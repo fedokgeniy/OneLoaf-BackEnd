@@ -46,6 +46,16 @@ public sealed class UserRepository(OneLoafDbContext db) : IUserRepository
     }
 
     /// <inheritdoc />
+    public Task ConfirmEmailAsync(Guid userId, DateTimeOffset at, CancellationToken cancellationToken) =>
+        db.Users.Where(u => u.Id == userId && u.EmailConfirmedAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.EmailConfirmedAt, at.UtcDateTime), cancellationToken);
+
+    /// <inheritdoc />
+    public Task SetPasswordAsync(Guid userId, string passwordHash, CancellationToken cancellationToken) =>
+        db.Users.Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.PasswordHash, passwordHash), cancellationToken);
+
+    /// <inheritdoc />
     public Task<UserProfileDto?> GetProfileAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
@@ -70,7 +80,8 @@ public sealed class UserRepository(OneLoafDbContext db) : IUserRepository
             u.Role,
             u.PasswordHash,
             new DateTimeOffset(u.CreatedAt, TimeSpan.Zero),
-            u.LastLoginAt == null ? null : new DateTimeOffset(u.LastLoginAt.Value, TimeSpan.Zero))
+            u.LastLoginAt == null ? null : new DateTimeOffset(u.LastLoginAt.Value, TimeSpan.Zero),
+            u.EmailConfirmedAt == null ? null : new DateTimeOffset(u.EmailConfirmedAt.Value, TimeSpan.Zero))
         {
             BlockedAt = u.BlockedAt == null ? null : new DateTimeOffset(u.BlockedAt.Value, TimeSpan.Zero),
         });

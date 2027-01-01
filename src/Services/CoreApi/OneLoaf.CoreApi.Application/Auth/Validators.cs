@@ -37,6 +37,48 @@ public sealed class LoginRequestValidator : AbstractValidator<LoginRequest>
     }
 }
 
+/// <summary>Validates <see cref="ConfirmEmailRequest"/>.</summary>
+public sealed class ConfirmEmailRequestValidator : AbstractValidator<ConfirmEmailRequest>
+{
+    /// <summary>Creates the rules.</summary>
+    public ConfirmEmailRequestValidator()
+    {
+        RuleFor(x => x.Token).NotEmpty().MaximumLength(ValidationLimits.LinkTokenMaxLength);
+    }
+}
+
+/// <summary>Validates <see cref="EmailRequest"/>. No format rule: an unknown address gets the same answer.</summary>
+public sealed class EmailRequestValidator : AbstractValidator<EmailRequest>
+{
+    /// <summary>Creates the rules.</summary>
+    public EmailRequestValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty().MaximumLength(ValidationLimits.EmailMaxLength);
+    }
+}
+
+/// <summary>Validates <see cref="ResetPasswordRequest"/> with the password rule of the registration.</summary>
+public sealed class ResetPasswordRequestValidator : AbstractValidator<ResetPasswordRequest>
+{
+    /// <summary>Creates the rules.</summary>
+    public ResetPasswordRequestValidator()
+    {
+        RuleFor(x => x.Token).NotEmpty().MaximumLength(ValidationLimits.LinkTokenMaxLength);
+        RuleFor(x => x.Password).NotEmpty().Length(ValidationLimits.PasswordMinLength, ValidationLimits.PasswordMaxLength);
+    }
+}
+
+/// <summary>Validates <see cref="ChangePasswordRequest"/> with the password rule of the registration.</summary>
+public sealed class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
+{
+    /// <summary>Creates the rules.</summary>
+    public ChangePasswordRequestValidator()
+    {
+        RuleFor(x => x.CurrentPassword).NotEmpty().MaximumLength(ValidationLimits.PasswordMaxLength);
+        RuleFor(x => x.NewPassword).NotEmpty().Length(ValidationLimits.PasswordMinLength, ValidationLimits.PasswordMaxLength);
+    }
+}
+
 /// <summary>Validates <see cref="DeleteAccountRequest"/>.</summary>
 public sealed class DeleteAccountRequestValidator : AbstractValidator<DeleteAccountRequest>
 {

@@ -34,9 +34,10 @@ media type `application/problem+json`:
 | `bad-request` | 400 | Malformed JSON, wrong type (`"3"` for a number), unparsable parameter, invalid value rejected by the database | Fix the request | no |
 | `unauthorized` | 401 | Missing/expired/invalid token, wrong e-mail or password at login | Refresh the session (`POST /auth/refresh`), else log in again | after a refresh or login |
 | `forbidden` | 403 | Role not sufficient, wrong password when deleting the account, database ownership rule | Hide the action | no |
+| `email-not-confirmed` | 403 | Right password at login, the e-mail address is not confirmed yet | Offer `POST /auth/resend-confirmation` | after confirmation |
 | `not-found` | 404 | Object missing **or owned by another user** | Treat as gone | no |
 | `conflict` | 409 | Duplicate (unique name/e-mail), object in use (recipe with variants), wrong state (stage already running, proposal used, report decided) | Refresh and decide | after refresh |
-| `business-rule` | 422 | A domain rule: oven capacity not set, no device subscribed, rule enforced by a trigger (`detail` names it) | Show `detail` | no |
+| `business-rule` | 422 | A domain rule: oven capacity not set, no device subscribed, a used or expired link from a letter, rule enforced by a trigger (`detail` names it) | Show `detail` | no |
 | `too-many-requests` | 429 | Rate limit (auth 10/min/IP, assistant 10 messages/min/user) or assistant budget (daily per user, monthly global) | Wait `Retry-After` seconds | yes |
 | `service-unavailable` | 503 | Claude, push service, mail server or another dependency down | Fallback UI; retry after `Retry-After` | yes |
 | `internal` | 500 | Unexpected error (logged with stack trace) | Report with `correlationId` | maybe |

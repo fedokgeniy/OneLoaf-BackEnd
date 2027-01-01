@@ -49,6 +49,13 @@ public sealed partial class ApiClient(HttpClient http, ApiJsonOptions json, ILog
     public Task<ApiResult<T>> PostWithCookiesAsync<TBody, T>(string path, TBody body, CancellationToken ct = default) =>
         SendAsync<T>(WithCookies(WithBody(HttpMethod.Post, path, body)), ct);
 
+    /// <summary>
+    /// POST with a body and without a response body, with the browser's cookies (password change: the API keeps the
+    /// sign-in of this browser by its refresh token cookie).
+    /// </summary>
+    public Task<ApiResult> PostWithCookiesAsync<TBody>(string path, TBody body, CancellationToken ct = default) =>
+        SendAsync(WithCookies(WithBody(HttpMethod.Post, path, body)), ct);
+
     /// <summary>POST without a body, returning a body, with the browser's cookies (session refresh).</summary>
     public Task<ApiResult<T>> PostEmptyWithCookiesAsync<T>(string path, CancellationToken ct = default) =>
         SendAsync<T>(WithCookies(new HttpRequestMessage(HttpMethod.Post, path)), ct);

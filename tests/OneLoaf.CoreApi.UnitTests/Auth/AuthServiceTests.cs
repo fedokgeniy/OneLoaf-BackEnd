@@ -3,6 +3,7 @@ using OneLoaf.CoreApi.Application.Account;
 using OneLoaf.CoreApi.Application.Auth;
 using OneLoaf.CoreApi.UnitTests.Fakes;
 using OneLoaf.Domain;
+using OneLoaf.Messaging.Contracts;
 using OneLoaf.SharedKernel.Exceptions;
 
 namespace OneLoaf.CoreApi.UnitTests.Auth;
@@ -15,12 +16,15 @@ public sealed class AuthServiceTests
     private readonly FakePasswordHasher _hasher = new();
     private readonly FakeTokenIssuer _tokens = new();
     private readonly FakeRefreshTokenStore _refresh = new();
+    private readonly FakeAccountTokenStore _links = new();
+    private readonly FakeEventPublisher _events = new();
     private readonly AuthService _service;
+    private bool _confirmEmail = true;
 
     public AuthServiceTests() => _service = Service(Now);
 
     private AuthService Service(DateTimeOffset now) =>
-        new(_users, _hasher, _tokens, _refresh, new SessionOptions(TimeSpan.FromDays(30)), new FixedTimeProvider(now),
+        new(_users, _hasher, _tokens, _refresh, _links, _events, new SessionOptions(TimeSpan.FromDays(30)), new AccountEmailOptions(_confirmEmail), new FixedTimeProvider(now),
             NullLogger<AuthService>.Instance);
 
     [Fact]
@@ -43,6 +47,95 @@ public sealed class AuthServiceTests
         Assert.Equal(0m, kitchen.PackagingCostPerLoaf);
         Assert.Equal(0m, kitchen.LossRatePercent);
         Assert.Null(kitchen.LaborRatePerHour);
+    }
+
+    [Fact]
+    public async Task US01_RegisterWithoutMailServer_ConfirmsTheAccountAtOnce()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        _confirmEmail = false;
+
+        var response = await Service(Now).RegisterAsync(new RegisterRequest("anna@example.com", "secret-pass", "Anna"), ct);
+
+        Assert.True(response.EmailConfirmed);
+        Assert.Empty(_events.Published);
+        Assert.NotNull(await Service(Now).LoginAsync(new LoginRequest("anna@example.com", "secret-pass"), ct));
+    }
+
+    [Fact]
+    public async Task US01_Register_SendsALinkAndTheAccountSignsInOnlyAfterItIsOpened()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await _service.RegisterAsync(new RegisterRequest("anna@example.com", "secret-pass", "Anna"), ct);
+        var letter = Assert.IsType<EmailConfirmationRequested>(Assert.Single(_events.Published));
+        Assert.Equal(Now.AddHours(24), letter.ExpiresAt);
+        Assert.Equal(RefreshTokenValues.Hash(letter.Token), Assert.Single(_links.Tokens).Hash);
+
+        await Assert.ThrowsAsync<EmailNotConfirmedException>(() =>
+            _service.LoginAsync(new LoginRequest("anna@example.com", "secret-pass"), ct));
+        Assert.Null(await _service.LoginAsync(new LoginRequest("anna@example.com", "wrong-pass"), ct));
+
+        await _service.ResendConfirmationAsync(new EmailRequest("anna@example.com"), ct);
+        var second = Assert.IsType<EmailConfirmationRequested>(_events.Published[1]);
+        var replaced = await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _service.ConfirmEmailAsync(new ConfirmEmailRequest(letter.Token), ct));
+        Assert.Equal(AuthService.InvalidLinkMessage, replaced.Message);
+
+        await _service.ConfirmEmailAsync(new ConfirmEmailRequest(second.Token), ct);
+        Assert.NotNull(await _service.LoginAsync(new LoginRequest("anna@example.com", "secret-pass"), ct));
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _service.ConfirmEmailAsync(new ConfirmEmailRequest(second.Token), ct));
+
+        await _service.ResendConfirmationAsync(new EmailRequest("anna@example.com"), ct);
+        await _service.ResendConfirmationAsync(new EmailRequest("nobody@example.com"), ct);
+        Assert.Equal(2, _events.Published.Count);
+    }
+
+    [Fact]
+    public async Task US02_ResetPassword_SetsTheNewPasswordOnceAndSignsOutEverywhere()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var user = _users.Seed("anna@example.com", FakePasswordHasher.Prefix + "secret-pass");
+        await _service.LoginAsync(new LoginRequest("anna@example.com", "secret-pass"), ct);
+
+        await _service.RequestPasswordResetAsync(new EmailRequest("nobody@example.com"), ct);
+        Assert.Empty(_events.Published);
+        await _service.RequestPasswordResetAsync(new EmailRequest("Anna@Example.com"), ct);
+        var letter = Assert.IsType<PasswordResetRequested>(Assert.Single(_events.Published));
+        Assert.Equal(user.Id, letter.UserId);
+        Assert.Equal(Now.AddHours(1), letter.ExpiresAt);
+
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            Service(Now.AddHours(2)).ResetPasswordAsync(new ResetPasswordRequest(letter.Token, "new-secret-1"), ct));
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _service.ConfirmEmailAsync(new ConfirmEmailRequest(letter.Token), ct));
+
+        await _service.ResetPasswordAsync(new ResetPasswordRequest(letter.Token, "new-secret-1"), ct);
+
+        Assert.Equal(FakePasswordHasher.Prefix + "new-secret-1", user.PasswordHash);
+        Assert.All(_refresh.Tokens, t => Assert.Equal(Now, t.RevokedAt));
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
+            _service.ResetPasswordAsync(new ResetPasswordRequest(letter.Token, "another-secret"), ct));
+    }
+
+    [Fact]
+    public async Task US02_ChangePassword_ChecksTheCurrentOneAndKeepsOnlyThisBrowserSignedIn()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var user = _users.Seed("anna@example.com", FakePasswordHasher.Prefix + "secret-pass");
+        var phone = await _service.LoginAsync(new LoginRequest("anna@example.com", "secret-pass"), ct);
+        var laptop = await _service.LoginAsync(new LoginRequest("anna@example.com", "secret-pass"), ct);
+
+        var wrong = await Assert.ThrowsAsync<ForbiddenException>(() => _service.ChangePasswordAsync(
+            user.Id, new ChangePasswordRequest("wrong-pass", "new-secret-1"), laptop!.RefreshToken.Value, ct));
+        Assert.Equal(AuthService.WrongPasswordMessage, wrong.Message);
+
+        await _service.ChangePasswordAsync(
+            user.Id, new ChangePasswordRequest("secret-pass", "new-secret-1"), laptop!.RefreshToken.Value, ct);
+
+        Assert.Equal(FakePasswordHasher.Prefix + "new-secret-1", user.PasswordHash);
+        Assert.Null(await _service.RefreshAsync(phone!.RefreshToken.Value, ct));
+        Assert.NotNull(await _service.RefreshAsync(laptop.RefreshToken.Value, ct));
     }
 
     [Fact]

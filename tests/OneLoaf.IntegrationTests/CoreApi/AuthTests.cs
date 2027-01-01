@@ -5,6 +5,7 @@ using OneLoaf.CoreApi.Application.Account;
 using OneLoaf.CoreApi.Application.Auth;
 using OneLoaf.Domain;
 using OneLoaf.IntegrationTests.Infrastructure;
+using OneLoaf.Messaging.Contracts;
 
 namespace OneLoaf.IntegrationTests.CoreApi;
 
@@ -116,6 +117,68 @@ public sealed class AuthTests(ApiFixture fixture)
         Assert.Equal(HttpStatusCode.Unauthorized, wrongPassword.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, unknownEmail.StatusCode);
         Assert.Equal(await ProblemWithoutVolatileFields(wrongPassword), await ProblemWithoutVolatileFields(unknownEmail));
+    }
+
+    [Fact]
+    public async Task US01_UnconfirmedAccount_SignsInOnlyAfterTheLinkFromTheLetter()
+    {
+        var user = await fixture.Api.RegisterUnconfirmedAsync();
+        using var client = fixture.Api.CreateClient();
+        var credentials = new LoginRequest(user.Email, user.Password);
+
+        using var before = await client.PostAsJsonAsync(Login, credentials, CoreApiFactory.Json, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, before.StatusCode);
+        using var problem = JsonDocument.Parse(await before.Content.ReadAsStringAsync(Ct));
+        Assert.EndsWith("/email-not-confirmed", problem.RootElement.GetProperty("type").GetString(), StringComparison.Ordinal);
+
+        using var resend = await client.PostAsJsonAsync("/api/v1/auth/resend-confirmation", new EmailRequest(user.Email), CoreApiFactory.Json, Ct);
+        using var unknown = await client.PostAsJsonAsync("/api/v1/auth/resend-confirmation",
+            new EmailRequest($"nobody-{Guid.NewGuid():N}@example.com"), CoreApiFactory.Json, Ct);
+        Assert.Equal(HttpStatusCode.Accepted, resend.StatusCode);
+        Assert.Equal(HttpStatusCode.Accepted, unknown.StatusCode);
+
+        var token = fixture.Api.LinkFor<EmailConfirmationRequested>(user.Id, e => e.UserId, e => e.Token);
+        using var confirm = await client.PostAsJsonAsync("/api/v1/auth/confirm-email", new ConfirmEmailRequest(token), CoreApiFactory.Json, Ct);
+        using var again = await client.PostAsJsonAsync("/api/v1/auth/confirm-email", new ConfirmEmailRequest(token), CoreApiFactory.Json, Ct);
+        using var after = await client.PostAsJsonAsync(Login, credentials, CoreApiFactory.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, confirm.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, again.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, after.StatusCode);
+    }
+
+    [Fact]
+    public async Task US02_Passwords_ResetByTheLinkAndChangeBySignedInUser()
+    {
+        var user = await fixture.Api.RegisterAsync();
+        using var signedIn = await fixture.Api.CreateAuthenticatedClientAsync(user);
+        using var client = fixture.Api.CreateClient();
+
+        using var wrong = await signedIn.PostAsJsonAsync("/api/v1/auth/change-password",
+            new ChangePasswordRequest("wrong-password", "changed-pass-2"), CoreApiFactory.Json, Ct);
+        using var changed = await signedIn.PostAsJsonAsync("/api/v1/auth/change-password",
+            new ChangePasswordRequest(user.Password, "changed-pass-2"), CoreApiFactory.Json, Ct);
+        using var anonymous = await client.PostAsJsonAsync("/api/v1/auth/change-password",
+            new ChangePasswordRequest(user.Password, "changed-pass-2"), CoreApiFactory.Json, Ct);
+        Assert.Equal(HttpStatusCode.Forbidden, wrong.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+
+        using var forgot = await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new EmailRequest(user.Email), CoreApiFactory.Json, Ct);
+        Assert.Equal(HttpStatusCode.Accepted, forgot.StatusCode);
+        var token = fixture.Api.LinkFor<PasswordResetRequested>(user.Id, e => e.UserId, e => e.Token);
+
+        using var weak = await client.PostAsJsonAsync("/api/v1/auth/reset-password", new ResetPasswordRequest(token, "short"), CoreApiFactory.Json, Ct);
+        using var reset = await client.PostAsJsonAsync("/api/v1/auth/reset-password", new ResetPasswordRequest(token, "reset-pass-3"), CoreApiFactory.Json, Ct);
+        using var reused = await client.PostAsJsonAsync("/api/v1/auth/reset-password", new ResetPasswordRequest(token, "reset-pass-4"), CoreApiFactory.Json, Ct);
+        using var oldPassword = await client.PostAsJsonAsync(Login, new LoginRequest(user.Email, "changed-pass-2"), CoreApiFactory.Json, Ct);
+        using var newPassword = await client.PostAsJsonAsync(Login, new LoginRequest(user.Email, "reset-pass-3"), CoreApiFactory.Json, Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, weak.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, reset.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, reused.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, oldPassword.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, newPassword.StatusCode);
     }
 
     [Fact]

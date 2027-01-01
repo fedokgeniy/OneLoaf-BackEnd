@@ -17,6 +17,7 @@ namespace OneLoaf.Web.UnitTests.Pages;
 public sealed class SettingsPageTests : BunitContext
 {
     private readonly FakeSettings _settings = new();
+    private readonly FakeAccount _account = new();
 
     public SettingsPageTests()
     {
@@ -29,6 +30,7 @@ public sealed class SettingsPageTests : BunitContext
         Services.AddSingleton(NullLogger<ApiClient>.Instance);
         Services.AddScoped<ApiClientFactory>();
         Services.AddScoped<AccountApi>();
+        Services.AddSingleton<IAccountAccess>(_account);
         Services.AddScoped<OneLoaf.Web.Account.SessionRefresher>();
         Services.AddScoped<DeviceContext>();
         OneLoaf.Web.UnitTests.Tour.TourTestServices.AddTour(Services, new OneLoaf.Web.UnitTests.Tour.TourApiStub());
@@ -69,6 +71,23 @@ public sealed class SettingsPageTests : BunitContext
     }
 
     [Fact]
+    public void ChangePassword_WrongCurrentPassword_ShowsTheErrorUnderTheField()
+    {
+        _account.Result = ApiResult.Fail(ApiError.FromStatus(403));
+        var cut = Render<SettingsPage>();
+
+        cut.FindAll("button").First(b => b.TextContent.Contains("Change password", StringComparison.Ordinal)).Click();
+        cut.FindAll("form#password-form input[type=password]")[0].Change("Not-My-Password-1");
+        cut.FindAll("form#password-form input[type=password]")[1].Change("Wheat-Bread-2027!");
+        cut.FindAll("form#password-form input[type=password]")[2].Change("Wheat-Bread-2027!");
+        cut.Find("form#password-form").Submit();
+
+        cut.WaitForAssertion(() =>
+            Assert.Contains("The current password is incorrect.", cut.Find("form#password-form .ol-field__error").TextContent, StringComparison.Ordinal));
+        Assert.Equal(("Not-My-Password-1", "Wheat-Bread-2027!"), _account.Changed);
+    }
+
+    [Fact]
     public void DeleteAccount_Confirmed_SignsOut()
     {
         var cut = Render<SettingsPage>();
@@ -83,6 +102,27 @@ public sealed class SettingsPageTests : BunitContext
     private sealed class Clients(StubHttpHandler stub) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) => new(stub, disposeHandler: false) { BaseAddress = new Uri("http://localhost:5080/") };
+    }
+
+    private sealed class FakeAccount : IAccountAccess
+    {
+        public ApiResult Result { get; set; } = ApiResult.Ok;
+
+        public (string Current, string New)? Changed { get; private set; }
+
+        public Task<ApiResult> ConfirmEmailAsync(string token, CancellationToken ct = default) => Task.FromResult(Result);
+
+        public Task<ApiResult> ResendConfirmationAsync(string email, CancellationToken ct = default) => Task.FromResult(Result);
+
+        public Task<ApiResult> RequestPasswordResetAsync(string email, CancellationToken ct = default) => Task.FromResult(Result);
+
+        public Task<ApiResult> ResetPasswordAsync(string token, string password, CancellationToken ct = default) => Task.FromResult(Result);
+
+        public Task<ApiResult> ChangePasswordAsync(string currentPassword, string newPassword, CancellationToken ct = default)
+        {
+            Changed = (currentPassword, newPassword);
+            return Task.FromResult(Result);
+        }
     }
 
     private sealed class FakeSettings : ISettingsService

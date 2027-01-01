@@ -7,11 +7,11 @@
     "requestBody": {
       "items": [
         {
-          "recipeId": "c2cc99e0-9cda-4278-888b-ccb63a751c75",
+          "recipeId": "f36d758e-0a2c-4bc9-820d-081047032fe2",
           "loaves": 3
         },
         {
-          "recipeId": "243d9e87-3eb8-41ed-82da-4f32f3e9bda9",
+          "recipeId": "c4caa3cb-2d46-4f0c-961d-7225b372bc1e",
           "loaves": 2
         }
       ]
@@ -29,12 +29,12 @@
           "startOffsetMinutes": 0,
           "items": [
             {
-              "recipeId": "c2cc99e0-9cda-4278-888b-ccb63a751c75",
+              "recipeId": "f36d758e-0a2c-4bc9-820d-081047032fe2",
               "title": "Country sourdough",
               "loaves": 3
             },
             {
-              "recipeId": "243d9e87-3eb8-41ed-82da-4f32f3e9bda9",
+              "recipeId": "c4caa3cb-2d46-4f0c-961d-7225b372bc1e",
               "title": "Country sourdough, longer bulk",
               "loaves": 1
             }
@@ -47,7 +47,7 @@
           "startOffsetMinutes": 45,
           "items": [
             {
-              "recipeId": "243d9e87-3eb8-41ed-82da-4f32f3e9bda9",
+              "recipeId": "c4caa3cb-2d46-4f0c-961d-7225b372bc1e",
               "title": "Country sourdough, longer bulk",
               "loaves": 1
             }

@@ -4,12 +4,29 @@
 @inherits FluxorComponent
 @inject IState<SessionState> Session
 @inject IDispatcher Dispatcher
+@inject IAccountAccess Account
 @inject NavigationManager Navigation
 
 <PageTitle>@L.T("Create account · OneLoaf")</PageTitle>
 
 <AuthPanel Title="@L.T("Create your workspace")" Lead="@L.T("Recipes, prices and batches — private to you.")"
            Headline="@L.T("Your bakery, in one place.")" Points="Points" Footnote="@L.T("Free for home bakers during the pilot.")">
+    @if (_sentTo is not null)
+    {
+        <div class="auth-form" aria-live="polite">
+            <OlAlert Kind="AlertKind.Success" Title="@L.T("Check your e-mail")">
+                @L.T("We sent a letter with a confirmation link to {0}. Open the link to finish creating your account; it works for 24 hours.", _sentTo)
+            </OlAlert>
+            @if (_resend is { } resend)
+            {
+                <OlAlert Kind="@(resend.Sent ? AlertKind.Info : AlertKind.Danger)" CorrelationId="@resend.CorrelationId">@resend.Text</OlAlert>
+            }
+            <OlButton Variant="ButtonVariant.Secondary" Block="true" Loading="_resending" OnClick="Resend">@L.T("Send the letter again")</OlButton>
+            <p class="auth-form__alt">@L.T("Already confirmed?") <OlLink Href="@LoginHref">@L.T("Sign in")</OlLink></p>
+        </div>
+    }
+    else
+    {
     <EditForm Model="_form" OnValidSubmit="Submit" class="auth-form" novalidate>
         <ObjectGraphValidation />
         <ServerValidation @ref="_server" />
@@ -31,6 +48,7 @@
         <OlButton Type="submit" Large="true" Block="true" Loading="Busy">@L.T("Create account")</OlButton>
         <p class="auth-form__alt">@L.T("Already have an account?") <OlLink Href="@LoginHref">@L.T("Sign in")</OlLink></p>
     </EditForm>
+    }
 </AuthPanel>
 
 @code {
@@ -45,8 +63,11 @@
     private readonly RegisterForm _form = new();
     private ServerValidation? _server;
     private (string Text, string? CorrelationId)? _alert;
+    private string? _sentTo;
+    private bool _resending;
+    private (bool Sent, string Text, string? CorrelationId)? _resend;
 
-    /// <summary>Local path to open after the account is created and signed in.</summary>
+    /// <summary>Local path to open after signing in with the new account.</summary>
     [SupplyParameterFromQuery(Name = "returnUrl")]
     public string? ReturnTo { get; set; }
 
@@ -58,10 +79,24 @@
     protected override void OnInitialized()
     {
         base.OnInitialized();
+        SubscribeToAction<Registered>(a => _sentTo = a.Email);
         SubscribeToAction<LoggedIn>(_ => Navigation.NavigateTo(ReturnUrl.Sanitize(ReturnTo)));
         SubscribeToAction<RegisterFailed>(a => ShowError(a.Error));
-        // Registration succeeded but the automatic sign-in failed (e.g. rate limit): say so and offer the sign-in page.
         SubscribeToAction<LoginFailed>(a => _alert = (L.T("Your account was created, but signing in failed: {0}", a.Error.Message), a.Error.CorrelationId));
+    }
+
+    private async Task Resend()
+    {
+        if (_resending || _sentTo is null)
+        {
+            return;
+        }
+
+        _resending = true;
+        _resend = await Account.ResendConfirmationAsync(_sentTo) is ApiResult.Failure { Error: var error }
+            ? (false, error.Message, error.CorrelationId)
+            : (true, L.T("The letter is on its way. The earlier link no longer works."), null);
+        _resending = false;
     }
 
     private void Submit()

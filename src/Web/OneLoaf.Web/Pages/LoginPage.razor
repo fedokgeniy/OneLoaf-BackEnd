@@ -5,15 +5,27 @@
 @inject IState<SessionState> Session
 @inject IDispatcher Dispatcher
 @inject NavigationManager Navigation
+@inject IAccountAccess Account
 
 <PageTitle>@L.T("Sign in · OneLoaf")</PageTitle>
 
 <AuthPanel Title="@L.T("Welcome back")" Lead="@L.T("Sign in to your baking workspace.")" Headline="@L.T("Bake with control.")"
-           Points="Points" Footnote="@L.T("For home bakers and small bakeries.")">
+           Points="AccountPoints.Items" Footnote="@L.T("For home bakers and small bakeries.")">
     <EditForm Model="_form" OnValidSubmit="Submit" class="auth-form" novalidate>
         <ObjectGraphValidation />
         <div aria-live="polite">
-            @if (VisibleError is { } error)
+            @if (VisibleError is { Kind: ApiErrorKind.EmailNotConfirmed })
+            {
+                <OlAlert Kind="AlertKind.Warning" Title="@L.T("Confirm your e-mail address")">
+                    @L.T("Open the link from the letter we sent when you registered, then sign in.")
+                </OlAlert>
+                @if (_resend is { } resend)
+                {
+                    <OlAlert Kind="@(resend.Sent ? AlertKind.Info : AlertKind.Danger)" CorrelationId="@resend.CorrelationId">@resend.Text</OlAlert>
+                }
+                <OlButton Variant="ButtonVariant.Secondary" Block="true" Loading="_resending" OnClick="Resend">@L.T("Send the letter again")</OlButton>
+            }
+            else if (VisibleError is { } error)
             {
                 <OlAlert Kind="AlertKind.Danger" CorrelationId="@(error.Kind == ApiErrorKind.Unauthorized ? null : error.CorrelationId)">
                     @MessageFor(error)
@@ -24,22 +36,17 @@
                      @bind-Value="_form.Email" />
         <OlTextField Label="@L.T("Password")" Type="password" AutoComplete="current-password" @bind-Value="_form.Password" />
         <OlButton Type="submit" Large="true" Block="true" Loading="Busy">@L.T("Sign in")</OlButton>
+        <p class="auth-form__alt"><OlLink Href="forgot-password">@L.T("Forgot your password?")</OlLink></p>
         <p class="auth-form__alt">@L.T("New to OneLoaf?") <OlLink Href="@RegisterHref">@L.T("Create an account")</OlLink></p>
         <p class="auth-form__fine">@L.T("By continuing you accept the terms and the privacy notice.")</p>
     </EditForm>
 </AuthPanel>
 
 @code {
-    private static readonly IReadOnlyList<(IconName, string)> Points =
-    [
-        (IconName.Batches, L.T("Plan batches with planned and actual stage times")),
-        (IconName.Calculator, L.T("Know the full cost: flour, energy, packaging, loss")),
-        (IconName.Bell, L.T("Never miss a starter feeding")),
-        (IconName.Assistant, L.T("Ask the AI assistant — numbers come from the calculator")),
-    ];
-
     private readonly LoginForm _form = new();
     private bool _submitted;
+    private bool _resending;
+    private (bool Sent, string Text, string? CorrelationId)? _resend;
 
     /// <summary>Local path to open after signing in.</summary>
     [SupplyParameterFromQuery(Name = "returnUrl")]
@@ -67,7 +74,22 @@
         }
 
         _submitted = true;
+        _resend = null;
         Dispatcher.Dispatch(new Login(_form.Email!, _form.Password!));
+    }
+
+    private async Task Resend()
+    {
+        if (_resending || string.IsNullOrWhiteSpace(_form.Email))
+        {
+            return;
+        }
+
+        _resending = true;
+        _resend = await Account.ResendConfirmationAsync(_form.Email) is ApiResult.Failure { Error: var error }
+            ? (false, error.Message, error.CorrelationId)
+            : (true, L.T("The letter is on its way. The earlier link no longer works."), null);
+        _resending = false;
     }
 
     /// <summary>One generic message for a wrong e-mail or password (US-02); otherwise the API's own reason.</summary>

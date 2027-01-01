@@ -49,6 +49,18 @@ public sealed class RegisterPageTests : BunitContext
     }
 
     [Fact]
+    public void Submit_AccountCreated_AsksToOpenTheLetterAndSignsNobodyIn()
+    {
+        var cut = RenderRegister(StubHttpHandler.Json(HttpStatusCode.Created, """{"userId":"99cf6d64-ee83-4a4b-9f20-8cb359c15b6a"}"""));
+
+        FillValid(cut);
+
+        cut.WaitForAssertion(() => Assert.Contains("baker@example.com", cut.Find(".ol-alert--success").TextContent));
+        Assert.Empty(cut.FindAll("form"));
+        Assert.Equal(SessionStatus.Anonymous, Services.GetRequiredService<IState<SessionState>>().Value.Status);
+    }
+
+    [Fact]
     public void Submit_TermsNotAccepted_BlocksSubmit()
     {
         var stub = StubHttpHandler.Json(HttpStatusCode.Created, """{"userId":"99cf6d64-ee83-4a4b-9f20-8cb359c15b6a"}""");
@@ -74,6 +86,7 @@ public sealed class RegisterPageTests : BunitContext
         Services.AddSingleton(NullLogger<ApiClient>.Instance);
         Services.AddScoped<ApiClientFactory>();
         Services.AddScoped<AccountApi>();
+        Services.AddScoped<IAccountAccess, AccountAccess>();
         Services.AddScoped<OneLoaf.Web.Account.SessionRefresher>();
         Services.AddScoped<DeviceContext>();
         OneLoaf.Web.UnitTests.Tour.TourTestServices.AddTour(Services, new OneLoaf.Web.UnitTests.Tour.TourApiStub());

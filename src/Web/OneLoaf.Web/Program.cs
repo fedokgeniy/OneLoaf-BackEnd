@@ -32,6 +32,7 @@ services.AddScoped<SessionRefresher>();
 services.AddScoped<DeviceContext>();
 services.AddScoped<LanguageService>();
 services.AddScoped<AccountApi>();
+services.AddScoped<IAccountAccess, AccountAccess>();
 services.AddScoped<ISettingsService, SettingsService>();
 services.AddScoped<TourBridge>();
 services.AddScoped<ITourApi, TourApi>();

@@ -32,7 +32,7 @@ public sealed record SessionState(SessionStatus Status, SessionUser? User, DateT
 /// <summary>Intent: sign in with e-mail and password.</summary>
 public sealed record Login(string Email, string Password);
 
-/// <summary>Intent: create an account, then sign in with it.</summary>
+/// <summary>Intent: create an account; the owner then confirms the e-mail address by a link from a letter.</summary>
 public sealed record Register(string DisplayName, string Email, string Password);
 
 /// <summary>Result: signed in; the token is already in the <see cref="TokenStore"/>.</summary>
@@ -43,6 +43,9 @@ public sealed record SessionRestored(SessionUser User, DateTimeOffset ExpiresAt)
 
 /// <summary>Result: sign-in failed.</summary>
 public sealed record LoginFailed(ApiError Error);
+
+/// <summary>Result: the account was created and the confirmation letter sent to this address.</summary>
+public sealed record Registered(string Email);
 
 /// <summary>Result: registration failed.</summary>
 public sealed record RegisterFailed(ApiError Error);
@@ -84,6 +87,10 @@ public static class SessionReducers
     [ReducerMethod]
     public static SessionState OnLoginFailed(SessionState state, LoginFailed action) =>
         SessionState.Initial with { Error = action.Error };
+
+    /// <summary>The account was created; nobody is signed in until the e-mail address is confirmed.</summary>
+    [ReducerMethod(typeof(Registered))]
+    public static SessionState OnRegistered(SessionState state) => SessionState.Initial;
 
     /// <summary>Registration failed.</summary>
     [ReducerMethod]

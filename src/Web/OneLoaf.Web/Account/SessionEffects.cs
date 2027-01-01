@@ -31,7 +31,7 @@ public sealed class SessionEffects(AccountApi account, TokenStore tokens, Sessio
         }
     }
 
-    /// <summary>Creates the account and signs in with it (US-01: signed in right after registration).</summary>
+    /// <summary>Creates the account (US-01): signs in at once, or waits for the confirmation link when the API sent one.</summary>
     [EffectMethod]
     public async Task HandleRegister(Register action, IDispatcher dispatcher)
     {
@@ -41,9 +41,13 @@ public sealed class SessionEffects(AccountApi account, TokenStore tokens, Sessio
         var result = await account.RegisterAsync(request);
         switch (result)
         {
-            case ApiResult<RegisterResponse>.Success:
+            case ApiResult<RegisterResponse>.Success { Value.EmailConfirmed: true }:
                 dispatcher.Dispatch(new OfferTour());
                 dispatcher.Dispatch(new Login(request.Email, request.Password));
+                break;
+            case ApiResult<RegisterResponse>.Success:
+                dispatcher.Dispatch(new OfferTour());
+                dispatcher.Dispatch(new Registered(request.Email));
                 break;
             case ApiResult<RegisterResponse>.Failure { Error: var error }:
                 dispatcher.Dispatch(new RegisterFailed(error));

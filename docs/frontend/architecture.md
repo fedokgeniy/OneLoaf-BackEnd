@@ -43,8 +43,8 @@ src/Web/
 │   ├── Program.cs                       DI, Fluxor, HttpClients, features, logging
 │   ├── App.razor                        Router + lazy loading + AuthorizeRouteView + ErrorBoundary
 │   ├── Layout/                          MainLayout, AuthLayout, AppShell (bottom bar / rail / sidebar), NavItem
-│   ├── Pages/                           Home, Login, Register, Settings, NotFound
-│   ├── Account/                         AccountApi, SessionEffects, SessionRefresher, SettingsService (push, export, delete account)
+│   ├── Pages/                           Home, Login, Register, ConfirmEmail, ForgotPassword, ResetPassword, Settings, NotFound
+│   ├── Account/                         AccountApi, AccountAccess (e-mail confirmation, passwords), SessionEffects, SessionRefresher, SettingsService (push, export, delete account)
 │   ├── Home/                            HomeState (slice of the home page)
 │   ├── Tour/                            TourHost, TourScript, TourState, TourApi (tour of the app)
 │   └── wwwroot/
@@ -238,7 +238,8 @@ flowchart LR
   (`RedirectToLogin` for anonymous users, `ForbiddenView` for a missing role), `NotFoundPage` for an unknown path and
   `<Navigating>` showing a skeleton while a lazy feature downloads.
 - Pages use `[Authorize]` by default (an `_Imports.razor` attribute in each feature); anonymous pages use
-  `[AllowAnonymous]` (`/login`, `/register`, `/library`, `/library/{id}`, `/not-found`).
+  `[AllowAnonymous]` (`/login`, `/register`, `/confirm-email`, `/forgot-password`, `/reset-password`, `/library`,
+  `/library/{id}`, `/not-found`).
 - Query-string state for shareable views: `/recipes?search=rye&archived=true`, `/batches?week=2026-W48`
   (`[SupplyParameterFromQuery]`).
 

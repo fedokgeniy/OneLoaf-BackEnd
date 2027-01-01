@@ -53,6 +53,23 @@ public sealed class LoginPageTests : BunitContext
     }
 
     [Fact]
+    public void Submit_EmailNotConfirmed_OffersToSendTheLetterAgain()
+    {
+        // Recorded case "e-mail not confirmed" of docs/api/examples/core-api/Login.json.
+        var stub = StubHttpHandler.Json(HttpStatusCode.Forbidden, """
+            {"type":"https://oneloaf.app/problems/email-not-confirmed","title":"Confirm your e-mail address to sign in.","status":403}
+            """, "application/problem+json");
+        var cut = RenderLogin(stub);
+
+        Fill(cut, "baker@example.com", "Rye-Bread-2026!");
+
+        cut.WaitForAssertion(() => Assert.Contains("Confirm your e-mail address", cut.Find(".ol-alert--warning").TextContent));
+        cut.FindAll("button").First(b => b.TextContent.Contains("Send the letter again", StringComparison.Ordinal)).Click();
+        cut.WaitForAssertion(() =>
+            Assert.Equal("http://localhost:5080/api/v1/auth/resend-confirmation", stub.LastRequest!.RequestUri!.ToString()));
+    }
+
+    [Fact]
     public void Submit_EmptyFields_ShowsValidationAndSendsNothing()
     {
         var stub = StubHttpHandler.Json(HttpStatusCode.OK, LoginOk);
@@ -75,6 +92,7 @@ public sealed class LoginPageTests : BunitContext
         Services.AddSingleton(NullLogger<ApiClient>.Instance);
         Services.AddScoped<ApiClientFactory>();
         Services.AddScoped<AccountApi>();
+        Services.AddScoped<IAccountAccess, AccountAccess>();
         Services.AddScoped<OneLoaf.Web.Account.SessionRefresher>();
         Services.AddScoped<DeviceContext>();
         OneLoaf.Web.UnitTests.Tour.TourTestServices.AddTour(Services, new OneLoaf.Web.UnitTests.Tour.TourApiStub());
@@ -96,6 +114,12 @@ public sealed class LoginPageTests : BunitContext
     private sealed class StubHttpClientFactory(StubHttpHandler stub) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name) =>
-            new(stub, disposeHandler: false) { BaseAddress = new Uri("http://localhost:5080/") };
+            new(new OneLoaf.Web.Shared.Api.Handlers.ProblemDetailsHandler(new AuthEvents(), PipelineFactory.Json, TimeProvider.System)
+            {
+                InnerHandler = stub,
+            })
+            {
+                BaseAddress = new Uri("http://localhost:5080/"),
+            };
     }
 }

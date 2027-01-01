@@ -9,6 +9,8 @@ flowchart TB
     hasToken -- yes --> home[/ Home/]
     start -.public link.-> library[/library/]
     login <--> register[/register/]
+    register -->|letter| confirm[/confirm-email/] --> login
+    login --> forgot[/forgot-password/] -->|letter| reset[/reset-password/] --> login
     login -->|success| ret{returnUrl?}
     ret -- yes --> back[requested page]
     ret -- no --> home
@@ -55,7 +57,9 @@ compact. Deep links work after a reload (static host serves `index.html` for unk
 
 ```mermaid
 flowchart LR
-    a[/register/] -->|valid form| b[POST /auth/register] --> c[POST /auth/login] --> d[Home — empty states]
+    a[/register/] -->|valid form| b[POST /auth/register]
+    b -->|emailConfirmed| c[POST /auth/login] --> d[Home — empty states]
+    b -->|letter sent| m[Check your e-mail] -->|link in the letter| n[/confirm-email/] -->|POST /auth/confirm-email| l[/login/] --> c
     d -->|My kitchen| e[/settings/kitchen/] -->|Save settings| d
     d -->|Ingredients| f[/ingredients/] -->|New ingredient + price| f
     d -->|Recipes → New recipe| g[/recipes/new/] -->|ingredients, stages, Save| h[/recipes/:id/]

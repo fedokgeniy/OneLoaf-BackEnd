@@ -17,7 +17,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-ef085c32b6f24bf69116ddd0d2cc6be3",
+  "endpoint": "https://fcm.googleapis.com/fcm/send/docs-abc61cfef1754733a623e40595c85633",
   "keys": {
     "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM",
     "auth": "tBHItJI5svbpez7KI4CCXg"
@@ -25,7 +25,7 @@ Content-Type: application/json
 }
 
 ### Remove a device
-DELETE {{baseUrl}}/api/v1/push/subscriptions/7235d42e-0ee6-4e27-b855-588a33188c78
+DELETE {{baseUrl}}/api/v1/push/subscriptions/ee1cc966-1b31-4cea-83e3-a4b480df6e3f
 Authorization: Bearer {{token}}
 
 ### Send a test notification to own devices

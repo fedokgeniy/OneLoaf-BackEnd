@@ -18,6 +18,9 @@ public enum ApiErrorKind
     /// <summary><c>forbidden</c> 403: role not sufficient or wrong password on account deletion.</summary>
     Forbidden,
 
+    /// <summary><c>email-not-confirmed</c> 403 at sign-in: the password is right, the e-mail address is not confirmed.</summary>
+    EmailNotConfirmed,
+
     /// <summary><c>not-found</c> 404: missing or owned by another user.</summary>
     NotFound,
 
@@ -106,6 +109,7 @@ public sealed record ApiError(
             "bad-request" => ApiErrorKind.BadRequest,
             "unauthorized" => ApiErrorKind.Unauthorized,
             "forbidden" => ApiErrorKind.Forbidden,
+            "email-not-confirmed" => ApiErrorKind.EmailNotConfirmed,
             "not-found" => ApiErrorKind.NotFound,
             "conflict" => ApiErrorKind.Conflict,
             "business-rule" => ApiErrorKind.BusinessRule,
@@ -136,6 +140,7 @@ public sealed record ApiError(
         ApiErrorKind.BadRequest => L.T("The request was not accepted."),
         ApiErrorKind.Unauthorized => L.T("Please sign in again."),
         ApiErrorKind.Forbidden => L.T("You are not allowed to do this."),
+        ApiErrorKind.EmailNotConfirmed => L.T("Confirm your e-mail address to sign in."),
         ApiErrorKind.NotFound => L.T("This item does not exist or is not yours."),
         ApiErrorKind.Conflict => L.T("This conflicts with existing data. Reload and try again."),
         ApiErrorKind.BusinessRule => L.T("This is not possible right now."),

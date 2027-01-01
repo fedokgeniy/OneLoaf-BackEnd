@@ -28,5 +28,8 @@ public static class ReturnUrl
 
     private static bool IsAuthPage(string url) =>
         url.StartsWith("/login", StringComparison.OrdinalIgnoreCase)
-        || url.StartsWith("/register", StringComparison.OrdinalIgnoreCase);
+        || url.StartsWith("/register", StringComparison.OrdinalIgnoreCase)
+        || url.StartsWith("/confirm-email", StringComparison.OrdinalIgnoreCase)
+        || url.StartsWith("/forgot-password", StringComparison.OrdinalIgnoreCase)
+        || url.StartsWith("/reset-password", StringComparison.OrdinalIgnoreCase);
 }

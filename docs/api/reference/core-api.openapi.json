@@ -197,7 +197,7 @@
           "Auth"
         ],
         "summary": "Register a new account",
-        "description": "US-01. Creates the user and an empty workspace (kitchen settings with defaults).",
+        "description": "US-01. Creates the user and an empty workspace (kitchen settings with defaults) and sends a letter with a link that confirms the e-mail address; the account can sign in after that.",
         "operationId": "Register",
         "requestBody": {
           "content": {
@@ -259,7 +259,7 @@
           "Auth"
         ],
         "summary": "Log in and get an access token",
-        "description": "US-02. Returns an RS256 JWT and sets the refresh token as an HttpOnly cookie. Unknown e-mail and wrong password give the same 401; 403 when an administrator blocked the account.",
+        "description": "US-02. Returns an RS256 JWT and sets the refresh token as an HttpOnly cookie. Unknown e-mail and wrong password give the same 401. A right password of an account whose e-mail address is not confirmed gives 403 with the type email-not-confirmed; 403 also when an administrator blocked the account.",
         "operationId": "Login",
         "requestBody": {
           "content": {
@@ -302,6 +302,16 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Forbidden",
             "content": {
@@ -313,6 +323,276 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/auth/confirm-email": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Confirm the e-mail address",
+        "description": "US-01. Takes the value from the link of the confirmation letter. The link works once and for 24 hours.",
+        "operationId": "ConfirmEmail",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/resend-confirmation": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Send the confirmation letter again",
+        "description": "US-01. Always 202: an unknown e-mail and a confirmed account get the same answer. The earlier link stops working.",
+        "operationId": "ResendConfirmation",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Send a letter with a link to set a new password",
+        "description": "US-02. Always 202: an unknown e-mail gets the same answer. The link works once and for one hour.",
+        "operationId": "ForgotPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Set a new password with the link from the letter",
+        "description": "US-02. Signs the account out everywhere; the link also confirms the e-mail address.",
+        "operationId": "ResetPassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/change-password": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Change the password of the signed-in user",
+        "description": "US-02. Requires the current password. The other sign-ins of the account end; this browser stays signed in.",
+        "operationId": "ChangePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": []
+          }
+        ]
       }
     },
     "/api/v1/auth/refresh": {
@@ -9824,6 +10104,24 @@
         ],
         "description": "Kind of change."
       },
+      "ChangePasswordRequest": {
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Password the user signs in with now."
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "New password, 8-128 characters."
+          }
+        },
+        "description": "Body of POST /auth/change-password."
+      },
       "CommentDto": {
         "required": [
           "id",
@@ -9897,6 +10195,19 @@
           }
         },
         "description": "Result of POST /batches/{id}/complete (US-31)."
+      },
+      "ConfirmEmailRequest": {
+        "required": [
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Value from the link in the confirmation letter."
+          }
+        },
+        "description": "Body of POST /auth/confirm-email."
       },
       "CopyIngredientChoice": {
         "required": [
@@ -10163,6 +10474,19 @@
           }
         },
         "description": "Body of DELETE /me (US-04): the password confirms the deletion."
+      },
+      "EmailRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Login e-mail of the account."
+          }
+        },
+        "description": "Body of POST /auth/resend-confirmation and POST /auth/forgot-password."
       },
       "EntityTagHeaderValue": {
         "type": "object",
@@ -13008,7 +13332,8 @@
       },
       "RegisterResponse": {
         "required": [
-          "userId"
+          "userId",
+          "emailConfirmed"
         ],
         "type": "object",
         "properties": {
@@ -13016,6 +13341,10 @@
             "type": "string",
             "description": "Id of the new user.",
             "format": "uuid"
+          },
+          "emailConfirmed": {
+            "type": "boolean",
+            "description": "True when the account can sign in at once; false when a confirmation letter was sent."
           }
         },
         "description": "Result of a registration."
@@ -13147,6 +13476,24 @@
           "rejected"
         ],
         "description": "open, resolved or rejected."
+      },
+      "ResetPasswordRequest": {
+        "required": [
+          "token",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "Value from the link in the letter."
+          },
+          "password": {
+            "type": "string",
+            "description": "New password, 8-128 characters."
+          }
+        },
+        "description": "Body of POST /auth/reset-password."
       },
       "ResolveReportRequest": {
         "required": [

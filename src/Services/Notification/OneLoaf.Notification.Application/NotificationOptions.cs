@@ -17,6 +17,10 @@ public sealed class NotificationOptions
     /// <summary>VAPID private key (base64url); kept only in the environment.</summary>
     public string VapidPrivateKey { get; set; } = string.Empty;
 
+    /// <summary>Public address of the web application; the links of the account letters start with it.</summary>
+    [Required]
+    public string WebBaseUrl { get; set; } = "http://localhost:5090";
+
     /// <summary>How often the scheduler looks for due reminders.</summary>
     [Range(1, 3600)]
     public int SchedulerIntervalSeconds { get; set; } = 30;

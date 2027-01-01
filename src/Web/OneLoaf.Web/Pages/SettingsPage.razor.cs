@@ -5,6 +5,7 @@ using Microsoft.JSInterop;
 using OneLoaf.Web.Account;
 using OneLoaf.Web.Shared.Api;
 using OneLoaf.Web.Shared.Auth;
+using OneLoaf.Web.Shared.Forms;
 using OneLoaf.Web.Shared.State.Display;
 using OneLoaf.Web.Shared.State.Notifications;
 using OneLoaf.Web.Shared.Ui;
@@ -28,6 +29,11 @@ public partial class SettingsPage : FluxorComponent
     private bool _deleting;
     private string? _password;
     private string? _deleteError;
+    private bool _passwordOpen;
+    private bool _passwordBusy;
+    private ChangePasswordForm _passwordForm = new();
+    private ServerValidation? _passwordServer;
+    private ApiError? _passwordError;
 
     [Inject] private IState<DisplayState> Display { get; set; } = default!;
 
@@ -36,6 +42,8 @@ public partial class SettingsPage : FluxorComponent
     [Inject] private IDispatcher Dispatcher { get; set; } = default!;
 
     [Inject] private ISettingsService Settings { get; set; } = default!;
+
+    [Inject] private IAccountAccess Account { get; set; } = default!;
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -96,6 +104,42 @@ public partial class SettingsPage : FluxorComponent
         if (result is ApiResult.Failure { Error: var error })
         {
             Dispatcher.Dispatch(new ShowToast(Toast.Error(error)));
+        }
+    }
+
+    private void OpenPassword()
+    {
+        _passwordForm = new ChangePasswordForm();
+        _passwordError = null;
+        _passwordOpen = true;
+    }
+
+    private async Task ChangePassword()
+    {
+        if (_passwordBusy)
+        {
+            return;
+        }
+
+        _passwordBusy = true;
+        _passwordError = null;
+        var result = await Account.ChangePasswordAsync(_passwordForm.CurrentPassword!, _passwordForm.Password!);
+        _passwordBusy = false;
+        switch (result)
+        {
+            case ApiResult.Failure { Error.Kind: ApiErrorKind.Forbidden }:
+                _passwordServer!.DisplayFor(nameof(ChangePasswordForm.CurrentPassword), L.T("The current password is incorrect."));
+                break;
+            case ApiResult.Failure { Error: { Kind: ApiErrorKind.Validation } error }:
+                _passwordError = _passwordServer!.Display(error.FieldErrors).Count > 0 ? error : null;
+                break;
+            case ApiResult.Failure { Error: var error }:
+                _passwordError = error;
+                break;
+            default:
+                _passwordOpen = false;
+                Dispatcher.Dispatch(new ShowToast(Toast.Success(L.T("Your password is changed."))));
+                break;
         }
     }
 

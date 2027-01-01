@@ -64,6 +64,30 @@ public sealed record AccountDeleted(Guid UserId, DateTimeOffset OccurredAt) : In
     public override string RoutingKey => RoutingKeys.AccountDeleted;
 }
 
+/// <summary>The owner of a new account has to confirm the e-mail address by a link.</summary>
+/// <param name="UserId">Account.</param>
+/// <param name="Token">One-time value of the link; only its hash is stored.</param>
+/// <param name="ExpiresAt">End of validity of the link.</param>
+/// <param name="OccurredAt">When the link was created.</param>
+public sealed record EmailConfirmationRequested(Guid UserId, string Token, DateTimeOffset ExpiresAt, DateTimeOffset OccurredAt)
+    : IntegrationEvent(OccurredAt)
+{
+    /// <inheritdoc />
+    public override string RoutingKey => RoutingKeys.EmailConfirmationRequested;
+}
+
+/// <summary>Somebody asked for a link to set a new password of an account.</summary>
+/// <param name="UserId">Account.</param>
+/// <param name="Token">One-time value of the link; only its hash is stored.</param>
+/// <param name="ExpiresAt">End of validity of the link.</param>
+/// <param name="OccurredAt">When the link was created.</param>
+public sealed record PasswordResetRequested(Guid UserId, string Token, DateTimeOffset ExpiresAt, DateTimeOffset OccurredAt)
+    : IntegrationEvent(OccurredAt)
+{
+    /// <inheritdoc />
+    public override string RoutingKey => RoutingKeys.PasswordResetRequested;
+}
+
 /// <summary>A reminder is due and should be delivered (published by the Notification scheduler).</summary>
 /// <param name="ReminderId">Reminder row.</param>
 /// <param name="OwnerId">Owner.</param>
