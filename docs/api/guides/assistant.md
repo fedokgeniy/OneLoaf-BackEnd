@@ -45,7 +45,7 @@ At most 6 tool rounds per message. The tools are read-only except `propose_batch
 | `list_starters`, `get_missing_data` | starters, warnings |
 | `preview_batch_plan`, `propose_batch` | batch preview (+ pending action) |
 | `propose_recipe` | ingredient list, to mark the ingredients the baker does not have yet (+ pending action) |
-| `get_bake_analysis_data` | bake record and stage log |
+| `get_bake_analysis_data` | bake record, stage log and the comments of the batch |
 
 ## Numbers come only from tools
 

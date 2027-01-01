@@ -69,12 +69,12 @@ public sealed class GetMissingDataTool(ICoreApiClient coreApi) : CoreApiTool(cor
     }
 }
 
-/// <summary><c>get_bake_analysis_data</c>: record with feedback and the planned vs actual stage log.</summary>
+/// <summary><c>get_bake_analysis_data</c>: record with feedback, the planned vs actual stage log and the comments of the batch (US-54).</summary>
 public sealed class GetBakeAnalysisDataTool(ICoreApiClient coreApi) : IAssistantTool
 {
     /// <inheritdoc />
     public ClaudeToolDefinition Definition { get; } = new(ToolNames.GetBakeAnalysisData,
-        "A bake record (items, rating, comment) and its stage log: planned vs actual times, deviations in minutes, temperatures.",
+        "A bake record (items, rating, comment), its stage log (planned vs actual times, deviations in minutes, temperatures) and the comments the baker wrote during the batch.",
         Schema(new { bakeRecordId = new { type = "string", format = "uuid" } }, "bakeRecordId"));
 
     /// <inheritdoc />
@@ -99,6 +99,27 @@ public sealed class GetBakeAnalysisDataTool(ICoreApiClient coreApi) : IAssistant
 
         using var recordJson = JsonDocument.Parse(record.Body);
         using var logJson = JsonDocument.Parse(log.Body);
-        return new ToolResult(JsonSerializer.Serialize(new { record = recordJson.RootElement, stageLog = logJson.RootElement }), false);
+        var comments = await GetBatchCommentsAsync(recordJson.RootElement, cancellationToken);
+        return new ToolResult(JsonSerializer.Serialize(
+            new { record = recordJson.RootElement, stageLog = logJson.RootElement, batchComments = comments }), false);
+    }
+
+    private async Task<JsonElement> GetBatchCommentsAsync(JsonElement record, CancellationToken cancellationToken)
+    {
+        if (record.TryGetProperty("batchId", out var batchId) && batchId.ValueKind == JsonValueKind.String)
+        {
+            var batch = await coreApi.SendAsync(HttpMethod.Get, $"{CoreApiRoutes.Batches}/{batchId.GetString()}", null, cancellationToken);
+            if (batch.IsSuccess)
+            {
+                using var batchJson = JsonDocument.Parse(batch.Body);
+                if (batchJson.RootElement.TryGetProperty("comments", out var comments) && comments.ValueKind == JsonValueKind.Array)
+                {
+                    return JsonSerializer.SerializeToElement(comments.EnumerateArray()
+                        .Select(c => new { text = c.GetProperty("text").GetString(), writtenAt = c.GetProperty("createdAt").GetString() }));
+                }
+            }
+        }
+
+        return JsonSerializer.SerializeToElement(Array.Empty<object>());
     }
 }

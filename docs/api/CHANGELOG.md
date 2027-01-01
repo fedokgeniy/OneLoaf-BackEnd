@@ -98,6 +98,7 @@ versions follow [semantic versioning](guides/versioning.md). Dates are UTC.
 
 ### Changed
 
+- `POST /bake-records/{id}/analysis` (Assistant) also gives the model the comments the baker wrote during the batch (US-54).
 - **Late binding of numbers** (Assistant, `POST /conversations/{id}/messages` and `POST /bake-records/{id}/analysis`):
   the model no longer types the numbers of the baker's data. Each tool result is shown to it as references
   (`t2.total`), the answer refers to them (`{{t2.total}}`) and the service inserts the exact values, formatted for the
